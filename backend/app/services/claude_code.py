@@ -1,6 +1,5 @@
 import json
 import os
-import shlex
 import time
 from pathlib import Path
 
@@ -66,15 +65,13 @@ def workdir() -> Path:
     return folder
 
 
-def argv(path: str, prompt: str | None, resume: str | None = None) -> list[str]:
+def argv(path: str, prompt: str | None, resume: str | None = None, env: dict | None = None) -> list[str]:
     cmd = [path, "--mcp-config", mcp_config(), "--allowedTools", "mcp__formfabric", "--append-system-prompt", NOTE]
     if resume:
         cmd += ["--resume", resume]
     if prompt:
         cmd.append(prompt)
-    if os.name == "nt":
-        return cmd
-    return terminal.login_shell() + ["-c", "exec " + shlex.join(cmd)]
+    return agent_lookup.start_argv(cmd, env)
 
 
 @command("claudecode.status", "Claude Code",
@@ -102,10 +99,12 @@ def open_(prompt: str | None = None, cols: int | None = None, rows: int | None =
     if not found["installed"]:
         raise CommandError(found.get("said") or INSTALL, 400)
     prompt = prompt or _pref("claudeFirstMessage") or None
+    env = child_env(found["path"])
+    command_line = argv(found["path"], prompt, resume, env)
     token = agents.issue()
     try:
         session = terminal.open_session(str(workdir()), cols or 100, rows or 30, "Claude Code (from Chat)" if resume else "Claude Code",
-                                        argv(found["path"], prompt, resume), child_env(found["path"]) | {TOKEN_ENV: token}, "claude")
+                                        command_line, env | {TOKEN_ENV: token}, "claude")
     except BaseException:
         agents.revoke(token)
         raise

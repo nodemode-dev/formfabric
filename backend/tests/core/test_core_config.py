@@ -78,11 +78,17 @@ def test_a_packaged_engine_trusts_no_web_origin_unless_told_to(monkeypatch):
     assert config.cors_origins() == []
 
 
-def test_the_window_origins_hold_the_engine_itself_and_the_desktop_shell(monkeypatch):
+def test_the_window_origins_hold_the_engine_itself_where_the_desktop_shell_loads_the_window(monkeypatch):
     monkeypatch.setenv("FFB_PORT", "9123")
     origins = config.window_origins()
-    for wanted in ("http://127.0.0.1:9123", "http://localhost:9123", "tauri://localhost", "http://tauri.localhost"):
+    for wanted in ("http://127.0.0.1:9123", "http://localhost:9123"):
         assert wanted in origins
+
+
+def test_the_origins_every_desktop_web_view_shares_are_not_window_origins(monkeypatch):
+    monkeypatch.setenv("FFB_PORT", "9123")
+    origins = config.window_origins()
+    assert "tauri://localhost" not in origins and "http://tauri.localhost" not in origins
 
 
 def test_a_packaged_engine_leaves_out_the_preview_server_addresses(monkeypatch):

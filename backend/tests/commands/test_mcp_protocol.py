@@ -134,6 +134,13 @@ def test_a_request_from_a_foreign_web_origin_is_forbidden(bare):
     assert "this computer's own window and agents only" in r.text
 
 
+@pytest.mark.parametrize("origin", ["tauri://localhost", "http://tauri.localhost"])
+def test_a_request_from_another_desktop_apps_web_view_is_forbidden(bare, origin):
+    r = bare.post("/api/mcp", content=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}), headers={"origin": origin, "content-type": "text/plain"})
+    assert r.status_code == 403
+    assert "result" not in r.json()
+
+
 def test_a_request_from_the_apps_own_origin_is_answered(bare):
     r = bare.post("/api/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}, headers={"origin": "http://127.0.0.1:8291"})
     assert well_formed(r.json(), 1)["result"] == {}

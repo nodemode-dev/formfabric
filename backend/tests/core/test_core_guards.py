@@ -9,7 +9,7 @@ from .support import LOCAL_REFUSED, OPEN, REFUSED, concrete, data_folder, write_
 
 OWN_HOST = ORIGIN.split("//")[1]
 FRONT = f"http://localhost:{config.FRONTEND_PORT}"
-BAD_ORIGINS = ["http://evil.example", "https://127.0.0.1:8291", "null", "http://localhost:5280.evil.example", "http://localhost:5280@evil.example", "http://localhost:notaport", "http://127.0.0.1:7777", "file://", "ftp://localhost:5280"]
+BAD_ORIGINS = ["tauri://localhost", "http://tauri.localhost", "http://evil.example", "https://127.0.0.1:8291", "null", "http://localhost:5280.evil.example", "http://localhost:5280@evil.example", "http://localhost:notaport", "http://127.0.0.1:7777", "file://", "ftp://localhost:5280"]
 BAD_HOSTS = ["evil.example", "evil.example:8291", "localhost.evil.example:8291", "127.0.0.1.nip.example:8291", "10.0.0.5:8291", "0.0.0.0:8291"]
 
 
@@ -90,7 +90,7 @@ def test_the_right_key_from_the_window_host_gets_past_both_guards(client, bare, 
     assert r.status_code == 200
 
 
-@pytest.mark.parametrize("origin", [FRONT, f"http://127.0.0.1:{config.FRONTEND_PORT}", ORIGIN, f"http://localhost:{config.engine_port()}", "tauri://localhost", "http://tauri.localhost", FRONT.upper()])
+@pytest.mark.parametrize("origin", [FRONT, f"http://127.0.0.1:{config.FRONTEND_PORT}", ORIGIN, f"http://localhost:{config.engine_port()}", FRONT.upper()])
 def test_a_read_from_each_window_origin_is_answered(bare, origin):
     r = bare.get("/api/health", headers={"origin": origin})
     assert r.status_code == 200 and r.json()["ok"] is True

@@ -2,6 +2,12 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## Unreleased
+
+- `services/agent_lookup.py` :: `start_argv`, `shim_target`, `cmd_refusal` · on Windows a `.cmd` or `.bat` no longer goes to the command interpreter when it is an npm launcher: the `.exe` it names, or node (the `node.exe` beside it, then node on PATH) with the script it names, is started directly, so the text reaches the program unchanged and stopping it stops the program. Any other `.cmd` or `.bat` goes through `cmd /v:off /c`, and the start is refused (`ValueError`, naming the character and pointing to standard input or a file for long text) when any word, the program path included, holds a control character or one of `& | < > ^ ( ) ! % "`, quoted or not, with or without spaces: the batch file reads its arguments again through `%*`, so no quoting protects them. `check` reports such a program as found but not starting. A program path ending in dots or spaces after `.cmd` or `.bat` (Windows drops them when it opens the file) is read as a batch file too. This file now differs from the family copy at the same VERSION; the other engines need the same change.
+- `services/claude_code.py` :: `argv`, `services/cmd_chat.py` :: `_argv` · both launchers build their command through `agent_lookup.start_argv`, the same as the agent tabs: the Windows rules above, and on macOS and Linux the login shell's own quoting (fish reads a backslash in single quotes as an escape, which `shlex.join` did not allow for). `cmd_chat.cancel` stops the process tree on Windows (`taskkill /T`) before `terminate`.
+- `core/config.py` :: `window_origins` · `tauri://localhost` and `http://tauri.localhost` are no longer window origins. The desktop shell loads the window from the engine's own address (`http://127.0.0.1:<port>`) and its splash page makes no requests, so nothing of formfabric's used them, while every Tauri web view on the computer shares them. `LocalGuard` and `/api/mcp`'s `_local_origin` now refuse them.
+
 ## v0.26.0 · 2026-11-20
 
 ### The agent dock 2.2.0, engine side (contract in `frontend/src/dock/CONTRACT.md`)

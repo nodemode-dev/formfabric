@@ -1,7 +1,6 @@
 import base64
 import json
 import os
-import shlex
 import subprocess
 import threading
 import time
@@ -10,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core import config
-from app.services import agents, claude_code, events, terminal
+from app.services import agent_lookup, agents, claude_code, events
 from app.services.commands import CommandError, command
 
 NOTE = (claude_code.NOTE + " You are answering in formfabric's Chat tab, which shows Markdown to people who may never have used a terminal: "
@@ -78,12 +77,12 @@ def _usage_of(u: dict) -> tuple[int, int]:
     return context, int(u.get("output_tokens") or 0)
 
 
-def _argv(path: str, text: str, session: str | None) -> list[str]:
+def _argv(path: str, text: str, session: str | None, env: dict | None = None) -> list[str]:
     cmd = [path, "-p", text, "--output-format", "stream-json", "--verbose", "--include-partial-messages",
            "--mcp-config", claude_code.mcp_config(), "--allowedTools", "mcp__formfabric", "--append-system-prompt", NOTE]
     if session:
         cmd += ["--resume", session]
-    return cmd if os.name == "nt" else terminal.login_shell() + ["-c", "exec " + shlex.join(cmd)]
+    return agent_lookup.start_argv(cmd, env)
 
 
 def _run(text: str, path: str, folder: str) -> None:
@@ -95,7 +94,8 @@ def _run(text: str, path: str, folder: str) -> None:
     call_out = 0
     usage = STATE["usage"]
     try:
-        proc = subprocess.Popen(_argv(path, text, STATE["session"]), cwd=folder, env=claude_code.child_env() | {claude_code.TOKEN_ENV: agents.INAPP_TOKEN}, stdin=subprocess.DEVNULL,
+        env = claude_code.child_env() | {claude_code.TOKEN_ENV: agents.INAPP_TOKEN}
+        proc = subprocess.Popen(_argv(path, text, STATE["session"], env), cwd=folder, env=env, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1, encoding="utf-8", errors="replace")
         STATE["proc"] = proc
 
@@ -166,7 +166,7 @@ def _run(text: str, path: str, folder: str) -> None:
                 per = (ev.get("modelUsage") or {}).get(usage["model"]) or {}
                 usage["window"] = int(per.get("contextWindow") or usage["window"] or 0)
         proc.wait(timeout=30)
-    except (OSError, subprocess.SubprocessError) as e:
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
         reply["error"] = f"Claude Code could not run: {e}"
     finally:
         STATE["proc"] = None
@@ -220,8 +220,18 @@ def cancel() -> dict:
     proc = STATE["proc"]
     if proc is not None and proc.poll() is None:
         STATE["cancelled"] = True
-        proc.terminate()
+        _end(proc)
     return {"stopped": proc is not None}
+
+
+def _end(proc: subprocess.Popen) -> None:
+    if os.name == "nt":
+        try:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=10, stdin=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if proc.poll() is None:
+        proc.terminate()
 
 
 @command("chat.reset", "New Chat", description="Starts a new conversation in the Chat tab, stopping any answer in progress. The window only.")

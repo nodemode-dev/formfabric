@@ -59,7 +59,7 @@ def window_origins() -> list[str]:
     preview = FRONTEND_PORT + 2
     own = engine_port()
     dev = [] if is_frozen() else [f"http://localhost:{preview}", f"http://127.0.0.1:{preview}"]
-    return [*cors_origins(), *dev, f"http://127.0.0.1:{own}", f"http://localhost:{own}", "tauri://localhost", "http://tauri.localhost"]
+    return [*cors_origins(), *dev, f"http://127.0.0.1:{own}", f"http://localhost:{own}"]
 
 
 INHERITED_ENV = "FFB_WINDOW_TOKEN"
