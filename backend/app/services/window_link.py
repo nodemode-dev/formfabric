@@ -10,6 +10,7 @@ from app.core import config
 
 FILE_NAME = "window-link.json"
 KEY_HEADER = "x-ffb-link"
+NONCE_HEADER = "x-ffb-link-nonce"
 KEY = secrets.token_urlsafe(32)
 ROUTE = "/api/mcp/permit"
 SPARE_SECONDS = 15.0
@@ -54,13 +55,20 @@ def withdraw() -> None:
         return
 
 
-def key_ok(given: str) -> bool:
-    return hmac.compare_digest(given.encode("utf-8"), KEY.encode("utf-8"))
+def _sign(key: str, message: str) -> str:
+    return hmac.new(key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def asking(key: str, nonce: str) -> str:
+    return _sign(key, f"ask\n{nonce}")
+
+
+def key_ok(given: str, nonce: str) -> bool:
+    return 16 <= len(nonce) <= 64 and hmac.compare_digest(given.encode("utf-8"), asking(KEY, nonce).encode("utf-8"))
 
 
 def proof(key: str, nonce: str, allowed: bool) -> str:
-    verdict = "allow" if allowed else "refuse"
-    return hmac.new(key.encode("utf-8"), f"{nonce}\n{verdict}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return _sign(key, f"verdict\n{nonce}\n{'allow' if allowed else 'refuse'}")
 
 
 def ask(tool: str, wait: float) -> str | None:
@@ -72,7 +80,7 @@ def ask(tool: str, wait: float) -> str | None:
     request = urllib.request.Request(
         f"http://127.0.0.1:{port}{ROUTE}",
         data=json.dumps({"tool": tool, "nonce": nonce}).encode("utf-8"),
-        headers={"content-type": "application/json", KEY_HEADER: key},
+        headers={"content-type": "application/json", KEY_HEADER: asking(key, nonce), NONCE_HEADER: nonce},
         method="POST",
     )
     try:

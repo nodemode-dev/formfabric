@@ -123,12 +123,15 @@ class PermitAsk(BaseModel):
 
 
 def require_link(request: Request) -> None:
-    if not window_guard.host_ok(request.headers) or not window_link.key_ok(request.headers.get(window_link.KEY_HEADER, "")):
+    nonce = request.headers.get(window_link.NONCE_HEADER, "")
+    if not window_guard.host_ok(request.headers) or not window_link.key_ok(request.headers.get(window_link.KEY_HEADER, ""), nonce):
         raise HTTPException(status_code=403, detail=window_guard.REFUSAL)
 
 
 @router.post("/mcp/permit", dependencies=[Depends(require_link)])
-async def permit(body: PermitAsk) -> dict:
+async def permit(body: PermitAsk, request: Request) -> dict:
+    if body.nonce != request.headers.get(window_link.NONCE_HEADER):
+        raise HTTPException(status_code=403, detail=window_guard.REFUSAL)
     refusal = agents.switched_off() or (None if agents.window_live() else window_link.NO_WINDOW)
     if refusal is None:
         refusal = await agents.permit(body.tool) or agents.switched_off()

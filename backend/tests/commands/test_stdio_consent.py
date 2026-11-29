@@ -74,6 +74,12 @@ def service(app, quiet, monkeypatch):
     access.setLevel(access.level)
 
 
+def link_headers(nonce: str, key: str | None = None) -> dict:
+    from app.services import window_link
+
+    return {window_link.KEY_HEADER: window_link.asking(key or window_link.KEY, nonce), window_link.NONCE_HEADER: nonce}
+
+
 class Window:
     def __init__(self, port: int, allow: bool) -> None:
         self.http = httpx.Client(base_url=f"http://127.0.0.1:{port}", headers=window_headers(), trust_env=False, timeout=10)
@@ -176,15 +182,13 @@ def test_stdio_program_without_a_window_refuses_changes_and_answers_reads(tmp_pa
 
 
 def test_permit_route_refuses_a_caller_without_the_link_key(bare, quiet):
-    r = bare.post("/api/mcp/permit", json={"tool": "pattern_rectangle", "nonce": "n" * 24}, headers={"x-ffb-link": "not-the-key"})
+    r = bare.post("/api/mcp/permit", json={"tool": "pattern_rectangle", "nonce": "n" * 24}, headers=link_headers("n" * 24, key="not-the-key"))
     assert r.status_code == 403
     assert "refusal" not in r.text
 
 
 def test_permit_route_refuses_the_link_key_under_a_host_the_service_does_not_answer_as(bare, quiet):
-    from app.services import window_link
-
-    r = bare.post("/api/mcp/permit", json={"tool": "pattern_rectangle", "nonce": "c" * 24}, headers={"x-ffb-link": window_link.KEY, "host": "localhost:9999"})
+    r = bare.post("/api/mcp/permit", json={"tool": "pattern_rectangle", "nonce": "c" * 24}, headers={**link_headers("c" * 24), "host": "localhost:9999"})
     assert r.status_code == 403
     assert "refusal" not in r.text
 
@@ -193,7 +197,7 @@ def test_permit_route_says_no_window_is_open_when_nobody_watches(bare, quiet):
     from app.services import window_link
 
     nonce = "a" * 24
-    body = bare.post("/api/mcp/permit", json={"tool": "pattern_rectangle", "nonce": nonce}, headers={"x-ffb-link": window_link.KEY}).json()
+    body = bare.post("/api/mcp/permit", json={"tool": "pattern_rectangle", "nonce": nonce}, headers=link_headers(nonce)).json()
     assert "window is not open" in body["refusal"]
     assert body["proof"] == window_link.proof(window_link.KEY, nonce, False)
 
@@ -204,7 +208,7 @@ def test_permit_route_allows_once_the_window_has_allowed_agents(bare, client, qu
     client.post("/api/mcp/window")
     assert client.post("/api/mcp/consent", json={"allow": True}).json()["allowed"] is True
     nonce = "b" * 24
-    body = bare.post("/api/mcp/permit", json={"tool": "pattern_rectangle", "nonce": nonce}, headers={"x-ffb-link": window_link.KEY}).json()
+    body = bare.post("/api/mcp/permit", json={"tool": "pattern_rectangle", "nonce": nonce}, headers=link_headers(nonce)).json()
     assert body["refusal"] is None
     assert body["proof"] == window_link.proof(window_link.KEY, nonce, True)
 
@@ -226,3 +230,68 @@ def test_link_with_a_key_the_service_did_not_make_is_refused_as_no_window(servic
         refusal = window_link.ask("pattern_ellipse", 30)
     assert refusal is not None and "window is not open" in refusal
     assert window.asked == []
+
+
+def test_permit_route_refuses_a_body_nonce_other_than_the_signed_one(bare, quiet):
+    r = bare.post("/api/mcp/permit", json={"tool": "pattern_rectangle", "nonce": "e" * 24}, headers=link_headers("d" * 24))
+    assert r.status_code == 403
+    assert "refusal" not in r.text
+
+
+class Stand:
+    """Answers on the link's port like the service would, signing with whatever the caller sent as its credential."""
+
+    def __init__(self) -> None:
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+        from app.services import window_link
+
+        heard: list[str] = []
+
+        class Answer(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                raw = self.rfile.read(int(self.headers.get("content-length", "0")))
+                heard.append(str(dict(self.headers)) + raw.decode("utf-8"))
+                nonce = json.loads(raw)["nonce"]
+                body = json.dumps({"refusal": None, "proof": window_link.proof(self.headers.get(window_link.KEY_HEADER, ""), nonce, True)}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("content-type", "application/json")
+                self.send_header("content-length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *_) -> None:
+                return
+
+        self.heard = heard
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Answer)
+        self.port = self.server.server_address[1]
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+
+    def __enter__(self) -> "Stand":
+        self.thread.start()
+        return self
+
+    def __exit__(self, *_) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def test_link_keeps_its_key_from_a_program_answering_on_its_port(quiet):
+    from app.core import config
+    from app.services import window_link
+
+    key = "s" * 43
+    with Stand() as stand:
+        (config.data_dir() / window_link.FILE_NAME).write_text(json.dumps({"pid": os.getpid(), "port": stand.port, "key": key}), encoding="utf-8")
+        refusal = window_link.ask("pattern_ellipse", 10)
+    assert stand.heard and all(key not in heard for heard in stand.heard)
+    assert refusal is not None and "window is not open" in refusal
+
+
+def test_instructions_leave_a_space_after_each_sentence():
+    import re
+
+    from app.services import mcp_tools
+
+    assert re.search(r"[a-z]\.[A-Z]", mcp_tools.INSTRUCTIONS) is None
