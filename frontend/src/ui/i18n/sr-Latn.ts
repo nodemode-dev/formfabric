@@ -1027,4 +1027,7 @@ export const srLatn: Record<string, string> = {
   "this line of the journal could not be read": "ovaj red dnevnika nije mogao da se pročita",
   "this command is not repeated after a crash": "ova komanda se ne ponavlja posle pada",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Izbor za agente je promenjen van formfabric-a, pa se putanja programa sačuvana uz njega ne koristi.",
+  "Third-party notices": "Obaveštenja trećih strana",
+  "Loading the notices...": "Učitavanje obaveštenja...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Obaveštenja nije bilo moguće učitati. THIRD-PARTY-NOTICES.txt pored aplikacije sadrži isti tekst.",
 };

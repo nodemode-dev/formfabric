@@ -1027,4 +1027,7 @@ export const sv: Record<string, string> = {
   "this line of the journal could not be read": "den här raden i journalen kunde inte läsas",
   "this command is not repeated after a crash": "det här kommandot upprepas inte efter en krasch",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Agentvalet ändrades utanför formfabric, så programsökvägen som sparades med det används inte.",
+  "Third-party notices": "Meddelanden från tredje part",
+  "Loading the notices...": "Läser in meddelandena...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Meddelandena kunde inte läsas in. THIRD-PARTY-NOTICES.txt bredvid appen innehåller samma text.",
 };

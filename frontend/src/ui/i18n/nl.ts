@@ -1027,4 +1027,7 @@ export const nl: Record<string, string> = {
   "this line of the journal could not be read": "deze regel van het logboek kon niet worden gelezen",
   "this command is not repeated after a crash": "deze opdracht wordt na een crash niet herhaald",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "De agentkeuze is buiten formfabric gewijzigd, dus het programmapad dat ermee is opgeslagen wordt niet gebruikt.",
+  "Third-party notices": "Kennisgevingen van derden",
+  "Loading the notices...": "De kennisgevingen worden geladen...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "De kennisgevingen konden niet worden geladen. THIRD-PARTY-NOTICES.txt naast de app bevat dezelfde tekst.",
 };

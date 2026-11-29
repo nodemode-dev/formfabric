@@ -33,7 +33,7 @@ if [ "$dry" = 1 ]; then
   missing=0
   miss() { printf '[formfabric] MISSING: %s\n' "$*"; missing=$((missing + 1)); }
   have() { printf '[formfabric] ok: %s\n' "$*"; }
-  for f in VERSION CHANGELOG.md LICENSE NOTICE.md .mcp.json .gitattributes rust-toolchain.toml .github/workflows/ci.yml src-tauri/tauri.conf.json src-tauri/entitlements.plist formfabric formfabric.bat build_app build_app.bat setup/install_all setup/install_desktop setup/desktop_build setup/freeze_backend setup/freeze_backend.bat setup/build_frontend setup/engine_build setup/engine_wasm setup/agents.py setup/version.py backend/formfabric_engine.py; do
+  for f in VERSION CHANGELOG.md LICENSE NOTICE.md THIRD-PARTY-NOTICES.txt .mcp.json .gitattributes rust-toolchain.toml .github/workflows/ci.yml src-tauri/tauri.conf.json src-tauri/entitlements.plist formfabric formfabric.bat build_app build_app.bat setup/install_all setup/install_desktop setup/desktop_build setup/freeze_backend setup/freeze_backend.bat setup/build_frontend setup/engine_build setup/engine_wasm setup/agents.py setup/version.py backend/formfabric_engine.py; do
     [ -f "$f" ] && have "$f" || miss "$f"
   done
   for f in formfabric build_app setup/install_all setup/install_desktop setup/desktop_build setup/freeze_backend; do

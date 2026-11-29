@@ -110,6 +110,12 @@ export async function fetchVersion(): Promise<Version | null> {
   } catch { return null; }
 }
 
+export async function fetchNotices(): Promise<string> {
+  const response = await fetch(`${base()}/api/notices`, { cache: 'no-store' });
+  if (!response.ok) throw new EngineError(String(response.status), response.statusText || 'The notices could not be loaded');
+  return response.text();
+}
+
 export function serviceUrl(path: string): string {
   return `${base()}${path}`;
 }

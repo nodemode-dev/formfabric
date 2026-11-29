@@ -1027,4 +1027,7 @@ export const th: Record<string, string> = {
   "this line of the journal could not be read": "อ่านบรรทัดนี้ของบันทึกไม่ได้",
   "this command is not repeated after a crash": "คำสั่งนี้ไม่ถูกทำซ้ำหลังการขัดข้อง",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "ตัวเลือกเอเจนต์ถูกเปลี่ยนนอก formfabric จึงไม่ใช้เส้นทางโปรแกรมที่บันทึกไว้กับตัวเลือกนั้น",
+  "Third-party notices": "ประกาศของบุคคลที่สาม",
+  "Loading the notices...": "กำลังโหลดประกาศ...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "โหลดประกาศไม่ได้ ไฟล์ THIRD-PARTY-NOTICES.txt ที่อยู่ข้างแอปมีข้อความเดียวกัน",
 };

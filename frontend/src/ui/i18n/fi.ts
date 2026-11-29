@@ -1027,4 +1027,7 @@ export const fi: Record<string, string> = {
   "this line of the journal could not be read": "tätä lokin riviä ei voitu lukea",
   "this command is not repeated after a crash": "tätä komentoa ei toisteta kaatumisen jälkeen",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Agenttivalintaa muutettiin formfabricin ulkopuolella, joten sen kanssa tallennettua ohjelmapolkua ei käytetä.",
+  "Third-party notices": "Kolmansien osapuolten ilmoitukset",
+  "Loading the notices...": "Ladataan ilmoituksia...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Ilmoituksia ei voitu ladata. Sovelluksen vieressä oleva THIRD-PARTY-NOTICES.txt sisältää saman tekstin.",
 };

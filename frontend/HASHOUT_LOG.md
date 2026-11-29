@@ -2,6 +2,12 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## Unreleased
+
+### About FormFabric · Third-party notices (ui/notices.ts thirdPartyNotices new; app.ts AboutDialog; engine/service.ts fetchNotices; styles/dialogs.css .cv-about-notices, .cv-about-notices-text)
+
+The About dialog (520 px wide, was 380) ends with a closed `details`, Third-party notices, holding `THIRD-PARTY-NOTICES.txt` as the engine serves it (`/api/notices`). The text, about 1.2 MB, is fetched the first time the section opens, not with the dialog, and kept; a failed fetch says where the same file is and is asked again on the next opening. The `pre` has a fixed 320 px height from the start and scrolls inside itself, so the arrival of the text moves nothing; it carries `data-no-i18n` so the page translator leaves the licence texts alone. The three strings are in every table.
+
 ## v0.30.0 · 2026-11-20
 
 ### themes · AMOLED Black and the oled flag (ui/themes.ts THEMES['amoled'], ThemeProfile.oled, applyTheme)

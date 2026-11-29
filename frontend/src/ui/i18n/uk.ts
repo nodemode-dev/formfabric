@@ -1027,4 +1027,7 @@ export const uk: Record<string, string> = {
   "this line of the journal could not be read": "не вдалося прочитати цей рядок журналу",
   "this command is not repeated after a crash": "ця команда не повторюється після збою",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Вибір для агентів було змінено поза formfabric, тому збережений разом із ним шлях до програми не використовується.",
+  "Third-party notices": "Повідомлення сторонніх розробників",
+  "Loading the notices...": "Завантаження повідомлень...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Не вдалося завантажити повідомлення. Той самий текст є у файлі THIRD-PARTY-NOTICES.txt поруч із застосунком.",
 };

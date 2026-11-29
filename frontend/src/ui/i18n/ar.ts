@@ -1027,4 +1027,7 @@ export const ar: Record<string, string> = {
   "this line of the journal could not be read": "تعذّرت قراءة هذا السطر من السجل",
   "this command is not repeated after a crash": "لا يُكرر هذا الأمر بعد التعطل",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "تم تغيير خيار الوكلاء خارج formfabric، لذلك لا يُستخدم مسار البرنامج المحفوظ معه.",
+  "Third-party notices": "إشعارات الجهات الخارجية",
+  "Loading the notices...": "جارٍ تحميل الإشعارات...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "تعذّر تحميل الإشعارات. يحتوي الملف THIRD-PARTY-NOTICES.txt بجانب التطبيق على النص نفسه.",
 };

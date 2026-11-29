@@ -1027,4 +1027,7 @@ export const hu: Record<string, string> = {
   "this line of the journal could not be read": "a napló ezen sorát nem lehetett beolvasni",
   "this command is not repeated after a crash": "ezt a parancsot összeomlás után nem ismétli meg",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Az ügynökbeállítást a formfabricon kívül módosították, ezért a vele mentett programútvonal nincs használatban.",
+  "Third-party notices": "Harmadik féltől származó közlemények",
+  "Loading the notices...": "A közlemények betöltése...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "A közleményeket nem sikerült betölteni. Az alkalmazás melletti THIRD-PARTY-NOTICES.txt ugyanezt a szöveget tartalmazza.",
 };
