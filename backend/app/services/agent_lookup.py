@@ -42,6 +42,10 @@ PROGRAMS: dict = {
 KEEP_ENV = frozenset({"CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CONFIG_DIR"})
 LIBRARY_VARS = ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")
 WINDOWS_ENDINGS = (".exe", ".cmd", ".bat")
+CMD_SPECIAL = frozenset("&|<>^()")
+CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+SHIM_TARGET = re.compile(r'"%~?dp0%\\([^"%\r\n]+)"[ \t]+%\*')
+SHIM_BYTES = 64 * 1024
 MARK = "__FORM_AGENT_LOOKUP__"
 HOW = {"setting": "your setting", "override": "the development override", "path": "the engine's PATH", "folder": "a known install folder", "shell": "your shell's PATH"}
 RETRY_SECONDS = 60.0
@@ -359,13 +363,75 @@ def _quote(word: str, fish: bool) -> str:
     return "'" + word.replace("'", "'\"'\"'") + "'"
 
 
+def shim_target(shim: str | os.PathLike, env: dict | None = None) -> list[str] | None:
+    """The program an npm .cmd launcher runs, as a command to start directly: the .exe it names, or node with the script
+    it names (the node.exe beside the launcher first, as the launcher does, then node on PATH). None when the launcher is
+    not of that shape or its target is missing or outside the launcher's folder."""
+    path = Path(shim)
+    try:
+        if path.stat().st_size > SHIM_BYTES:
+            return None
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    named = SHIM_TARGET.findall(text)
+    if not named:
+        return None
+    base = path.parent.resolve()
+    target = base.joinpath(*[p for p in named[-1].split("\\") if p]).resolve()
+    if base not in target.parents or not target.is_file():
+        return None
+    if target.suffix.lower() == ".exe":
+        return [str(target)]
+    if target.suffix.lower() not in (".js", ".cjs", ".mjs"):
+        return None
+    beside = base / "node.exe"
+    node = str(beside) if beside.is_file() else shutil.which("node", path=(os.environ if env is None else env).get("PATH", ""))
+    return [node, str(target)] if node else None
+
+
+def cmd_refusal(words: list[str]) -> str | None:
+    """Why a command line cannot be handed to the Windows command interpreter unchanged, or None when it can. The
+    interpreter expands % and splits on & | < > ^ ( ) outside double quotes, and a quote inside a word flips its quote
+    state, so the joined line is read the way the interpreter reads it (also with its first and last quote removed, as
+    /c may do)."""
+    for word in words:
+        if CONTROL.search(word):
+            return "a control character such as a new line"
+        if "%" in word:
+            return "a percent sign"
+    line = subprocess.list2cmdline(words)
+    views = [line]
+    if line.startswith('"') and line.count('"') > 1:
+        last = line.rindex('"')
+        views.append(line[1:last] + line[last + 1:])
+    for view in views:
+        quoted = False
+        for ch in view:
+            if ch == '"':
+                quoted = not quoted
+            elif not quoted and ch in CMD_SPECIAL:
+                return f"the character {ch} where the command interpreter would act on it"
+    return None
+
+
 def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) -> list[str]:
     """How a program is started, the same for a tab, Chat and a check: through the person's login shell on macOS and Linux
-    (exec, so the process is the program), directly on Windows with the command interpreter in front of a .cmd or .bat."""
+    (exec, so the process is the program), directly on Windows. A .cmd or .bat runs the program an npm launcher names
+    directly when it can, otherwise through the command interpreter, which is refused (ValueError) for words it would
+    change."""
     words = [str(c) for c in cmd]
     env = os.environ if env is None else env
     if windows(platform):
-        return [env.get("COMSPEC") or "cmd.exe", "/c", *words] if words[0].lower().endswith((".cmd", ".bat")) else words
+        if not words[0].lower().endswith((".cmd", ".bat")):
+            return words
+        target = shim_target(words[0], env)
+        if target:
+            return [*target, *words[1:]]
+        refusal = cmd_refusal(words)
+        if refusal:
+            raise ValueError(f"{Path(words[0]).name} cannot be given this text through the Windows command interpreter: it holds {refusal}. Give the path of the program itself in the settings, or leave that out of the text")
+        return [env.get("COMSPEC") or "cmd.exe", "/v:off", "/c", *words]
     shell = login_shell(env, platform)
     fish = Path(shell).name == "fish"
     return [shell, "-l", "-c", "exec " + " ".join(_quote(w, fish) for w in words)]
@@ -416,6 +482,8 @@ def check(found: Found, env: dict | None = None, timeout: float = 15.0, fresh: b
             kept = ("broken", None, f"it gave no answer to --version in {timeout:g} seconds", time.monotonic())
         except OSError as exc:
             kept = ("broken", None, exc.strerror or str(exc), time.monotonic())
+        except ValueError as exc:
+            kept = ("broken", None, str(exc), time.monotonic())
         with _lock:
             _checked[key] = kept
     found.state, found.version, found.error = kept[0], kept[1], kept[2]

@@ -4,6 +4,9 @@ Living context for the FastAPI engine service. What would be comments in `backen
 
 ## Unreleased
 
+- `services/agent_lookup.py` :: `start_argv`, `shim_target`, `cmd_refusal` · on Windows a `.cmd` or `.bat` no longer goes to the command interpreter when it is an npm launcher: the `.exe` it names, or node (the `node.exe` beside it, then node on PATH) with the script it names, is started directly, so the text reaches the program unchanged and stopping it stops the program. Any other `.cmd` or `.bat` goes through `cmd /v:off /c`, and the start is refused (`ValueError`, naming the character) for a control character, a `%`, or one of `& | < > ^ ( )` where the interpreter would act on it, read with its quote rules (a `"` inside a word flips the state; `/c` may drop the first and last quote). `check` reports such a program as found but not starting. This file now differs from the family copy at the same VERSION; the other engines need the same change.
+- `services/claude_code.py` :: `argv`, `services/cmd_chat.py` :: `_argv` · both launchers build their command through `agent_lookup.start_argv`, the same as the agent tabs: the Windows rules above, and on macOS and Linux the login shell's own quoting (fish reads a backslash in single quotes as an escape, which `shlex.join` did not allow for). `cmd_chat.cancel` stops the process tree on Windows (`taskkill /T`) before `terminate`.
+
 - `core/config.py` :: `window_origins` · `tauri://localhost` and `http://tauri.localhost` are no longer window origins. The desktop shell loads the window from the engine's own address (`http://127.0.0.1:<port>`) and its splash page makes no requests, so nothing of formfabric's used them, while every Tauri web view on the computer shares them. `LocalGuard` and `/api/mcp`'s `_local_origin` now refuse them.
 
 ## v0.26.0 · 2026-11-20
