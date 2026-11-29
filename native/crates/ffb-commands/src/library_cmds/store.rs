@@ -84,8 +84,8 @@ fn data_dir_from(raw: Option<&str>, home: Option<&str>) -> PathBuf {
     let home = PathBuf::from(home.filter(|h| !h.is_empty()).unwrap_or("."));
     match raw.map(str::trim).filter(|r| !r.is_empty()) {
         Some("~") => home,
-        Some(r) => match r.strip_prefix("~/").or_else(|| r.strip_prefix("~\\")) {
-            Some(rest) => home.join(rest),
+        Some(r) => match r.strip_prefix("~/").or_else(|| r.strip_prefix("~\\").filter(|_| cfg!(windows))) {
+            Some(rest) => home.join(rest.trim_start_matches(|c| c == '/' || (cfg!(windows) && c == '\\'))),
             None => PathBuf::from(r),
         },
         None => home.join("Formfabric"),
@@ -523,5 +523,22 @@ mod tests {
         assert_eq!(data_dir_from(Some("/srv/ffb"), Some("/home/u")), PathBuf::from("/srv/ffb"));
         assert_eq!(data_dir_from(Some("  "), Some("/home/u")), PathBuf::from("/home/u/Formfabric"));
         assert_eq!(data_dir_from(None, Some("/home/u")), PathBuf::from("/home/u/Formfabric"));
+    }
+
+    #[test]
+    fn a_tilde_followed_by_extra_slashes_stays_inside_the_home_folder() {
+        assert_eq!(data_dir_from(Some("~//srv/ffb"), Some("/home/u")), PathBuf::from("/home/u/srv/ffb"));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn a_tilde_and_backslash_is_not_read_as_the_home_folder_outside_windows() {
+        assert_eq!(data_dir_from(Some("~\\Work"), Some("/home/u")), PathBuf::from("~\\Work"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_tilde_and_backslash_lands_in_the_home_folder_on_windows() {
+        assert_eq!(data_dir_from(Some("~\\Work"), Some("C:\\Users\\u")), PathBuf::from("C:\\Users\\u\\Work"));
     }
 }
