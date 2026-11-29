@@ -149,7 +149,7 @@ def test_a_launcher_whose_target_is_outside_its_folder_goes_through_the_command_
     assert argv[0] == "C:\\Windows\\system32\\cmd.exe" and argv[-2:] == [str(shim), "hello"]
 
 
-@pytest.mark.parametrize("word", [INCHES, "a&b", "50% wider", "line one\nline two", "tab\there", "pipe|it", "x^y", "(hem)", "bell\x07", "del\x7f"])
+@pytest.mark.parametrize("word", [INCHES, "a&b", "50% wider", "line one\nline two", "tab\there", "pipe|it", "x^y", "(hem)", "bell\x07", "del\x7f", "wow!", 'say "hi"', "nul\x00", "esc\x1b"])
 def test_a_plain_batch_file_refuses_text_the_command_interpreter_would_change(tmp_path, word):
     from app.services import agent_lookup
 
@@ -159,14 +159,33 @@ def test_a_plain_batch_file_refuses_text_the_command_interpreter_would_change(tm
         agent_lookup.start_argv([str(bat), "-p", word], {}, WIN)
 
 
-@pytest.mark.parametrize("word", ["add a pocket & a belt", "hem (front) <2 cm>", json.dumps({"mcpServers": {"formfabric": {"type": "http", "url": "http://127.0.0.1:8291/api/mcp"}}}), "plain"])
-def test_a_plain_batch_file_takes_text_the_command_interpreter_reads_inside_quotes(tmp_path, word):
+@pytest.mark.parametrize("word", ["add a pocket & a belt", "hem (front) <2 cm>", json.dumps({"mcpServers": {"formfabric": {"type": "http", "url": "http://127.0.0.1:8291/api/mcp"}}}), "nospace&x", "a!b"])
+def test_a_plain_batch_file_refuses_special_characters_even_where_quoting_would_cover_them(tmp_path, word):
+    from app.services import agent_lookup
+
+    bat = tmp_path / "claude.bat"
+    bat.write_text("@echo off\r\nC:\\tools\\claude.exe %*\r\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="standard input or a file"):
+        agent_lookup.start_argv([str(bat), "-p", word], {"COMSPEC": "cmd.exe"}, WIN)
+
+
+@pytest.mark.parametrize("word", ["plain", "add a pocket and a belt", "C:\\patterns\\hem.ffbrc", "--version"])
+def test_a_plain_batch_file_takes_words_without_special_characters_through_the_command_interpreter(tmp_path, word):
     from app.services import agent_lookup
 
     bat = tmp_path / "claude.bat"
     bat.write_text("@echo off\r\nC:\\tools\\claude.exe %*\r\n", encoding="utf-8")
     argv = agent_lookup.start_argv([str(bat), "-p", word], {"COMSPEC": "cmd.exe"}, WIN)
     assert argv == ["cmd.exe", "/v:off", "/c", str(bat), "-p", word]
+
+
+def test_an_npm_launcher_takes_special_characters_because_it_skips_the_command_interpreter(tmp_path):
+    from app.services import agent_lookup
+
+    shim = npm_install(tmp_path)
+    word = 'say "hi" & 50% (wow)! ^ | < >'
+    argv = agent_lookup.start_argv([str(shim), "-p", word], {"PATH": "", "COMSPEC": "cmd.exe"}, WIN)
+    assert "cmd.exe" not in argv and argv[-2:] == ["-p", word]
 
 
 @pytest.mark.parametrize("ending", [".", " .", ". ", "..", ".CMD."])

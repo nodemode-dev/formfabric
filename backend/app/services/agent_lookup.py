@@ -42,7 +42,7 @@ PROGRAMS: dict = {
 KEEP_ENV = frozenset({"CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CONFIG_DIR"})
 LIBRARY_VARS = ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")
 WINDOWS_ENDINGS = (".exe", ".cmd", ".bat")
-CMD_SPECIAL = frozenset("&|<>^()")
+CMD_SPECIAL = frozenset('&|<>^()!%"')
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 SHIM_TARGET = re.compile(r'"%~?dp0%\\([^"%\r\n]+)"[ \t]+%\*')
 SHIM_BYTES = 64 * 1024
@@ -391,27 +391,15 @@ def shim_target(shim: str | os.PathLike, env: dict | None = None) -> list[str] |
 
 
 def cmd_refusal(words: list[str]) -> str | None:
-    """Why a command line cannot be handed to the Windows command interpreter unchanged, or None when it can. The
-    interpreter expands % and splits on & | < > ^ ( ) outside double quotes, and a quote inside a word flips its quote
-    state, so the joined line is read the way the interpreter reads it (also with its first and last quote removed, as
-    /c may do)."""
+    """Why a command line cannot be handed to the Windows command interpreter unchanged, or None when it can. A batch
+    file reads its arguments again through %*, so quoting protects nothing: any word holding a control character or one
+    of & | < > ^ ( ) ! % " is refused, quoted or not, with or without spaces."""
     for word in words:
         if CONTROL.search(word):
             return "a control character such as a new line"
-        if "%" in word:
-            return "a percent sign"
-    line = subprocess.list2cmdline(words)
-    views = [line]
-    if line.startswith('"') and line.count('"') > 1:
-        last = line.rindex('"')
-        views.append(line[1:last] + line[last + 1:])
-    for view in views:
-        quoted = False
-        for ch in view:
-            if ch == '"':
-                quoted = not quoted
-            elif not quoted and ch in CMD_SPECIAL:
-                return f"the character {ch} where the command interpreter would act on it"
+        special = next((ch for ch in word if ch in CMD_SPECIAL), None)
+        if special:
+            return f"the character {special}"
     return None
 
 
@@ -430,7 +418,7 @@ def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) 
             return [*target, *words[1:]]
         refusal = cmd_refusal(words)
         if refusal:
-            raise ValueError(f"{Path(words[0]).name} cannot be given this text through the Windows command interpreter: it holds {refusal}. Give the path of the program itself in the settings, or leave that out of the text")
+            raise ValueError(f"{Path(words[0]).name} cannot be given this text through the Windows command interpreter: it holds {refusal}. Give the path of the program itself in the settings, or pass long text through standard input or a file if the program supports that")
         return [env.get("COMSPEC") or "cmd.exe", "/v:off", "/c", *words]
     shell = login_shell(env, platform)
     fish = Path(shell).name == "fish"
