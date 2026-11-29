@@ -1,12 +1,12 @@
 import json
 
-from fastapi import APIRouter, Depends, Request, Response
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from app import __version__
 from app.core import window_guard
-from app.services import agents, engine, events, mcp_tools
+from app.services import agents, engine, events, mcp_tools, window_link
 
 router = APIRouter()
 VERSIONS = ["2026-07-28", "2025-11-25"]
@@ -115,3 +115,21 @@ async def consent(body: Consent) -> dict:
 def reset() -> dict:
     agents.reset()
     return agents.status()
+
+
+class PermitAsk(BaseModel):
+    tool: str = Field(min_length=1, max_length=128)
+    nonce: str = Field(min_length=16, max_length=64)
+
+
+def require_link(request: Request) -> None:
+    if not window_guard.host_ok(request.headers) or not window_link.key_ok(request.headers.get(window_link.KEY_HEADER, "")):
+        raise HTTPException(status_code=403, detail=window_guard.REFUSAL)
+
+
+@router.post("/mcp/permit", dependencies=[Depends(require_link)])
+async def permit(body: PermitAsk) -> dict:
+    refusal = agents.switched_off() or (None if agents.window_live() else window_link.NO_WINDOW)
+    if refusal is None:
+        refusal = await agents.permit(body.tool) or agents.switched_off()
+    return {"refusal": refusal, "proof": window_link.proof(window_link.KEY, body.nonce, refusal is None)}

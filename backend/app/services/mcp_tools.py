@@ -4,9 +4,10 @@ from app.services import engine
 
 INSTRUCTIONS = (
     "formfabric is a garment pattern and 3D drape app running on this computer; these tools change the garment its engine holds, "
-    "which the formfabric window shows live when it is open and which works without it. Start with pattern_get for the panels and "
+    "which the formfabric window shows live when it is open.Start with pattern_get for the panels and "
     "system_capabilities for what this build can do. Units are millimetres, x to the right and y up in the pattern plane. "
-    "Every change is one undoable step (history_undo)."
+    "Every change is one undoable step (history_undo). Read-only tools always answer; a tool that changes the garment first asks the "
+    "person in the open formfabric window, and is refused when no window is open or the person declines."
 )
 
 
