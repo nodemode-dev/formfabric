@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## Unreleased
+
+- `core/config.py` :: `window_origins` · `tauri://localhost` and `http://tauri.localhost` are no longer window origins. The desktop shell loads the window from the engine's own address (`http://127.0.0.1:<port>`) and its splash page makes no requests, so nothing of formfabric's used them, while every Tauri web view on the computer shares them. `LocalGuard` and `/api/mcp`'s `_local_origin` now refuse them.
+
 ## v0.26.0 · 2026-11-20
 
 ### The agent dock 2.2.0, engine side (contract in `frontend/src/dock/CONTRACT.md`)
