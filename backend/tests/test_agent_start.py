@@ -169,6 +169,18 @@ def test_a_plain_batch_file_takes_text_the_command_interpreter_reads_inside_quot
     assert argv == ["cmd.exe", "/v:off", "/c", str(bat), "-p", word]
 
 
+@pytest.mark.parametrize("ending", [".", " .", ". ", "..", ".CMD."])
+def test_a_batch_file_named_with_trailing_dots_or_spaces_is_still_read_as_a_batch_file(tmp_path, ending):
+    from app.services import agent_lookup
+
+    bat = tmp_path / "claude.cmd"
+    bat.write_text("@echo off\r\nC:\\tools\\claude.exe %*\r\n", encoding="utf-8")
+    name = str(bat)[:-4] + ending if ending.startswith(".CMD") else str(bat) + ending
+    with pytest.raises(ValueError, match="command interpreter"):
+        agent_lookup.start_argv([name, "-p", INCHES], {}, WIN)
+    assert agent_lookup.start_argv([name, "-p", "plain"], {"COMSPEC": "cmd.exe"}, WIN)[:3] == ["cmd.exe", "/v:off", "/c"]
+
+
 def test_a_batch_file_under_a_folder_name_with_brackets_is_refused_because_the_interpreter_drops_the_quotes():
     from app.services import agent_lookup
 

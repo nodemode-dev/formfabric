@@ -423,7 +423,7 @@ def start_argv(cmd: list, env: dict | None = None, platform: str | None = None) 
     words = [str(c) for c in cmd]
     env = os.environ if env is None else env
     if windows(platform):
-        if not words[0].lower().endswith((".cmd", ".bat")):
+        if not words[0].rstrip(" .").lower().endswith((".cmd", ".bat")):
             return words
         target = shim_target(words[0], env)
         if target:
