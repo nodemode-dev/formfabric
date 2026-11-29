@@ -120,8 +120,8 @@ def open_terminal(kind: str, cols: int, rows: int) -> dict:
         cursor_config(folder)
     token = agents.issue()
     env = claude_code.child_env(found.path) | {claude_code.TOKEN_ENV: token, MCP_URL_VAR: mcp_url()}
-    argv = agent_lookup.start_argv([found.path] + (codex_args() if kind == "codex" else []), env)
     try:
+        argv = agent_lookup.start_argv([found.path] + (codex_args() if kind == "codex" else []), env)
         if kind == "antigravity":
             write_tab_entry(folder, token)
         session = terminal.open_session(str(folder), cols, rows, PROGRAMS[kind]["title"], argv, env, kind)

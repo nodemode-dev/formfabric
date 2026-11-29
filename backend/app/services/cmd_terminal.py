@@ -1,6 +1,6 @@
 import re
 
-from app.services import agent_programs, terminal
+from app.services import agent_lookup, agent_programs, terminal
 from app.services.commands import CommandError, command
 
 ID = {"type": "string", "description": "terminal id from terminal.open or terminal.list"}
@@ -76,6 +76,8 @@ def agent(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
         return agent_programs.open_terminal(kind, min(1000, max(10, cols or 100)), min(1000, max(4, rows or 30)))
     except LookupError as exc:
         raise CommandError(str(exc), 404) from None
+    except agent_lookup.CommandLineRefused as exc:
+        raise CommandError(str(exc), 400) from None
     except OSError as exc:
         raise CommandError(f"The program could not start: {exc}", 500) from None
 

@@ -100,7 +100,10 @@ def open_(prompt: str | None = None, cols: int | None = None, rows: int | None =
         raise CommandError(found.get("said") or INSTALL, 400)
     prompt = prompt or _pref("claudeFirstMessage") or None
     env = child_env(found["path"])
-    command_line = argv(found["path"], prompt, resume, env)
+    try:
+        command_line = argv(found["path"], prompt, resume, env)
+    except agent_lookup.CommandLineRefused as exc:
+        raise CommandError(str(exc), 400) from None
     token = agents.issue()
     try:
         session = terminal.open_session(str(workdir()), cols or 100, rows or 30, "Claude Code (from Chat)" if resume else "Claude Code",
