@@ -47,7 +47,14 @@ Living context for the window. What would be comments in `frontend/` lives here,
 - refers-to: ui/menu.ts :: `menuCap`, `capMenu` (after `isSub`), `PopupMenu.openAt` (the `below` branch), `PopupMenu.openBeside`
 - kind: removed-code · rationale
 - FORM-MENU-OVERLAP-FIX 1.2.0, group B. A bar menu already opened at its button's bottom with `below`, but its cap was the room to the window bottom with a 160 pixel minimum, so in a short window the minimum pushed the menu past the window, and nothing held it to three quarters. Submenus clamped their top to 4 pixels from the window top, so a long submenu of a bar menu rose over the bar.
-- `menuCap(top)` is `min(75% of innerHeight, innerHeight - top - 4)`, never below 0. `capMenu(panel, top)` sets it as the inline `max-height` while the panel is still `visibility: hidden`, less the panel's padding and border: `.cv-menu` is `content-box`, so without that the card would be 14 pixels taller than the cap.
+- `menuCap(top)` is `min(75% of innerHeight, innerHeight - top - 4)`, never below 0. `capMenu(panel, top)` sets it as the inline `max-height` while the panel is still `visibility: hidden`. The cap is the card's whole height: `styles/tokens.css` makes every box `border-box`, so padding and border are inside it. A first cut subtracted them as if the card were `content-box` and made every capped menu 14 pixels shorter than the cap; it was measured and removed in the same release.
+
+```ts
+export function capMenu(panel: HTMLElement, top: number): void {
+  const s = getComputedStyle(panel), edge = parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
+  panel.style.maxHeight = `${Math.max(0, menuCap(top) - (edge || 0))}px`;
+}
+```
 - `openAt(x, y, true)` keeps `floor = y` on the root menu. `openBeside` reads the root's floor, caps from it and never places a submenu above it. A pointer menu has `floor = null` here, so its submenus keep the old clamp until the right-click change below.
 
 ```ts
