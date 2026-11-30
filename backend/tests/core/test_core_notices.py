@@ -88,3 +88,37 @@ def test_the_notices_check_refuses_a_section_with_neither_licence_text_nor_a_not
     target.write_text(text.replace(zip_section, "\n".join(zip_section.split("\n")[:4])), encoding="utf-8")
     done = run_check(root)
     assert done.returncode == 1 and done.stdout.splitlines() == ["crate zip 9.2.0 has no licence text or note"]
+
+
+def test_a_crate_published_without_a_licence_file_carries_the_upstream_text_and_names_its_source():
+    text = (REPO / "THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
+    body = section(text, "crate: alloc-stdlib 0.3.0")
+    assert "upstream files from https://github.com/dropbox/rust-alloc-no-stdlib at 0a81fd6928ea3b33c8cd484aa4575d50ffb98012" in body
+    assert "[[ begin file SOURCE.txt ]]" in body and ("[[ begin file LICENSE ]]" in body or "[[ file LICENSE: shared text T" in body)
+    reconstructed = section(text, "crate: selectors 0.38.0")
+    assert "none exists upstream; the text below is reconstructed from SPDX MPL-2.0" in reconstructed
+    assert "its SPDX licence and repository are given above" not in text
+
+
+def test_every_kept_licence_text_folder_has_its_source_and_a_licence_file():
+    for folder in sorted((REPO / "setup" / "licence_texts" / "crate").iterdir()):
+        names = {path.name for path in folder.iterdir()}
+        assert "SOURCE.txt" in names and len(names) > 1, folder.name
+
+
+def test_the_notices_check_names_kept_licence_texts_the_notices_drop_or_no_crate_ships(tmp_path):
+    root = notices_copy(tmp_path)
+    kept = root / "setup" / "licence_texts" / "crate"
+    shutil.copytree(REPO / "setup" / "licence_texts" / "crate" / "alloc-stdlib-0.3.0", kept / "alloc-stdlib-0.3.0")
+    shutil.copytree(REPO / "setup" / "licence_texts" / "crate" / "alloc-stdlib-0.3.0", kept / "alloc-stdlib-0.1.0")
+    target = root / "THIRD-PARTY-NOTICES.txt"
+    text = target.read_text(encoding="utf-8")
+    old = section(text, "crate: alloc-stdlib 0.3.0")
+    bare = "\n".join(old.split("\n")[:4] + ["Note: The published crate carries no licence file; its SPDX licence and repository are given above."])
+    target.write_text(text.replace(old, bare), encoding="utf-8")
+    done = run_check(root)
+    assert done.returncode == 1
+    assert done.stdout.splitlines() == [
+        "setup/licence_texts/crate/alloc-stdlib-0.1.0 is kept for a crate that does not ship",
+        "crate alloc-stdlib 0.3.0 has licence texts in setup/licence_texts/crate/alloc-stdlib-0.3.0 but its notice does not carry them",
+    ]

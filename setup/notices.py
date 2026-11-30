@@ -24,6 +24,7 @@ import notices_crates  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "THIRD-PARTY-NOTICES.txt")
+LICENCE_TEXTS = os.path.join(REPO, "setup", "licence_texts", "crate")
 REQUIREMENTS = ("backend/requirements.txt",)
 BUILD_ONLY = frozenset({"maturin"})
 WORKSPACES = (("src-tauri", ("formfabric",)), ("native", ("ffb-py", "ffb-wasm")))
@@ -219,8 +220,11 @@ def crate_sections(offline: bool) -> List[Section]:
     sections = []
     for crate in shipped_crates():
         info = notices_crates.describe(crate, metadata)
-        note = CRATE_NOTES.get(info["state"], "")
-        sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], info["files"], note))
+        files, note = info["files"], CRATE_NOTES.get(info["state"], "")
+        kept = notices_crates.vendored(crate, LICENCE_TEXTS) if info["state"] == "no-files" else None
+        if kept:
+            files, note = kept
+        sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], files, note))
     return sections
 
 
@@ -337,8 +341,28 @@ def check() -> List[str]:
             problems.append(f"python {name} {dist.version} ships but has no notice")
     problems += _compare("npm", {(n, m["version"]) for n, m in npm_production(os.path.join(REPO, "frontend", "package-lock.json"))}, listed)
     problems += _compare("crate", set(shipped_crates()), listed)
+    problems += _check_licence_texts(sections, set(shipped_crates()))
     if not any(kind == "runtime" for kind, _name, _version in listed):
         problems.append("the Python runtime has no notice")
+    return problems
+
+
+VENDORED_FOLDER = re.compile(r"^(.+?)-(\d+\.\d+\.\d+\S*)$")
+
+
+def _check_licence_texts(sections: List[Section], shipped: Set[Tuple[str, str]]) -> List[str]:
+    if not os.path.isdir(LICENCE_TEXTS):
+        return []
+    rel = os.path.relpath(LICENCE_TEXTS, REPO)
+    bare = {(s.name, s.version) for s in sections if s.kind == "crate" and s.note == CRATE_NOTES["no-files"]}
+    problems = []
+    for folder in sorted(os.listdir(LICENCE_TEXTS)):
+        match = VENDORED_FOLDER.match(folder)
+        crate = (match.group(1), match.group(2)) if match else None
+        if crate not in shipped:
+            problems.append(f"{rel}/{folder} is kept for a crate that does not ship")
+        elif crate in bare:
+            problems.append(f"crate {crate[0]} {crate[1]} has licence texts in {rel}/{folder} but its notice does not carry them")
     return problems
 
 

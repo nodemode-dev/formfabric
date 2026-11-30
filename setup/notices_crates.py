@@ -73,6 +73,42 @@ def describe(crate: Crate, metadata: Dict[Crate, dict]) -> dict:
     }
 
 
+def vendored(crate: Crate, root: str) -> Optional[Tuple[List[Tuple[str, str]], str]]:
+    """The upstream licence texts kept in root/<name>-<version>/ for a crate whose published package has none.
+
+    Each folder holds the licence files under their upstream names and a SOURCE.txt naming where they came from."""
+    folder = os.path.join(root, f"{crate[0]}-{crate[1]}")
+    source_path = os.path.join(folder, "SOURCE.txt")
+    if not os.path.isfile(source_path):
+        return None
+    with open(source_path, encoding="utf-8") as handle:
+        source = handle.read()
+    names = sorted(name for name in os.listdir(folder) if name != "SOURCE.txt" and os.path.isfile(os.path.join(folder, name)))
+    if not names:
+        return None
+    files = []
+    for name in names:
+        with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as handle:
+            files.append((name, handle.read()))
+    return files + [("SOURCE.txt", source)], _source_line(source)
+
+
+def _source_line(source: str) -> str:
+    lines = source.splitlines()
+    if lines and lines[0].startswith("reconstructed"):
+        return ("The published crate carries no licence file and none exists upstream; the text below is "
+                f"{lines[0].strip()}, and SOURCE.txt below names the standard text used.")
+    fields: Dict[str, str] = {}
+    for line in lines:
+        if ": " in line and not line.startswith(" "):
+            key, value = line.split(": ", 1)
+            fields.setdefault(key, value.strip())
+    later = " (some files from a later commit)" if source.count("\nRef: ") > 1 else ""
+    return (f"The published crate carries no licence file; the texts below are the upstream files from "
+            f"{fields.get('Repository', 'its repository')} at {fields.get('Ref', 'the published commit')}{later}, "
+            "and SOURCE.txt below names each file.")
+
+
 def _licence_files(folder: str, named: Optional[str]) -> List[Tuple[str, str]]:
     names = sorted(name for name in os.listdir(folder) if name.upper().startswith(LICENCE_PREFIXES)
                    and os.path.isfile(os.path.join(folder, name)))
