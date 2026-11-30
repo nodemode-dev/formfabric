@@ -5,6 +5,7 @@ import { Dialog, anyDialogOpen } from '../../ui/dialogs';
 import { el, escapeHtml, patchList, setClass, setHidden, setText, setTitle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { language, onLanguage, t as say } from '../../ui/i18n';
+import { MENU_MORE, barFloor, capMenu, menuMore } from '../../ui/menu';
 import { toast } from '../../ui/toast';
 import { api, garmentThumb, picture, templateThumb, type GarmentSummary, type TemplateSummary, type TrashedGarment } from './api';
 import { watchSecondService } from './second';
@@ -105,6 +106,7 @@ export class Home {
   private readonly trashList: HTMLElement;
   private readonly confirmBar: HTMLElement;
   private readonly menu: HTMLElement;
+  private readonly menuList: HTMLElement;
   private readonly back: HTMLElement;
   private readonly preview: TemplateDialog;
   private readonly labels: Array<{ node: Text | Element; attr: string; en: string }> = [];
@@ -159,7 +161,8 @@ ${demos}
     this.trashList = this.root.querySelector('.cv-trash-list') as HTMLElement;
     this.confirmBar = this.root.querySelector('.cv-home-confirm') as HTMLElement;
     this.back = this.root.querySelector('[data-a="back"]') as HTMLElement;
-    this.menu = el('<div class="cv-menu cv-home-menu" role="menu" hidden></div>');
+    this.menu = el(`<div class="cv-menu cv-home-menu" role="menu" hidden><div class="cv-menu-list" role="none"></div>${MENU_MORE}</div>`);
+    this.menuList = this.menu.firstElementChild as HTMLElement;
     document.getElementById('overlay-root')?.appendChild(this.menu);
     this.preview = new TemplateDialog(this.hooks);
     this.collect();
@@ -315,6 +318,8 @@ ${demos}
       if (this.hooks.hasGarment()) this.leave();
     });
     this.menu.addEventListener('contextmenu', (e) => e.preventDefault());
+    this.menuList.addEventListener('scroll', () => menuMore(this.menu, this.menuList, true), { passive: true });
+    window.addEventListener('resize', () => { if (!this.menu.hidden) this.closeMenu(); });
     document.addEventListener('pointerdown', (e) => { if (!this.menu.hidden && !this.menu.contains(e.target as Node)) this.closeMenu(); }, true);
     const hero = this.root.querySelector('.cv-home-hero') as HTMLElement;
     const hasFiles = (e: DragEvent): boolean => Array.from(e.dataTransfer?.types ?? []).includes('Files');
@@ -402,20 +407,24 @@ ${demos}
     else rows.push([t('Remove from list'), 'hide', () => this.setHiddenRecent(ids, true)]);
     if (many && inLibrary.length) rows.push([t('Delete selected ({n})').replace('{n}', String(inLibrary.length)), 'del', () => this.requestDelete(inLibrary)]);
     else if (!many && one?.library) rows.push([t('Delete'), 'del', () => this.requestDelete(ids)]);
-    this.menu.textContent = '';
+    this.menuList.textContent = '';
     for (const [label, key, run] of rows) {
       const b = el<HTMLButtonElement>(`<button class="cv-menu-item" role="menuitem" type="button" data-k="${key}"><span class="cv-menu-label"></span></button>`);
       setText(b.querySelector('.cv-menu-label'), label);
       b.addEventListener('click', () => { this.closeMenu(); run(); });
-      this.menu.appendChild(b);
+      this.menuList.appendChild(b);
     }
+    const floor = barFloor();
     this.menu.style.visibility = 'hidden';
     setHidden(this.menu, false);
+    capMenu(this.menu, floor);
+    this.menuList.scrollTop = 0;
     const w = this.menu.offsetWidth, h = this.menu.offsetHeight;
     this.menu.style.left = `${Math.round(Math.max(4, Math.min(x, window.innerWidth - w - 4)))}px`;
-    this.menu.style.top = `${Math.round(Math.max(4, Math.min(y, window.innerHeight - h - 4)))}px`;
+    this.menu.style.top = `${Math.round(Math.max(floor, Math.min(y, window.innerHeight - h - 4)))}px`;
+    menuMore(this.menu, this.menuList, true, true);
     this.menu.style.visibility = '';
-    (this.menu.firstElementChild as HTMLElement | null)?.focus();
+    (this.menuList.firstElementChild as HTMLElement | null)?.focus();
   }
 
   private saveRecent(): void {

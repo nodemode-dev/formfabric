@@ -2,7 +2,69 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
-## Unreleased
+## v0.32.0 · 2026-11-30
+
+### ui/menu.ts, shell/home/index.ts · right-click and other pointer menus take the floor, the cap and the hint (barFloor, PopupMenu.openAt, Home.openMenu)
+
+- refers-to: ui/menu.ts :: `barFloor` (before `MENU_MORE`), `PopupMenu.openAt`; shell/home/index.ts :: `Home` constructor (`menu`, `menuList`), `wire` (scroll and resize listeners after the menu's `contextmenu`), `openMenu`
+- kind: rationale · removed-code
+- FORM-MENU-OVERLAP-FIX 1.2.0 rule 5 and section 3b. `barFloor()` is the bottom of `.cv-menubar` plus 4 pixels, or 4 when the bar is not drawn (`has-native-menus` hides it, so its height is 0). A pointer menu still opens at the pointer, below and right, flipped above or left when there is no room, but its top never goes above that floor, it takes `menuCap(floor)` before it is measured, and it shows the hint. Its submenus read the same floor through `root()`, so every opened menu now has one and the `null` branch in `openBeside` is only a guard.
+- Pointer menus found: `PopupMenu.openAt` without `below` (no caller today, kept ready) and the Home card menu (right-click on a garment card, or its more button). The card menu is a `.cv-menu` too, so it takes the same list and pill; it keeps its own clamp-at-the-pointer placement with the floor added, and closes on `resize` so a stale cap is never kept. Left alone: the timeline key menu (`.ff-an-menu`, six fixed rows placed inside the animation dock, which sits under the bar), the select dropdowns (`ui/dropdown.ts`, opened at their control) and the map popover (`.ffz-pop`, placed by CSS under its button).
+
+```ts
+    if (below) capMenu(this.panel, y); else this.panel.style.maxHeight = '';
+    const top = below ? y : Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+```
+
+```ts
+    this.menu = el('<div class="cv-menu cv-home-menu" role="menu" hidden></div>');
+    this.menu.textContent = '';
+      this.menu.appendChild(b);
+    this.menu.style.top = `${Math.round(Math.max(4, Math.min(y, window.innerHeight - h - 4)))}px`;
+    (this.menu.firstElementChild as HTMLElement | null)?.focus();
+```
+
+### ui/menu.ts, styles/shell.css · the more-below hint (MENU_MORE, menuMore, PopupMenu.list, PopupMenu.showMore; .cv-menu-list, .cv-menu-more)
+
+- refers-to: ui/menu.ts :: `MENU_MORE`, `menuMore` (after `capMenu`), `PopupMenu` constructor, `setItems`, `items`, `showSub`, `openAt`, `openBeside`, `showMore`; styles/shell.css :: after the glass `.cv-menu-sep` rule
+- kind: rationale · removed-code
+- FORM-MENU-OVERLAP-FIX 1.2.0 rule 8 and section 3a. The menu card is see-through glass, so the rows move into their own scroller, `.cv-menu-list`, and the mask goes on the list: the bottom rows fade into the card's glass, not into a painted band. The card keeps `max-height` and stops scrolling (`.cv-menu:not([hidden])` is a flex column with `overflow: hidden`). `.cv-menu-more` is the 56 by 12 pill, 6 pixels above the bottom, on `--glass-bg` and `--glass-border`, `pointer-events: none`.
+- `menuMore(panel, list, on, instant)` sets `has-more` while rows remain below the list's bottom. `instant` sets `no-fade` around the change and reads a computed style so the class lands with no transition: `openAt` and `openBeside` call it while the card is still `visibility: hidden`, so a menu opens with the hint in place and never fades it in. The list's `scroll` calls it with the transitions: 160 ms out at the last row, 490 ms back in (the timing of the state being entered). `--menu-more` is a registered `@property`, so the mask animates; `has-more` adds `scroll-padding-block-end` so a row focused by the arrow keys stops above the fade. Reduced motion drops the transitions.
+- Everything that read rows or `scrollTop` from the panel now reads the list; nothing outside `ui/menu.ts` read either. Bar menus and their submenus show it here; pointer menus get it with their floor below.
+
+```ts
+    this.panel = el<HTMLElement>('<div class="cv-menu" role="menu" hidden></div>');
+    this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+    this.panel.replaceChildren();
+    this.panel.appendChild(sep); this.panel.appendChild(node); this.panel.appendChild(node);
+  items(): HTMLButtonElement[] { return Array.from(this.panel.children)...
+    this.subTop = this.panel.scrollTop;
+    this.panel.scrollTop = 0;   // openAt and openBeside
+```
+
+### ui/menu.ts · bar menus and their submenus keep under the bar, at most three quarters of the window (menuCap, capMenu, PopupMenu.floor, openAt below, openBeside)
+
+- refers-to: ui/menu.ts :: `menuCap`, `capMenu` (after `isSub`), `PopupMenu.openAt` (the `below` branch), `PopupMenu.openBeside`
+- kind: removed-code · rationale
+- FORM-MENU-OVERLAP-FIX 1.2.0, group B. A bar menu already opened at its button's bottom with `below`, but its cap was the room to the window bottom with a 160 pixel minimum, so in a short window the minimum pushed the menu past the window, and nothing held it to three quarters. Submenus clamped their top to 4 pixels from the window top, so a long submenu of a bar menu rose over the bar.
+- `menuCap(top)` is `min(75% of innerHeight, innerHeight - top - 4)`, never below 0. `capMenu(panel, top)` sets it as the inline `max-height` while the panel is still `visibility: hidden`. The cap is the card's whole height: `styles/tokens.css` makes every box `border-box`, so padding and border are inside it. A first cut subtracted them as if the card were `content-box` and made every capped menu 14 pixels shorter than the cap; it was measured and removed in the same release.
+
+```ts
+export function capMenu(panel: HTMLElement, top: number): void {
+  const s = getComputedStyle(panel), edge = parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
+  panel.style.maxHeight = `${Math.max(0, menuCap(top) - (edge || 0))}px`;
+}
+```
+- `openAt(x, y, true)` keeps `floor = y` on the root menu. `openBeside` reads the root's floor, caps from it and never places a submenu above it. A pointer menu has `floor = null` here, so its submenus keep the old clamp until the right-click change below.
+
+```ts
+    this.panel.style.maxHeight = below ? `${Math.max(160, window.innerHeight - y - 8)}px` : '';
+```
+
+```ts
+    const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = 4;
+    const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+```
 
 ### About FormFabric · Third-party notices (ui/notices.ts thirdPartyNotices new; app.ts AboutDialog; engine/service.ts fetchNotices; styles/dialogs.css .cv-about-notices, .cv-about-notices-text)
 
