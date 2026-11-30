@@ -56,7 +56,7 @@ The tool reference below is generated from the engine's command registry by `./f
 
 - `./formfabric py script.py` runs Python with the `formfabric` package: `formfabric.commands` has one checked function per command, `Garment`, `Sim` and `Link` wrap the common steps, and an in-process or HTTP backend is chosen for you (`python/README.md`).
 - A plugin is a `.py` file in `backend/plugins` with a `PARAMS` dict and `run(ffb, args)`; `drape_and_export` is the sample (drape a sample, export a GLB). Run it with `POST /api/plugins/run`.
-- Outside agents reach the same commands through `.mcp.json` (stdio, `./formfabric mcp`) or `POST /api/mcp`, which asks the person in the window once before the first change.
+- Outside agents reach the same commands through `.mcp.json` (stdio, `./formfabric mcp`) or `POST /api/mcp`. Both ask the person in the open formfabric window before the first change; with no window open, changing tools are refused and read-only tools still answer.
 
 ## Tool reference
 
