@@ -12,7 +12,7 @@ from app.core.isolation import CrossOriginIsolation
 from app.core.local_guard import LocalGuard
 from app.core.window_guard import WindowKeyGuard
 from app.routers import commands, engine, events, library, mcp, plugins, recovery as recovery_router, system, terminal_socket
-from app.services import autosave, claude_code, cmd_chat, cmd_terminal, recovery, terminal
+from app.services import autosave, claude_code, cmd_chat, cmd_terminal, recovery, terminal, window_link
 from app.services import events as bus
 
 mimetypes.add_type("text/javascript", ".js")
@@ -36,8 +36,13 @@ async def lifespan(_: FastAPI):
         print(f"[formfabric] the crash journal could not start, so this session has no autosave or crash recovery: {exc}", flush=True)
     if recovery.protection()["autosave_off_reason"] == recovery.SECOND_SERVICE:
         print(f"[formfabric] another formfabric service already uses the data folder {config.data_dir()}, so this one keeps no autosave and no crash recovery; save your work by hand, or close the other one and start again", file=sys.stderr, flush=True)
+    try:
+        window_link.publish(config.engine_port())
+    except OSError as exc:
+        print(f"[formfabric] agents started by ./formfabric mcp cannot ask this window to approve changes: {exc}", file=sys.stderr, flush=True)
     task = asyncio.create_task(autosave.loop())
     yield
+    window_link.withdraw()
     task.cancel()
     recovery.close()
     cmd_chat.cancel()

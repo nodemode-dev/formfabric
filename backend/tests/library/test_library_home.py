@@ -24,8 +24,8 @@ def data(tmp_path, monkeypatch):
 def project_bytes(panels=3):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr("manifest.json", json.dumps({"format": "ffbrc"}))
-        archive.writestr("garment.json", json.dumps({"panels": [{"n": i} for i in range(panels)]}))
+        for name, body in (("manifest.json", {"format": "ffbrc"}), ("garment.json", {"panels": [{"n": i} for i in range(panels)]})):
+            archive.writestr(zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0)), json.dumps(body))
     return buffer.getvalue()
 
 
