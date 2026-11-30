@@ -4,6 +4,24 @@ Living context for the window. What would be comments in `frontend/` lives here,
 
 ## Unreleased
 
+### ui/menu.ts, styles/shell.css · the more-below hint (MENU_MORE, menuMore, PopupMenu.list, PopupMenu.showMore; .cv-menu-list, .cv-menu-more)
+
+- refers-to: ui/menu.ts :: `MENU_MORE`, `menuMore` (after `capMenu`), `PopupMenu` constructor, `setItems`, `items`, `showSub`, `openAt`, `openBeside`, `showMore`; styles/shell.css :: after the glass `.cv-menu-sep` rule
+- kind: rationale · removed-code
+- FORM-MENU-OVERLAP-FIX 1.2.0 rule 8 and section 3a. The menu card is see-through glass, so the rows move into their own scroller, `.cv-menu-list`, and the mask goes on the list: the bottom rows fade into the card's glass, not into a painted band. The card keeps `max-height` and stops scrolling (`.cv-menu:not([hidden])` is a flex column with `overflow: hidden`). `.cv-menu-more` is the 56 by 12 pill, 6 pixels above the bottom, on `--glass-bg` and `--glass-border`, `pointer-events: none`.
+- `menuMore(panel, list, on, instant)` sets `has-more` while rows remain below the list's bottom. `instant` sets `no-fade` around the change and reads a computed style so the class lands with no transition: `openAt` and `openBeside` call it while the card is still `visibility: hidden`, so a menu opens with the hint in place and never fades it in. The list's `scroll` calls it with the transitions: 160 ms out at the last row, 490 ms back in (the timing of the state being entered). `--menu-more` is a registered `@property`, so the mask animates; `has-more` adds `scroll-padding-block-end` so a row focused by the arrow keys stops above the fade. Reduced motion drops the transitions.
+- Everything that read rows or `scrollTop` from the panel now reads the list; nothing outside `ui/menu.ts` read either. Bar menus and their submenus show it here; pointer menus get it with their floor below.
+
+```ts
+    this.panel = el<HTMLElement>('<div class="cv-menu" role="menu" hidden></div>');
+    this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+    this.panel.replaceChildren();
+    this.panel.appendChild(sep); this.panel.appendChild(node); this.panel.appendChild(node);
+  items(): HTMLButtonElement[] { return Array.from(this.panel.children)...
+    this.subTop = this.panel.scrollTop;
+    this.panel.scrollTop = 0;   // openAt and openBeside
+```
+
 ### ui/menu.ts · bar menus and their submenus keep under the bar, at most three quarters of the window (menuCap, capMenu, PopupMenu.floor, openAt below, openBeside)
 
 - refers-to: ui/menu.ts :: `menuCap`, `capMenu` (after `isSub`), `PopupMenu.openAt` (the `below` branch), `PopupMenu.openBeside`
