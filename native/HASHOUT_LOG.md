@@ -2,7 +2,7 @@
 
 Living context for the Rust engine. What would be comments in the crates lives here, newest first. Read before editing anything under `native/`.
 
-## Unreleased
+## v0.32.0 · 2026-11-30
 
 - `ffb-commands/src/library_cmds/store.rs` :: `data_dir`, `data_dir_from` · `FORMFABRIC_DATA_DIR` given as `~` or starting `~/` (or `~\` on Windows only) resolves under the home folder, as the service's `config.data_dir()` does with `expanduser`; extra slashes after the tilde stay under the home folder too. Before, the engine took it as a relative folder under its working directory, so the library and its roots file lived apart from the garments and autosave. `~user` is still taken literally here.
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.32.0 · 2026-11-30
+
+Menus stay under the menu bar and say when more rows are below, About FormFabric lists the third-party licences, and an outside agent asks the open window before it changes the garment.
+
+- A menu opened from the menu bar is now at most three quarters of the window tall and never runs past the bottom edge; what does not fit scrolls. Before, in a short window a long menu such as View or Window kept a minimum height and could reach past the window's bottom.
+- A submenu of a menu-bar menu never rises over the menu bar. Before, a long submenu could be moved up to the top of the window, over the bar.
+- A menu that is cut off fades out its bottom rows and shows a small pill with a down arrow while more rows are below. The hint is there as soon as the menu opens, goes away at the last row and comes back when you scroll up; with reduced motion it shows and hides without fading. A menu that fits shows nothing.
+- Right-click menus, such as the menu of a garment card on Home, keep opening at the pointer but never cover the menu bar, take the same three-quarter limit and show the same hint.
+- About FormFabric has a Third-party notices section with the full licence texts of what ships with the app, loaded the first time you open it.
+- An outside agent that uses formfabric's MCP tools over standard input now asks the open window before any tool that changes the garment, through the same prompt agents over HTTP get. With no window open, or when you decline, the change is refused with a sentence that says why.
+- Chat and Claude Code pass your messages to the agent program unchanged, and on Windows a message that the command interpreter would change is refused with a sentence that says how to send it instead.
+- A data folder that starts with a tilde is read as a folder under your home folder by the engine and the service alike.
+- The desktop window accepts only its own address as a window origin.
+
 ## v0.31.0 · 2026-11-23
 
 formfabric has tests.

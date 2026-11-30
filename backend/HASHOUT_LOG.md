@@ -2,7 +2,7 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
-## Unreleased
+## v0.32.0 · 2026-11-30
 
 - `services/agent_lookup.py` is the family's canonical finder, VERSION 1.1.0 (sha256 `313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e`), copied byte for byte from formvis; `tests/test_dock_manifest.py` :: `LOOKUP_HASHES` holds the file to that hash. Changes from formfabric's own copy: `plain_name` and `batch_file` read a program name the way Windows opens it (any letter case, trailing dots or spaces, a `::$DATA` stream name); `shim_target` follows npm, pnpm (which sets `NODE_PATH`, allowed and not carried over) and bun shims, the one runner named on every script line; `cmd_safe` replaces `cmd_refusal` and raises `CommandLineRefused` (an `OSError`) for any word, the program path included, holding `& | < > ^ ( ) ! % "` or a control character, and for a program path with a space that holds `@` or is followed by a word that has a space or is empty. Words that pass go through `cmd /c` (no `/v:off`). A shim whose target lies outside its folder is followed now; the shim itself is the person's chosen program, so it is not a boundary.
 - `services/claude_code.py` :: `open_`, `services/cmd_terminal.py` :: `agent` · a refusal from the finder answers 400 with its sentence (before: a `ValueError` the runner turned into 400 for Claude Code, and nothing for the agent tabs). `services/agent_programs.py` :: `open_terminal` builds the command line inside the `try`, so a refused start revokes the tab's key.

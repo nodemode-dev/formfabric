@@ -2,7 +2,7 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
-## Unreleased
+## v0.32.0 · 2026-11-30
 
 ### ui/menu.ts, shell/home/index.ts · right-click and other pointer menus take the floor, the cap and the hint (barFloor, PopupMenu.openAt, Home.openMenu)
 
