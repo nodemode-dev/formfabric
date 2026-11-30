@@ -14,7 +14,8 @@ export function capMenu(panel: HTMLElement, top: number): void {
   const s = getComputedStyle(panel), edge = parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
   panel.style.maxHeight = `${Math.max(0, menuCap(top) - (edge || 0))}px`;
 }
-export const MENU_MORE = '<div class="cv-menu-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+export const barFloor = (): number => { const r = document.querySelector('.cv-menubar')?.getBoundingClientRect(); return r && r.height > 0 ? r.bottom + MENU_PAD : MENU_PAD; };
+export const MENU_MORE ='<div class="cv-menu-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
 export function menuMore(panel: HTMLElement, list: HTMLElement, on: boolean, instant = false): void {
   const more = on && !panel.hidden && list.scrollHeight - list.clientHeight - list.scrollTop > 1;
   if (instant) setClass(panel, 'no-fade', true);
@@ -140,16 +141,17 @@ export class PopupMenu {
   }
 
   openAt(x: number, y: number, below = false): void {
-    this.floor = below ? y : null;
+    const floor = below ? y : barFloor();
+    this.floor = floor;
     this.refresh();
     this.panel.style.visibility = 'hidden';
-    if (below) capMenu(this.panel, y); else this.panel.style.maxHeight = '';
+    capMenu(this.panel, floor);
     this.panel.hidden = false;
     this.list.scrollTop = 0;
     const { width: w, height: h } = this.panel.getBoundingClientRect();
     const fitsRight = x + w <= window.innerWidth - 4, fitsBelow = y + h <= window.innerHeight - 4;
     const left = Math.max(4, Math.min(fitsRight ? x : x - w, window.innerWidth - w - 4));
-    const top = below ? y : Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+    const top = below ? y : Math.max(floor, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
     this.panel.style.left = `${Math.round(left)}px`;
     this.panel.style.top = `${Math.round(top)}px`;
     this.showMore(true);

@@ -4,6 +4,26 @@ Living context for the window. What would be comments in `frontend/` lives here,
 
 ## Unreleased
 
+### ui/menu.ts, shell/home/index.ts · right-click and other pointer menus take the floor, the cap and the hint (barFloor, PopupMenu.openAt, Home.openMenu)
+
+- refers-to: ui/menu.ts :: `barFloor` (before `MENU_MORE`), `PopupMenu.openAt`; shell/home/index.ts :: `Home` constructor (`menu`, `menuList`), `wire` (scroll and resize listeners after the menu's `contextmenu`), `openMenu`
+- kind: rationale · removed-code
+- FORM-MENU-OVERLAP-FIX 1.2.0 rule 5 and section 3b. `barFloor()` is the bottom of `.cv-menubar` plus 4 pixels, or 4 when the bar is not drawn (`has-native-menus` hides it, so its height is 0). A pointer menu still opens at the pointer, below and right, flipped above or left when there is no room, but its top never goes above that floor, it takes `menuCap(floor)` before it is measured, and it shows the hint. Its submenus read the same floor through `root()`, so every opened menu now has one and the `null` branch in `openBeside` is only a guard.
+- Pointer menus found: `PopupMenu.openAt` without `below` (no caller today, kept ready) and the Home card menu (right-click on a garment card, or its more button). The card menu is a `.cv-menu` too, so it takes the same list and pill; it keeps its own clamp-at-the-pointer placement with the floor added, and closes on `resize` so a stale cap is never kept. Left alone: the timeline key menu (`.ff-an-menu`, six fixed rows placed inside the animation dock, which sits under the bar), the select dropdowns (`ui/dropdown.ts`, opened at their control) and the map popover (`.ffz-pop`, placed by CSS under its button).
+
+```ts
+    if (below) capMenu(this.panel, y); else this.panel.style.maxHeight = '';
+    const top = below ? y : Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+```
+
+```ts
+    this.menu = el('<div class="cv-menu cv-home-menu" role="menu" hidden></div>');
+    this.menu.textContent = '';
+      this.menu.appendChild(b);
+    this.menu.style.top = `${Math.round(Math.max(4, Math.min(y, window.innerHeight - h - 4)))}px`;
+    (this.menu.firstElementChild as HTMLElement | null)?.focus();
+```
+
 ### ui/menu.ts, styles/shell.css · the more-below hint (MENU_MORE, menuMore, PopupMenu.list, PopupMenu.showMore; .cv-menu-list, .cv-menu-more)
 
 - refers-to: ui/menu.ts :: `MENU_MORE`, `menuMore` (after `capMenu`), `PopupMenu` constructor, `setItems`, `items`, `showSub`, `openAt`, `openBeside`, `showMore`; styles/shell.css :: after the glass `.cv-menu-sep` rule
