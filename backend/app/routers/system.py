@@ -42,6 +42,14 @@ def version() -> dict:
     return {"app": config.APP_NAME, "version": config.VERSION, "dock": agent_programs.DOCK_CONTRACT}
 
 
+@router.get("/notices", dependencies=[Depends(require_window_read)])
+def notices():
+    path = config.notices_path()
+    if not path.is_file():
+        return JSONResponse({"ok": False, "error": f"{config.NOTICES_NAME} is not in this build"}, status_code=404)
+    return FileResponse(path, media_type="text/plain; charset=utf-8")
+
+
 @router.get("/recent", dependencies=[Depends(require_window_read)])
 def recent_files() -> dict:
     return {"files": recent.listing()}

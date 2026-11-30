@@ -1027,4 +1027,7 @@ export const zhTW: Record<string, string> = {
   "this line of the journal could not be read": "無法讀取日誌的這一行",
   "this command is not repeated after a crash": "此命令在當機後不會重複",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "代理選項在 formfabric 之外被變更，因此不會使用隨之儲存的程式路徑。",
+  "Third-party notices": "第三方聲明",
+  "Loading the notices...": "正在載入聲明...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "無法載入聲明。應用程式旁邊的 THIRD-PARTY-NOTICES.txt 包含相同的文字。",
 };

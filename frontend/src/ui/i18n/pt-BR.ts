@@ -1027,4 +1027,7 @@ export const ptBR: Record<string, string> = {
   "this line of the journal could not be read": "não foi possível ler esta linha do registro",
   "this command is not repeated after a crash": "este comando não é repetido após uma falha",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "A escolha de agentes foi alterada fora do formfabric, então o caminho do programa salvo com ela não é usado.",
+  "Third-party notices": "Avisos de terceiros",
+  "Loading the notices...": "Carregando os avisos...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Não foi possível carregar os avisos. O THIRD-PARTY-NOTICES.txt ao lado do aplicativo contém o mesmo texto.",
 };

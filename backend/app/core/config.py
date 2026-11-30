@@ -22,6 +22,14 @@ def dist_dir() -> Path | None:
     return path if (path / "index.html").is_file() else None
 
 
+NOTICES_NAME = "THIRD-PARTY-NOTICES.txt"
+
+
+def notices_path() -> Path:
+    bundled = getattr(sys, "_MEIPASS", None)
+    return Path(bundled) / NOTICES_NAME if is_frozen() and bundled else REPO / NOTICES_NAME
+
+
 def engine_port() -> int:
     raw = os.environ.get("FFB_PORT", "").strip()
     return int(raw) if raw.isdigit() and int(raw) > 0 else BACKEND_PORT

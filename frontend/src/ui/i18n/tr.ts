@@ -1027,4 +1027,7 @@ export const tr: Record<string, string> = {
   "this line of the journal could not be read": "günlüğün bu satırı okunamadı",
   "this command is not repeated after a crash": "bu komut çökmeden sonra tekrarlanmaz",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Ajan seçimi formfabric dışında değiştirildi, bu yüzden onunla kaydedilen program yolu kullanılmıyor.",
+  "Third-party notices": "Üçüncü taraf bildirimleri",
+  "Loading the notices...": "Bildirimler yükleniyor...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Bildirimler yüklenemedi. Uygulamanın yanındaki THIRD-PARTY-NOTICES.txt aynı metni içerir.",
 };

@@ -124,6 +124,8 @@ jobs:
         run: ./formfabric test unit
       - name: Service
         run: ./formfabric test engine
+      - name: Third-party notices cover what ships
+        run: backend/venv/bin/python setup/notices.py --check
 
   scripts:
     runs-on: ubuntu-latest

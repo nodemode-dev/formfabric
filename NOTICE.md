@@ -96,7 +96,7 @@ atk, atk-sys, block2, bytes, cairo-rs, cairo-sys-rs, cargo_metadata, cfb, darlin
 | --- | --- | --- |
 | @fontsource/inter 5.3.0, @fontsource/jetbrains-mono 5.3.0 | OFL-1.1 | bundled fonts; the SIL Open Font License text ships with the font files |
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT | terminal dock |
-| @tauri-apps/api 2.11.1 | MIT or Apache-2.0 | window bridge |
+| @tauri-apps/api 2.12.5 | MIT or Apache-2.0 | window bridge |
 | @tauri-apps/plugin-dialog 2.8.4 | MIT or Apache-2.0 | file dialogs |
 | vitest 5.0.5, happy-dom 21.0.4 | MIT, MIT | `devDependencies`, test tools for `frontend/tests/unit`, test only, not shipped |
 
@@ -106,17 +106,21 @@ These six packages have no further runtime dependencies in `package-lock.json`.
 
 | Package | License | Notes |
 | --- | --- | --- |
-| fastapi 0.141.1, annotated-doc 0.0.5, annotated-types 0.8.0, typing_inspection 0.4.4, anyio 4.15.1 | MIT | engine service |
-| pydantic 2.14.2, pydantic_core 2.50.2 | MIT | pydantic_core is a compiled Rust wheel; its own Rust crates are MIT, Apache-2.0, Unicode-3.0, Unlicense, BSD-2-Clause, Zlib and LLVM-exception terms, and one is offered as MIT, Apache-2.0 or LGPL-2.1-or-later, used here under MIT |
-| starlette 1.10.0, uvicorn 0.53.0, click 8.5.0, idna 3.20, websockets 17.4, python-dotenv 1.2.4 | BSD-3-Clause | engine service |
-| h11 0.16.0, httptools 0.9.0, pyyaml 6.0.3, watchfiles 1.3.0 | MIT | uvicorn standard extras |
+| fastapi 0.141.1, annotated-doc 0.0.7, annotated-types 0.8.0, typing_inspection 0.4.5, anyio 4.16.0 | MIT | engine service |
+| pydantic 2.14.4, pydantic_core 2.50.5 | MIT | pydantic_core is a compiled Rust wheel; its own Rust crates are MIT, Apache-2.0, Unicode-3.0, Unlicense, BSD-2-Clause, Zlib and LLVM-exception terms, and one is offered as MIT, Apache-2.0 or LGPL-2.1-or-later, used here under MIT |
+| starlette 1.10.0, uvicorn 0.53.0, click 8.5.1, idna 3.20, websockets 17.4, python-dotenv 1.2.4 | BSD-3-Clause | engine service |
+| h11 0.16.0, httptools 0.9.0, pyyaml 6.0.4, watchfiles 1.3.0 | MIT | uvicorn standard extras |
 | uvloop 0.23.0 | MIT or Apache-2.0 | uvicorn standard extra, not on Windows |
 | python-multipart 0.0.32 | Apache-2.0 | engine service |
 | typing_extensions 4.16.0 | PSF-2.0 | permissive, Python Software Foundation licence |
 | ptyprocess 0.7.0 | ISC | terminal, not on Windows |
-| pywinpty 3.0.5 | MIT | terminal on Windows; licence as declared upstream, not installed on the audit machine |
+| pywinpty 3.0.5 | MIT | terminal on Windows; licence text read from its published Windows wheel |
 | keyring 25.7.0, jaraco.classes, jaraco.context, jaraco.functools, more-itertools, jeepney (Linux) | MIT | engine, keeps the key that seals the agent access setting in the system keychain |
 | SecretStorage (Linux), pywin32-ctypes (Windows) | BSD-3-Clause | engine, keychain access for keyring |
+| cryptography (Linux) | Apache-2.0 or BSD-3-Clause | required by SecretStorage; the wheel carries a statically linked OpenSSL (Apache-2.0) |
+| cffi (Linux), pycparser (Linux) | MIT-0, BSD-3-Clause | required by cryptography |
+
+The full licence texts of the Python runtime and packages, the npm packages above and every Rust crate in the engine module, the in-page engine and the desktop shell are in `THIRD-PARTY-NOTICES.txt`, which ships beside the app, is frozen into the engine and is shown in About FormFabric. `setup/notices.py` writes it from the installed packages, the lock files and the cargo registry; `setup/notices.py --check` (run in CI) fails when it misses something that ships. A package installed only on another system keeps the section from the previous file; to add one, put its wheel's `.dist-info` folder on `PYTHONPATH` while generating.
 
 The frozen service also carries CPython (PSF-2.0) and the shared libraries that interpreter links. Inspect the frozen folder (`src-tauri/engine`) after each freeze and add anything found.
 

@@ -18,6 +18,7 @@ import { icon } from './ui/icons';
 import { brandMark } from './ui/brand';
 import { language, onLanguage, t } from './ui/i18n';
 import { MenuBar } from './ui/menu';
+import { thirdPartyNotices } from './ui/notices';
 import { NativeMenus, textFieldFocused, wantsNativeMenus } from './ui/native-menu';
 import { installNumberFields } from './ui/number-fields';
 import { loadPrefs, PREFS_EVENT, type Prefs } from './ui/prefs';
@@ -51,8 +52,8 @@ const message = (err: unknown): string => (err instanceof Error ? err.message : 
 
 class AboutDialog extends Dialog {
   constructor() {
-    super('About FormFabric', 380);
-    this.body.append(el(`<div class="cv-about">${brandMark(48)}<p class="cv-about-name">FormFabric</p><p class="cv-note">Version ${VERSION}</p><p class="cv-note">Garment pattern and cloth simulation. Apache-2.0, by NodeMode.</p></div>`));
+    super('About FormFabric', 520);
+    this.body.append(el(`<div class="cv-about">${brandMark(48)}<p class="cv-about-name">FormFabric</p><p class="cv-note">Version ${VERSION}</p><p class="cv-note">Garment pattern and cloth simulation. Apache-2.0, by NodeMode.</p></div>`), thirdPartyNotices());
     this.button('Close', 'primary', () => this.close());
   }
 }

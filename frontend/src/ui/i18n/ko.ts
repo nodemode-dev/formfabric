@@ -1027,4 +1027,7 @@ export const ko: Record<string, string> = {
   "this line of the journal could not be read": "저널의 이 줄을 읽을 수 없었습니다",
   "this command is not repeated after a crash": "이 명령은 충돌 후 반복되지 않습니다",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "에이전트 선택이 formfabric 밖에서 변경되어, 함께 저장된 프로그램 경로는 사용되지 않습니다.",
+  "Third-party notices": "타사 고지",
+  "Loading the notices...": "고지를 불러오는 중...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "고지를 불러오지 못했습니다. 앱 옆의 THIRD-PARTY-NOTICES.txt에 같은 내용이 있습니다.",
 };

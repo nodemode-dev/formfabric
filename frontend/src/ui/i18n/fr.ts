@@ -1027,4 +1027,7 @@ export const fr: Record<string, string> = {
   "this line of the journal could not be read": "cette ligne du journal n'a pas pu être lue",
   "this command is not repeated after a crash": "cette commande n'est pas répétée après un plantage",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Le choix des agents a été modifié en dehors de formfabric, donc le chemin du programme enregistré avec lui n'est pas utilisé.",
+  "Third-party notices": "Mentions des tiers",
+  "Loading the notices...": "Chargement des mentions...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Les mentions n'ont pas pu être chargées. THIRD-PARTY-NOTICES.txt, à côté de l'application, contient le même texte.",
 };

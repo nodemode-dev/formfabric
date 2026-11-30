@@ -1027,4 +1027,7 @@ export const cs: Record<string, string> = {
   "this line of the journal could not be read": "tento řádek deníku nelze přečíst",
   "this command is not repeated after a crash": "tento příkaz se po pádu neopakuje",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Volba agentů byla změněna mimo formfabric, proto se cesta k programu uložená s ní nepoužije.",
+  "Third-party notices": "Upozornění třetích stran",
+  "Loading the notices...": "Načítání upozornění...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Upozornění se nepodařilo načíst. Stejný text obsahuje soubor THIRD-PARTY-NOTICES.txt vedle aplikace.",
 };

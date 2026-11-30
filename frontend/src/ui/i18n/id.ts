@@ -1027,4 +1027,7 @@ export const id: Record<string, string> = {
   "this line of the journal could not be read": "baris jurnal ini tidak dapat dibaca",
   "this command is not repeated after a crash": "perintah ini tidak diulang setelah crash",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Pilihan agen diubah di luar formfabric, jadi jalur program yang disimpan bersamanya tidak digunakan.",
+  "Third-party notices": "Pemberitahuan pihak ketiga",
+  "Loading the notices...": "Memuat pemberitahuan...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Pemberitahuan tidak dapat dimuat. THIRD-PARTY-NOTICES.txt di samping aplikasi berisi teks yang sama.",
 };

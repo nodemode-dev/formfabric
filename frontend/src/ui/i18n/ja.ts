@@ -1027,4 +1027,7 @@ export const ja: Record<string, string> = {
   "this line of the journal could not be read": "ジャーナルのこの行を読み取れませんでした",
   "this command is not repeated after a crash": "このコマンドはクラッシュ後に再実行されません",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "エージェントの設定が formfabric の外で変更されたため、一緒に保存されたプログラムのパスは使われません。",
+  "Third-party notices": "サードパーティの通知",
+  "Loading the notices...": "通知を読み込んでいます...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "通知を読み込めませんでした。アプリの横にある THIRD-PARTY-NOTICES.txt に同じ内容があります。",
 };

@@ -23,7 +23,12 @@ IF EXIST "%dp0%\node.exe" (
 
 endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\node_modules\@anthropic-ai\claude-code\cli.js" %*
 """
-EXE_SHIM = "@ECHO off\r\n\"%~dp0%\\node_modules\\tool\\bin\\tool.exe\"   %*\r\n"
+EXE_SHIM = "@ECHO off\r\n\"%~dp0\\node_modules\\tool\\bin\\tool.exe\"   %*\r\n"
+PNPM_SHIM = ('@SETLOCAL\r\n@IF NOT DEFINED NODE_PATH (\r\n  @SET "NODE_PATH=C:\\pnpm\\global\\5\\node_modules"\r\n) ELSE (\r\n'
+             '  @SET "NODE_PATH=%NODE_PATH%;C:\\pnpm\\global\\5\\node_modules"\r\n)\r\n@IF EXIST "%~dp0\\node.exe" (\r\n'
+             '  "%~dp0\\node.exe"  "%~dp0\\global\\5\\node_modules\\@anthropic-ai\\claude-code\\cli.js" %*\r\n) ELSE (\r\n'
+             '  @SET PATHEXT=%PATHEXT:;.JS;=;%\r\n  node  "%~dp0\\global\\5\\node_modules\\@anthropic-ai\\claude-code\\cli.js" %*\r\n)\r\n')
+BRACKETED = "C:\\Program Files (x86)\\tools\\claude.cmd"
 INCHES = 'make the hem 2" longer & add a pocket'
 WIN = "win32"
 
@@ -108,8 +113,8 @@ def test_an_npm_launcher_on_windows_runs_node_with_its_script_without_the_comman
 
     shim = npm_install(tmp_path)
     argv = agent_lookup.start_argv([str(shim), "-p", INCHES], {"PATH": ""}, WIN)
-    script = tmp_path.resolve() / "node_modules" / "@anthropic-ai" / "claude-code" / "cli.js"
-    assert argv == [str(tmp_path.resolve() / "node.exe"), str(script), "-p", INCHES]
+    script = tmp_path / "node_modules" / "@anthropic-ai" / "claude-code" / "cli.js"
+    assert argv == [str(tmp_path / "node.exe"), str(script), "-p", INCHES]
 
 
 def test_an_npm_launcher_without_node_beside_it_uses_node_from_the_path(tmp_path):
@@ -126,6 +131,18 @@ def test_an_npm_launcher_without_node_beside_it_uses_node_from_the_path(tmp_path
     assert argv[0] == str(node) and argv[1].endswith("cli.js") and argv[2:] == ["--version"]
 
 
+def test_a_pnpm_launcher_that_sets_node_path_runs_node_with_its_script(tmp_path):
+    from app.services import agent_lookup
+
+    shim = tmp_path / "claude.CMD"
+    shim.write_text(PNPM_SHIM, encoding="utf-8")
+    script = tmp_path / "global" / "5" / "node_modules" / "@anthropic-ai" / "claude-code" / "cli.js"
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    (tmp_path / "node.exe").write_bytes(b"")
+    assert agent_lookup.start_argv([str(shim), "-p", INCHES], {"PATH": ""}, WIN) == [str(tmp_path / "node.exe"), str(script), "-p", INCHES]
+
+
 def test_an_npm_launcher_for_a_native_program_runs_that_program_directly(tmp_path):
     from app.services import agent_lookup
 
@@ -134,39 +151,29 @@ def test_an_npm_launcher_for_a_native_program_runs_that_program_directly(tmp_pat
     exe = tmp_path / "node_modules" / "tool" / "bin" / "tool.exe"
     exe.parent.mkdir(parents=True)
     exe.write_bytes(b"")
-    assert agent_lookup.start_argv([str(shim), "a & b"], {}, WIN) == [str(exe.resolve()), "a & b"]
+    assert agent_lookup.start_argv([str(shim), "a & b"], {}, WIN) == [str(exe), "a & b"]
 
 
-def test_a_launcher_whose_target_is_outside_its_folder_goes_through_the_command_interpreter(tmp_path):
+def test_a_launcher_that_sets_its_own_variables_goes_through_the_command_interpreter(tmp_path):
     from app.services import agent_lookup
 
-    inside = tmp_path / "bin"
-    inside.mkdir()
-    (tmp_path / "other.exe").write_bytes(b"")
-    shim = inside / "tool.cmd"
-    shim.write_text('"%~dp0%\\..\\other.exe" %*\r\n', encoding="utf-8")
+    (tmp_path / "App.exe").write_bytes(b"")
+    shim = tmp_path / "agy.cmd"
+    shim.write_text('@echo off\r\nset ELECTRON_RUN_AS_NODE=1\r\n"%~dp0\\App.exe" %*\r\n', encoding="utf-8")
     argv = agent_lookup.start_argv([str(shim), "hello"], {"COMSPEC": "C:\\Windows\\system32\\cmd.exe"}, WIN)
-    assert argv[0] == "C:\\Windows\\system32\\cmd.exe" and argv[-2:] == [str(shim), "hello"]
+    assert argv == ["C:\\Windows\\system32\\cmd.exe", "/c", str(shim), "hello"]
 
 
-@pytest.mark.parametrize("word", [INCHES, "a&b", "50% wider", "line one\nline two", "tab\there", "pipe|it", "x^y", "(hem)", "bell\x07", "del\x7f", "wow!", 'say "hi"', "nul\x00", "esc\x1b"])
+@pytest.mark.parametrize("word", [INCHES, "a&b", "50% wider", "line one\nline two", "tab\there", "pipe|it", "x^y", "(hem)", "bell\x07", "del\x7f", "wow!", 'say "hi"', "nul\x00", "esc\x1b",
+                                  "hem (front) <2 cm>", json.dumps({"mcpServers": {"formfabric": {"type": "http", "url": "http://127.0.0.1:8291/api/mcp"}}})])
 def test_a_plain_batch_file_refuses_text_the_command_interpreter_would_change(tmp_path, word):
     from app.services import agent_lookup
 
     bat = tmp_path / "claude.bat"
     bat.write_text("@echo off\r\nC:\\tools\\claude.exe %*\r\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="command interpreter"):
-        agent_lookup.start_argv([str(bat), "-p", word], {}, WIN)
-
-
-@pytest.mark.parametrize("word", ["add a pocket & a belt", "hem (front) <2 cm>", json.dumps({"mcpServers": {"formfabric": {"type": "http", "url": "http://127.0.0.1:8291/api/mcp"}}}), "nospace&x", "a!b"])
-def test_a_plain_batch_file_refuses_special_characters_even_where_quoting_would_cover_them(tmp_path, word):
-    from app.services import agent_lookup
-
-    bat = tmp_path / "claude.bat"
-    bat.write_text("@echo off\r\nC:\\tools\\claude.exe %*\r\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="standard input or a file"):
+    with pytest.raises(agent_lookup.CommandLineRefused, match="standard input or a file") as refused:
         agent_lookup.start_argv([str(bat), "-p", word], {"COMSPEC": "cmd.exe"}, WIN)
+    assert isinstance(refused.value, OSError)
 
 
 @pytest.mark.parametrize("word", ["plain", "add a pocket and a belt", "C:\\patterns\\hem.ffbrc", "--version"])
@@ -176,7 +183,7 @@ def test_a_plain_batch_file_takes_words_without_special_characters_through_the_c
     bat = tmp_path / "claude.bat"
     bat.write_text("@echo off\r\nC:\\tools\\claude.exe %*\r\n", encoding="utf-8")
     argv = agent_lookup.start_argv([str(bat), "-p", word], {"COMSPEC": "cmd.exe"}, WIN)
-    assert argv == ["cmd.exe", "/v:off", "/c", str(bat), "-p", word]
+    assert argv == ["cmd.exe", "/c", str(bat), "-p", word]
 
 
 def test_an_npm_launcher_takes_special_characters_because_it_skips_the_command_interpreter(tmp_path):
@@ -188,23 +195,28 @@ def test_an_npm_launcher_takes_special_characters_because_it_skips_the_command_i
     assert "cmd.exe" not in argv and argv[-2:] == ["-p", word]
 
 
-@pytest.mark.parametrize("ending", [".", " .", ". ", "..", ".CMD."])
-def test_a_batch_file_named_with_trailing_dots_or_spaces_is_still_read_as_a_batch_file(tmp_path, ending):
+@pytest.mark.parametrize("ending", [".", " .", ". ", "..", ".CMD.", "::$DATA"])
+def test_a_batch_file_named_with_trailing_dots_spaces_or_a_stream_name_is_still_read_as_a_batch_file(tmp_path, ending):
     from app.services import agent_lookup
 
     bat = tmp_path / "claude.cmd"
     bat.write_text("@echo off\r\nC:\\tools\\claude.exe %*\r\n", encoding="utf-8")
     name = str(bat)[:-4] + ending if ending.startswith(".CMD") else str(bat) + ending
-    with pytest.raises(ValueError, match="command interpreter"):
+    with pytest.raises(agent_lookup.CommandLineRefused):
         agent_lookup.start_argv([name, "-p", INCHES], {}, WIN)
-    assert agent_lookup.start_argv([name, "-p", "plain"], {"COMSPEC": "cmd.exe"}, WIN)[:3] == ["cmd.exe", "/v:off", "/c"]
+    assert agent_lookup.start_argv([name, "-p", "plain"], {"COMSPEC": "cmd.exe"}, WIN)[:2] == ["cmd.exe", "/c"]
 
 
-def test_a_batch_file_under_a_folder_name_with_brackets_is_refused_because_the_interpreter_drops_the_quotes():
+def test_a_batch_file_path_the_interpreter_would_unquote_is_refused():
     from app.services import agent_lookup
 
-    assert agent_lookup.cmd_refusal(["C:\\Program Files (x86)\\tools\\claude.cmd", "--version"]) is not None
-    assert agent_lookup.cmd_refusal(["C:\\Program Files\\tools\\claude.cmd", "--version"]) is None
+    with pytest.raises(agent_lookup.CommandLineRefused, match="path of this program"):
+        agent_lookup.start_argv([BRACKETED, "--version"], {}, WIN)
+    spaced = "C:\\Program Files\\tools\\claude.cmd"
+    assert agent_lookup.start_argv([spaced, "--version"], {"COMSPEC": "cmd.exe"}, WIN) == ["cmd.exe", "/c", spaced, "--version"]
+    for words in ([spaced, "-p", "two words"], [spaced, ""], ["C:\\Users\\a@b c\\claude.cmd"]):
+        with pytest.raises(agent_lookup.CommandLineRefused):
+            agent_lookup.start_argv(words, {}, WIN)
 
 
 def test_a_program_the_command_interpreter_cannot_start_is_reported_as_found_but_not_starting(tmp_path):
@@ -215,4 +227,26 @@ def test_a_program_the_command_interpreter_cannot_start_is_reported_as_found_but
     bat = folder / "claude.bat"
     bat.write_text("@echo off\r\n", encoding="utf-8")
     found = agent_lookup.check(agent_lookup.Found("claude", "Claude Code", str(bat), "setting", "runs"), {}, fresh=True, platform=WIN)
-    assert found.state == "broken" and "command interpreter" in found.error
+    assert found.state == "broken" and "standard input or a file" in found.error
+
+
+def test_opening_claude_code_from_a_launcher_the_interpreter_would_change_answers_with_the_refusal(client, monkeypatch):
+    from app.services import agent_lookup, agents, claude_code
+
+    monkeypatch.setattr(agent_lookup, "windows", lambda platform=None: True)
+    monkeypatch.setattr(claude_code, "info", lambda fresh=False: {"installed": True, "path": BRACKETED})
+    issued = set(agents.TAB_TOKENS)
+    res = client.post("/api/commands/claudecode.open", json={"prompt": INCHES})
+    assert res.status_code == 400 and "standard input or a file" in res.json()["error"]
+    assert agents.TAB_TOKENS == issued
+
+
+def test_opening_an_agent_tab_from_a_launcher_the_interpreter_would_change_answers_with_the_refusal_and_keeps_no_key(client, monkeypatch):
+    from app.services import agent_lookup, agents, claude_code
+
+    monkeypatch.setattr(agent_lookup, "windows", lambda platform=None: True)
+    monkeypatch.setattr(claude_code, "located", lambda program="claude", fresh=False: agent_lookup.Found(program, "Codex", BRACKETED, "setting", "runs"))
+    issued = set(agents.TAB_TOKENS)
+    res = client.post("/api/commands/terminal.agent", json={"kind": "codex"})
+    assert res.status_code == 400 and "standard input or a file" in res.json()["error"]
+    assert agents.TAB_TOKENS == issued

@@ -1027,4 +1027,7 @@ export const zhCN: Record<string, string> = {
   "this line of the journal could not be read": "无法读取日志的这一行",
   "this command is not repeated after a crash": "此命令在崩溃后不会重复",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "代理选项在 formfabric 之外被更改，因此不会使用随之保存的程序路径。",
+  "Third-party notices": "第三方声明",
+  "Loading the notices...": "正在加载声明...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "无法加载声明。应用旁边的 THIRD-PARTY-NOTICES.txt 包含相同的文本。",
 };

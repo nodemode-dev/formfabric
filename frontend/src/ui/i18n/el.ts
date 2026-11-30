@@ -1027,4 +1027,7 @@ export const el: Record<string, string> = {
   "this line of the journal could not be read": "αυτή η γραμμή του ημερολογίου δεν ήταν δυνατό να διαβαστεί",
   "this command is not repeated after a crash": "αυτή η εντολή δεν επαναλαμβάνεται μετά από κατάρρευση",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Η επιλογή για τους πράκτορες άλλαξε έξω από το formfabric, οπότε η διαδρομή προγράμματος που αποθηκεύτηκε μαζί της δεν χρησιμοποιείται.",
+  "Third-party notices": "Σημειώσεις τρίτων",
+  "Loading the notices...": "Φόρτωση των σημειώσεων...",
+  "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Δεν ήταν δυνατή η φόρτωση των σημειώσεων. Το THIRD-PARTY-NOTICES.txt δίπλα στην εφαρμογή περιέχει το ίδιο κείμενο.",
 };
