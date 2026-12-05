@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://formai.studio/"><b>Download FormFabric on formai.studio</b></a> ·
+  <a href="https://formai.tools/"><b>Download FormFabric on formai.tools</b></a> ·
   <a href="#run-it-from-source">Run it from source</a>
 </p>
 
@@ -110,9 +110,9 @@ The agent dock (Ctrl+J, Cmd+J on a Mac) holds a shell, Chat & tabs that run the 
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download FormFabric for macOS](https://formai.studio/get/formfabric/macos) | [FormFabric releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formfabric-v&expanded=true) |
-| Windows | [Download FormFabric for Windows](https://formai.studio/get/formfabric/windows) | [FormFabric releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formfabric-v&expanded=true) |
-| Linux | [Download FormFabric for Linux](https://formai.studio/get/formfabric/linux) | [FormFabric releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formfabric-v&expanded=true) |
+| macOS | [Download FormFabric for macOS](https://formai.tools/get/formfabric/macos) | [FormFabric releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formfabric-v&expanded=true) |
+| Windows | [Download FormFabric for Windows](https://formai.tools/get/formfabric/windows) | [FormFabric releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formfabric-v&expanded=true) |
+| Linux | [Download FormFabric for Linux](https://formai.tools/get/formfabric/linux) | [FormFabric releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formfabric-v&expanded=true) |
 
 All FormFabric builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
 
