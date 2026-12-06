@@ -57,6 +57,7 @@
 - **Animation.** A timeline with motion import and retargeting, recorded caches in layers, and keys for wind, fabric values and pins.
 - **Export.** Weld or unweld, thick or thin, quad remesh with seam-matched borders, texture baking and game-ready output.
 - **Any 3D tool.** OBJ, FBX, glTF, USD and Alembic with UVs and caches, or the whole garment as a `.ffbrc` project.
+- **Assistant.** Sizes in 13 size systems & 78 charts, fabric advice for 79 uses from 69 fabrics, & sewing plans for 52 garments w/ cutting sizes, steps & fabric to buy. Drafts a plan into the garment in one click. In the app, in the terminal (`./formfabric assist`, or `python manual-cmd/main.py` w/ nothing installed) & over MCP.
 - **Home & library.** The window opens on Home: recent garments w/ previews, the four sample garments as templates & a Trash you can restore from, over a Garments folder on your own disk. Files outside that folder are never moved or deleted.
 
 ## Everything in the box
@@ -86,6 +87,8 @@
 ./formfabric py -m formfabric commands   # list the engine commands
 ./formfabric py my_script.py             # run a script against the engine
 ./formfabric mcp                         # MCP server on stdio for Claude Code, Codex, Cursor and Antigravity
+./formfabric assist                      # the assistant: size, chart, fabric, pattern, yardage, list (python3 only)
+python manual-cmd/main.py                # the same assistant w/ no install at all
 ```
 
 `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. See [`AGENTS.md`](AGENTS.md).

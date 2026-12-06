@@ -20,6 +20,8 @@ Home templates: the four garment projects in `assets/samples` are formfabric's o
 
 Fabric presets and Fabric Lab formulas are derived from published measurements and textile-testing literature cited in the project's research notes (kept with its planning documents, not distributed); the values are formfabric's own and no dataset is redistributed.
 
+The assistant (`python/formfabric/assist`, `manual-cmd/`, the Assist panel and the `assist_*` tools): @sonamaryantony contributed the inspiration for these features, a size predictor, a fabric recommender and a text-to-pattern tool. None of that original code is used: it had issues that prevented proper integration, so the assistant is formfabric's own code, written new. Its size charts follow widely published retail size correspondences, its fabric notes general textile knowledge, and its cutting sizes and fabric estimates are formfabric's own arithmetic; no dataset is redistributed.
+
 The DXF-AAMA reader and writer follow the public ASTM D6673 conventions as described in the sources cited in the build notes; no code from any CAD vendor is included.
 
 ## Referenced, not included
