@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.33.0 · 2026-12-06
+
+The formfabric assistant: what size you are, which fabric to use, and how to make a garment, in the app, in a terminal and for agents.
+
+- Window, Assistant (or the new button at the right of the Pattern View bar) opens a drawer with four tabs. Size predicts a size from chest or bust, waist and hip, or estimates it from height and weight and says so, with the label in 13 size systems: international letters, India, US, UK, Europe, France, Italy, Japan, China, Korea, Australia, Brazil and Mexico. Size chart shows any of the 78 charts (women's tops, bottoms and dresses, men's tops and bottoms, children by height). Fabric ranks fabrics for a use in plain words, from 79 uses and 69 fabrics, with weight, stretch, drape, breathability, warmth, care, cost, sustainability and the formfabric fabric preset. Pattern turns a request such as "make a saree blouse in size L, 110 cm wide" into a sewing plan for one of 52 garments: cutting sizes, notions, stitches, ordered steps, difficulty, hours and the fabric to buy, with lining counted apart.
+- Draft into garment adds one rectangular panel per piece of the plan to the open garment.
+- `./formfabric assist` (and `formfabric.bat assist`) opens the assistant as a numbered menu, or answers at once with `size`, `chart`, `fabric`, `pattern`, `yardage` or `list`; `--json` prints the whole answer. It needs only python3.
+- The new `manual-cmd` folder runs the same assistant with plain Python and nothing installed: `python manual-cmd/main.py`, or one script per tool, each of which asks its questions when given no arguments.
+- Agents get six read-only MCP tools (`assist_size`, `assist_size_chart`, `assist_fabric`, `assist_pattern`, `assist_yardage`, `assist_catalogue`) and the `formfabric-assist` skill. The tools never ask the window, and they are listed and answer even when the engine module is not built; a call to an engine tool without the engine is still refused with the sentence that says how to build it.
+- The Python package has `formfabric.assist`, and `python -m formfabric assist` runs the same command line.
+- The wiki has an Assistant page with the charts' body ranges, the ease each fit adds, and how the fabric to buy is worked out.
+- The drawer's labels are in every language of the app; the answers are in English, and the drawer says so.
+- Inspired by a contribution from @sonamaryantony; the assistant is new code, and NOTICE.md says so.
+
 ## v0.32.0 · 2026-11-30
 
 Menus stay under the menu bar and say when more rows are below, About FormFabric lists the third-party licences, and an outside agent asks the open window before it changes the garment.
