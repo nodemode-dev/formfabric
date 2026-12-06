@@ -7,6 +7,7 @@ const NAME_KEY = 'formfabric.layout.name';
 export const DRAWERS: ReadonlyArray<readonly [string, string]> = [
   ['library', '.ff-lib-toggle'],
   ['objects', '.ff-ob-toggle'],
+  ['assist', '.ff-as-toggle'],
   ['fabric', '.ff-fb-toggle'],
   ['body', '.ff-bd-toggle'],
   ['trims', '.ff-tr-toggle'],

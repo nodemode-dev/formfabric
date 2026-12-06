@@ -106,7 +106,7 @@ export class ObjectsDrawer {
 
     document.addEventListener('click', (e) => {
       if (!this.isOpen || this.yielding || !(e.target instanceof Element)) return;
-      const other = e.target.closest<HTMLElement>('.ff-fb-toggle, .ff-bd-toggle, .ff-tr-toggle, .ou-toggle-btn, .ff-lib-toggle');
+      const other = e.target.closest<HTMLElement>('.ff-fb-toggle, .ff-bd-toggle, .ff-tr-toggle, .ou-toggle-btn, .ff-lib-toggle, .ff-as-toggle');
       if (other && other !== this.toggle) this.setOpen(false);
     }, true);
     deps.engine.onEngineChanged((e) => {
