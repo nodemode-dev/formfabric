@@ -146,14 +146,20 @@ def test_a_request_from_the_apps_own_origin_is_answered(bare):
     assert well_formed(r.json(), 1)["result"] == {}
 
 
-@pytest.mark.parametrize("method,params", [("tools/list", None), ("tools/call", {"name": "pattern_get", "arguments": {}})])
-def test_tool_methods_refuse_with_the_build_instruction_when_the_engine_is_absent(bare, method, params):
+def test_an_engine_tool_call_refuses_with_the_build_instruction_when_the_engine_is_absent(bare):
     if not engine_absent():
         pytest.skip("the native engine is built here, so there is no refusal to observe")
-    body = rpc(bare, method, params, req_id=11)
+    body = rpc(bare, "tools/call", {"name": "pattern_get", "arguments": {}}, req_id=11)
     assert -32099 <= body["error"]["code"] <= -32000
     assert "engine module is not built" in body["error"]["message"]
     assert "./formfabric engine build" in body["error"]["message"]
+
+
+def test_the_tool_list_without_the_engine_holds_only_the_assistant_tools(bare):
+    if not engine_absent():
+        pytest.skip("the native engine is built here, so its tools are listed too")
+    names = {t["name"] for t in rpc(bare, "tools/list", req_id=12)["result"]["tools"]}
+    assert names == {"assist_size", "assist_size_chart", "assist_fabric", "assist_pattern", "assist_yardage", "assist_catalogue"}
 
 
 def test_tool_listing_follows_the_tool_shape_when_the_engine_is_built(bare):
@@ -221,13 +227,19 @@ def test_stdio_and_http_give_the_same_instructions_and_server_name(bare):
     assert over_http == over_stdio
 
 
-@pytest.mark.parametrize("method", ["tools/list", "tools/call"])
-def test_stdio_tool_methods_refuse_with_the_build_instruction_when_the_engine_is_absent(method):
+def test_stdio_engine_tool_call_refuses_with_the_build_instruction_when_the_engine_is_absent():
     if not engine_absent():
         pytest.skip("the native engine is built here, so there is no refusal to observe")
-    body = well_formed(handle({"jsonrpc": "2.0", "id": 8, "method": method, "params": {"name": "pattern_get"}}), 8)
+    body = well_formed(handle({"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "pattern_get"}}), 8)
     assert -32099 <= body["error"]["code"] <= -32000
     assert "./formfabric engine build" in body["error"]["message"]
+
+
+def test_stdio_tool_list_without_the_engine_holds_only_the_assistant_tools():
+    if not engine_absent():
+        pytest.skip("the native engine is built here, so its tools are listed too")
+    tools = well_formed(handle({"jsonrpc": "2.0", "id": 9, "method": "tools/list"}), 9)["result"]["tools"]
+    assert sorted(t["name"] for t in tools) == ["assist_catalogue", "assist_fabric", "assist_pattern", "assist_size", "assist_size_chart", "assist_yardage"]
 
 
 def test_stdio_program_answers_one_line_per_request_and_none_for_notifications(tmp_path):
