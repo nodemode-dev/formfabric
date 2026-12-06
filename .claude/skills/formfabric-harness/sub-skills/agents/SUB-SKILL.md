@@ -19,7 +19,7 @@ Keep the ways other programs drive formfabric (Python, plugins, MCP, the Live Li
 
 ## Gate
 
-`python3 -m py_compile` over `python/formfabric`, the family check (`/home/claude/ff/tools/family/check_family.py`) for both backends, `./formfabric agents sync --check`, and a JSON-RPC `tools/list` from `./formfabric mcp` whose tool count equals the catalogue.
+`python3 -m py_compile` over `python/formfabric`, the family check (`/home/claude/ff/tools/family/check_family.py`) for both backends, `./formfabric agents sync --check`, and a JSON-RPC `tools/list` from `./formfabric mcp` whose tool count equals the catalogue plus the six read-only `assist_*` tools of `python/formfabric/assist/tools.py` (only those six when the engine is not built).
 
 ## Hands back
 

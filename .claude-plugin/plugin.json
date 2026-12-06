@@ -4,7 +4,7 @@
   "author": { "name": "nodemode-dev", "email": "mackin@nodemode.ai" },
   "license": "Apache-2.0",
   "keywords": ["garment", "sewing pattern", "cloth simulation", "drape", "mcp"],
-  "skills": ["./.claude/skills/formfabric-modeling"],
+  "skills": ["./.claude/skills/formfabric-modeling", "./.claude/skills/formfabric-assist"],
   "mcpServers": {
     "formfabric": {
       "command": "${CLAUDE_PLUGIN_ROOT}/formfabric",

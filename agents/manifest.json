@@ -258,7 +258,13 @@
       "component_check",
       "component_remove",
       "component_sample",
-      "scene_tree"
+      "scene_tree",
+      "assist_size",
+      "assist_size_chart",
+      "assist_fabric",
+      "assist_pattern",
+      "assist_yardage",
+      "assist_catalogue"
     ],
     "read_only": [
       "system_info",
@@ -305,7 +311,13 @@
       "library_roots",
       "component_list",
       "component_check",
-      "scene_tree"
+      "scene_tree",
+      "assist_size",
+      "assist_size_chart",
+      "assist_fabric",
+      "assist_pattern",
+      "assist_yardage",
+      "assist_catalogue"
     ],
     "approval_gated": [
       "file_new",
@@ -525,6 +537,10 @@
     ]
   },
   "skills": [
+    {
+      "name": "formfabric-assist",
+      "sub_skills": []
+    },
     {
       "name": "formfabric-harness",
       "sub_skills": [

@@ -206,10 +206,18 @@ def dock_problems() -> list[str]:
     return problems + [f"{rel}/{name}: does not match MANIFEST.json (the shared dock module changes only as a whole new version)" for name in sorted(set(kept) | set(now)) if kept.get(name) != now.get(name)]
 
 
+def assist_names() -> list[str]:
+    if str(ROOT / "python") not in sys.path:
+        sys.path.insert(0, str(ROOT / "python"))
+    from formfabric.assist.tools import TOOLS
+
+    return [t["name"] for t in TOOLS]
+
+
 def manifest_text(cat: dict) -> str:
     tools = cat["commands"]
-    names = [c["name"] for c in tools]
-    read_only = [c["name"] for c in tools if (c.get("annotations") or {}).get("readOnlyHint") is True]
+    names = [c["name"] for c in tools] + assist_names()
+    read_only = [c["name"] for c in tools if (c.get("annotations") or {}).get("readOnlyHint") is True] + assist_names()
     skills = []
     for folder in sorted(p for p in SKILLS.iterdir() if (p / "SKILL.md").is_file()):
         subs = sorted(s.parent.name for s in folder.rglob("SUB-SKILL.md") if s.parent != folder)
@@ -293,12 +301,13 @@ def install(dry: bool, targets: list[str]) -> int:
             say(("would run: " if dry else "running: ") + " ".join(args))
             if not dry:
                 subprocess.run(args, check=False)
-            skills = Path.home() / ".claude" / "skills" / "formfabric-modeling"
-            say(("would copy" if dry else "copying") + f" the modeling skill to {skills}")
-            if not dry:
-                if skills.exists():
-                    shutil.rmtree(skills)
-                shutil.copytree(SKILLS / "formfabric-modeling", skills)
+            for kit in ("formfabric-modeling", "formfabric-assist"):
+                skills = Path.home() / ".claude" / "skills" / kit
+                say(("would copy" if dry else "copying") + f" the {kit} skill to {skills}")
+                if not dry:
+                    if skills.exists():
+                        shutil.rmtree(skills)
+                    shutil.copytree(SKILLS / kit, skills)
         else:
             say("Claude Code's claude command was not found; the project's .mcp.json still works inside this folder")
     if "codex" in targets:
