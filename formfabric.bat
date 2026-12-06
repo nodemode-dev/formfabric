@@ -14,6 +14,7 @@ if /i "%CMD%"=="build" ( call setup\build_frontend.bat & goto :done )
 if /i "%CMD%"=="freeze" ( call setup\freeze_backend.bat & goto :done )
 if /i "%CMD%"=="app" ( call build_app.bat %1 %2 %3 & goto :done )
 if /i "%CMD%"=="test" ( call setup\test.bat %1 %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
+if /i "%CMD%"=="assist" goto :assist
 if /i "%CMD%"=="desktop" goto :desktop
 if /i "%CMD%"=="engine" goto :engine
 if /i "%CMD%"=="help" ( call :usage & set "RC=0" & goto :done )
@@ -46,6 +47,12 @@ echo [formfabric] unknown desktop command: %SUB%
 set "RC=2"
 goto :done
 
+:assist
+set "PYTHONPATH=%~dp0python;%PYTHONPATH%"
+where py >nul 2>nul && ( py -3 -m formfabric assist %1 %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
+python -m formfabric assist %1 %2 %3 %4 %5 %6 %7 %8 %9
+goto :done
+
 :engine
 set "SUB=%~1"
 if "%SUB%"=="" set "SUB=build"
@@ -61,6 +68,7 @@ goto :done
 echo formfabric.bat [command]
 echo   boot ^| install ^| install-desktop ^| backend ^| frontend ^| build ^| freeze
 echo   engine build ^| desktop dev ^| desktop build [--config FILE] ^| app ^| help
+echo   assist [size^|chart^|fabric^|pattern^|yardage^|list]  the formfabric assistant; no command opens a menu
 echo   serve, mcp, agents, i18n, doctor, clean and engine check^|wasm run from Git Bash: ./formfabric
 exit /b 0
 
