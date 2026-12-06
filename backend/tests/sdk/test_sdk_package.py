@@ -32,7 +32,7 @@ def test_pyproject_declares_no_dependencies_as_the_readme_promises():
 
 def test_pyproject_ships_the_catalogue_snapshot_as_package_data():
     assert PYPROJECT["tool"]["setuptools"]["package-data"]["formfabric"] == ["catalogue.json"]
-    assert PYPROJECT["tool"]["setuptools"]["packages"] == ["formfabric"]
+    assert PYPROJECT["tool"]["setuptools"]["packages"] == ["formfabric", "formfabric.assist"]
     assert commands.SNAPSHOT == CATALOGUE_FILE and CATALOGUE_FILE.is_file()
 
 

@@ -8,6 +8,7 @@
 - [[Bodies-and-Placement]]
 - [[Fabrics]]
 - [[Trims]]
+- [[Assistant]]
 
 **Simulating**
 - [[Draping-and-the-Solver]]

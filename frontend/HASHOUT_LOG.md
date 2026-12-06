@@ -2,6 +2,19 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.33.0 · 2026-12-06
+
+### workspace/assist · the Assistant drawer (AssistDrawer, api.ts)
+
+- refers-to: workspace/assist/drawer.ts :: `AssistDrawer`; workspace/assist/api.ts :: `cleanArgs`, `draftCalls`, `ask`, `loadCatalogue`; workspace/layout.ts (one import line after objects); styles/pattern.css (bar grid 9 controls, `.ff-as-toggle` column 11, zoom 12); shell/layouts.ts `DRAWERS`; shell/menus.ts Window list; objects and library drawers' close-on-other-toggle selectors
+- kind: rationale
+- The drawer follows the Object Browser's shape: toggle inserted before the zoom label into a column the grid already reserves, so the async mount moves nothing; opening yields the other `.ff-body > aside[data-k]` drawers through their close buttons; open state and tab in localStorage behind try/catch.
+- Every form, result skeleton and list is built once. An answer writes text with `setText` and lists with `patchKeyed`; the previous answer stays until the new one is ready, and `delayedIndicator` dims the result area only after 300 ms, so a fast answer never flashes. The result area has a reserved minimum height and starts with `data-empty="1"` (children hidden by visibility, not removed). The error line and the English note keep their height when empty or hidden (`.ff-as-foot[hidden]` is `visibility: hidden`).
+- Pickers start with one placeholder option and are filled once from `GET /api/assist` the first time the drawer opens; the selected value is kept when the options arrive.
+- Answers come from the service in English; only the drawer's own labels go through `t()`. The note "Answers are in English" shows in every language but English.
+- Draft into garment sends one `pattern.rectangle` per piece through `deps.engine.call` (each an undo step), enabled only when the plan has rectangles and the catalogue has `pattern.rectangle`.
+- Verified with Chrome at 4x CPU slowdown and 150 ms latency on the built app: the form did not move while answers arrived, the bar's buttons kept their positions, and the draft made 6 panels for a saree blouse.
+
 ## v0.32.0 · 2026-11-30
 
 ### ui/menu.ts, shell/home/index.ts · right-click and other pointer menus take the floor, the cap and the hint (barFloor, PopupMenu.openAt, Home.openMenu)

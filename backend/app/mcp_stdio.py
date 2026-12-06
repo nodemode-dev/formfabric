@@ -32,7 +32,7 @@ def handle(msg: dict) -> str | None:
         return reply(req_id, {"protocolVersion": asked if asked in VERSIONS else VERSIONS[0], "capabilities": {"tools": {}}, "serverInfo": {"name": "formfabric", "version": __version__}, "instructions": mcp_tools.INSTRUCTIONS})
     if method == "ping":
         return reply(req_id, {})
-    if method in ("tools/list", "tools/call") and not engine.available():
+    if method == "tools/call" and not engine.available() and mcp_tools.needs_engine(params.get("name")):
         return reply(req_id, error={"code": -32000, "message": engine.UNAVAILABLE})
     if method == "tools/list":
         return reply(req_id, {"tools": mcp_tools.tools()})
@@ -41,11 +41,11 @@ def handle(msg: dict) -> str | None:
         if name not in {t["name"] for t in mcp_tools.tools()} or not isinstance(args, dict):
             return reply(req_id, error={"code": -32602, "message": f"No tool named {name}"})
         refusal = agents.switched_off()
-        if refusal is None and not engine.read_only(name):
+        if refusal is None and not mcp_tools.read_only(name):
             refusal = window_link.ask(name, agents.ASK_SECONDS + window_link.SPARE_SECONDS) or agents.switched_off()
         if refusal:
             return reply(req_id, {"content": [{"type": "text", "text": refusal}], "isError": True})
-        return reply(req_id, mcp_tools.result_of(engine.dispatch(name, args)))
+        return reply(req_id, mcp_tools.result_of(mcp_tools.dispatch(name, args)))
     return reply(req_id, error={"code": -32601, "message": f"Method not found: {method}"})
 
 

@@ -1,0 +1,43 @@
+.ff-as { position: absolute; top: 0; bottom: 0; right: var(--ff-insp); width: 360px; z-index: var(--z-chrome); display: flex; flex-direction: column; min-height: 0; background: var(--bg-secondary); border-left: 1px solid var(--border-color); box-shadow: var(--shadow-panel); color: var(--text-primary); font-size: var(--fs-12); }
+.ff-as[hidden] { display: none; }
+.ff-as-head { flex: none; display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 var(--space-2) 0 var(--space-3); border-bottom: 1px solid var(--border-color); }
+.ff-as-title { font-size: var(--fs-11); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+.ff-as-tabs { flex: none; display: flex; gap: 2px; height: 34px; align-items: center; padding: 0 var(--space-2); border-bottom: 1px solid var(--border-color); }
+.ff-as-tab { height: 24px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-secondary); font-size: var(--fs-11); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.ff-as-tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+.ff-as-tab.is-on { color: var(--text-primary); background: var(--accent-color-dim); }
+.ff-as-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
+.ff-as-pane { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); }
+.ff-as-pane[hidden] { display: none; }
+.ff-as-form { display: flex; flex-direction: column; gap: var(--space-1); }
+.ff-as-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; column-gap: var(--space-2); min-height: 28px; }
+.ff-as-row > span { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-as-row.is-wide { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-1); padding-bottom: var(--space-1); }
+.ff-as-input { width: 100%; box-sizing: border-box; }
+.ff-as-actions { display: flex; gap: var(--space-2); min-height: var(--ctl-md); }
+.ff-as-err { margin: 0; min-height: 16px; color: var(--danger-soft); font-size: var(--fs-11); }
+.ff-as-out { min-height: 160px; display: flex; flex-direction: column; gap: var(--space-2); transition: opacity 120ms linear; }
+.ff-as-out[data-empty="1"] > * { visibility: hidden; }
+.ff-as-out.is-busy { opacity: 0.55; }
+.ff-as-big { font-size: 28px; line-height: 34px; min-height: 34px; font-weight: 700; color: var(--accent-color); font-variant-numeric: tabular-nums; }
+.ff-as-sub, .ff-as-line { margin: 0; color: var(--text-secondary); font-size: var(--fs-11); line-height: 1.45; }
+.ff-as-h { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: var(--fs-10); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.ff-as-grid, .ff-as-pairs, .ff-as-chart, .ff-as-notes, .ff-as-picks, .ff-as-steps { margin: 0; padding: 0; }
+.ff-as-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-3); list-style: none; }
+.ff-as-pairs, .ff-as-chart { list-style: none; }
+.ff-as-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); min-height: 22px; align-items: center; border-bottom: 1px solid var(--border-color); }
+.ff-as-pair > span:first-child { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-as-pair > span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
+.ff-as-chart .ff-as-pair { grid-template-columns: 96px minmax(0, 1fr); }
+.ff-as-chart .ff-as-pair > span:last-child { text-align: left; color: var(--text-muted); font-size: var(--fs-10); }
+.ff-as-notes { list-style: none; color: var(--text-muted); font-size: var(--fs-11); line-height: 1.45; }
+.ff-as-notes > li + li { margin-top: 2px; }
+.ff-as-picks { padding-left: 18px; display: flex; flex-direction: column; gap: var(--space-2); }
+.ff-as-pick { display: flex; flex-direction: column; gap: 2px; }
+.ff-as-why { color: var(--text-secondary); }
+.ff-as-meta { color: var(--text-muted); font-size: var(--fs-10); line-height: 1.4; }
+.ff-as-steps { padding-left: 20px; line-height: 1.5; }
+.ff-as-steps > li + li { margin-top: 2px; }
+.ff-as-foot { flex: none; margin: 0; min-height: 22px; padding: var(--space-1) var(--space-3); border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: var(--fs-10); }
+.ff-as-foot[hidden] { visibility: hidden; display: block; }
+@media (prefers-reduced-motion: reduce) { .ff-as-out { transition: none; } }

@@ -35,6 +35,7 @@ MCP tools are the command ids with dots as underscores: `sample.load` is `sample
 | Skill | Use |
 | --- | --- |
 | `formfabric-modeling` | operating formfabric through its tools; ends with the generated tool reference between `[ffb-tools:begin]` and `[ffb-tools:end]` |
+| `formfabric-assist` | the assistant's read-only `assist_*` tools (sizes, fabric advice, sewing plans) and drafting a plan into the garment; see [[Assistant]] |
 | `formfabric-harness` | changing formfabric's code; routes to sub-skills `engine`, `pattern`, `shell-ui`, `service`, `desktop`, `release`, `agents` |
 
 After any command change run `./formfabric engine build`, then `./formfabric agents sync` (and `agents sync --check` to confirm). The reference is generated; never edit between the markers.

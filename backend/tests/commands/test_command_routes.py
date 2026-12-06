@@ -165,14 +165,14 @@ def test_engine_dispatch_with_an_overlong_name_is_rejected_as_invalid(client):
     assert r.status_code == 422
 
 
-def test_mcp_status_reports_no_tools_when_the_engine_is_absent(client):
+def test_mcp_status_counts_only_the_six_assistant_tools_when_the_engine_is_absent(client):
     from app.services import engine
 
     if engine.available():
         pytest.skip("the native engine is built here")
     body = client.get("/api/mcp/status").json()
     assert body["endpoint"] == "/api/mcp"
-    assert body["engine"] is False and body["tools"] == 0
+    assert body["engine"] is False and body["tools"] == 6
 
 
 def test_consent_answer_shows_in_status_and_reset_forgets_it(client):

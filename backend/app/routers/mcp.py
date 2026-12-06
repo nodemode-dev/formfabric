@@ -31,11 +31,11 @@ def _err(req_id, code: int, message: str) -> dict:
 
 async def call_tool(name: str, args: dict, inapp: bool = False) -> dict:
     refusal = agents.switched_off()
-    if refusal is None and not engine.read_only(name):
+    if refusal is None and not mcp_tools.read_only(name):
         refusal = await agents.permit(name, inapp) or agents.switched_off()
     if refusal:
         return {"content": [{"type": "text", "text": refusal}], "isError": True}
-    reply = await run_in_threadpool(engine.dispatch, name, args)
+    reply = await run_in_threadpool(mcp_tools.dispatch, name, args)
     return mcp_tools.result_of(reply)
 
 
@@ -60,7 +60,7 @@ async def mcp(request: Request) -> Response:
     version = meta.get("io.modelcontextprotocol/protocolVersion") or request.headers.get("mcp-protocol-version") or "2025-11-25"
     modern = version == "2026-07-28"
     server = {"name": "formfabric", "version": __version__}
-    if not engine.available() and method in ("tools/list", "tools/call"):
+    if not engine.available() and method == "tools/call" and mcp_tools.needs_engine(params.get("name")):
         out = _err(req_id, -32000, UNBUILT)
     elif version not in VERSIONS and method != "initialize":
         out = _err(req_id, -32602, f"Unsupported protocol version {version}; supported: {', '.join(VERSIONS)}")
@@ -91,7 +91,7 @@ class Consent(BaseModel):
 
 @router.get("/mcp/status")
 def status() -> dict:
-    return {"endpoint": "/api/mcp", "engine": engine.available(), "tools": len(mcp_tools.tools()) if engine.available() else 0, **agents.status()}
+    return {"endpoint": "/api/mcp", "engine": engine.available(), "tools": len(mcp_tools.tools()), **agents.status()}
 
 
 @router.get("/mcp/window", dependencies=[Depends(window_guard.require_window_read)])

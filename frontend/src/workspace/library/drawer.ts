@@ -60,7 +60,7 @@ export class LibraryDrawer {
 
     document.addEventListener('click', (e) => {
       if (!this.isOpen || this.yielding || !(e.target instanceof Element)) return;
-      const other = e.target.closest<HTMLElement>('.ff-fb-toggle, .ff-bd-toggle, .ff-tr-toggle, .ou-toggle-btn');
+      const other = e.target.closest<HTMLElement>('.ff-fb-toggle, .ff-bd-toggle, .ff-tr-toggle, .ou-toggle-btn, .ff-as-toggle');
       if (other && other !== this.toggle) this.setOpen(false);
     }, true);
     for (const id of ['pane2d', 'pane3d']) {

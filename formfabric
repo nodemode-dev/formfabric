@@ -22,6 +22,7 @@ usage: ./formfabric [command] [options]
   app [flags]         build the installable desktop app start to finish (same as ./build_app)
   mcp                 formfabric over MCP's stdio transport (backend/venv python, app.mcp_stdio)
   py [args]           run the backend venv's Python with the formfabric package importable (python/README.md)
+  assist [command]    the formfabric assistant: size, chart, fabric, pattern, yardage, list; no command opens a menu (python3 only)
   i18n extract|check  collect the English interface strings, or check each language table against strings.json
   agents sync|install refresh the agent skills' tool reference (sync), or register formfabric with Claude Code, Codex and Cursor (install)
   doctor              check the toolchain, installs and ports
@@ -73,6 +74,10 @@ case "$cmd" in
     export PYTHONPATH
     cd "$start"
     exec "$py" "$@" ;;
+  assist)
+    PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}"
+    export PYTHONPATH
+    exec python3 -m formfabric assist "$@" ;;
   agents) exec python3 -I setup/agents.py "$@" ;;
   i18n) exec python3 -I setup/i18n.py "$@" ;;
   test) exec setup/test "$@" ;;

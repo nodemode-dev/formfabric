@@ -6,6 +6,7 @@ Garment pattern design and cloth simulation app in the NodeMode design system: R
 
 - `formfabric-harness` · the orchestrator for all formfabric development. Route through its `SKILL.md` to the specialist `SUB-SKILL.md` (engine, pattern, shell-ui, service, desktop, release, agents).
 - `formfabric-modeling` · operating formfabric through its MCP tools to draft patterns, not changing its code.
+- `formfabric-assist` · the assistant's read-only `assist_*` tools: sizes in 13 systems, fabric advice, and sewing plans for 52 garments, with drafting the plan into the garment.
 
 ## Architecture
 
@@ -18,7 +19,8 @@ One garment document lives in the Rust engine; the window, MCP, the Python API a
 | `hooks.rs` | `after_change` runs the groups in this order: pattern_tools, sew, body, place, trim, edit3d, mesh, sim, anim, output, remesh, viz, link, component. A new group registers its mod, its `COMMANDS` and its hook in `lib.rs` and `hooks.rs` in one region each, at the position its dependencies need |
 | `backend/app/` | FastAPI service: `routers/` (commands, engine, events, mcp, plugins, recovery, system, terminal_socket), `services/` (engine dispatch, autosave, recovery journal, scripting, agents, mcp_tools, Claude Code and terminal docks), `core/` (config, window guard, local guard, prefs); `backend/plugins/`; `mcp_stdio.py` |
 | `frontend/src/` | `shell/` (menus, layouts, recovery, key hints, settings file), `ui/` (dom, dialogs, commands, shortcuts, prefs, i18n, icons), `dock/`, `engine/` (service and stream clients), `workspace/` (`pattern-view`, `view3d`, `inspector`, `fabric`, `body`, `drape`, `styleline`, `trims`, `anim`, `output`, `viz`, `library`, `objects`, `snapshots`, `components`) |
-| `python/` | the standard-library `formfabric` package; `catalogue.json` is a snapshot of the registry |
+| `python/` | the standard-library `formfabric` package; `catalogue.json` is a snapshot of the registry; `formfabric/assist/` is the assistant (sizes, fabrics, sewing plans), served to the window by `backend/app/routers/assist.py` and to agents as the `assist_*` MCP tools |
+| `manual-cmd/` | plain-Python entry points to the assistant (`main.py` and one script per tool), runnable with no install |
 | `src-tauri/` | Tauri 2 shell with its own `Cargo.lock`; `setup/` scripts; `build_app` |
 | `.claude/`, `.agents/`, `.mcp.json`, `.codex/`, `.cursor/` | agent kit: the harness and modeling skills, MCP registration |
 | `docs/` | `integration/` (family drafts) |
@@ -33,7 +35,7 @@ How to build and verify:
 
 ## Code rules
 
-- `native/crates/ffb-commands` is the only place a command is declared. Menus, palette, shortcuts, Exact Input dialogs, MCP and the agent skill all read its catalogue. After adding or changing a command, run `./formfabric engine build` and `./formfabric agents sync`.
+- `native/crates/ffb-commands` is the only place a command is declared. Menus, palette, shortcuts, Exact Input dialogs, MCP and the agent skill all read its catalogue. After adding or changing a command, run `./formfabric engine build` and `./formfabric agents sync`. The one exception, decided by the owner for 0.33.0, is the assistant: its `assist_*` tools never touch the garment, so they are declared in `python/formfabric/assist/tools.py` and work without the engine; anything that changes the garment stays an engine command.
 - The living logs `frontend/HASHOUT_LOG.md`, `backend/HASHOUT_LOG.md` and `native/HASHOUT_LOG.md` are in the tree: read them before editing their side, and add to them in the same change.
 - Every `z-index` comes from a `--z-*` token in `frontend/src/styles/tokens.css`. Vite binds localhost only. No icon libraries, no emoji, no em dashes in markdown, near-zero comments.
 - Edits are single-region hand edits against a fresh read; no scripted or patch-applied edits.

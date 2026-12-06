@@ -81,6 +81,20 @@ Python plugins are files with a top-level `run(ffb, args)` and an optional `PARA
 | `CommandError` | the engine refused or failed; `.code` and `.message` are its own |
 | `BackendError` | no engine module, service unreachable, token refused, engine not built in the service |
 
+## The assistant
+
+`formfabric.assist` is the formfabric assistant: size predictor and size charts (6 categories in 13 size systems), fabric recommender (79 uses, 69 fabrics) and text to pattern for 52 garments, with the fabric to buy. It needs neither backend.
+
+```python
+from formfabric.assist import call, render
+
+answer = call("assist_size", {"category": "women_tops", "chest": 92, "waist": 74, "hip": 100})
+print(answer["size"], answer["labels"]["UK"])          # M 12-14
+print(render(call("assist_pattern", {"garment": "make a kurta in size L", "fabric_width": 110})))
+```
+
+The names and arguments are those of the MCP tools (`assist_size`, `assist_size_chart`, `assist_fabric`, `assist_pattern`, `assist_yardage`, `assist_catalogue`). A bad argument raises `AssistError`, a `ValueError`, with a sentence naming the field. From a terminal: `python -m formfabric assist --help`, or `python manual-cmd/main.py` from the repository with nothing installed.
+
 ## Check
 
 `check_family.py`, kept with the build tools outside this tree, drives a sample drape through both backends, the Live Link, GoF and the sample plugin.
