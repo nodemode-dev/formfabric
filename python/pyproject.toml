@@ -16,7 +16,7 @@ dependencies = []
 Repository = "https://github.com/nodemode-dev/formfabric"
 
 [tool.setuptools]
-packages = ["formfabric"]
+packages = ["formfabric", "formfabric.assist"]
 
 [tool.setuptools.package-data]
 formfabric = ["catalogue.json"]

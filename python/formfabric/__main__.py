@@ -10,6 +10,11 @@ from .errors import FormfabricError
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["assist"]:
+        from .assist.cli import main as assist_main
+
+        return assist_main(argv[1:], prog="python -m formfabric assist")
     parser = argparse.ArgumentParser(prog="python -m formfabric", description="formfabric Python API")
     parser.add_argument("--backend", choices=["auto", "engine", "http"], default="auto")
     parser.add_argument("--url")
@@ -20,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     call = sub.add_parser("call", help="run one command: call sample.load name=tshirt force=true")
     call.add_argument("command")
     call.add_argument("pairs", nargs="*", help="key=value, the value as JSON when it parses, else text")
+    sub.add_parser("assist", help="the formfabric assistant: size, chart, fabric, pattern, yardage, list (python -m formfabric assist --help)")
     args = parser.parse_args(argv)
     try:
         client = connect(args.backend, args.url)
