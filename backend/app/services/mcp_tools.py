@@ -234,8 +234,14 @@ async def call(name: str, args: dict, tool: dict, ask, who: str = "") -> dict:
         refused = await _asked(ask, name, question(name, title, args, plan, keys), outside)
         if refused:
             return refusal(refused)
+    try:
+        plan = plan and await asyncio.to_thread(agent_paths.keep_refs, plan)
+    except agent_paths.Refused as exc:
+        return refusal(str(exc))
+    except OSError as exc:
+        return refusal(f"formfabric could not copy the agent's file: {exc.strerror or exc}")
     if plan is None or not (plan.reads or plan.writes):
-        return result_of(await asyncio.to_thread(dispatch, name, args))
+        return result_of(await asyncio.to_thread(dispatch, name, plan.args if plan else args))
     try:
         staged = await asyncio.to_thread(agent_paths.stage_run, plan, lambda c, a: engine.dispatch(c, a, shown=args))
     except agent_paths.Refused as exc:

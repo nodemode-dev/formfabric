@@ -16,6 +16,9 @@ fn read_map(s: &Session, reference: &str) -> Result<Vec<u8>, CommandError> {
     if let Some((_, data)) = s.unknown.iter().find(|(n, _)| n == reference) {
         return Ok(data.clone());
     }
+    if !std::path::Path::new(reference).is_absolute() {
+        return Err(CommandError::new("not_found", format!("the map {reference} is not stored in the project and is not an absolute path")));
+    }
     let image = std::path::Path::new(reference).extension().and_then(|e| e.to_str()).is_some_and(|e| MAP_EXTENSIONS.iter().any(|x| x.eq_ignore_ascii_case(e)));
     if !image || !std::fs::metadata(reference).is_ok_and(|m| m.is_file() && m.len() <= ffab::MAX_IMAGE) {
         return Err(bad(format!("the map {reference} is not an image file ({}) of at most {} MiB", MAP_EXTENSIONS.join(", "), ffab::MAX_IMAGE / 1024 / 1024)));

@@ -13613,7 +13613,7 @@
       "description": "Library component id (component/sleeve-l) or an absolute .ffcomp path inside a library folder.",
       "minLength": 1,
       "type": "string",
-      "x-ffb-path": "ref"
+      "x-ffb-path": "library"
      },
      "joins": {
       "description": "Joins to make now: [{port, to: {component, port}, reversed, ease}], where port is a port of the inserted component and to a port of a component in the project.",
@@ -13659,7 +13659,7 @@
       "description": "Library component id or an absolute .ffcomp path inside a library folder.",
       "minLength": 1,
       "type": "string",
-      "x-ffb-path": "ref"
+      "x-ffb-path": "library"
      }
     },
     "required": [
@@ -13742,7 +13742,7 @@
       "description": "Library component id or an absolute .ffcomp path inside a library folder.",
       "minLength": 1,
       "type": "string",
-      "x-ffb-path": "ref"
+      "x-ffb-path": "library"
      }
     },
     "required": [

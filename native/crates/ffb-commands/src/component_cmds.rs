@@ -240,7 +240,7 @@ fn insert_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "from": {"type": "string", "minLength": 1, "x-ffb-path": "ref", "description": "Library component id (component/sleeve-l) or an absolute .ffcomp path inside a library folder."},
+            "from": {"type": "string", "minLength": 1, "x-ffb-path": "library", "description": "Library component id (component/sleeve-l) or an absolute .ffcomp path inside a library folder."},
             "joins": {"type": "array", "items": {"type": "object"}, "description": "Joins to make now: [{port, to: {component, port}, reversed, ease}], where port is a port of the inserted component and to a port of a component in the project."}
         },
         "required": ["from"],
@@ -402,7 +402,7 @@ fn check_schema() -> Value {
         "type": "object",
         "properties": {
             "id": {"type": "integer", "minimum": 1, "description": "Project component that would be replaced."},
-            "with": {"type": "string", "minLength": 1, "x-ffb-path": "ref", "description": "Library component id or an absolute .ffcomp path inside a library folder."}
+            "with": {"type": "string", "minLength": 1, "x-ffb-path": "library", "description": "Library component id or an absolute .ffcomp path inside a library folder."}
         },
         "required": ["id", "with"],
         "additionalProperties": false
@@ -424,7 +424,7 @@ fn swap_schema() -> Value {
         "type": "object",
         "properties": {
             "id": {"type": "integer", "minimum": 1, "description": "Project component to replace."},
-            "with": {"type": "string", "minLength": 1, "x-ffb-path": "ref", "description": "Library component id or an absolute .ffcomp path inside a library folder."},
+            "with": {"type": "string", "minLength": 1, "x-ffb-path": "library", "description": "Library component id or an absolute .ffcomp path inside a library folder."},
             "ease": {"type": "boolean", "default": false, "description": "Accept ports whose length differs by more than the tolerance and sew them with a seam ratio. A missing port name always refuses the swap. Panels are never resized."}
         },
         "required": ["id", "with"],

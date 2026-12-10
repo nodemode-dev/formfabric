@@ -1,10 +1,11 @@
 import os
 import posixpath
+import re
 import shutil
 import stat
 import sys
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from app.core import config, prefs
@@ -26,7 +27,10 @@ WINDOW_ONLY = {
 }
 OPTIONAL_PATH = {"component.save": "path"}
 MARK = "x-ffb-path"
-FILE, FOLDER, REF = "file", "folder", "ref"
+FILE, FOLDER, REF, LIBRARY = "file", "folder", "ref", "library"
+REFS_FOLDER = ".agent-refs"
+PLAIN_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._ -]{0,199}")
+LIBRARY_ID = re.compile(r"[a-z]{1,20}/[a-z0-9_-]{1,80}")
 STORED_WRITES = {"library.add", "library.remove", "component.save"}
 STORED_NOTE = "Writes into the library folders"
 
@@ -169,13 +173,19 @@ def _given(args: dict, at: tuple[str, ...]) -> list:
     return here if isinstance(here, list) else [here]
 
 
-def _named(value, key: str) -> bool:
-    if isinstance(value, str) and os.path.isabs(value):
+def _named(value, key: str, kind: str) -> bool:
+    """True for an absolute path the read gate must check; False for a plain name or library id the engine resolves itself."""
+    if not isinstance(value, str):
+        raise Refused(f"{key} must be text.")
+    if kind == LIBRARY:
+        if LIBRARY_ID.fullmatch(value):
+            return False
+        raise Refused(f"{key} must be a library id such as component/sleeve-l; agents may not name a component file by path.")
+    if os.path.isabs(value):
         return True
-    parts = value.replace("\\", "/").split("/") if isinstance(value, str) else [".."]
-    if ".." in parts or parts[0].startswith("~") or any(ord(c) < 32 for c in str(value)):
-        raise Refused(f"{key} must be a library id or name, or a plain absolute path.")
-    return False
+    if PLAIN_NAME.fullmatch(value) and ".." not in value:
+        return False
+    raise Refused(f"{key} must be a plain name (no /, \\, :, ~ or ..) or a plain absolute path.")
 
 
 def plan(command: str, args: dict, keys_of: dict[tuple[str, ...], str]) -> Plan:
@@ -183,14 +193,14 @@ def plan(command: str, args: dict, keys_of: dict[tuple[str, ...], str]) -> Plan:
     if refused:
         raise Refused(refused)
     found = [(at, kind, value) for at, kind in keys_of.items() for value in _given(args, at)]
-    if any(kind != REF for _, kind, _ in found) and command not in READS | WRITES:
+    if any(kind not in (REF, LIBRARY) for _, kind, _ in found) and command not in READS | WRITES:
         raise Refused(f"{command} takes a path that formfabric does not check for agents, so agents may not use it.")
     out = Plan(command, dict(args))
     folders = granted()
     data = os.path.realpath(config.data_dir())
     for at, kind, value in found:
         key = ".".join(at)
-        if kind == REF and not _named(value, key):
+        if kind in (REF, LIBRARY) and not _named(value, key, kind):
             continue
         given = exact(value, key)
         if kind == REF or command in READS:
@@ -285,8 +295,29 @@ def _swap(value, swaps: list[tuple[str, str]]):
     return value
 
 
-def _replace_arg(args: dict, given: str, staged: str) -> dict:
-    return {k: (staged if v == given else [staged if x == given else x for x in v] if isinstance(v, list) else v) for k, v in args.items()}
+def _replace_arg(value, given: str, staged: str):
+    if isinstance(value, dict):
+        return {k: _replace_arg(v, given, staged) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_replace_arg(v, given, staged) for v in value]
+    return staged if value == given else value
+
+
+def keep_refs(p: Plan) -> Plan:
+    """Copy each checked reference into formfabric's own folder and point the arguments at the copy, so the engine never opens the agent's path."""
+    if not p.refs:
+        return p
+    root = config.data_dir() / REFS_FOLDER
+    root.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        os.chmod(root, 0o700)
+    root = Path(os.path.realpath(root))
+    args = p.args
+    for given, real, ident in p.refs:
+        target = Path(tempfile.mkdtemp(dir=root)) / os.path.basename(given)
+        _copy_in(real, ident, target)
+        args = _replace_arg(args, given, str(target))
+    return replace(p, args=args, refs=[])
 
 
 def stage_run(p: Plan, dispatch) -> Staged:

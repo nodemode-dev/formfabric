@@ -52,7 +52,7 @@ def test_every_marked_file_argument_belongs_to_a_command_the_gate_checks():
     for t in every_tool():
         for kind in mcp_tools.path_keys(t["name"], t).values():
             seen.setdefault(kind, set()).add(mcp_tools.command_of(t["name"]))
-    assert set(seen) <= {agent_paths.FILE, agent_paths.FOLDER, agent_paths.REF}
+    assert set(seen) <= {agent_paths.FILE, agent_paths.FOLDER, agent_paths.REF, agent_paths.LIBRARY}
     assert seen[agent_paths.FILE] == agent_paths.READS | agent_paths.WRITES | {"component.save"}
     assert seen[agent_paths.FOLDER] <= set(agent_paths.WINDOW_ONLY)
 
@@ -64,8 +64,8 @@ def test_path_arguments_are_found_by_their_mark_not_their_name():
         return mcp_tools.path_keys(name, tool(name))
 
     assert keys("print_add")[("image",)] == agent_paths.REF
-    assert keys("component_insert")[("from",)] == agent_paths.REF
-    assert keys("component_swap")[("with",)] == agent_paths.REF
+    assert keys("component_insert")[("from",)] == agent_paths.LIBRARY
+    assert keys("component_swap")[("with",)] == agent_paths.LIBRARY
     assert keys("fabric_create")[("look", "front", "maps", "normal")] == agent_paths.REF
     assert keys("stage_set")[("background", "image")] == agent_paths.REF
     assert keys("file_save")[("path",)] == agent_paths.FILE
@@ -93,8 +93,6 @@ def outside_image(tmp_path):
 @pytest.mark.parametrize("name, args", [
     ("print_add", lambda p: {"panel": 1, "image": str(p), "size": [10.0, 10.0]}),
     ("print_set", lambda p: {"print": 1, "image": str(p)}),
-    ("component_insert", lambda p: {"from": str(p)}),
-    ("component_check", lambda p: {"id": 1, "with": str(p)}),
     ("fabric_update", lambda p: {"id": 1, "look": {"front": {"maps": {"normal": str(p)}}}}),
     ("stage_set", lambda p: {"background": {"image": str(p)}}),
     ("stage_set", lambda p: {"hdri": str(p)}),
@@ -112,10 +110,65 @@ def test_a_library_id_is_not_mistaken_for_a_path(fresh):
     assert result["isError"] is True and len(asked) == 1 and "Outside" not in asked[0]["question"]
 
 
-@pytest.mark.parametrize("given", ["../../secret.png", "maps/../../secret.png", "~/secret.png"])
-def test_a_relative_reference_that_climbs_out_is_refused_before_asking(fresh, given):
-    result, asked = agent_call("fabric_update", {"id": 1, "look": {"front": {"maps": {"normal": given}}}}, choice="once")
-    assert result["isError"] is True and asked == []
+@pytest.mark.parametrize("given", ["../../secret.png", "maps/../../secret.png", "~/secret.png", "maps/kept.png", "C:secret.png", "C:\\secret.png",
+                                   "\\\\server\\share\\secret.png", "~secret.png", "..", "a\\b.png", "name\x01.png"])
+def test_a_reference_that_is_not_a_plain_name_or_an_absolute_path_is_refused_before_asking(fresh, given):
+    for name, args in (("fabric_update", {"id": 1, "look": {"front": {"maps": {"normal": given}}}}), ("stage_set", {"hdri": given})):
+        result, asked = agent_call(name, args, choice="once")
+        assert result["isError"] is True and asked == [], (name, given)
+
+
+@pytest.mark.parametrize("given", ["/abs/path/sleeve.ffcomp", "../component/x", "component/../x", "component\\x", "C:component/x", "component/x/y", "sleeve"])
+def test_a_component_reference_must_be_a_library_id(fresh, given):
+    result, asked = agent_call("component_insert", {"from": given}, choice="once")
+    assert result["isError"] is True and asked == [], given
+
+
+def test_a_component_file_given_by_path_is_refused_even_when_it_exists(fresh, tmp_path):
+    part = tmp_path / "sleeve.ffcomp"
+    part.write_bytes(b"{}")
+    result, asked = agent_call("component_insert", {"from": str(part)}, choice="once")
+    assert result["isError"] is True and asked == [] and "library id" in text_of(result)
+
+
+def test_an_absolute_reference_reaches_the_engine_only_as_formfabrics_own_copy(fresh, tmp_path, monkeypatch):
+    from app.core import config
+    from app.services import mcp_tools
+
+    picture = outside_image(tmp_path)
+    got: list[dict] = []
+    monkeypatch.setattr(mcp_tools, "dispatch", lambda name, args: got.append(args) or {"ok": True, "result": {}})
+    result, asked = agent_call("fabric_update", {"id": 1, "look": {"front": {"maps": {"normal": str(picture)}}}}, choice="once")
+    assert not result.get("isError"), result
+    copy = got[0]["look"]["front"]["maps"]["normal"]
+    assert copy != str(picture) and str(picture) not in str(got)
+    assert os.path.realpath(copy).startswith(os.path.realpath(config.data_dir())) and open(copy, "rb").read() == picture.read_bytes()
+
+
+def test_a_reference_swapped_while_the_person_is_asked_is_not_read(fresh, tmp_path, monkeypatch):
+    import asyncio
+
+    from app.services import agents, mcp_tools
+
+    picture = outside_image(tmp_path)
+    ran: list[str] = []
+    monkeypatch.setattr(mcp_tools, "dispatch", lambda name, args: ran.append(name) or {"ok": True, "result": {}})
+
+    async def ask(t, question, outside):
+        picture.unlink()
+        picture.write_bytes(b"\x89PNG\r\n\x1a\nswapped")
+        return None
+
+    result = asyncio.run(mcp_tools.call("stage_set", {"background": {"image": str(picture)}}, tool("stage_set"), ask, "probe"))
+    assert result["isError"] is True and "changed after it was checked" in text_of(result) and ran == []
+    assert agents.pending() is None
+
+
+def test_arguments_are_replaced_at_any_depth():
+    from app.services import agent_paths
+
+    given = {"a": "/x/p.png", "b": {"c": ["/x/p.png", "keep"], "d": {"e": "/x/p.png"}}, "f": 3}
+    assert agent_paths._replace_arg(given, "/x/p.png", "/s/p.png") == {"a": "/s/p.png", "b": {"c": ["/s/p.png", "keep"], "d": {"e": "/s/p.png"}}, "f": 3}
 
 
 def test_a_reference_into_formfabrics_own_data_folder_is_refused(fresh):
