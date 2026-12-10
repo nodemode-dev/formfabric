@@ -19,7 +19,7 @@ pub fn name(description: &str) -> Value {
 }
 
 pub fn path(description: &str) -> Value {
-    json!({"type": "string", "minLength": 1, "description": description})
+    json!({"type": "string", "minLength": 1, "x-ffb-path": "file", "description": description})
 }
 
 pub fn rgba(description: &str) -> Value {
@@ -47,7 +47,7 @@ fn pair(unit: &str, lo: f64, hi: f64, description: &str) -> Value {
 
 pub fn surface() -> Value {
     let unit = |description: &str| json!({"type": "number", "minimum": 0, "maximum": 1, "description": description});
-    let maps: Map<String, Value> = MAP_SLOTS.iter().map(|s| (s.to_string(), json!({"type": ["string", "null"], "maxLength": MAP_NAME_MAX, "description": format!("Image for the {} map, or null for none.", s.replace('_', " "))}))).collect();
+    let maps: Map<String, Value> = MAP_SLOTS.iter().map(|s| (s.to_string(), json!({"type": ["string", "null"], "maxLength": MAP_NAME_MAX, "x-ffb-path": "ref", "description": format!("Image for the {} map, or null for none.", s.replace('_', " "))}))).collect();
     obj(
         json!({
             "color": rgba("Base colour as sRGB [r, g, b, a], each 0 to 1."),

@@ -114,7 +114,7 @@ fn conform(raw: &[[f64; 3]], faces: &[[usize; 3]], scale: f64, up_y: bool) -> Re
 fn schema() -> Value {
     obj(
         json!({
-            "path": {"type": "string", "description": "Absolute path of an .obj or .fbx file, at most 8 MB and 20,000 triangles after triangulation. FBX (ASCII or binary) reads every mesh in the file as one trim in world space, takes its unit and up axis from the file header (millimetres and Y up after conversion) and ignores animation and skin."},
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute path of an .obj or .fbx file, at most 8 MB and 20,000 triangles after triangulation. FBX (ASCII or binary) reads every mesh in the file as one trim in world space, takes its unit and up axis from the file header (millimetres and Y up after conversion) and ignores animation and skin."},
             "panel": ident("Panel the trim is attached to."),
             "point": xy("Anchor point on the panel; it must lie inside the outline."),
             "space": space(),

@@ -25,7 +25,10 @@ WINDOW_ONLY = {
     "component.save": "component_save with a path is for the formfabric window; leave path out and it saves into the first library folder.",
 }
 OPTIONAL_PATH = {"component.save": "path"}
-PATH_KEYS = {"path", "paths", "folder", "dir", "directory", "file_path", "out", "output", "dest", "target_path"}
+MARK = "x-ffb-path"
+FILE, FOLDER, REF = "file", "folder", "ref"
+STORED_WRITES = {"library.add", "library.remove", "component.save"}
+STORED_NOTE = "Writes into the library folders"
 
 
 class Refused(PermissionError):
@@ -38,6 +41,7 @@ class Plan:
     args: dict
     reads: list[tuple[str, str, tuple[int, int]]] = field(default_factory=list)
     writes: list[tuple[str, str, tuple[int, int]]] = field(default_factory=list)
+    refs: list[tuple[str, str, tuple[int, int]]] = field(default_factory=list)
     outside: list[str] = field(default_factory=list)
 
 
@@ -78,8 +82,32 @@ def granted() -> list[str]:
     return [os.path.realpath(agent_dir()), *[os.path.realpath(p) for p in named]]
 
 
+def _identities(folders: list[str]) -> set[tuple[int, int]]:
+    found = set()
+    for folder in folders:
+        try:
+            st = os.stat(folder)
+        except OSError:
+            continue
+        found.add((st.st_dev, st.st_ino))
+    return found
+
+
 def inside(real: str, folders: list[str]) -> bool:
-    return any(real == f or real.startswith(f.rstrip(os.sep) + os.sep) for f in folders)
+    wanted = _identities(folders)
+    here = real
+    while wanted:
+        try:
+            st = os.stat(here)
+            if (st.st_dev, st.st_ino) in wanted:
+                return True
+        except OSError:
+            pass
+        up = os.path.dirname(here)
+        if up == here:
+            return False
+        here = up
+    return False
 
 
 def exact(value, key: str) -> str:
@@ -130,34 +158,53 @@ def window_only(command: str, args: dict) -> str | None:
     return WINDOW_ONLY[command]
 
 
-def plan(command: str, args: dict, keys_of: dict[str, str]) -> Plan:
-    present = [k for k in keys_of if k in args]
+def _given(args: dict, at: tuple[str, ...]) -> list:
+    here = args
+    for key in at:
+        if not isinstance(here, dict) or key not in here:
+            return []
+        here = here[key]
+    if here is None:
+        return []
+    return here if isinstance(here, list) else [here]
+
+
+def _named(value, key: str) -> bool:
+    if isinstance(value, str) and os.path.isabs(value):
+        return True
+    parts = value.replace("\\", "/").split("/") if isinstance(value, str) else [".."]
+    if ".." in parts or parts[0].startswith("~") or any(ord(c) < 32 for c in str(value)):
+        raise Refused(f"{key} must be a library id or name, or a plain absolute path.")
+    return False
+
+
+def plan(command: str, args: dict, keys_of: dict[tuple[str, ...], str]) -> Plan:
     refused = window_only(command, args)
     if refused:
         raise Refused(refused)
-    if present and command not in READS | WRITES:
+    found = [(at, kind, value) for at, kind in keys_of.items() for value in _given(args, at)]
+    if any(kind != REF for _, kind, _ in found) and command not in READS | WRITES:
         raise Refused(f"{command} takes a path that formfabric does not check for agents, so agents may not use it.")
     out = Plan(command, dict(args))
     folders = granted()
     data = os.path.realpath(config.data_dir())
-    for key in present:
-        values = args[key] if keys_of[key] == "list" else [args[key]]
-        if not isinstance(values, list):
-            raise Refused(f"{key} must be a list of absolute paths.")
-        for value in values:
-            given = exact(value, key)
-            if command in READS:
-                entry = _check_read(given)
-                out.reads.append(entry)
-                where = entry[1]
-            else:
-                entry = _check_write(given)
-                out.writes.append(entry)
-                where = os.path.dirname(entry[1])
-            if inside(entry[1], [data]) and not inside(entry[1], folders[:1]):
-                raise Refused(f"{given} is in formfabric's own data folder, which agents may not read or write; use its Agent folder.")
-            if not inside(where, folders):
-                out.outside.append(entry[1])
+    for at, kind, value in found:
+        key = ".".join(at)
+        if kind == REF and not _named(value, key):
+            continue
+        given = exact(value, key)
+        if kind == REF or command in READS:
+            entry = _check_read(given)
+            (out.refs if kind == REF else out.reads).append(entry)
+            where = entry[1]
+        else:
+            entry = _check_write(given)
+            out.writes.append(entry)
+            where = os.path.dirname(entry[1])
+        if inside(entry[1], [data]) and not inside(entry[1], folders[:1]):
+            raise Refused(f"{given} is in formfabric's own data folder, which agents may not read or write; use its Agent folder.")
+        if not inside(where, folders):
+            out.outside.append(entry[1])
     return out
 
 

@@ -21,7 +21,7 @@ pub fn open_data(session: &mut Session, bytes: Vec<u8>) -> Result<Value, Command
 fn path_schema() -> Value {
     json!({
         "type": "object",
-        "properties": {"path": {"type": "string", "description": "File path of the .ffbrc project."}},
+        "properties": {"path": {"type": "string", "x-ffb-path": "file", "description": "File path of the .ffbrc project."}},
         "required": ["path"],
         "additionalProperties": false
     })

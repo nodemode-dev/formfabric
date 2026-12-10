@@ -53,11 +53,14 @@ fn stage_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "hdri": {"type": ["string", "null"], "description": "Environment image name or path; null clears it."},
+            "hdri": {"type": ["string", "null"], "x-ffb-path": "ref", "description": "Environment image name or path; null clears it."},
             "hdri_rotation": {"type": "number", "description": "Environment rotation in degrees."},
             "exposure": {"type": "number", "minimum": -10, "maximum": 10, "description": "Exposure in stops."},
             "ground": {"type": "boolean", "description": "Show the ground plane."},
-            "background": {"description": "Background: a CSS colour string, a colour array, or an object. An object with image (an absolute local picture path ending in png, jpg, jpeg or webp; null clears it) and fit (cover or contain, default cover) draws that picture behind the scene, fixed to the screen."}
+            "background": {
+                "description": "Background: a CSS colour string, a colour array, or an object. An object with image (an absolute local picture path ending in png, jpg, jpeg or webp; null clears it) and fit (cover or contain, default cover) draws that picture behind the scene, fixed to the screen.",
+                "properties": {"image": {"type": ["string", "null"], "x-ffb-path": "ref", "description": "Absolute local picture path ending in png, jpg, jpeg or webp; null clears it."}}
+            }
         },
         "additionalProperties": false
     })

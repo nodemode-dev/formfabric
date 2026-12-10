@@ -42,7 +42,7 @@ fn size_of(a: &Value) -> Result<Option<[f64; 2]>, CommandError> {
 
 fn props() -> Value {
     json!({
-        "image": {"type": "string", "description": "Absolute path of a png, jpg, jpeg, webp or svg image."},
+        "image": {"type": "string", "x-ffb-path": "ref", "description": "Absolute path of a png, jpg, jpeg, webp or svg image."},
         "name": {"type": "string", "description": "Print name."},
         "position": xy("Centre of the print on the panel."),
         "space": space(),

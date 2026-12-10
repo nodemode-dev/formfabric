@@ -60,7 +60,7 @@ fn schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "path": {"type": "string", "description": "Absolute output path whose extension matches kind."},
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute output path whose extension matches kind."},
             "data": {"type": "string", "description": "The file bytes, base64 encoded (a data: URL prefix is accepted)."},
             "kind": {"type": "string", "enum": ["png", "webm", "mp4", "gif"]}
         },

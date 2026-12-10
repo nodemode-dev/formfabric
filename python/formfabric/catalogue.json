@@ -77,7 +77,8 @@
     "properties": {
      "path": {
       "description": "File path of the .ffbrc project.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -106,7 +107,8 @@
     "properties": {
      "path": {
       "description": "File path of the .ffbrc project.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -3262,7 +3264,8 @@
      },
      "path": {
       "description": "Path of the DXF file to read. ASCII DXF, release 12 or later.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "smooth_facets": {
       "default": true,
@@ -3344,7 +3347,8 @@
      },
      "path": {
       "description": "Path of the DXF file to write.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "seam_allowance": {
       "default": true,
@@ -3692,7 +3696,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -3700,7 +3705,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -3708,7 +3714,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -3716,7 +3723,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -3724,7 +3732,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -3732,7 +3741,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -3824,7 +3834,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -3832,7 +3843,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -3840,7 +3852,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -3848,7 +3861,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -3856,7 +3870,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -3864,7 +3879,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -3967,7 +3983,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -3975,7 +3992,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -3983,7 +4001,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -3991,7 +4010,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -3999,7 +4019,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -4007,7 +4028,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -4236,7 +4258,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -4244,7 +4267,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -4252,7 +4276,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -4260,7 +4285,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -4268,7 +4294,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -4276,7 +4303,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -4368,7 +4396,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -4376,7 +4405,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -4384,7 +4414,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -4392,7 +4423,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -4400,7 +4432,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -4408,7 +4441,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -4511,7 +4545,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -4519,7 +4554,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -4527,7 +4563,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -4535,7 +4572,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -4543,7 +4581,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -4551,7 +4590,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -5073,7 +5113,8 @@
      "path": {
       "description": "File path of the .ffab file to write.",
       "minLength": 1,
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -5108,7 +5149,8 @@
      "path": {
       "description": "File path of the .ffab file to read.",
       "minLength": 1,
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -7195,7 +7237,8 @@
      },
      "path": {
       "description": "File path of the body.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "sample": {
       "description": "Alembic (.abc) only: which sample (frame) of an animated mesh to import; default 0, the first.",
@@ -9895,7 +9938,8 @@
      },
      "image": {
       "description": "Absolute path of a png, jpg, jpeg, webp or svg image.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "ref"
      },
      "name": {
       "description": "Print name.",
@@ -9992,7 +10036,8 @@
      },
      "image": {
       "description": "Absolute path of a png, jpg, jpeg, webp or svg image.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "ref"
      },
      "name": {
       "description": "Print name.",
@@ -10250,7 +10295,8 @@
      },
      "path": {
       "description": "Absolute path of an .obj or .fbx file, at most 8 MB and 20,000 triangles after triangulation. FBX (ASCII or binary) reads every mesh in the file as one trim in world space, takes its unit and up axis from the file header (millimetres and Y up after conversion) and ignores animation and skin.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "point": {
       "description": "Anchor point on the panel; it must lie inside the outline.",
@@ -10430,7 +10476,8 @@
      },
      "path": {
       "description": "Absolute path of a .bvh, .glb, .gltf or (desktop) .fbx motion file.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "retarget": {
       "description": "{map: {motion joint: body joint}, root: keep|inplace|off, scale, loop, align}.",
@@ -11186,7 +11233,8 @@
      },
      "path": {
       "description": "Absolute path of the file to write; the extension must match the format (.usda or .usd for usd). Companion files (mtl, bin, OBJ sequence frames) are written beside it.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "quads": {
       "description": "Write the quad mesh made by quad.remesh (OBJ, FBX and USD keep quads; glTF is triangulated by the format). Defaults to true when the project mesh kind is quad and there is no animation. Works with thickness (quad faces are extruded, side walls are quads). Cannot be combined with animation.",
@@ -11466,7 +11514,8 @@
      },
      "path": {
       "description": "Absolute path ending in .png. Files are written as NAME_MAP.png, with _UDIM added when the layout uses more than one tile.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "samples": {
       "default": 12,
@@ -11522,7 +11571,8 @@
      },
      "path": {
       "description": "Absolute output path. The extension picks the format: .obj, .fbx, .glb, .gltf or .usda.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "quads": {
       "default": false,
@@ -12486,7 +12536,17 @@
     "additionalProperties": false,
     "properties": {
      "background": {
-      "description": "Background: a CSS colour string, a colour array, or an object. An object with image (an absolute local picture path ending in png, jpg, jpeg or webp; null clears it) and fit (cover or contain, default cover) draws that picture behind the scene, fixed to the screen."
+      "description": "Background: a CSS colour string, a colour array, or an object. An object with image (an absolute local picture path ending in png, jpg, jpeg or webp; null clears it) and fit (cover or contain, default cover) draws that picture behind the scene, fixed to the screen.",
+      "properties": {
+       "image": {
+        "description": "Absolute local picture path ending in png, jpg, jpeg or webp; null clears it.",
+        "type": [
+         "string",
+         "null"
+        ],
+        "x-ffb-path": "ref"
+       }
+      }
      },
      "exposure": {
       "description": "Exposure in stops.",
@@ -12503,7 +12563,8 @@
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "x-ffb-path": "ref"
      },
      "hdri_rotation": {
       "description": "Environment rotation in degrees.",
@@ -12914,7 +12975,8 @@
      },
      "path": {
       "description": "Absolute output path ending in .svg or .pdf (matching format).",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -12954,7 +13016,8 @@
      },
      "path": {
       "description": "Absolute output path whose extension matches kind.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -13005,7 +13068,8 @@
      },
      "folder": {
       "description": "Absolute folder the layer is written into; created when missing. Point Unreal's USD Stage at the file inside it.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "folder"
      },
      "format": {
       "default": "usd",
@@ -13403,7 +13467,8 @@
        "type": "string"
       },
       "maxItems": 8,
-      "type": "array"
+      "type": "array",
+      "x-ffb-path": "folder"
      }
     },
     "required": [
@@ -13507,7 +13572,8 @@
      },
      "path": {
       "description": "Absolute .ffcomp path inside the component folder of a library folder. Leave out to save into the first library folder under the component's name.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "tags": {
       "items": {
@@ -13546,7 +13612,8 @@
      "from": {
       "description": "Library component id (component/sleeve-l) or an absolute .ffcomp path inside a library folder.",
       "minLength": 1,
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "ref"
      },
      "joins": {
       "description": "Joins to make now: [{port, to: {component, port}, reversed, ease}], where port is a port of the inserted component and to a port of a component in the project.",
@@ -13591,7 +13658,8 @@
      "with": {
       "description": "Library component id or an absolute .ffcomp path inside a library folder.",
       "minLength": 1,
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "ref"
      }
     },
     "required": [
@@ -13673,7 +13741,8 @@
      "with": {
       "description": "Library component id or an absolute .ffcomp path inside a library folder.",
       "minLength": 1,
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "ref"
      }
     },
     "required": [

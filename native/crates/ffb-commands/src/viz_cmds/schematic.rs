@@ -266,7 +266,7 @@ fn export_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "path": {"type": "string", "description": "Absolute output path ending in .svg or .pdf (matching format)."},
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute output path ending in .svg or .pdf (matching format)."},
             "format": {"type": "string", "enum": ["svg", "pdf"], "default": "svg"}
         },
         "required": ["path"],

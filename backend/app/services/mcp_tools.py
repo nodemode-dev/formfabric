@@ -66,8 +66,10 @@ def read_only(name: str) -> bool:
 
 
 def command_of(name: str) -> str:
-    if name in assist.NAMES or not engine.available():
+    if name in assist.NAMES:
         return name
+    if not engine.available():
+        return next((c["id"] for c in _snapshot() if c.get("name") == name), name)
     return engine._meta().get(name, (name, None))[0]
 
 
@@ -167,15 +169,17 @@ def shown(value, path: bool = False) -> str:
     return "".join(c if unicodedata.category(c) not in hidden else f"\\u{ord(c):04x}" for c in value)
 
 
-def _value(key: str, value, path_keys_: dict[str, str]) -> str:
+def _value(key: str, value, path_keys_: dict[tuple[str, ...], str]) -> str:
     if any(s in key.lower() for s in SECRET_KEYS):
         return "(hidden)"
-    return shown(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False), key in path_keys_)
+    return shown(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False), any(at[0] == key for at in path_keys_))
 
 
-def question(name: str, title: str, args: dict, plan: "agent_paths.Plan | None", keys: dict[str, str], files: list[str] | None = None) -> str:
+def question(name: str, title: str, args: dict, plan: "agent_paths.Plan | None", keys: dict[tuple[str, ...], str], files: list[str] | None = None) -> str:
     parts = [f"{k}={_value(k, v, keys)}" for k, v in args.items()]
     said = f"{shown(title)} (tool {name}" + (f": {', '.join(parts)}" if parts else "") + ")"
+    if command_of(name) in agent_paths.STORED_WRITES:
+        said += f". {agent_paths.STORED_NOTE}"
     if plan is not None and plan.outside:
         said += ". Outside the agent folders: " + ", ".join(shown(p, True) for p in plan.outside)
     if plan is not None and plan.writes:
@@ -184,9 +188,16 @@ def question(name: str, title: str, args: dict, plan: "agent_paths.Plan | None",
     return said
 
 
-def path_keys(name: str, tool: dict) -> dict[str, str]:
-    props = (tool.get("inputSchema") or {}).get("properties") or {}
-    return {key: "list" if "array" in _types(spec) else "one" for key, spec in props.items() if key in agent_paths.PATH_KEYS}
+def path_keys(name: str, tool: dict, spec: dict | None = None, at: tuple[str, ...] = ()) -> dict[tuple[str, ...], str]:
+    """Every argument the engine schema marks as a path, by where it sits in the arguments; the mark, not the key name, decides."""
+    found: dict[tuple[str, ...], str] = {}
+    for key, inner in ((spec if spec is not None else tool.get("inputSchema") or {}).get("properties") or {}).items():
+        if not isinstance(inner, dict):
+            continue
+        if agent_paths.MARK in inner:
+            found[at + (key,)] = inner[agent_paths.MARK]
+        found.update(path_keys(name, tool, inner, at + (key,)))
+    return found
 
 
 def _asks(tool: dict, plan) -> bool:
@@ -213,16 +224,17 @@ async def call(name: str, args: dict, tool: dict, ask, who: str = "") -> dict:
         only = agent_paths.window_only(command_of(name), args)
         if only:
             return refusal(only)
-        if any(k in args for k in keys):
+        if keys:
             plan = agent_paths.plan(command_of(name), args, keys)
     except agent_paths.Refused as exc:
         return refusal(str(exc))
-    title, outside = tool.get("title") or name, bool(plan and plan.outside)
+    title = tool.get("title") or name
+    outside = bool(plan and plan.outside) or command_of(name) in agent_paths.STORED_WRITES
     if _asks(tool, plan):
         refused = await _asked(ask, name, question(name, title, args, plan, keys), outside)
         if refused:
             return refusal(refused)
-    if plan is None:
+    if plan is None or not (plan.reads or plan.writes):
         return result_of(await asyncio.to_thread(dispatch, name, args))
     try:
         staged = await asyncio.to_thread(agent_paths.stage_run, plan, lambda c, a: engine.dispatch(c, a, shown=args))

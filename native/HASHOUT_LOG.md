@@ -5,6 +5,7 @@ Living context for the Rust engine. What would be comments in the crates lives h
 ## unreleased · 2026-12-09 · the form-mcp standard
 
 - `ffb-commands/src/lib.rs` :: `hints`, `FILE_OUT` · `Hints` lost `Default`; every hint set goes through the `const fn hints`, which fails the build for read-only and destructive together. `EXTERNAL` (open world, not destructive) is gone: the file writers (`file.save`, `exchange.export_dxf`, `fabric.export`, `export.run`, `gameready.run`, `schematic.export`, `capture.write`, `bake.run`, `component.save`, `library.add`, `link.start`) are `FILE_OUT` (destructive, closed world), and the importers (`fabric.import`, `body.import`, `trim.import`, `exchange.import_dxf`) are `WRITE`. A local file is not the open world.
+- Schemas · every argument that names a file or folder carries `"x-ffb-path"`: `file` for the path a command reads or writes in the call, `folder` for `link.start` `folder` and `library.set_roots` `paths`, `ref` for a file the engine keeps and reads later (`print.add` and `print.set` `image`, `component.insert` `from`, `component.check` and `component.swap` `with`, the fabric `maps` slots, `stage.set` `hdri` and `background.image`). `stage.set` `background` now lists `image` under `properties`. The service gates agent calls by this mark.
 
 ## v0.32.0 · 2026-11-30
 

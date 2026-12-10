@@ -8,7 +8,7 @@ fn schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "path": {"type": "string", "description": "Path of the DXF file to write."},
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Path of the DXF file to write."},
             "panels": {"type": "array", "items": {"type": "integer"}, "description": "Panel ids to export. Omit to export every panel."},
             "flavour": {"type": "string", "enum": ["aama", "plain"], "default": "aama", "description": "aama writes one block per piece with the ASTM D6673 layer numbers and system text. plain writes one drawing in the layout positions on named layers CUT, SEW, NOTCH, GRAIN, INTERNAL and NAME."},
             "seam_allowance": {"type": "boolean", "default": true, "description": "Write the panel outline plus its seam allowance as the cut line (layer 1) and the outline itself as the sew line (layer 14). When off, or when a panel has no allowance, the outline is the cut line."},

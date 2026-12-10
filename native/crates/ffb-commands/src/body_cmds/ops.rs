@@ -266,7 +266,7 @@ pub(super) fn commands() -> Vec<Command> {
                 json!({
                     "type": "object",
                     "properties": {
-                        "path": {"type": "string", "description": "File path of the body."},
+                        "path": {"type": "string", "x-ffb-path": "file", "description": "File path of the body."},
                         "units": {"type": "string", "enum": ["auto", "mm", "cm", "m", "in", "ft"], "description": "Units of the file; auto reads glTF as metres and guesses OBJ from its height."},
                         "up": {"type": "string", "enum": ["y", "-y", "z", "-z", "x", "-x"], "description": "Up axis of the file; default y."},
                         "name": {"type": "string", "description": "Name for the body; default the file name."},

@@ -12,7 +12,7 @@ fn schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "path": {"type": "string", "description": "Path of the DXF file to read. ASCII DXF, release 12 or later."},
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Path of the DXF file to read. ASCII DXF, release 12 or later."},
             "units": {"type": "string", "enum": ["mm", "cm", "in"], "description": "Unit of the numbers in the file. Omit to detect it: AAMA files declare Units METRIC or ENGLISH, other files may carry the header variable INSUNITS, and millimetres is the fallback."},
             "flavour": {"type": "string", "enum": ["auto", "aama", "plain"], "default": "auto", "description": "aama reads one pattern piece per block with the ASTM D6673 layer numbers (1 cut line, 2 turn points, 3 curve points, 4 notches, 7 grain line, 8 internal lines, 14 sew line). plain reads closed outlines from lines, polylines, arcs, circles, splines and inserted blocks. auto picks aama when the file carries Piece Name or Style Name text."},
             "mode": {"type": "string", "enum": ["add", "as_new"], "default": "add", "description": "add appends the pieces to the pattern to the right of what is there. as_new replaces all panels of the pattern with the imported ones. Either is one undo step."},

@@ -9,7 +9,7 @@ use crate::{args, Command, CommandError, Group, Session, FILE_OUT};
 
 fn schema() -> Value {
     let mut props = serde_json::Map::new();
-    props.insert("path".into(), json!({"type": "string", "description": "Absolute output path. The extension picks the format: .obj, .fbx, .glb, .gltf or .usda."}));
+    props.insert("path".into(), json!({"type": "string", "x-ffb-path": "file", "description": "Absolute output path. The extension picks the format: .obj, .fbx, .glb, .gltf or .usda."}));
     props.insert("target_tris".into(), json!({"type": "integer", "minimum": 12, "maximum": 5_000_000, "default": 5000, "description": "Triangle budget for the whole merged mesh. Panel borders are locked, so a budget below the border triangles cannot be reached; the result reports what was achieved."}));
     props.insert("quads".into(), json!({"type": "boolean", "default": false, "description": "Reserved. Output is triangulated; use quad.remesh for quad topology."}));
     props.insert("thickness".into(), json!({"type": "boolean", "default": false, "description": "Extrude thickness (thickness.set) after decimation."}));

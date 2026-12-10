@@ -264,7 +264,7 @@ fn start_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "folder": {"type": "string", "description": "Absolute folder the layer is written into; created when missing. Point Unreal's USD Stage at the file inside it."},
+            "folder": {"type": "string", "x-ffb-path": "folder", "description": "Absolute folder the layer is written into; created when missing. Point Unreal's USD Stage at the file inside it."},
             "every_frames": {"type": "integer", "minimum": 1, "maximum": MAX_EVERY, "default": 1, "description": "Write a new layer every this many simulation frames. Edits to the garment write at once, and a stopped simulation writes its last frame after a quarter second."},
             "format": {"type": "string", "enum": ["usd"], "default": "usd", "description": "Layer format. Only usd (usda text) is written."},
             "file": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$", "default": "garment", "description": "File name without extension; the layer is [folder]/[file].usda."},

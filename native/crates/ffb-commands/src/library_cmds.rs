@@ -55,7 +55,7 @@ fn set_roots_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "paths": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "description": "Absolute folders chosen by the user. The first one receives new items. System folders, the filesystem root and the home folder are refused. An empty list returns to the default [data dir]/library."},
+            "paths": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "x-ffb-path": "folder", "description": "Absolute folders chosen by the user. The first one receives new items. System folders, the filesystem root and the home folder are refused. An empty list returns to the default [data dir]/library."},
             "confirmed": {"type": "boolean", "description": "Must be true, and only after the user has chosen and confirmed these folders."}
         },
         "required": ["paths", "confirmed"],
