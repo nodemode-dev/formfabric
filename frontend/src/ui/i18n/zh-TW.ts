@@ -476,6 +476,7 @@ export const zhTW: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "在 Claude Code 終端機分頁中繼續此對話",
   "Conversation": "對話",
   "Decline": "拒絕",
+  "Always for this tool": "此工具一律允許",
   "Engine": "引擎",
   "exited": "已結束",
   "From Claude Code...": "來自 Claude Code...",

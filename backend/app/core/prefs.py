@@ -9,6 +9,7 @@ DEFAULTS: dict = {
     "claudeBin": "",
     "claudeFirstMessage": "",
     "agentsAllowed": True,
+    "agentFolders": [],
 }
 _lock = threading.Lock()
 
@@ -56,6 +57,10 @@ def update(values: dict[str, Any]) -> dict:
     unknown = sorted(set(values) - set(DEFAULTS))
     if unknown:
         raise ValueError(f"unknown preference {', '.join(unknown)}")
+    if values.get("agentFolders") is not None:
+        from app.services import agent_paths
+
+        agent_paths.valid_folders(values["agentFolders"])
     current = load()
     with _lock:
         stored = _stored()

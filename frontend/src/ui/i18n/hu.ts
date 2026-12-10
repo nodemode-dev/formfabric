@@ -476,6 +476,7 @@ export const hu: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "A beszélgetés folytatása egy Claude Code terminállapon",
   "Conversation": "Beszélgetés",
   "Decline": "Elutasítás",
+  "Always for this tool": "Mindig ennél az eszköznél",
   "Engine": "Motor",
   "exited": "kilépett",
   "From Claude Code...": "Claude Code-ból...",

@@ -3,7 +3,7 @@ use ffb_io::aama::{self, Flavour, Imported, ImportOptions};
 use ffb_pattern::geom::*;
 use serde_json::{json, Value};
 
-use crate::{args, Command, CommandError, Edit, Group, Session, EXTERNAL};
+use crate::{args, Command, CommandError, Edit, Group, Session, WRITE};
 
 const GAP: f64 = 50.0;
 const ROW_WIDTH: f64 = 3000.0;
@@ -141,7 +141,7 @@ pub(super) fn command() -> Command {
         label: "Import DXF",
         description: "Read a DXF pattern file and create panels from it as one undo step. AAMA files (ASTM D6673 layers) give panels with name, outline (curve points on layer 3 become smooth Bezier handles), notches (layers 4, 80 to 83), grain line (7), internal lines (8, role reference) and, when a sew line (14) lies inside the cut line (1), the sew line as outline with the gap as seam allowance. Plain DXF gives a panel per closed outline from lines, polylines, arcs, circles, splines and inserted blocks, with open lines inside it as internal lines. Reports what was skipped.",
         keys: &[],
-        hints: EXTERNAL,
+        hints: WRITE,
         schema,
         run,
     }

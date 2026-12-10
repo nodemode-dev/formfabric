@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 
 use super::scene::{bad, collect, effective_islands, flag, grain_angle, materials, number, source_objects, PanelGeo};
 use super::weld;
-use crate::{args, no_args, Command, CommandError, Group, QuadPanel, Session, EXTERNAL, READ};
+use crate::{args, no_args, Command, CommandError, Group, QuadPanel, Session, FILE_OUT, READ};
 
 fn formats(_: &mut Session, _: &Value) -> Result<Value, CommandError> {
     let mut list = export::formats();
@@ -314,7 +314,7 @@ pub(super) fn commands() -> Vec<Command> {
             label: "Export",
             description: "Write the draped garment to a 3D file. Per panel objects or one merged object, UVs from the stored island layout (or tiled for repeating fabric textures), normals, fabric materials (base colour, roughness, metalness, opacity, texture paths), optional thickness (back face and side strips from thickness.set), scale, units and axis. With animation true the active cache layer (or cache, start, end, step) is written as morph targets (glTF), blend shapes (FBX), time sampled points (USD), an OBJ sequence, or a point cache (MDD, PC2). The path must be absolute with the format's extension; files are written atomically and capped at 1 GiB.",
             keys: &[],
-            hints: EXTERNAL,
+            hints: FILE_OUT,
             schema: run_schema,
             run,
         },

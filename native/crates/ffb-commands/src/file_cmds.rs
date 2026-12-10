@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 
-use crate::{args, no_args, Command, CommandError, Group, Session, DESTROY, EXTERNAL};
+use crate::{args, no_args, Command, CommandError, Group, Session, DESTROY, FILE_OUT};
 
 pub fn save_data(session: &Session) -> Result<Vec<u8>, CommandError> {
     ffb_io::save_with_bodies(&session.garment, &session.bodies, &session.unknown, ffb_core::ENGINE_VERSION).map_err(|e| CommandError::new("save_failed", e))
@@ -70,7 +70,7 @@ pub(crate) fn commands() -> Vec<Command> {
             label: "Save Project",
             description: "Write the garment to a .ffbrc project file (a zip with manifest.json and garment.json). Entries of an opened project this engine does not know are kept.",
             keys: &["Mod+S"],
-            hints: EXTERNAL,
+            hints: FILE_OUT,
             schema: path_schema,
             run: save,
         },

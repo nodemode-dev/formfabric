@@ -4,7 +4,7 @@ use ffb_anim::clip::Clip;
 use ffb_pattern::{Style, StyleKind};
 use serde_json::{json, Map, Value};
 
-use crate::{args, b64, dispatch, Command, CommandError, Group, Session, DESTROY, EXTERNAL, READ, WRITE};
+use crate::{args, b64, dispatch, Command, CommandError, Group, Session, DESTROY, FILE_OUT, READ, WRITE};
 use store::Kind;
 
 const KINDS: [&str; 8] = ["fabric", "trim", "style", "component", "garment", "pose", "motion", "place"];
@@ -422,7 +422,7 @@ pub(crate) fn commands() -> Vec<Command> {
             label: "Add to Library",
             description: "Save a fabric, trim style, style, component, pose, motion or the open garment into the first library folder, with tags and an optional PNG thumbnail. Files are written atomically; the item can be inserted again with library.insert.",
             keys: &[],
-            hints: EXTERNAL,
+            hints: FILE_OUT,
             schema: add_schema,
             run: add_run,
         },

@@ -6,7 +6,7 @@ use ffb_io::export::{self, Format};
 use serde_json::{json, Value};
 
 use crate::output_cmds::{link_scene, LinkScene};
-use crate::{args, Command, CommandError, Group, Session, EXTERNAL, READ, SET};
+use crate::{args, Command, CommandError, Group, Session, FILE_OUT, READ, SET};
 
 #[cfg(not(target_arch = "wasm32"))]
 const PERIOD_MS: u64 = 33;
@@ -361,7 +361,7 @@ pub(crate) fn commands() -> Vec<Command> {
             label: "Start Live Link",
             description: "Start the Live Link for Unreal through USD: write the current draped garment as a usda layer into a folder at once, then replace it atomically every N simulation frames while the simulation runs (and after an edit, and when the simulation settles). Unreal's USD Stage reloads the layer when the file changes. The link follows the live positions without touching the document or undo; any file command (new, open) stops it. Starting again replaces the running link.",
             keys: &[],
-            hints: EXTERNAL,
+            hints: FILE_OUT,
             schema: start_schema,
             run: start,
         },

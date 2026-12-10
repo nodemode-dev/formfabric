@@ -2,33 +2,51 @@ import { fromHtml as el, q, setText } from './dom';
 import type { DockDeps, Link } from './link';
 import { recheckStreams } from './sse';
 
+type Choice = 'deny' | 'once' | 'always';
+
+interface Question {
+  id: string;
+  tool: string;
+  who: string;
+  question: string;
+  always: boolean;
+  asked: number;
+}
+
 interface WindowState {
   epoch: number;
   changed: boolean;
-  consent: { tool: string; asked: number } | null;
+  consent: Question | null;
 }
+
+const GUARD_MS = 1000;
 
 export class AgentLink {
   private epoch = -1;
   private readonly dialog: HTMLElement;
+  private readonly title: HTMLElement;
   private readonly detail: HTMLElement;
-  private open = false;
+  private readonly buttons: HTMLButtonElement[];
+  private readonly alwaysButton: HTMLButtonElement;
   private busy = false;
-  private current = 0;
-  private answered = 0;
+  private current = '';
+  private answered = new Set<string>();
   private timer = 0;
+  private guard = 0;
   onChange: (() => void) | null = null;
   shouldWait: () => boolean = () => false;
 
   constructor(overlay: HTMLElement, private readonly link: Link, private readonly deps: DockDeps) {
     const t = deps.t;
     this.dialog = el(`<div class="ff-consent" role="alertdialog" aria-modal="true" aria-labelledby="ff-consent-title" hidden>
-<div class="ff-consent-card"><h2 id="ff-consent-title">${t('Allow an outside agent to edit patterns?')}</h2><p class="ff-consent-detail"></p>
-<div class="ff-consent-actions"><button type="button" class="ff-btn ff-consent-deny">${t('Decline')}</button><button type="button" class="ff-btn is-primary ff-consent-allow">${t('Allow')}</button></div></div>
+<div class="ff-consent-card"><h2 id="ff-consent-title"></h2><p class="ff-consent-detail"></p>
+<div class="ff-consent-actions"><button type="button" class="ff-btn" data-choice="deny">${t('Decline')}</button><button type="button" class="ff-btn" data-choice="once">${t('Allow')}</button><button type="button" class="ff-btn is-primary" data-choice="always">${t('Always for this tool')}</button></div></div>
 </div>`);
+    this.title = q(this.dialog, '#ff-consent-title');
     this.detail = q(this.dialog, '.ff-consent-detail');
-    q(this.dialog, '.ff-consent-deny').addEventListener('click', () => void this.answer(false));
-    q(this.dialog, '.ff-consent-allow').addEventListener('click', () => void this.answer(true));
+    this.buttons = Array.from(this.dialog.querySelectorAll<HTMLButtonElement>('button[data-choice]'));
+    this.alwaysButton = q(this.dialog, 'button[data-choice="always"]') as HTMLButtonElement;
+    for (const b of this.buttons) b.addEventListener('click', () => void this.answer(b.dataset.choice as Choice));
     overlay.append(this.dialog);
   }
 
@@ -40,6 +58,7 @@ export class AgentLink {
 
   stop(): void {
     window.clearInterval(this.timer);
+    window.clearTimeout(this.guard);
     this.timer = 0;
     this.dialog.remove();
   }
@@ -65,23 +84,34 @@ export class AgentLink {
     }
   }
 
-  private show(consent: WindowState['consent']): void {
-    if (consent && consent.asked === this.answered) return;
-    if (consent && !this.open) {
-      this.current = consent.asked;
-      setText(this.detail, `${this.deps.t('An agent connected over MCP wants to run')} ${consent.tool} ${this.deps.t('on this garment. Every change it makes can be undone. Allow outside agents for this session?')}`);
-      this.dialog.hidden = false;
-      this.open = true;
-    } else if (!consent && this.open) {
+  private show(consent: Question | null): void {
+    if (consent && this.answered.has(consent.id)) return;
+    if (!consent) {
+      this.current = '';
       this.dialog.hidden = true;
-      this.open = false;
+      return;
     }
+    if (consent.id === this.current) return;
+    this.current = consent.id;
+    setText(this.title, this.deps.t('Allow an outside agent to edit patterns?'));
+    setText(this.detail, `${consent.who}. ${this.deps.t('An agent connected over MCP wants to run')} ${consent.question}`);
+    this.alwaysButton.hidden = !consent.always;
+    this.hold();
+    this.dialog.hidden = false;
   }
 
-  private async answer(allow: boolean): Promise<void> {
-    this.answered = this.current;
+  private hold(): void {
+    for (const b of this.buttons) b.disabled = true;
+    window.clearTimeout(this.guard);
+    this.guard = window.setTimeout(() => { for (const b of this.buttons) b.disabled = false; }, GUARD_MS);
+  }
+
+  private async answer(choice: Choice): Promise<void> {
+    const id = this.current;
+    if (!id || this.buttons.some((b) => b.disabled)) return;
+    this.answered.add(id);
+    this.current = '';
     this.dialog.hidden = true;
-    this.open = false;
-    await fetch(this.link.url('/api/mcp/consent'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ allow }) }).catch(() => undefined);
+    await fetch(this.link.url('/api/mcp/consent'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, choice }) }).catch(() => undefined);
   }
 }

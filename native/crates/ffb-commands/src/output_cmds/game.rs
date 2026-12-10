@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 
 use super::export::{common, write_files};
 use super::scene::{bad, collect, effective_islands, flag, materials, number, uvs_for};
-use crate::{args, Command, CommandError, Group, Session, EXTERNAL};
+use crate::{args, Command, CommandError, Group, Session, FILE_OUT};
 
 fn schema() -> Value {
     let mut props = serde_json::Map::new();
@@ -97,7 +97,7 @@ pub(super) fn commands() -> Vec<Command> {
         label: "Game Ready Export",
         description: "Write one merged, packed-UV mesh reduced to a triangle budget with the quadric decimator of the remesh crate (panel borders locked so seams and silhouette stay). Materials are kept; the format follows the extension (.obj, .fbx, .glb, .gltf, .usda). Reports the triangles achieved against the target. Output is triangulated; quads is reserved.",
         keys: &[],
-        hints: EXTERNAL,
+        hints: FILE_OUT,
         schema,
         run,
     }]

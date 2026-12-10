@@ -2,7 +2,7 @@ use ffb_core::Units;
 use ffb_io::aama::{self, ExportOptions, ExportPanel, Flavour};
 use serde_json::{json, Value};
 
-use crate::{args, Command, CommandError, Group, Session, EXTERNAL};
+use crate::{args, Command, CommandError, Group, Session, FILE_OUT};
 
 fn schema() -> Value {
     json!({
@@ -91,7 +91,7 @@ pub(super) fn command() -> Command {
         label: "Export DXF",
         description: "Write panels to an ASCII DXF file (release 12 entities). The aama flavour follows ASTM D6673: one block per piece with Piece Name, Quantity and Category text, the cut line on layer 1 (outline plus seam allowance when there is one) and the outline as sew line on layer 14, curves flattened to polylines within the tolerance with turn points on layer 2 and curve points on layer 3, notches on layers 4, 80 and 83, grain line on layer 7, internal lines on layer 8 and an annotation on layer 15. The plain flavour writes world-space polylines on named layers. Importing the aama file again restores outline, notches, grain line, internal lines and seam allowance width.",
         keys: &[],
-        hints: EXTERNAL,
+        hints: FILE_OUT,
         schema,
         run,
     }

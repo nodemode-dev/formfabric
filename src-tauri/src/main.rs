@@ -88,7 +88,7 @@ fn ask_to_close(port: u16, token: &str) -> bool {
     let _ = stream.set_read_timeout(Some(wait));
     let _ = stream.set_write_timeout(Some(wait));
     let request = format!(
-        "POST /api/shutdown HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nx-ffb-window: {token}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        "POST /api/shutdown HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nOrigin: http://127.0.0.1:{port}\r\nx-ffb-window: {token}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
     );
     if stream.write_all(request.as_bytes()).is_err() {
         return false;

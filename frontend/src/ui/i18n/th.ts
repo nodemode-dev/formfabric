@@ -476,6 +476,7 @@ export const th: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "ต่อบทสนทนานี้ในแท็บเทอร์มินัล Claude Code",
   "Conversation": "บทสนทนา",
   "Decline": "ปฏิเสธ",
+  "Always for this tool": "อนุญาตเสมอสำหรับเครื่องมือนี้",
   "Engine": "เอนจิน",
   "exited": "ออกแล้ว",
   "From Claude Code...": "จาก Claude Code...",

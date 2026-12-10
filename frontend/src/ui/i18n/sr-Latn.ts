@@ -476,6 +476,7 @@ export const srLatn: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Nastavi ovaj razgovor u kartici terminala Claude Code",
   "Conversation": "Razgovor",
   "Decline": "Odbij",
+  "Always for this tool": "Uvek za ovaj alat",
   "Engine": "Pokretač",
   "exited": "završeno",
   "From Claude Code...": "Iz Claude Code...",

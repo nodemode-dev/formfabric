@@ -93,33 +93,34 @@ def _unreadable(name: str, args: dict | None) -> dict | None:
     return {"ok": False, "error": {"code": "bad_args", "message": message}}
 
 
-def dispatch(name: str, args: dict | None, notify: bool = True) -> dict:
+def dispatch(name: str, args: dict | None, notify: bool = True, shown: dict | None = None) -> dict:
     _require()
     mutating = not read_only(name)
     refusal = _unreadable(name, args)
     if refusal is not None:
         return refusal
+    book = shown if shown is not None else args
     with _lock:
         before = _engine.epoch()
         reply = json.loads(_engine.dispatch(name, json.dumps(args or {})))
         changed = _engine.epoch() != before
         if reply.get("ok"):
             command, group = _meta().get(name, (name, None))
-            place = (args or {}).get("path")
+            place = (book or {}).get("path")
             if command in ("file.open", "file.save") and isinstance(place, str) and place and not _in_autosave_folder(place):
                 recovery.note_document(os.path.abspath(place))
-            elif command in _FORGET or (command == "exchange.import_dxf" and (args or {}).get("mode") == "as_new"):
+            elif command in _FORGET or (command == "exchange.import_dxf" and (book or {}).get("mode") == "as_new"):
                 recovery.note_document(None)
-            if command == "file.save" and _is_autosave((args or {}).get("path")):
+            if command == "file.save" and _is_autosave((book or {}).get("path")):
                 recovery.checkpoint()
             elif changed and mutating:
-                behind = recovery.record(command, _resolved(command, args, reply.get("result")), group)
+                behind = recovery.record(command, _resolved(command, book, reply.get("result")), group)
                 if (behind or command in _REBASE) and recovery.active():
                     saved = json.loads(_engine.dispatch("file.save", json.dumps({"path": str(recovery.autosave_file())})))
                     if saved.get("ok"):
                         recovery.checkpoint()
-    if reply.get("ok") and name in _RECENT_NAMES and isinstance((args or {}).get("path"), str) and not _in_autosave_folder(args["path"]):
-        recent.note(args["path"])
+    if reply.get("ok") and name in _RECENT_NAMES and isinstance((book or {}).get("path"), str) and not _in_autosave_folder(book["path"]):
+        recent.note(book["path"])
     if reply.get("ok") and changed and mutating:
         _bump()
         if notify:

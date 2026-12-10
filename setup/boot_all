@@ -2,6 +2,7 @@
 set -e
 source "$(dirname "$0")/lib.sh"
 cd "$FFB_ROOT"
+ffb_window_claim "http://localhost:${FFB_FRONTEND_PORT:-5280}"
 pids=()
 ( cd backend && ./boot_backend ) &
 pids+=($!)

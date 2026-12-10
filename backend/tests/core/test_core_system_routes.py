@@ -16,8 +16,8 @@ def test_health_says_ok_with_the_app_name_and_its_own_version(bare):
     assert bare.get("/api/health").json() == {"ok": True, "app": "formfabric", "version": __version__}
 
 
-def test_the_version_route_and_health_and_capabilities_agree_on_the_version(bare):
-    versions = {bare.get("/api/health").json()["version"], bare.get("/api/version").json()["version"], bare.get("/api/capabilities").json()["version"], bare.get("/openapi.json").json()["info"]["version"]}
+def test_the_version_route_and_health_and_capabilities_agree_on_the_version(bare, client):
+    versions = {bare.get("/api/health").json()["version"], bare.get("/api/version").json()["version"], client.get("/api/capabilities").json()["version"], bare.get("/openapi.json").json()["info"]["version"]}
     assert versions == {__version__}
 
 
@@ -27,28 +27,32 @@ def test_the_version_route_names_the_app_and_a_dotted_dock_contract(bare):
     assert [p.isdigit() for p in body["dock"].split(".")] == [True, True, True]
 
 
-def test_capabilities_report_the_python_and_the_system_it_runs_on(bare):
-    body = bare.get("/api/capabilities").json()
+def test_capabilities_are_for_the_window_only(bare):
+    assert bare.get("/api/capabilities").status_code == 403
+
+
+def test_capabilities_report_the_python_and_the_system_it_runs_on(client):
+    body = client.get("/api/capabilities").json()
     assert body["python"] == sys.version.split()[0]
     assert body["platform"] == platform.system().lower()
     assert body["app"] == "formfabric"
 
 
-def test_capabilities_say_the_native_engine_is_not_built_and_list_no_commands(bare):
-    assert bare.get("/api/capabilities").json()["engine"] == {"native": False, "version": None, "commands": []}
+def test_capabilities_say_the_native_engine_is_not_built_and_list_no_commands(client):
+    assert client.get("/api/capabilities").json()["engine"] == {"native": False, "version": None, "commands": []}
 
 
 @pytest.mark.parametrize("value,expected", [("1", True), ("0", False), ("", False)])
-def test_capabilities_follow_the_desktop_setting_at_the_time_of_asking(bare, monkeypatch, value, expected):
+def test_capabilities_follow_the_desktop_setting_at_the_time_of_asking(client, monkeypatch, value, expected):
     monkeypatch.setenv("FFB_DESKTOP", value)
-    assert bare.get("/api/capabilities").json()["desktop"] is expected
+    assert client.get("/api/capabilities").json()["desktop"] is expected
 
 
-def test_capabilities_say_whether_a_frontend_build_is_there(bare, tmp_path, monkeypatch):
+def test_capabilities_say_whether_a_frontend_build_is_there(client, tmp_path, monkeypatch):
     monkeypatch.setenv("FFB_DIST", str(tmp_path))
-    assert bare.get("/api/capabilities").json()["frontend_built"] is False
+    assert client.get("/api/capabilities").json()["frontend_built"] is False
     (tmp_path / "index.html").write_text("<html></html>")
-    assert bare.get("/api/capabilities").json()["frontend_built"] is True
+    assert client.get("/api/capabilities").json()["frontend_built"] is True
 
 
 def test_the_catalogue_says_the_engine_module_is_not_built_and_how_to_build_it(bare):

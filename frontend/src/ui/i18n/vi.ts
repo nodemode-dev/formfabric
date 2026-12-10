@@ -476,6 +476,7 @@ export const vi: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Tiếp tục cuộc trò chuyện này trong tab terminal Claude Code",
   "Conversation": "Cuộc trò chuyện",
   "Decline": "Từ chối",
+  "Always for this tool": "Luôn cho công cụ này",
   "Engine": "Công cụ xử lý",
   "exited": "đã thoát",
   "From Claude Code...": "Từ Claude Code...",

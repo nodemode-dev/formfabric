@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 use super::common::*;
 use super::schema as sc;
-use crate::{args, Command, CommandError, Group, Session, EXTERNAL};
+use crate::{args, Command, CommandError, Group, Session, FILE_OUT, WRITE};
 
 const MAP_EXTENSIONS: [&str; 8] = ["png", "jpg", "jpeg", "webp", "tif", "tiff", "bmp", "gif"];
 
@@ -107,7 +107,7 @@ pub(super) fn commands() -> Vec<Command> {
             label: "Export Fabric",
             description: "Write a fabric to a .ffab file: a zip with fabric.json and the map images it uses under maps/.",
             keys: &[],
-            hints: EXTERNAL,
+            hints: FILE_OUT,
             schema: export_schema,
             run: export_run,
         },
@@ -118,7 +118,7 @@ pub(super) fn commands() -> Vec<Command> {
             label: "Import Fabric",
             description: "Add the fabric in a .ffab file to the garment as a new fabric. Its map images are stored inside the project and saved with it.",
             keys: &[],
-            hints: EXTERNAL,
+            hints: WRITE,
             schema: import_schema,
             run: import_run,
         },

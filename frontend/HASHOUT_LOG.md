@@ -2,6 +2,13 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## unreleased · 2026-12-09 · the form-mcp standard
+
+- engine/window-key.ts :: `liftCode`, `claimCode`, `dropCode` · at load the page lifts `#claim=<code>` into sessionStorage and removes it from the address bar with `history.replaceState`; the claim posts `{code}` and the code is dropped afterwards whether the claim worked or not. With no code nothing is claimed. The key itself stays in sessionStorage as before.
+- agent/agent-link.ts :: `AgentLink` · three buttons (Decline, Allow, Always for this tool; Always hidden when the server does not offer it), the server's question text after "Outside agent: <name>.", answers posted as `{id, choice}`. The buttons are disabled for one second whenever a new question appears, so a question that swaps in under the pointer cannot be answered by the click meant for the last one.
+- agent/chat-pane.ts :: `ticketed` · Chat pictures load through a 60 s ticket from `/api/window/ticket`; `img.src` never carries the window key.
+- New string: "Always for this tool", in every table.
+
 ## v0.33.0 · 2026-12-06
 
 ### workspace/assist · the Assistant drawer (AssistDrawer, api.ts)

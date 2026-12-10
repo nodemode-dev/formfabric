@@ -279,18 +279,45 @@ describe('window key', () => {
     ]);
   });
 
-  it('asks the engine for a new key and keeps it for the session when none is held', async () => {
+  it('claims the key with the launch code from the address and keeps the key for the session', async () => {
     vi.resetModules();
+    history.replaceState(null, '', '/#claim=launch-code-123');
     const f = vi.fn(async () => json({ key: 'fresh-key' }));
     vi.stubGlobal('fetch', f);
     const wk = await import('../../../src/engine/window-key');
+    expect(location.hash).toBe('');
     expect(await wk.claimWindowKey('')).toBe('fresh-key');
     expect(wk.windowKey()).toBe('fresh-key');
     expect(sessionStorage.getItem('ffb.windowKey')).toBe('fresh-key');
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('/api/window/key');
     expect(init.method).toBe('POST');
+    expect(JSON.parse(String(init.body))).toEqual({ code: 'launch-code-123' });
+    expect(sessionStorage.getItem('ffb.claimCode')).toBeNull();
     await wk.keySettled();
+  });
+
+  it('asks for no key when it was opened without a launch code', async () => {
+    vi.resetModules();
+    sessionStorage.clear();
+    history.replaceState(null, '', '/');
+    const f = vi.fn(async () => json({ key: 'should-not-be-asked' }));
+    vi.stubGlobal('fetch', f);
+    const wk = await import('../../../src/engine/window-key');
+    expect(await wk.claimWindowKey('')).toBe('');
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('forgets the launch code after a refused claim too', async () => {
+    vi.resetModules();
+    sessionStorage.clear();
+    history.replaceState(null, '', '/#claim=wrong-code-456');
+    const f = vi.fn(async () => new Response('{}', { status: 403 }));
+    vi.stubGlobal('fetch', f);
+    const wk = await import('../../../src/engine/window-key');
+    expect(await wk.claimWindowKey('')).toBe('');
+    expect(location.hash).toBe('');
+    expect(sessionStorage.getItem('ffb.claimCode')).toBeNull();
   });
 
   it('reuses a key kept from earlier in the session when the engine still accepts it', async () => {
@@ -306,9 +333,10 @@ describe('window key', () => {
     expect(new Headers(init.headers).get('x-ffb-window')).toBe('kept-key');
   });
 
-  it('claims a new key when the kept key is refused', async () => {
+  it('claims a new key with a new launch code when the kept key is refused', async () => {
     vi.resetModules();
     sessionStorage.setItem('ffb.windowKey', 'stale');
+    history.replaceState(null, '', '/#claim=after-restart-789');
     const f = vi.fn(async (input: RequestInfo | URL) => (String(input).endsWith('/api/recent') ? new Response('', { status: 403 }) : json({ key: 'new-one' })));
     vi.stubGlobal('fetch', f);
     const wk = await import('../../../src/engine/window-key');

@@ -476,6 +476,7 @@ export const ptBR: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Continuar esta conversa em uma aba de terminal do Claude Code",
   "Conversation": "Conversa",
   "Decline": "Recusar",
+  "Always for this tool": "Sempre para esta ferramenta",
   "Engine": "Motor",
   "exited": "encerrou",
   "From Claude Code...": "Do Claude Code...",

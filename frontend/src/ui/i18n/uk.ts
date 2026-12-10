@@ -476,6 +476,7 @@ export const uk: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Продовжити цю розмову у вкладці термінала Claude Code",
   "Conversation": "Розмова",
   "Decline": "Відхилити",
+  "Always for this tool": "Завжди для цього інструмента",
   "Engine": "Рушій",
   "exited": "завершено",
   "From Claude Code...": "З Claude Code...",

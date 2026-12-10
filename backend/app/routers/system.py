@@ -1,12 +1,15 @@
+import json
 import os
 import platform
 import signal
 import sys
 import threading
 from pathlib import Path
+from urllib.parse import unquote
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field
 
 from app.core import config, window_guard
 from app.core.window_guard import require_window, require_window_read
@@ -23,10 +26,19 @@ def health() -> dict:
 
 
 @router.post("/window/key")
-def claim_window_key():
+async def claim_window_key(request: Request):
     if config.key_stdout():
         return JSONResponse({"detail": "Not Found"}, status_code=404)
-    key = window_guard.claim()
+    if not window_guard.claim_open():
+        return JSONResponse({"detail": window_guard.CLAIM_CLOSED}, status_code=404)
+    try:
+        body = json.loads(await request.body() or b"{}")
+    except ValueError:
+        body = {}
+    code = body.get("code") if isinstance(body, dict) else None
+    if not isinstance(code, str) or len(code) > 128 or not window_guard.code_ok(code):
+        return JSONResponse({"detail": window_guard.CLAIM_CLOSED}, status_code=403)
+    key = window_guard.claim(code)
     if key is None:
         return JSONResponse({"detail": "The window key was already given out for this launch"}, status_code=409)
     return {"key": key}
@@ -35,6 +47,19 @@ def claim_window_key():
 @router.get("/window/key")
 def window_key_state() -> dict:
     return {"secondClaim": window_guard.CLAIM["secondClaim"]}
+
+
+class TicketAsk(BaseModel):
+    path: str = Field(min_length=1, max_length=512)
+
+
+@router.post("/window/ticket", dependencies=[Depends(require_window)])
+def window_ticket(body: TicketAsk):
+    raw, _, query = body.path.partition("?")
+    path = unquote(raw)
+    if not window_guard.canonical(path) or not window_guard.ticket_path(path):
+        return JSONResponse({"detail": "No ticket is given for that address"}, status_code=400)
+    return {"ticket": window_guard.ticket(path, query=query)}
 
 
 @router.get("/version")

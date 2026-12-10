@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import sys
@@ -8,6 +9,7 @@ from app import __version__  # noqa: E402
 from app.services import agents, engine, mcp_tools, window_link  # noqa: E402
 
 VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
+CLIENT = {"name": ""}
 
 
 def log(message: str) -> None:
@@ -28,6 +30,8 @@ def handle(msg: dict) -> str | None:
     if req_id is None:
         return None
     if method == "initialize":
+        info = params.get("clientInfo")
+        CLIENT["name"] = agents.shown_name(info.get("name")) if isinstance(info, dict) else ""
         asked = params.get("protocolVersion")
         return reply(req_id, {"protocolVersion": asked if asked in VERSIONS else VERSIONS[0], "capabilities": {"tools": {}}, "serverInfo": {"name": "formfabric", "version": __version__}, "instructions": mcp_tools.INSTRUCTIONS})
     if method == "ping":
@@ -38,15 +42,18 @@ def handle(msg: dict) -> str | None:
         return reply(req_id, {"tools": mcp_tools.tools()})
     if method == "tools/call":
         name, args = params.get("name"), params.get("arguments") or {}
-        if name not in {t["name"] for t in mcp_tools.tools()} or not isinstance(args, dict):
+        tool = next((t for t in mcp_tools.tools() if t["name"] == name), None)
+        if tool is None:
             return reply(req_id, error={"code": -32602, "message": f"No tool named {name}"})
-        refusal = agents.switched_off()
-        if refusal is None and not mcp_tools.read_only(name):
-            refusal = window_link.ask(name, agents.ASK_SECONDS + window_link.SPARE_SECONDS) or agents.switched_off()
-        if refusal:
-            return reply(req_id, {"content": [{"type": "text", "text": refusal}], "isError": True})
-        return reply(req_id, mcp_tools.result_of(mcp_tools.dispatch(name, args)))
+        if not isinstance(args, dict):
+            return reply(req_id, mcp_tools.refusal(f"{name} takes its arguments as a JSON object."))
+        return reply(req_id, asyncio.run(mcp_tools.call(name, args, tool, ask, CLIENT["name"])))
     return reply(req_id, error={"code": -32601, "message": f"Method not found: {method}"})
+
+
+async def ask(tool: str, question: str, outside: bool) -> str | None:
+    wait = agents.ASK_SECONDS + window_link.SPARE_SECONDS
+    return await asyncio.to_thread(window_link.ask, tool, wait, question, outside, CLIENT["name"])
 
 
 def main() -> int:

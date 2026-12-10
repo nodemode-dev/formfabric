@@ -5,7 +5,7 @@ use ffb_pattern::{Anchor, Hardware, SharedMesh, Style, StyleKind};
 use serde_json::{json, Value};
 
 use super::common::*;
-use crate::{Command, CommandError, Group, Session, EXTERNAL};
+use crate::{Command, CommandError, Group, Session, WRITE};
 
 const MAX_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_TRIANGLES: usize = 20_000;
@@ -187,7 +187,7 @@ pub(super) fn commands() -> Vec<Command> {
         label: "Import Trim",
         description: "Import an OBJ or FBX file as a rigid trim glued to a panel point. The mesh is recentred (x and y on the anchor, base at z 0), scaled to millimetres and stored inside the document as a trim style, so the project does not depend on the file afterwards. One undo step.",
         keys: &[],
-        hints: EXTERNAL,
+        hints: WRITE,
         schema,
         run,
     }]

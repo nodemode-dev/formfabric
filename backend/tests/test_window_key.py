@@ -26,7 +26,8 @@ def inapp_headers() -> dict:
 def test_the_open_list_is_short_and_named():
     from app.core import window_guard
 
-    assert set(window_guard.OPEN) == {"/api/mcp", "/api/mcp/permit", "/api/window/key"}
+    assert set(window_guard.OPEN) == {"/api/mcp/permit", "/api/window/key"}
+    assert window_guard.AGENT_PATHS == ("/api/mcp",)
 
 
 def test_every_write_route_needs_the_window_key(app, bare):
@@ -72,12 +73,15 @@ def test_the_agent_token_opens_the_mcp_route_only(bare):
     assert r.status_code == 403 and r.json() == REFUSED
 
 
-def test_the_window_key_is_given_once(bare):
+def test_the_window_key_is_given_once(bare, monkeypatch):
     from app.core import config, window_guard
 
-    first = bare.post("/api/window/key")
+    monkeypatch.setenv(window_guard.CLAIM_PRINT_ENV, "1")
+    monkeypatch.setitem(window_guard.CLAIM, "claimed", False)
+    monkeypatch.setitem(window_guard.CLAIM, "secondClaim", False)
+    first = bare.post("/api/window/key", json={"code": window_guard.CLAIM_CODE})
     assert first.status_code == 200 and first.json()["key"] == config.window_token()
-    again = bare.post("/api/window/key")
+    again = bare.post("/api/window/key", json={"code": window_guard.CLAIM_CODE})
     assert again.status_code == 409
     assert window_guard.CLAIM["secondClaim"] is True
     assert bare.get("/api/window/key").json() == {"secondClaim": True}

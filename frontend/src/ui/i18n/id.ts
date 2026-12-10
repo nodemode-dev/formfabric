@@ -476,6 +476,7 @@ export const id: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Lanjutkan percakapan ini di tab terminal Claude Code",
   "Conversation": "Percakapan",
   "Decline": "Tolak",
+  "Always for this tool": "Selalu untuk alat ini",
   "Engine": "Mesin",
   "exited": "keluar",
   "From Claude Code...": "Dari Claude Code...",

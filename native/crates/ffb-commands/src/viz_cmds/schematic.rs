@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 use super::draw::{Anchor, Drawing, P};
 use super::measure;
-use crate::{args, Command, CommandError, Group, Session, EXTERNAL};
+use crate::{args, Command, CommandError, Group, Session, FILE_OUT};
 
 const TOL: f64 = 0.1;
 const TEETH_PITCH: f64 = 4.0;
@@ -295,7 +295,7 @@ pub(crate) fn commands() -> Vec<Command> {
         label: "Export Schematic",
         description: "Write a flat technical drawing of the garment as SVG or PDF (vector, 1 unit = 1 mm): panel outlines, internal lines (folds dashed), notches, grain lines, seams with ids and lengths, topstitch dashes, zippers, buttons and buttonholes from the trims, panel dimensions and the 3D measures. The file is replaced atomically.",
         keys: &[],
-        hints: EXTERNAL,
+        hints: FILE_OUT,
         schema: export_schema,
         run: export,
     }]

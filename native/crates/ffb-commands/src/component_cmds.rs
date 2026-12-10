@@ -524,7 +524,7 @@ pub(crate) fn commands() -> Vec<Command> {
             label: "Save Component to Library",
             description: "Write a component to the library as a .ffcomp file: its panels, their internal seams and its ports, nothing else (no fabrics, trims or body). Path must be inside the component folder of a library folder; leave it out to use the first library folder.",
             keys: &[],
-            hints: crate::EXTERNAL,
+            hints: crate::FILE_OUT,
             schema: save_schema,
             run: save_run,
         },

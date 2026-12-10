@@ -1,6 +1,7 @@
 import asyncio
 import secrets
 import time
+import unicodedata
 
 from app.core import prefs
 
@@ -24,16 +25,25 @@ def is_inapp(given: str | None) -> bool:
         return False
     raw = given.encode("utf-8")
     return any(secrets.compare_digest(raw, t.encode("utf-8")) for t in [INAPP_TOKEN, *TAB_TOKENS])
+
+
 LIVE_SECONDS = 4.0
-DECLINE_SECONDS = 600.0
+DECLINE_SECONDS = 120.0
 ASK_SECONDS = 90.0
+WAITING_MAX = 4
+NAME_MAX = 60
+CHOICES = ("deny", "once", "always")
+NO_ALWAYS = frozenset({"library_set_roots", "link_start", "component_save", "sim_settings", "view_units"})
 SWITCHED_OFF = "Agents are switched off in formfabric (Preferences, Plugins, Allow outside agents), the agent dock's tabs and Chat included. Ask the person to switch that on, then retry."
+NO_WINDOW = "The formfabric window is not open, so nobody can approve this call and it was not made. Read-only tools still work. Ask the person to open formfabric, then retry."
+BUSY = "Four questions are already waiting in the formfabric window. Wait for the person to answer them, then retry."
+NO_ANSWER = "Nobody answered the question in the formfabric window within 90 seconds, so the call was not made. Ask the person to check the window, then retry."
+DECLINED = "The person declined {tool} in the formfabric window. Do not retry unless they ask you to."
 
 _last_poll = 0.0
-_allowed: bool | None = None
-_declined_until = 0.0
-_pending: dict | None = None
-_answer: asyncio.Event | None = None
+ALWAYS_TOOLS: set[str] = set()
+_declined: dict[str, float] = {}
+_queue: list[dict] = []
 
 
 def seen() -> None:
@@ -45,8 +55,25 @@ def window_live() -> bool:
     return time.monotonic() - _last_poll <= LIVE_SECONDS
 
 
+def shown_name(name) -> str:
+    text = unicodedata.normalize("NFKC", name if isinstance(name, str) else "")
+    out = "".join(c if unicodedata.category(c) not in ("Cc", "Cf", "Zl", "Zp", "Co", "Cs", "Cn") else f"\\u{ord(c):04x}" for c in text).strip()
+    return out[:NAME_MAX] or "unnamed"
+
+
+def label(name) -> str:
+    return f"Outside agent: {shown_name(name)}"
+
+
+def always_offered(tool: str, paths: bool = False) -> bool:
+    return not paths and tool not in NO_ALWAYS
+
+
 def pending() -> dict | None:
-    return _pending
+    if not _queue:
+        return None
+    first = _queue[0]
+    return {k: first[k] for k in ("id", "tool", "who", "question", "always", "asked")}
 
 
 def switched_off() -> str | None:
@@ -55,43 +82,62 @@ def switched_off() -> str | None:
 
 def status() -> dict:
     stored = prefs.load()
-    return {"window": window_live(), "enabled": stored.get("agentsAllowed") is not False, "allowed": _allowed, "asking": _pending is not None,
-            "declined": time.monotonic() < _declined_until, "seal": stored["seal"], "sealBroken": stored["sealBroken"],
-            "sealWasBroken": stored["sealWasBroken"]}
+    now = time.monotonic()
+    return {"window": window_live(), "enabled": stored.get("agentsAllowed") is not False, "always": sorted(ALWAYS_TOOLS), "asking": bool(_queue),
+            "waiting": len(_queue), "declined": sorted(t for t, until in _declined.items() if until > now), "seal": stored["seal"],
+            "sealBroken": stored["sealBroken"], "sealWasBroken": stored["sealWasBroken"]}
 
 
-def answer(allow: bool) -> None:
-    global _allowed, _declined_until, _pending
-    _allowed = allow
-    if not allow:
-        _declined_until = time.monotonic() + DECLINE_SECONDS
-    _pending = None
-    if _answer is not None:
-        _answer.set()
+def answer(ask_id, choice) -> bool:
+    if choice not in CHOICES:
+        return False
+    for item in list(_queue):
+        if item["id"] != ask_id:
+            continue
+        if choice == "always" and not item["always"]:
+            choice = "once"
+        item["answer"] = choice
+        _queue.remove(item)
+        item["event"].set()
+        return True
+    return False
 
 
 def reset() -> None:
-    global _allowed, _declined_until
-    _allowed = None
-    _declined_until = 0.0
+    ALWAYS_TOOLS.clear()
+    _declined.clear()
+    for item in list(_queue):
+        item["answer"] = "deny"
+        item["event"].set()
+    _queue.clear()
 
 
-async def permit(tool: str, inapp: bool = False) -> str | None:
-    global _pending, _answer
-    if time.monotonic() < _declined_until:
-        return "The person declined outside agents in the formfabric window in the last ten minutes. Ask them to allow agents there, then retry."
-    if inapp or _allowed is True:
+def _decline_key(tool: str, paths: bool) -> str:
+    return f"{tool} outside" if paths else tool
+
+
+async def permit(tool: str, inapp: bool = False, question: str = "", paths: bool = False, who: str = "") -> str | None:
+    key = _decline_key(tool, paths)
+    if _declined.get(key, 0.0) > time.monotonic():
+        return DECLINED.format(tool=tool) + " It was declined less than two minutes ago."
+    if not paths and (inapp or (tool in ALWAYS_TOOLS and always_offered(tool, paths))):
         return None
     if not window_live():
-        return "The formfabric window is not open, so nobody can approve outside agents. Ask the person to open formfabric and allow agents there, then retry."
-    if _pending is None:
-        _answer = asyncio.Event()
-        _pending = {"tool": tool, "asked": time.time()}
-    event = _answer
+        return NO_WINDOW
+    if len(_queue) >= WAITING_MAX:
+        return BUSY
+    item = {"id": secrets.token_urlsafe(9), "tool": tool, "who": "In-app agent" if inapp else label(who), "question": question,
+            "always": always_offered(tool, paths), "asked": time.time(), "event": asyncio.Event(), "answer": None}
+    _queue.append(item)
     try:
-        await asyncio.wait_for(event.wait(), ASK_SECONDS)
+        await asyncio.wait_for(item["event"].wait(), ASK_SECONDS)
     except asyncio.TimeoutError:
-        return "Nobody answered the permission prompt in the formfabric window. Ask the person to allow outside agents there, then retry."
-    if _allowed:
+        if item in _queue:
+            _queue.remove(item)
+        return NO_ANSWER
+    if item["answer"] == "always":
+        ALWAYS_TOOLS.add(tool)
+    if item["answer"] in ("once", "always"):
         return None
-    return "The person declined outside agents in the formfabric window. Do not retry unless they ask you to."
+    _declined[key] = time.monotonic() + DECLINE_SECONDS
+    return DECLINED.format(tool=tool)

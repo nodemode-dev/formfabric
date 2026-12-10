@@ -76,7 +76,7 @@ impl Group {
     ];
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Default)]
+#[derive(Debug, Clone, Copy, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Hints {
     pub read_only_hint: bool,
@@ -85,11 +85,16 @@ pub struct Hints {
     pub open_world_hint: bool,
 }
 
-pub const READ: Hints = Hints { read_only_hint: true, destructive_hint: false, idempotent_hint: true, open_world_hint: false };
-pub const WRITE: Hints = Hints { read_only_hint: false, destructive_hint: false, idempotent_hint: false, open_world_hint: false };
-pub const SET: Hints = Hints { read_only_hint: false, destructive_hint: false, idempotent_hint: true, open_world_hint: false };
-pub const DESTROY: Hints = Hints { read_only_hint: false, destructive_hint: true, idempotent_hint: false, open_world_hint: false };
-pub const EXTERNAL: Hints = Hints { read_only_hint: false, destructive_hint: false, idempotent_hint: false, open_world_hint: true };
+pub const fn hints(read_only: bool, destructive: bool, idempotent: bool, open_world: bool) -> Hints {
+    assert!(!(read_only && destructive), "a read-only command cannot be destructive");
+    Hints { read_only_hint: read_only, destructive_hint: destructive, idempotent_hint: idempotent, open_world_hint: open_world }
+}
+
+pub const READ: Hints = hints(true, false, true, false);
+pub const WRITE: Hints = hints(false, false, false, false);
+pub const SET: Hints = hints(false, false, true, false);
+pub const DESTROY: Hints = hints(false, true, false, false);
+pub const FILE_OUT: Hints = hints(false, true, false, false);
 
 pub struct Command {
     pub id: &'static str,

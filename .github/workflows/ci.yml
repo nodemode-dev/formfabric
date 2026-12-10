@@ -98,6 +98,10 @@ jobs:
       - name: Agent setup, MCP configs and the shared panel's manifest
         working-directory: .
         run: ./formfabric agents check
+      - name: Agent file, consent and key tests with the engine built
+        run: |
+          venv/bin/pip install pytest httpx
+          venv/bin/python -m pytest tests/commands/test_mcp_standard.py tests/commands/test_stdio_consent.py -q -p no:cacheprovider
 
   test:
     runs-on: ubuntu-latest

@@ -5,7 +5,7 @@ use ffb_body::{light_copy, measure, pose, skin, Body, BodyChange};
 use serde_json::{json, Map, Value};
 
 use super::stream::OBJECT_BASE;
-use crate::{Command, CommandError, Edit, Group, Session, DESTROY, EXTERNAL, SET, WRITE};
+use crate::{Command, CommandError, Edit, Group, Session, DESTROY, SET, WRITE};
 
 fn bad(message: impl Into<String>) -> CommandError {
     CommandError::new("bad_args", message)
@@ -261,7 +261,7 @@ pub(super) fn commands() -> Vec<Command> {
             label: "Import Body",
             description: "Import a body from an OBJ, glTF, GLB or FBX file (FBX on native builds only), convert to millimetres with y up and stand it on the ground. Skins and skeletons are read from glTF and FBX. Alembic (.abc, Ogawa) imports the polygon meshes of one sample (first by default, or sample), faces reversed from clockwise, transforms ignored. One undo step.",
             keys: &[],
-            hints: EXTERNAL,
+            hints: WRITE,
             schema: || {
                 json!({
                     "type": "object",

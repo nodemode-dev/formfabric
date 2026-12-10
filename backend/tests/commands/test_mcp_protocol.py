@@ -37,6 +37,11 @@ def engine_absent():
     return not engine.available()
 
 
+@pytest.fixture
+def bare(agent):
+    return agent
+
+
 def test_text_that_is_not_json_gets_the_parse_error_code_with_a_null_id(bare):
     r = bare.post("/api/mcp", content=b"{not json", headers={"content-type": "application/json"})
     body = well_formed(r.json(), None)
@@ -155,11 +160,12 @@ def test_an_engine_tool_call_refuses_with_the_build_instruction_when_the_engine_
     assert "./formfabric engine build" in body["error"]["message"]
 
 
-def test_the_tool_list_without_the_engine_holds_only_the_assistant_tools(bare):
+def test_the_tool_list_without_the_engine_still_lists_the_engine_tools_and_the_assistant(bare):
     if not engine_absent():
-        pytest.skip("the native engine is built here, so its tools are listed too")
+        pytest.skip("the native engine is built here")
     names = {t["name"] for t in rpc(bare, "tools/list", req_id=12)["result"]["tools"]}
-    assert names == {"assist_size", "assist_size_chart", "assist_fabric", "assist_pattern", "assist_yardage", "assist_catalogue"}
+    assert {"assist_size", "assist_size_chart", "assist_fabric", "assist_pattern", "assist_yardage", "assist_catalogue", "pattern_get", "file_save"} <= names
+    assert len(names) == 255 + 6
 
 
 def test_tool_listing_follows_the_tool_shape_when_the_engine_is_built(bare):
@@ -235,11 +241,12 @@ def test_stdio_engine_tool_call_refuses_with_the_build_instruction_when_the_engi
     assert "./formfabric engine build" in body["error"]["message"]
 
 
-def test_stdio_tool_list_without_the_engine_holds_only_the_assistant_tools():
+def test_stdio_tool_list_without_the_engine_still_lists_the_engine_tools_and_the_assistant():
     if not engine_absent():
-        pytest.skip("the native engine is built here, so its tools are listed too")
+        pytest.skip("the native engine is built here")
     tools = well_formed(handle({"jsonrpc": "2.0", "id": 9, "method": "tools/list"}), 9)["result"]["tools"]
-    assert sorted(t["name"] for t in tools) == ["assist_catalogue", "assist_fabric", "assist_pattern", "assist_size", "assist_size_chart", "assist_yardage"]
+    names = {t["name"] for t in tools}
+    assert {"assist_catalogue", "assist_size", "pattern_get", "file_save"} <= names and len(names) == 255 + 6
 
 
 def test_stdio_program_answers_one_line_per_request_and_none_for_notifications(tmp_path):

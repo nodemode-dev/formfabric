@@ -64,9 +64,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write the garment to a .ffbrc project file (a zip with manifest.json and garment.json). Entries of an opened project this engine does not know are kept.",
@@ -3225,7 +3225,7 @@
    "annotations": {
     "destructiveHint": false,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Read a DXF pattern file and create panels from it as one undo step. AAMA files (ASTM D6673 layers) give panels with name, outline (curve points on layer 3 become smooth Bezier handles), notches (layers 4, 80 to 83), grain line (7), internal lines (8, role reference) and, when a sew line (14) lies inside the cut line (1), the sew line as outline with the gap as seam allowance. Plain DXF gives a panel per closed outline from lines, polylines, arcs, circles, splines and inserted blocks, with open lines inside it as internal lines. Reports what was skipped.",
@@ -3295,9 +3295,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write panels to an ASCII DXF file (release 12 entities). The aama flavour follows ASTM D6673: one block per piece with Piece Name, Quantity and Category text, the cut line on layer 1 (outline plus seam allowance when there is one) and the outline as sew line on layer 14, curves flattened to polylines within the tolerance with turn points on layer 2 and curve points on layer 3, notches on layers 4, 80 and 83, grain line on layer 7, internal lines on layer 8 and an annotation on layer 15. The plain flavour writes world-space polylines on named layers. Importing the aama file again restores outline, notches, grain line, internal lines and seam allowance width.",
@@ -5053,9 +5053,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write a fabric to a .ffab file: a zip with fabric.json and the map images it uses under maps/.",
@@ -5090,7 +5090,7 @@
    "annotations": {
     "destructiveHint": false,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Add the fabric in a .ffab file to the garment as a new fabric. Its map images are stored inside the project and saved with it.",
@@ -7176,7 +7176,7 @@
    "annotations": {
     "destructiveHint": false,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Import a body from an OBJ, glTF, GLB or FBX file (FBX on native builds only), convert to millimetres with y up and stand it on the ground. Skins and skeletons are read from glTF and FBX. Alembic (.abc, Ogawa) imports the polygon meshes of one sample (first by default, or sample), faces reversed from clockwise, transforms ignored. One undo step.",
@@ -10224,7 +10224,7 @@
    "annotations": {
     "destructiveHint": false,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Import an OBJ or FBX file as a rigid trim glued to a panel point. The mesh is recentred (x and y on the anchor, base at z 0), scaled to millimetres and stored inside the document as a trim style, so the project does not depend on the file afterwards. One undo step.",
@@ -11118,9 +11118,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write the draped garment to a 3D file. Per panel objects or one merged object, UVs from the stored island layout (or tiled for repeating fabric textures), normals, fabric materials (base colour, roughness, metalness, opacity, texture paths), optional thickness (back face and side strips from thickness.set), scale, units and axis. With animation true the active cache layer (or cache, start, end, step) is written as morph targets (glTF), blend shapes (FBX), time sampled points (USD), an OBJ sequence, or a point cache (MDD, PC2). The path must be absolute with the format's extension; files are written atomically and capped at 1 GiB.",
@@ -11411,9 +11411,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Bake texture maps in the UV layout (uv.layout) as 8 bit PNG at the requested square size. Look maps diffuse (fabric base colour or base colour texture), metalness, roughness and opacity are sampled per texel through the tiled fabric mapping; fill_px extends islands 1 to 256 pixels to hide seams and 0 leaves the PNG transparent outside the islands. Also: a tangent space normal map and a displacement map that carry the drape detail of the simulated mesh over a smoothed base surface, and an ambient occlusion map by ray casting through the BVH, with visible bodies as occluders. Writes NAME_MAP.png beside the path, one file per map and UDIM tile. Synchronous; the ray budget is capped.",
@@ -11501,9 +11501,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write one merged, packed-UV mesh reduced to a triangle budget with the quadric decimator of the remesh crate (panel borders locked so seams and silhouette stay). Materials are kept; the format follows the extension (.obj, .fbx, .glb, .gltf, .usda). Reports the triangles achieved against the target. Output is triangulated; quads is reserved.",
@@ -12893,9 +12893,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write a flat technical drawing of the garment as SVG or PDF (vector, 1 unit = 1 mm): panel outlines, internal lines (folds dashed), notches, grain lines, seams with ids and lengths, topstitch dashes, zippers, buttons and buttonholes from the trims, panel dimensions and the 3D measures. The file is replaced atomically.",
@@ -12928,9 +12928,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write bytes captured in the window (a png snapshot, a webm or mp4 video, or a gif) to a file. The path must be absolute with the extension of the kind, the bytes must carry that format's signature, and the size is capped at 512 MB. The file is replaced atomically.",
@@ -12970,9 +12970,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Start the Live Link for Unreal through USD: write the current draped garment as a usda layer into a folder at once, then replace it atomically every N simulation frames while the simulation runs (and after an edit, and when the simulation settles). Unreal's USD Stage reloads the layer when the file changes. The link follows the live positions without touching the document or undo; any file command (new, open) stops it. Starting again replaces the running link.",
@@ -13233,9 +13233,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Save a fabric, trim style, style, component, pose, motion or the open garment into the first library folder, with tags and an optional PNG thumbnail. Files are written atomically; the item can be inserted again with library.insert.",
@@ -13484,9 +13484,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write a component to the library as a .ffcomp file: its panels, their internal seams and its ports, nothing else (no fabrics, trims or body). Path must be inside the component folder of a library folder; leave it out to use the first library folder.",

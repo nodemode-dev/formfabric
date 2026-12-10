@@ -476,6 +476,7 @@ export const sv: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Fortsätt den här konversationen i en Claude Code-terminalflik",
   "Conversation": "Konversation",
   "Decline": "Avvisa",
+  "Always for this tool": "Alltid för det här verktyget",
   "Engine": "Motor",
   "exited": "avslutades",
   "From Claude Code...": "Från Claude Code...",

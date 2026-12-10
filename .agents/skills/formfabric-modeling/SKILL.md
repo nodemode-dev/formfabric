@@ -105,7 +105,7 @@ Write the garment to a .ffbrc project file (a zip with manifest.json and garment
 
 - `path`: string; required; File path of the .ffbrc project.
 
-Note: in the window: Mod+S.
+Note: removes or replaces (undoable); in the window: Mod+S.
 
 ### file_open
 
@@ -666,6 +666,8 @@ Write panels to an ASCII DXF file (release 12 entities). The aama flavour follow
 - `tolerance`: number; default 0.1; range 0.005 to 5.0; Largest distance in mm between a curve and the polyline written for it.
 - `units`: string (mm | cm | in); default "mm"; Unit of the numbers in the file. AAMA files accept mm and in.
 
+Note: removes or replaces (undoable).
+
 ### mesh_build
 
 Triangulate panels for simulation: constrained Delaunay at each panel's particle distance with the outline resampled to that edge length, fold and dart inner lines as constraint edges and interior refinement to a 20 degree minimum angle. Meshes are cached per panel by geometry and particle distance, so only changed panels rebuild unless force is set. Returns per-panel vertex and triangle counts and the time taken. Optional segment_counts forces the vertex count of outline segments of one panel so sewn seams match.
@@ -803,6 +805,8 @@ Write a fabric to a .ffab file: a zip with fabric.json and the map images it use
 
 - `fabric`: integer; required; range 1 to 4294967295; Fabric to export.
 - `path`: string; required; File path of the .ffab file to write.
+
+Note: removes or replaces (undoable).
 
 ### fabric_import
 
@@ -2036,6 +2040,8 @@ Write the draped garment to a 3D file. Per panel objects or one merged object, U
 - `uv`: string (packed | tiled | none); default "packed"; packed uses the island layout (0..1 and UDIM tiles along U). tiled uses grain aligned millimetres divided by the fabric map scale, so texture maps repeat.
 - `weld`: string (unweld | weld | weld_selected); default "unweld"; unweld keeps every panel's own vertices. weld merges the vertices of sewn seam edges into shared points in one object (UVs stay per corner, so UV seams are kept). weld_selected welds only seams whose two panels are both in panels; every other panel is exported unwelded in the same object.
 
+Note: removes or replaces (undoable).
+
 ### uv_get
 
 List the UV island of every panel: offset, rotation, scale (UV units per millimetre), UDIM tile, size in millimetres, and the tile count and coverage. UVs come from each panel's 2D mesh in millimetres rotated so the grain line runs along V. When no layout was stored the automatic layout is reported with stored false.
@@ -2088,6 +2094,8 @@ Bake texture maps in the UV layout (uv.layout) as 8 bit PNG at the requested squ
 - `size`: integer; default 1024; range 64 to 4096; Pixels per side of every tile.
 - `smooth`: integer; default 6; range 0 to 50; Laplacian smoothing passes that build the low frequency base surface the normal and displacement maps are measured against.
 
+Note: removes or replaces (undoable).
+
 ### gameready_run
 
 Write one merged, packed-UV mesh reduced to a triangle budget with the quadric decimator of the remesh crate (panel borders locked so seams and silhouette stay). Materials are kept; the format follows the extension (.obj, .fbx, .glb, .gltf, .usda). Reports the triangles achieved against the target. Output is triangulated; quads is reserved.
@@ -2099,6 +2107,8 @@ Write one merged, packed-UV mesh reduced to a triangle budget with the quadric d
 - `target_tris`: integer; default 5000; range 12 to 5000000; Triangle budget for the whole merged mesh. Panel borders are locked, so a budget below the border triangles cannot be reached; the result reports what was achieved.
 - `thickness`: boolean; default false; Extrude thickness (thickness.set) after decimation.
 - `units`: string (mm | cm | m | in); default "mm"
+
+Note: removes or replaces (undoable).
 
 ### quad_remesh
 
@@ -2392,6 +2402,8 @@ Write a flat technical drawing of the garment as SVG or PDF (vector, 1 unit = 1 
 - `format`: string (svg | pdf); default "svg"
 - `path`: string; required; Absolute output path ending in .svg or .pdf (matching format).
 
+Note: removes or replaces (undoable).
+
 ### capture_write
 
 Write bytes captured in the window (a png snapshot, a webm or mp4 video, or a gif) to a file. The path must be absolute with the extension of the kind, the bytes must carry that format's signature, and the size is capped at 512 MB. The file is replaced atomically.
@@ -2399,6 +2411,8 @@ Write bytes captured in the window (a png snapshot, a webm or mp4 video, or a gi
 - `data`: string; required; The file bytes, base64 encoded (a data: URL prefix is accepted).
 - `kind`: string (png | webm | mp4 | gif); required
 - `path`: string; required; Absolute output path whose extension matches kind.
+
+Note: removes or replaces (undoable).
 
 ### link_start
 
@@ -2410,6 +2424,8 @@ Start the Live Link for Unreal through USD: write the current draped garment as 
 - `folder`: string; required; Absolute folder the layer is written into; created when missing. Point Unreal's USD Stage at the file inside it.
 - `format`: string (usd); default "usd"; Layer format. Only usd (usda text) is written.
 - `thickness`: boolean; default false; Write the back face and side strips set by thickness.set.
+
+Note: removes or replaces (undoable).
 
 ### link_stop
 
@@ -2476,6 +2492,8 @@ Save a fabric, trim style, style, component, pose, motion or the open garment in
 - `tags`: array of string
 - `thumbnail`: string; Optional PNG as base64, at most 1 MiB.
 
+Note: removes or replaces (undoable).
+
 ### library_insert
 
 Bring a library fabric, trim, style, component, pose, motion or placement (the placement volumes and arrangement points, set on the current body) into the open project. One undo step. A garment is not inserted: the error names the path for file.open.
@@ -2534,6 +2552,8 @@ Write a component to the library as a .ffcomp file: its panels, their internal s
 - `path`: string; Absolute .ffcomp path inside the component folder of a library folder. Leave out to save into the first library folder under the component's name.
 - `tags`: array of string
 - `thumbnail`: string; Optional PNG as base64, at most 1 MiB.
+
+Note: removes or replaces (undoable).
 
 ### component_insert
 

@@ -476,6 +476,7 @@ export const ja: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "この会話を Claude Code のターミナルタブで続ける",
   "Conversation": "会話",
   "Decline": "拒否",
+  "Always for this tool": "このツールは常に許可",
   "Engine": "エンジン",
   "exited": "終了しました",
   "From Claude Code...": "Claude Code から...",

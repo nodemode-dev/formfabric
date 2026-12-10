@@ -86,7 +86,7 @@ def test_the_right_key_with_a_letter_changed_or_padding_is_refused(bare):
 def test_the_right_key_from_the_window_host_gets_past_both_guards(client, bare, data_folder):
     r = client.post("/api/commands/agents.prefs", json={})
     assert r.status_code == 200
-    r = bare.post("/api/commands/agents.prefs", json={}, headers=keyed(host=f"localhost:{config.engine_port()}"))
+    r = bare.post("/api/commands/agents.prefs", json={}, headers=keyed(host=f"localhost:{config.engine_port()}", origin=f"http://localhost:{config.engine_port()}"))
     assert r.status_code == 200
 
 
@@ -174,9 +174,9 @@ def test_a_socket_that_sends_the_key_as_its_first_message_reaches_the_session_lo
     assert caught.value.code == 4404
 
 
-def test_reads_do_not_need_the_key_unless_the_route_is_private(bare):
+def test_reads_need_the_key_except_the_short_open_list(bare):
     assert bare.get("/api/health").status_code == 200
-    assert bare.get("/api/capabilities").status_code == 200
+    assert bare.get("/api/capabilities").status_code == 403
     assert bare.get("/api/recent").status_code == 403
 
 

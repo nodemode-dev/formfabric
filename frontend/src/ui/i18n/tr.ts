@@ -476,6 +476,7 @@ export const tr: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Bu konuşmaya bir Claude Code terminal sekmesinde devam et",
   "Conversation": "Konuşma",
   "Decline": "Reddet",
+  "Always for this tool": "Bu araç için her zaman",
   "Engine": "Motor",
   "exited": "sonlandı",
   "From Claude Code...": "Claude Code'dan...",

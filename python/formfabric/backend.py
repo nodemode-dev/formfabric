@@ -107,6 +107,8 @@ class HttpBackend(Backend):
             headers["Content-Type"] = "application/json"
         if self._header and self._token:
             headers[self._header] = self._token
+            if body is not None:
+                headers["Origin"] = self.url.rstrip("/")
         request = urllib.request.Request(self.url + path, data=data, headers=headers, method="POST" if body is not None else "GET")
         try:
             with _OPENER.open(request, timeout=self.timeout) as response:

@@ -476,6 +476,7 @@ export const ar: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "متابعة هذه المحادثة في تبويب طرفية Claude Code",
   "Conversation": "المحادثة",
   "Decline": "رفض",
+  "Always for this tool": "دائمًا لهذه الأداة",
   "Engine": "المحرك",
   "exited": "تم الخروج",
   "From Claude Code...": "من Claude Code...",

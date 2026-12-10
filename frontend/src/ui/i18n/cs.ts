@@ -476,6 +476,7 @@ export const cs: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Pokračovat v této konverzaci na kartě terminálu Claude Code",
   "Conversation": "Konverzace",
   "Decline": "Odmítnout",
+  "Always for this tool": "Vždy pro tento nástroj",
   "Engine": "Engine",
   "exited": "ukončeno",
   "From Claude Code...": "Z Claude Code...",
