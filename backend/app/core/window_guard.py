@@ -7,6 +7,7 @@ import os
 import posixpath
 import re
 import secrets
+import stat
 import sys
 import time
 from pathlib import Path
@@ -35,6 +36,8 @@ CLAIM_ENV = "FFB_WINDOW_CLAIM_CODE"
 CLAIM_PRINT_ENV = "FFB_WINDOW_CLAIM_PRINT"
 CLAIM_LINE = "formfabric window: open "
 SESSION_FILE = "window-session.json"
+SESSION_MAX = 4096
+SEAL_LABEL = b"formfabric window session v2\n"
 CALLER = "ffb_caller"
 CLAIM = {"claimed": False, "secondClaim": False}
 _log = logging.getLogger("formfabric.window_guard")
@@ -117,11 +120,25 @@ def claim_open() -> bool:
     return not config.key_stdout() and (CLAIM["claimed"] or claim_printable() or bool(_CLAIM_GIVEN))
 
 
+def _seal(key: bytes) -> str:
+    return hmac.new(_digest(CLAIM_CODE), SEAL_LABEL + key.hex().encode("ascii"), hashlib.sha256).hexdigest()
+
+
+def _read_private(target: Path) -> bytes:
+    fd = os.open(target, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0))
+    with os.fdopen(fd, "rb") as handle:
+        st = os.fstat(handle.fileno())
+        mine = os.name == "nt" or st.st_uid == os.getuid()
+        if not stat.S_ISREG(st.st_mode) or not mine or stat.S_IMODE(st.st_mode) != 0o600 or st.st_size > SESSION_MAX:
+            raise ValueError("the window session record is not a private file of this user")
+        return handle.read(SESSION_MAX)
+
+
 def _save() -> None:
     target = _SESSION["path"]
-    if target is None or not CLAIM["claimed"]:
+    if target is None or not CLAIM["claimed"] or not _CLAIM_GIVEN:
         return
-    record = {"code": _digest(CLAIM_CODE).hex(), "key": _DIGEST["key"].hex()}
+    record = {"key": _DIGEST["key"].hex(), "seal": _seal(_DIGEST["key"])}
     temp = target.with_name(f".{SESSION_FILE}.{secrets.token_hex(6)}")
     try:
         fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -138,13 +155,13 @@ def restore(data: Path) -> bool:
     target = Path(data) / SESSION_FILE
     _SESSION["path"] = target
     try:
-        record = json.loads(target.read_text(encoding="utf-8"))
-        if not hmac.compare_digest(bytes.fromhex(record["code"]), _digest(CLAIM_CODE)):
-            target.unlink(missing_ok=True)
+        record = json.loads(_read_private(target).decode("utf-8"))
+        key = bytes.fromhex(record["key"])
+        if len(key) != 32 or not hmac.compare_digest(str(record["seal"]).encode("utf-8"), _seal(key).encode("ascii")):
             return False
-        _DIGEST["key"] = bytes.fromhex(record["key"])
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return False
+    _DIGEST["key"] = key
     CLAIM["claimed"] = True
     return True
 
