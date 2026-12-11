@@ -4,7 +4,7 @@ import { AgentLink } from './agent/agent-link';
 import { ChatPane } from './agent/chat-pane';
 import { Link, ServiceError, type DockDeps } from './agent/link';
 
-export type FabricKind = 'antigravity';
+export type FabricKind = 'antigravity' | 'grok';
 type Terminal = DockTerminal<FabricKind>;
 
 const EXIT = '{"type": "exit"}';
@@ -65,7 +65,7 @@ export function formfabricDock(deps: DockDeps, openSettings: () => void): Fabric
       storage: { key: 'formfabric.dock' },
       sizes: { minHeight: 140, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 320, maxWidthShare: 0.6, defaultWidth: 440 },
     },
-    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity'] }),
+    tabs: () => ({ builtin: ['chat', 'shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'] }),
     classes: { iconButton: 'ff-tt-btn', button: 'ff-btn', primaryButton: 'ff-btn is-primary', input: 'ff-input', select: 'ff-input', note: 'ff-note' },
     t: (_key, english) => deps.t(english),
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },
@@ -81,6 +81,7 @@ export function formfabricDock(deps: DockDeps, openSettings: () => void): Fabric
       close: async (id) => { await link.cmd('terminal.close', { id }); },
       channel: (id) => channel(link, id),
     },
+    install: async (kind, o) => link.cmd<Terminal>('agents.install', { kind, cols: o.cols, rows: o.rows }),
     agentStatus: async () => {
       try { return await link.cmd<DockAgentStatus<FabricKind>>('agents.status'); } catch (err) {
         if (errorKind(err) !== 'oldEngine') return null;

@@ -16,9 +16,10 @@
   /* Native controls (checkboxes, dropdowns, scrollbars) in the dark, as the target's; the light profiles set light. */
   color-scheme: dark;
   /* ── accent (settings-driven in the app; --accent-color-dim is accent + 33 alpha); the target's lavender ── */
-  --accent-color: #f97316;
-  --accent-color-dim: #f9731633;
+  --accent-color: #eda146;
+  --accent-color-dim: #eda14633;
   --accent-color-hover: color-mix(in srgb, var(--accent-color) 82%, #ffffff);
+  --accent-contrast: #000000;
 
   /* ── surfaces (theme-owned; the Studio Dark profile's values, measured from the target: UI_SPEC.md) ── */
   --bg-primary: #111111;
@@ -199,6 +200,9 @@
   --bg-hover: rgba(255, 255, 255, 0.1);
   --border-soft: rgba(255, 255, 255, 0.12);
   --surface-1: var(--bg-primary);
+  --surface-2: #000000;
+  --surface-raised: #000000;
+  --group-head: #000000;
   --line-0: var(--border-color);
 }
 

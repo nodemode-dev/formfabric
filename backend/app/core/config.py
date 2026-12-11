@@ -8,8 +8,8 @@ from app import __version__
 APP_NAME = "formfabric"
 VERSION = __version__
 _frontend_raw = os.environ.get("FFB_FRONTEND_PORT", "").strip()
-FRONTEND_PORT = int(_frontend_raw) if _frontend_raw.isdigit() and 0 < int(_frontend_raw) < 65534 else 5280
-BACKEND_PORT = 8280
+FRONTEND_PORT = int(_frontend_raw) if _frontend_raw.isdigit() and 0 < int(_frontend_raw) < 65534 else 5380
+BACKEND_PORT = 8380
 REPO = Path(__file__).resolve().parents[3]
 
 

@@ -17,6 +17,7 @@ SITES = [
     ("python/formfabric/__init__.py", r'__version__ = "([^"]+)"'),
     ("python/pyproject.toml", r'^version = "([^"]+)"'),
     ("README.md", r"badge/version-v?([0-9][0-9A-Za-z.]*?)-f97316"),
+    ("README.md", r"badge/status-Live%20--%20v([0-9][0-9A-Za-z.]*?)-2ea043"),
 ]
 
 

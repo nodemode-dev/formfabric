@@ -25,7 +25,7 @@ const SPEC = {
   recentFileCount: num(10, 0, 40),
   themeAuto: flag(false),
   themeLight: text('light', 60),
-  themeDark: text('studio', 60),
+  themeDark: text('form-dark', 60),
   favouriteThemes: list(),
   uiFontSize: pick<(typeof FONT_SIZES)[number]>('normal', FONT_SIZES),
   animations: flag(true),

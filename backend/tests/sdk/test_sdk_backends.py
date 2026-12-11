@@ -55,8 +55,8 @@ def test_unknown_backend_name_is_refused(clean_env):
         formfabric.connect("cloud")
 
 
-def test_http_default_url_is_loopback_on_8280(clean_env):
-    assert B.HttpBackend().url == "http://127.0.0.1:8280"
+def test_http_default_url_is_loopback_on_8380(clean_env):
+    assert B.HttpBackend().url == "http://127.0.0.1:8380"
 
 
 def test_http_url_uses_ffb_port_when_a_valid_number(monkeypatch, clean_env):
@@ -67,7 +67,7 @@ def test_http_url_uses_ffb_port_when_a_valid_number(monkeypatch, clean_env):
 @pytest.mark.parametrize("port", ["abc", "0", "-5", ""])
 def test_http_url_ignores_an_unusable_port_variable(monkeypatch, clean_env, port):
     monkeypatch.setenv("FFB_PORT", port)
-    assert B.HttpBackend().url == "http://127.0.0.1:8280"
+    assert B.HttpBackend().url == "http://127.0.0.1:8380"
 
 
 def test_http_explicit_url_wins_over_environment_and_loses_its_trailing_slash(monkeypatch, clean_env):
@@ -81,7 +81,7 @@ def test_dispatch_posts_name_and_args_as_json_to_the_dispatch_route(opener):
     assert out == {"frame": 3}
     req = opener.requests[0]
     assert req["method"] == "POST"
-    assert req["url"] == "http://127.0.0.1:8280/api/engine/dispatch"
+    assert req["url"] == "http://127.0.0.1:8380/api/engine/dispatch"
     assert req["body"] == {"name": "sim.step", "args": {"frames": 3}}
     assert req["headers"]["content-type"] == "application/json"
 
@@ -152,7 +152,7 @@ def test_token_one_character_short_of_32_is_refused(clean_env):
     assert B.HttpBackend(token="a" * 32).url
 
 
-@pytest.mark.parametrize("url", ["http://example.com:8280", "https://127.0.0.1:8280", "http://127.0.0.1.evil.test", "http://[::1]:8280", "ftp://localhost"])
+@pytest.mark.parametrize("url", ["http://example.com:8380", "https://127.0.0.1:8380", "http://127.0.0.1.evil.test", "http://[::1]:8380", "ftp://localhost"])
 def test_token_is_never_sent_to_a_url_that_is_not_http_loopback(clean_env, url):
     with pytest.raises(BackendError, match="refusing to send the window token"):
         B.HttpBackend(url=url, token=TOKEN)
@@ -164,7 +164,7 @@ def test_agent_token_is_also_kept_from_remote_hosts(clean_env, monkeypatch):
         B.HttpBackend(url="http://example.com")
 
 
-@pytest.mark.parametrize("url", ["http://127.0.0.1:1", "http://localhost:8280", "http://localhost"])
+@pytest.mark.parametrize("url", ["http://127.0.0.1:1", "http://localhost:8380", "http://localhost"])
 def test_token_may_go_to_http_loopback_hosts(clean_env, url):
     assert B.HttpBackend(url=url, token=TOKEN).url == url
 
@@ -207,7 +207,7 @@ def test_error_body_that_is_not_json_still_gives_a_backend_error(opener):
 
 def test_unreachable_service_names_the_url(opener):
     opener.responder = lambda path, body: urllib.error.URLError("connection refused")
-    with pytest.raises(BackendError, match=r"cannot reach the formfabric service at http://127.0.0.1:8280: connection refused"):
+    with pytest.raises(BackendError, match=r"cannot reach the formfabric service at http://127.0.0.1:8380: connection refused"):
         B.HttpBackend().dispatch("sim.state")
 
 

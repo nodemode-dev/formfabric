@@ -24,7 +24,7 @@ or `pip install ./python` into any Python 3.10 or newer, with `ffb_engine` insta
 import formfabric as ff
 from formfabric import commands as c
 
-client = ff.connect()                       # or ff.connect("http", url="http://127.0.0.1:8280", token="...")
+client = ff.connect()                       # or ff.connect("http", url="http://127.0.0.1:8380", token="...")
 ff.use(client)                              # default client for the commands module
 
 g = ff.Garment.sample("tshirt")             # drafts the sample on the default body

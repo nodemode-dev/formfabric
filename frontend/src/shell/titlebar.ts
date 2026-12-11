@@ -2,7 +2,7 @@ import { el, setClass } from '../ui/dom';
 import { icon } from '../ui/icons';
 import { brandMark } from '../ui/brand';
 import { t } from '../ui/i18n';
-import { readChoice, setTheme } from '../ui/themes';
+import { DEFAULT_THEME, readChoice, setTheme } from '../ui/themes';
 import type { Commands } from '../ui/commands';
 
 export const WORKSPACES = [
@@ -52,7 +52,7 @@ export class TitleBar {
       (theme.children[1] as HTMLElement).hidden = !light;
       theme.setAttribute('aria-pressed', String(light));
     };
-    theme.addEventListener('click', () => { setTheme(readChoice().theme === 'light' ? 'studio' : 'light'); sync(); });
+    theme.addEventListener('click', () => { setTheme(readChoice().theme === 'light' ? DEFAULT_THEME : 'light'); sync(); });
     sync();
     document.addEventListener('nm:ui-settings-changed', sync);
     const mk = (cmd: string, ic: string, label: string): HTMLButtonElement => {

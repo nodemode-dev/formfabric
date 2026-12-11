@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 
 const frontendRaw = Number(process.env.FFB_FRONTEND_PORT);
-const FRONTEND_PORT = Number.isInteger(frontendRaw) && frontendRaw > 0 && frontendRaw < 65534 ? frontendRaw : 5280;
-const BACKEND_PORT = Number(process.env.FFB_PORT) || 8280;
+const FRONTEND_PORT = Number.isInteger(frontendRaw) && frontendRaw > 0 && frontendRaw < 65534 ? frontendRaw : 5380;
+const BACKEND_PORT = Number(process.env.FFB_PORT) || 8380;
 
 export default defineConfig({
   root: '.',

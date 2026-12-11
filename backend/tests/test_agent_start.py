@@ -87,12 +87,12 @@ def test_a_claude_code_first_message_reaches_claude_intact_under_fish(monkeypatc
     assert json.loads(words[words.index("--mcp-config") + 1])["mcpServers"]["formfabric"]["type"] == "http"
 
 
-def test_a_chat_message_ending_in_a_backslash_reaches_claude_intact_under_fish(monkeypatch):
+def test_a_chat_message_goes_to_claude_on_standard_input_not_on_the_command_line(monkeypatch):
     from app.services import cmd_chat
 
     monkeypatch.setenv("SHELL", "/opt/fish/bin/fish")
-    words = fish_words(cmd_chat._argv("/opt/claude/bin/claude", "save it to C:\\patterns\\", None, {"SHELL": "/opt/fish/bin/fish"})[3])
-    assert words[words.index("-p") + 1] == "save it to C:\\patterns\\"
+    words = fish_words(cmd_chat._argv("/opt/claude/bin/claude", None, {"SHELL": "/opt/fish/bin/fish"})[3])
+    assert words[words.index("-p") + 1] == "--output-format"
     assert words[words.index("--output-format") + 1] == "stream-json"
 
 
@@ -214,9 +214,15 @@ def test_a_batch_file_path_the_interpreter_would_unquote_is_refused():
         agent_lookup.start_argv([BRACKETED, "--version"], {}, WIN)
     spaced = "C:\\Program Files\\tools\\claude.cmd"
     assert agent_lookup.start_argv([spaced, "--version"], {"COMSPEC": "cmd.exe"}, WIN) == ["cmd.exe", "/c", spaced, "--version"]
-    for words in ([spaced, "-p", "two words"], [spaced, ""], ["C:\\Users\\a@b c\\claude.cmd"]):
-        with pytest.raises(agent_lookup.CommandLineRefused):
-            agent_lookup.start_argv(words, {}, WIN)
+    short = agent_lookup.short_name(spaced)
+    for words in ([spaced, "-p", "two words"], [spaced, ""]):
+        if short == spaced:
+            with pytest.raises(agent_lookup.CommandLineRefused):
+                agent_lookup.start_argv(words, {}, WIN)
+        else:
+            assert agent_lookup.start_argv(words, {}, WIN) == ["cmd.exe", "/c", short, *words[1:]]
+    with pytest.raises(agent_lookup.CommandLineRefused):
+        agent_lookup.start_argv(["C:\\Users\\a@b c\\claude.cmd"], {}, WIN)
 
 
 def test_a_program_the_command_interpreter_cannot_start_is_reported_as_found_but_not_starting(tmp_path):

@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.34.0 · 2026-12-11
+
+The FormAI suite update: Grok as a fifth agent, one-click installs, safe starts on Windows, an interface size, 26 themes with the FormFabric accent, and a menu entry for the Linux AppImage.
+
+- The agent dock is the family's module 2.3.0. Grok (xAI's Grok Build, `grok`) is the fifth agent beside Claude Code, Codex, Cursor and Antigravity: it gets its own tab and status, and its tab reads formfabric's MCP server from a `.mcp.json` in a folder of its own, with a key that ends when the tab closes. The dock now opens on Claude Code when it is installed.
+- Install buttons: a program that is not on the computer gets an Install button in the dock, and the command palette has Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok. One click runs the maker's own installer in a new terminal tab that shows the command (PowerShell on Windows, your login shell elsewhere); when it ends, the dock looks for the program again and opens it.
+- The agent finder is the family's 1.2.0: Grok's install lines and folders, Cursor's Windows install line, and short (8.3) names on Windows when the program's path and another word both have a space.
+- Windows: Chat sends your message to Claude Code on standard input, never on the command line, so a message with quotes, parentheses, ampersands or percent signs is no longer refused or changed by the command interpreter. When Claude Code is a batch-file launcher, the Claude Code tab puts its note and connection settings in private files, and a first message the command interpreter would change is typed into the tab once it is ready. Codex's settings pass the command interpreter unchanged.
+- Windows: the shell tab starts PowerShell when `COMSPEC` names no program.
+- Windows: the installer stops a running `formfabric-engine.exe` before it replaces or removes files, so installing over a running copy no longer stops with an error.
+- Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMFABRIC_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- Linux AppImage: on its first start the app adds itself to your applications menu with its icon, says so once with a Remove button, and Preferences, Workspace, Window has a switch to turn this off at any time.
+- Interface size: Preferences, Interface, Interface size makes the whole window larger or smaller, with presets of 75, 90, 100, 110, 125 and 150% and a custom value from 50 to 200%. The View menu has Zoom In, Zoom Out and Actual Size, on Ctrl or Cmd with plus, minus and 0. The desktop app uses the window's own page zoom, so text stays sharp, and the size is applied before the window first shows.
+- Themes: the picker offers 26 themes, 9 of them light, with FORM-DARK first. New people start with FORM-DARK and the FormFabric accent, a warm amber (`#eda146`); if you already chose a theme and an accent, they stay exactly as you saved them, and you can switch at any time. Deep Ocean, Rose Noir, Terminal Green and High Contrast leave the picker but keep working for anyone who has one chosen. AMOLED Black is now true black on every panel. Text on accent-coloured buttons, menus and tabs turns black or white by contrast, so it stays readable with any accent.
+- The Home side panel reads FormFabric by nodemode.ai.
+- Changed: the engine now listens on 8380, was 8280, and the window from source on 5380 and 5381, were 5280 and 5281, so FormFabric and FormPublisher can run at the same time. The desktop app picks its own port and the MCP setups run over standard input, so nothing you saved needs changing; set `FFB_PORT` and `FFB_FRONTEND_PORT` to choose other ports.
+- Fixed: a new terminal is numbered among the shell tabs only, so Claude Code and Install tabs no longer push it to Terminal 3; Chat says where it looked when Claude Code is missing, as the Claude Code tab does; a zoom kept by an older version becomes your interface size once instead of adding to it; Light or Dark goes back to FORM-DARK instead of Studio Dark.
+- The new words are in every language of the app.
+
 ## v0.33.0 · 2026-12-06
 
 The formfabric assistant: what size you are, which fabric to use, and how to make a garment, in the app, in a terminal and for agents.
