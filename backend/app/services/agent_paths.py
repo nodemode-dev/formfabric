@@ -43,9 +43,9 @@ class Refused(PermissionError):
 class Plan:
     command: str
     args: dict
-    reads: list[tuple[str, str, tuple[int, int]]] = field(default_factory=list)
+    reads: list[tuple[str, str, tuple[int, ...]]] = field(default_factory=list)
     writes: list[tuple[str, str, tuple[int, int]]] = field(default_factory=list)
-    refs: list[tuple[str, str, tuple[int, int]]] = field(default_factory=list)
+    refs: list[tuple[str, str, tuple[int, ...]]] = field(default_factory=list)
     outside: list[str] = field(default_factory=list)
 
 
@@ -129,7 +129,11 @@ def exact(value, key: str) -> str:
     return value
 
 
-def _check_read(given: str) -> tuple[str, str, tuple[int, int]]:
+def _file_ident(st: os.stat_result) -> tuple[int, ...]:
+    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+
+
+def _check_read(given: str) -> tuple[str, str, tuple[int, ...]]:
     if os.path.islink(given):
         raise Refused(f"{given} is a link; formfabric does not follow a link for an agent. Give the real path.")
     real = os.path.realpath(given)
@@ -141,7 +145,7 @@ def _check_read(given: str) -> tuple[str, str, tuple[int, int]]:
         raise Refused(f"{given} is not a regular file.")
     if st.st_nlink > 1:
         raise Refused(f"{given} has other names (a hard link), so agents may not read it. Copy it into the Agent folder instead.")
-    return given, real, (st.st_dev, st.st_ino)
+    return given, real, _file_ident(st)
 
 
 def _check_write(given: str) -> tuple[str, str, tuple[int, int]]:
@@ -240,18 +244,18 @@ def _fd_path(fd: int) -> str | None:
         return None
 
 
-def _open_checked(real: str, ident: tuple[int, int]) -> int:
+def _open_checked(real: str, ident: tuple[int, ...]) -> int:
     fd = os.open(real, os.O_RDONLY | NOFOLLOW | CLOEXEC)
     st = os.fstat(fd)
     where = _fd_path(fd)
     same = where is None or os.path.realpath(where) == real
-    if not stat.S_ISREG(st.st_mode) or st.st_nlink > 1 or (st.st_dev, st.st_ino) != ident or st.st_size > READ_LIMIT or not same:
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink > 1 or _file_ident(st) != ident or st.st_size > READ_LIMIT or not same:
         os.close(fd)
         raise Refused(f"{real} changed after it was checked; formfabric did not read it.")
     return fd
 
 
-def _copy_in(real: str, ident: tuple[int, int], target: Path) -> None:
+def _copy_in(real: str, ident: tuple[int, ...], target: Path) -> None:
     fd = _open_checked(real, ident)
     try:
         out = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW | CLOEXEC, 0o600)
