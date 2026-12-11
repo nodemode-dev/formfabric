@@ -20,7 +20,7 @@ Version in the root `VERSION` file · Rust engine, vanilla TypeScript and Vite w
 | Library, snapshots, Components, recovery | in testing | built in Phase 16, checked by scripts and a kill test |
 | Python API, MCP, plugins | stable | 255 commands checked through both backends |
 | Live Link to Unreal | untested | written and checked as files only; never run against Unreal |
-| Desktop builds | not run here | `./build_app --dry-run` passes; the three-OS build is an owner run |
+| Desktop builds | released | built and released for macOS, Windows and Linux; `./build_app --dry-run` checks the compile contract |
 
 `CHANGELOG.md` lists what each release delivered and what it left open.
 
