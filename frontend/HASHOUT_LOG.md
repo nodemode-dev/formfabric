@@ -13,6 +13,13 @@ Living context for the window. What would be comments in `frontend/` lives here,
 
 - `shell/desktop-entry.ts` :: `announceDesktopEntry`, `setDesktopEntry`, `onDesktopEntry` · after the window is revealed, `app.ts` asks the shell for `desktop_entry_status`; when the outcome is `added` (the first start of an AppImage), one toast says so with a Remove button (the toast's own `actions`, 15 s), which calls `desktop_entry_set(false)`. The sentence names Preferences, formfabric's name for Settings. Preferences, Workspace, Window has the switch "Add to the applications menu (AppImage)", hidden unless the shell reports an AppImage; it follows the shell's state, so the Remove button and the switch agree. Outside the desktop app nothing is asked and the row stays hidden. The five sentences are in all 27 full tables.
 
+### Themes: 26, FORM-DARK and the FormFabric accent
+
+- `ui/themes.ts` :: `THEMES`, `RETIRED`, `themeProfile`, `accentInk` · the picker offers exactly 26: FORM-DARK (the family's copy of FormPortal's AMOLED theme), the 13 themes formfabric has of its own (90s, Duck, Pro Dark to Soft Dark), and 12 of the family set it had; 9 are light. Deep Ocean, Rose Noir, Terminal Green and High Contrast, family dark themes at the end of the family list, leave the picker but stay in `RETIRED`, which `readChoice`, `applyTheme` and the pre-paint script still read, so anyone who saved one keeps it.
+- New people get FORM-DARK and the FormFabric hue `#eda146` (FormPortal's `design/app-hues.json`); `index.html` and `tokens.css` carry the same defaults so the first paint matches. A saved choice is read as before (`APPEARANCE` stays 3), so existing themes and accents are untouched.
+- AMOLED Black is true black: `--bg-tertiary` is `#000000` in the theme and the pre-paint profile, and `:root[data-oled]` sets `--surface-2`, `--surface-raised` and `--group-head` to `#000000`, so panels, raised rows and group heads are black too (FORM-DARK, also `oled`, gets the same surfaces).
+- `--accent-contrast` is black or white by contrast with the accent (`accentInk`, WCAG luminance; the pre-paint script computes the same before first paint). `--accent-ink` already names accent-coloured text here, so the readable ink has its own name. Every rule that paints the solid accent behind text uses it: primary buttons and their hover, open submenus and hovered menu items with their shortcut keys, the active Preferences rail tab, and Drape's running button. `--text-on-accent` stays for the danger close button. With `#eda146` the ink is black.
+
 ## v0.33.0 · 2026-12-06
 
 ### workspace/assist · the Assistant drawer (AssistDrawer, api.ts)
