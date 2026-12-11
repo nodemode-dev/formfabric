@@ -165,31 +165,33 @@ def test_engine_dispatch_with_an_overlong_name_is_rejected_as_invalid(client):
     assert r.status_code == 422
 
 
-def test_mcp_status_counts_only_the_six_assistant_tools_when_the_engine_is_absent(client):
+def test_mcp_status_counts_the_catalogue_and_the_six_assistant_tools_when_the_engine_is_absent(client):
     from app.services import engine
 
     if engine.available():
         pytest.skip("the native engine is built here")
     body = client.get("/api/mcp/status").json()
     assert body["endpoint"] == "/api/mcp"
-    assert body["engine"] is False and body["tools"] == 6
+    assert body["engine"] is False and body["tools"] == 255 + 6
 
 
-def test_consent_answer_shows_in_status_and_reset_forgets_it(client):
+def test_an_answer_to_a_question_nobody_asked_allows_nothing(client):
+    from app.services import agents
+
     try:
-        assert client.post("/api/mcp/consent", json={"allow": True}).json()["allowed"] is True
-        declined = client.post("/api/mcp/consent", json={"allow": False}).json()
-        assert declined["allowed"] is False and declined["declined"] is True
+        agents.ALWAYS_TOOLS.add("pattern_rectangle")
+        assert client.post("/api/mcp/consent", json={"id": "not-asked", "choice": "always"}).status_code == 409
+        assert client.post("/api/mcp/consent", json={"allow": True}).status_code == 422
     finally:
         cleared = client.post("/api/mcp/reset").json()
-    assert cleared["allowed"] is None and cleared["declined"] is False
-    assert client.get("/api/mcp/status").json()["allowed"] is None
+    assert cleared["always"] == [] and cleared["declined"] == [] and cleared["waiting"] == 0
+    assert client.get("/api/mcp/status").json()["always"] == []
 
 
 def test_consent_without_the_window_key_is_refused(bare, client):
-    r = bare.post("/api/mcp/consent", json={"allow": True})
+    r = bare.post("/api/mcp/consent", json={"id": "x", "choice": "always"})
     assert r.status_code == 403
-    assert client.get("/api/mcp/status").json()["allowed"] is None
+    assert client.get("/api/mcp/status").json()["always"] == []
 
 
 def test_published_events_are_returned_in_order_with_rising_sequence_numbers(client):

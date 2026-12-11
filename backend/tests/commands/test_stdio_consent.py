@@ -82,7 +82,7 @@ def link_headers(nonce: str, key: str | None = None) -> dict:
 
 class Window:
     def __init__(self, port: int, allow: bool) -> None:
-        self.http = httpx.Client(base_url=f"http://127.0.0.1:{port}", headers=window_headers(), trust_env=False, timeout=10)
+        self.http = httpx.Client(base_url=f"http://127.0.0.1:{port}", headers={**window_headers(), "origin": f"http://127.0.0.1:{port}"}, trust_env=False, timeout=10)
         self.allow = allow
         self.asked: list[str] = []
         self.stopped = threading.Event()
@@ -93,7 +93,7 @@ class Window:
             consent = self.http.post("/api/mcp/window").json()["consent"]
             if consent:
                 self.asked.append(consent["tool"])
-                self.http.post("/api/mcp/consent", json={"allow": self.allow})
+                self.http.post("/api/mcp/consent", json={"id": consent["id"], "choice": "once" if self.allow else "deny"})
             time.sleep(0.1)
 
     def __enter__(self) -> "Window":
@@ -137,11 +137,11 @@ def test_stdio_runs_a_changing_tool_after_the_person_allows_it_in_the_window(ser
     before = panel_count()
     with Window(service, allow=True) as window:
         done = call(CHANGE)
+        assert panel_count() == before + 1
+        call({"name": "history_undo", "arguments": {}})
     assert not done.get("isError")
     assert done["structuredContent"]["width"] == 120.0
-    assert window.asked == ["pattern_rectangle"]
-    assert panel_count() == before + 1
-    call({"name": "history_undo", "arguments": {}})
+    assert window.asked == ["pattern_rectangle", "history_undo"]
     assert panel_count() == before
 
 
@@ -202,11 +202,12 @@ def test_permit_route_says_no_window_is_open_when_nobody_watches(bare, quiet):
     assert body["proof"] == window_link.proof(window_link.KEY, nonce, False)
 
 
-def test_permit_route_allows_once_the_window_has_allowed_agents(bare, client, quiet):
-    from app.services import window_link
+def test_permit_route_allows_a_tool_the_window_allowed_always(bare, client, quiet):
+    from app.services import agents, window_link
 
     client.post("/api/mcp/window")
-    assert client.post("/api/mcp/consent", json={"allow": True}).json()["allowed"] is True
+    agents.ALWAYS_TOOLS.add("pattern_rectangle")
+    assert client.get("/api/mcp/status").json()["always"] == ["pattern_rectangle"]
     nonce = "b" * 24
     body = bare.post("/api/mcp/permit", json={"tool": "pattern_rectangle", "nonce": nonce}, headers=link_headers(nonce)).json()
     assert body["refusal"] is None

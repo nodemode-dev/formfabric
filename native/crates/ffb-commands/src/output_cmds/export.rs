@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 
 use super::scene::{bad, collect, effective_islands, flag, grain_angle, materials, number, source_objects, PanelGeo};
 use super::weld;
-use crate::{args, no_args, Command, CommandError, Group, QuadPanel, Session, EXTERNAL, READ};
+use crate::{args, no_args, Command, CommandError, Group, QuadPanel, Session, FILE_OUT, READ};
 
 fn formats(_: &mut Session, _: &Value) -> Result<Value, CommandError> {
     let mut list = export::formats();
@@ -31,7 +31,7 @@ fn formats(_: &mut Session, _: &Value) -> Result<Value, CommandError> {
 fn run_schema() -> Value {
     let mut props = export::format_options().as_object().cloned().unwrap_or_default();
     props.insert("format".into(), json!({"type": "string", "enum": ["obj", "gltf", "glb", "fbx", "usd", "mdd", "pc2", "abc"], "description": "Output format. abc writes an Alembic Ogawa archive (Xform plus PolyMesh per panel, Y up, metres by default; animation is uniform time sampling at the cache fps)."}));
-    props.insert("path".into(), json!({"type": "string", "description": "Absolute path of the file to write; the extension must match the format (.usda or .usd for usd). Companion files (mtl, bin, OBJ sequence frames) are written beside it."}));
+    props.insert("path".into(), json!({"type": "string", "x-ffb-path": "file", "description": "Absolute path of the file to write; the extension must match the format (.usda or .usd for usd). Companion files (mtl, bin, OBJ sequence frames) are written beside it."}));
     props.insert("panels".into(), json!({"type": "array", "items": {"type": "integer"}, "description": "Panel ids to export. Omit for every panel. With weld weld_selected this list names the panels to weld together (at least two) and every panel is exported."}));
     props.insert("quads".into(), json!({"type": "boolean", "description": "Write the quad mesh made by quad.remesh (OBJ, FBX and USD keep quads; glTF is triangulated by the format). Defaults to true when the project mesh kind is quad and there is no animation. Works with thickness (quad faces are extruded, side walls are quads). Cannot be combined with animation."}));
     props.insert("binary".into(), json!({"type": "boolean", "default": false, "description": "FBX only: binary FBX 7.4 instead of ASCII."}));
@@ -314,7 +314,7 @@ pub(super) fn commands() -> Vec<Command> {
             label: "Export",
             description: "Write the draped garment to a 3D file. Per panel objects or one merged object, UVs from the stored island layout (or tiled for repeating fabric textures), normals, fabric materials (base colour, roughness, metalness, opacity, texture paths), optional thickness (back face and side strips from thickness.set), scale, units and axis. With animation true the active cache layer (or cache, start, end, step) is written as morph targets (glTF), blend shapes (FBX), time sampled points (USD), an OBJ sequence, or a point cache (MDD, PC2). The path must be absolute with the format's extension; files are written atomically and capped at 1 GiB.",
             keys: &[],
-            hints: EXTERNAL,
+            hints: FILE_OUT,
             schema: run_schema,
             run,
         },

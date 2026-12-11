@@ -14,6 +14,11 @@ def rpc(bare, method, params=None, req_id=1):
     return body
 
 
+@pytest.fixture
+def bare(agent):
+    return agent
+
+
 def stdio(msg):
     from app import mcp_stdio
 
@@ -77,8 +82,8 @@ def test_only_the_window_may_post_to_the_assistant_route(bare):
     assert r.status_code == 403
 
 
-def test_the_catalogue_route_counts_52_garments_79_uses_69_fabrics_and_13_systems(bare):
-    body = bare.get("/api/assist").json()
+def test_the_catalogue_route_counts_52_garments_79_uses_69_fabrics_and_13_systems(client):
+    body = client.get("/api/assist").json()
     assert (len(body["garments"]), len(body["uses"]), len(body["fabrics"]), len(body["systems"]), len(body["categories"])) == (52, 79, 69, 13, 6)
 
 

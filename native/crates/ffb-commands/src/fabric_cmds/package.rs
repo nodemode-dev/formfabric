@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 use super::common::*;
 use super::schema as sc;
-use crate::{args, Command, CommandError, Group, Session, EXTERNAL};
+use crate::{args, Command, CommandError, Group, Session, FILE_OUT, WRITE};
 
 const MAP_EXTENSIONS: [&str; 8] = ["png", "jpg", "jpeg", "webp", "tif", "tiff", "bmp", "gif"];
 
@@ -15,6 +15,9 @@ fn export_schema() -> Value {
 fn read_map(s: &Session, reference: &str) -> Result<Vec<u8>, CommandError> {
     if let Some((_, data)) = s.unknown.iter().find(|(n, _)| n == reference) {
         return Ok(data.clone());
+    }
+    if !std::path::Path::new(reference).is_absolute() {
+        return Err(CommandError::new("not_found", format!("the map {reference} is not stored in the project and is not an absolute path")));
     }
     let image = std::path::Path::new(reference).extension().and_then(|e| e.to_str()).is_some_and(|e| MAP_EXTENSIONS.iter().any(|x| x.eq_ignore_ascii_case(e)));
     if !image || !std::fs::metadata(reference).is_ok_and(|m| m.is_file() && m.len() <= ffab::MAX_IMAGE) {
@@ -107,7 +110,7 @@ pub(super) fn commands() -> Vec<Command> {
             label: "Export Fabric",
             description: "Write a fabric to a .ffab file: a zip with fabric.json and the map images it uses under maps/.",
             keys: &[],
-            hints: EXTERNAL,
+            hints: FILE_OUT,
             schema: export_schema,
             run: export_run,
         },
@@ -118,7 +121,7 @@ pub(super) fn commands() -> Vec<Command> {
             label: "Import Fabric",
             description: "Add the fabric in a .ffab file to the garment as a new fabric. Its map images are stored inside the project and saved with it.",
             keys: &[],
-            hints: EXTERNAL,
+            hints: WRITE,
             schema: import_schema,
             run: import_run,
         },

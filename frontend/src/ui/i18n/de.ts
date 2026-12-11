@@ -476,6 +476,7 @@ export const de: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Diese Unterhaltung in einem Claude-Code-Terminal-Tab fortsetzen",
   "Conversation": "Unterhaltung",
   "Decline": "Ablehnen",
+  "Always for this tool": "Immer für dieses Werkzeug",
   "Engine": "Engine",
   "exited": "beendet",
   "From Claude Code...": "Aus Claude Code ...",

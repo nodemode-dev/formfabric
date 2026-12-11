@@ -5,7 +5,7 @@ use ffb_pattern::{Anchor, Hardware, SharedMesh, Style, StyleKind};
 use serde_json::{json, Value};
 
 use super::common::*;
-use crate::{Command, CommandError, Group, Session, EXTERNAL};
+use crate::{Command, CommandError, Group, Session, WRITE};
 
 const MAX_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_TRIANGLES: usize = 20_000;
@@ -114,7 +114,7 @@ fn conform(raw: &[[f64; 3]], faces: &[[usize; 3]], scale: f64, up_y: bool) -> Re
 fn schema() -> Value {
     obj(
         json!({
-            "path": {"type": "string", "description": "Absolute path of an .obj or .fbx file, at most 8 MB and 20,000 triangles after triangulation. FBX (ASCII or binary) reads every mesh in the file as one trim in world space, takes its unit and up axis from the file header (millimetres and Y up after conversion) and ignores animation and skin."},
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute path of an .obj or .fbx file, at most 8 MB and 20,000 triangles after triangulation. FBX (ASCII or binary) reads every mesh in the file as one trim in world space, takes its unit and up axis from the file header (millimetres and Y up after conversion) and ignores animation and skin."},
             "panel": ident("Panel the trim is attached to."),
             "point": xy("Anchor point on the panel; it must lie inside the outline."),
             "space": space(),
@@ -187,7 +187,7 @@ pub(super) fn commands() -> Vec<Command> {
         label: "Import Trim",
         description: "Import an OBJ or FBX file as a rigid trim glued to a panel point. The mesh is recentred (x and y on the anchor, base at z 0), scaled to millimetres and stored inside the document as a trim style, so the project does not depend on the file afterwards. One undo step.",
         keys: &[],
-        hints: EXTERNAL,
+        hints: WRITE,
         schema,
         run,
     }]

@@ -71,7 +71,7 @@ def app():
 def client(app):
     from fastapi.testclient import TestClient
 
-    with TestClient(app, base_url=ORIGIN, headers=window_headers()) as c:
+    with TestClient(app, base_url=ORIGIN, headers={**window_headers(), "origin": ORIGIN}) as c:
         yield c
 
 
@@ -80,3 +80,13 @@ def bare(app):
     from fastapi.testclient import TestClient
 
     return TestClient(app, base_url=ORIGIN)
+
+
+@pytest.fixture(scope="session")
+def agent(app, client):
+    from fastapi.testclient import TestClient
+
+    from app.core import agent_key, config
+
+    agent_key.ensure(config.data_dir())
+    return TestClient(app, base_url=ORIGIN, headers={"authorization": f"Bearer {agent_key.read(config.data_dir())}"})

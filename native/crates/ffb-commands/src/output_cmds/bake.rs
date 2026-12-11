@@ -8,7 +8,7 @@ use glam::Vec3;
 use serde_json::{json, Value};
 
 use super::scene::{bad, collect, effective_islands, materials, number, tile_count, PanelGeo};
-use crate::{args, Command, CommandError, Group, Session, EXTERNAL};
+use crate::{args, Command, CommandError, Group, Session, FILE_OUT};
 
 const MAX_WORK: f64 = 6.0e8;
 const MAX_PIXEL_WORK: f64 = 1.5e9;
@@ -23,7 +23,7 @@ fn schema() -> Value {
             "maps": {"type": "array", "items": {"type": "string", "enum": MAPS}, "description": "Maps to bake. Default normal, ao and displacement. diffuse is the fabric base colour, or its base colour texture sampled per texel through the tiled fabric mapping (PNG textures); metalness, roughness and opacity come from the fabric look (a PNG map of that name is sampled when the fabric has one, else the constant). Each is a square image in the UV layout."},
             "size": {"type": "integer", "minimum": 64, "maximum": 4096, "default": 1024, "description": "Pixels per side of every tile."},
             "fill_px": {"type": "integer", "minimum": 0, "maximum": 256, "description": "Seam fill: pixels to extend every island past its border, 1 to 256. 0 leaves the PNG transparent outside the UV islands (alpha 0). Defaults to padding."},
-            "path": {"type": "string", "description": "Absolute path ending in .png. Files are written as NAME_MAP.png, with _UDIM added when the layout uses more than one tile."},
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute path ending in .png. Files are written as NAME_MAP.png, with _UDIM added when the layout uses more than one tile."},
             "samples": {"type": "integer", "minimum": 1, "maximum": 128, "default": 12, "description": "Ambient occlusion rays per pixel."},
             "distance": {"type": "number", "minimum": 1, "maximum": 5000, "default": 150, "unit": "mm", "description": "Longest occlusion ray."},
             "smooth": {"type": "integer", "minimum": 0, "maximum": 50, "default": 6, "description": "Laplacian smoothing passes that build the low frequency base surface the normal and displacement maps are measured against."},
@@ -471,7 +471,7 @@ pub(super) fn commands() -> Vec<Command> {
         label: "Bake Maps",
         description: "Bake texture maps in the UV layout (uv.layout) as 8 bit PNG at the requested square size. Look maps diffuse (fabric base colour or base colour texture), metalness, roughness and opacity are sampled per texel through the tiled fabric mapping; fill_px extends islands 1 to 256 pixels to hide seams and 0 leaves the PNG transparent outside the islands. Also: a tangent space normal map and a displacement map that carry the drape detail of the simulated mesh over a smoothed base surface, and an ambient occlusion map by ray casting through the BVH, with visible bodies as occluders. Writes NAME_MAP.png beside the path, one file per map and UDIM tile. Synchronous; the ray budget is capped.",
         keys: &[],
-        hints: EXTERNAL,
+        hints: FILE_OUT,
         schema,
         run,
     }]

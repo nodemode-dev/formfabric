@@ -476,6 +476,7 @@ export const ko: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "이 대화를 Claude Code 터미널 탭에서 계속하기",
   "Conversation": "대화",
   "Decline": "거부",
+  "Always for this tool": "이 도구에 항상 허용",
   "Engine": "엔진",
   "exited": "종료됨",
   "From Claude Code...": "Claude Code에서...",

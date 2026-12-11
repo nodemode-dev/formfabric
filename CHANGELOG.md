@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.34.1 · 2026-12-11
+
+Agents work by the FormAI family's MCP standard: you decide each change, file by file, and nothing reaches formfabric without a key.
+
+- Changed: the window is opened with the address the launcher prints in its terminal (`formfabric window: open ...#claim=...`). The service gives its key only to the page that brings that one-time code, no longer to the first page that asks. The desktop app does this for you.
+- Changed: an outside agent asks for each change. The window shows the agent, the tool and every argument in full, and you answer Decline, Allow (this call only) or Always for this tool. Always is not offered for tools that store settings or folders, nor for a file outside the agent folders. An unanswered question is declined after 90 seconds, and nothing changes while no formfabric window is open.
+- Changed: agents read and write freely only in the `Agent` folder inside formfabric's data folder and in the folders you list for agents; anywhere else is asked about every time. A file an agent writes is always created new, never written over an existing one, and when a format writes more than one file you confirm the exact list first.
+- Changed: every route of the service needs a key. An outside agent over HTTP uses the agent key formfabric makes at each launch (`mcp-agent.key` in the data folder, readable only by you), and that key opens the MCP route and nothing else. Tabs in the agent dock keep their own key, which ends when the tab closes.
+- Improved: pictures, fabric maps and stage images an agent points at are copied into formfabric before they are used, and saving into or removing from your component library is asked every time.
+- Fixed: a file replaced while you were being asked about it could still be read when the new file took the old one's place on disk; it is now refused.
+- Fixed: `./formfabric boot` printed its window address on the old port 5280; it now uses 5380, the window's port since 0.34.0.
+
 ## v0.34.0 · 2026-12-11
 
 The FormAI suite update: Grok as a fifth agent, one-click installs, safe starts on Windows, an interface size, 26 themes with the FormFabric accent, and a menu entry for the Linux AppImage.

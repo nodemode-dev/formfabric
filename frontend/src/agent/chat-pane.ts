@@ -189,11 +189,20 @@ export class ChatPane {
     const row = el('<div class="ff-chat-images"></div>');
     for (const name of names.slice(0, 6)) {
       const img = el<HTMLImageElement>(`<img alt="${this.deps.t('What Claude looked at')}" decoding="async" draggable="false" width="240" height="180">`);
-      img.src = this.link.url(`/api/chat/image/${encodeURIComponent(name)}`);
+      void this.ticketed(`/api/chat/image/${encodeURIComponent(name)}`).then((src) => { if (src) img.src = src; });
       row.appendChild(img);
     }
     after.after(row);
     this.scroll();
+  }
+
+  private async ticketed(path: string): Promise<string> {
+    try {
+      const response = await fetch(this.link.url('/api/window/ticket'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path }) });
+      if (!response.ok) return '';
+      const body = (await response.json()) as { ticket?: unknown };
+      return typeof body.ticket === 'string' ? this.link.url(`${path}?ticket=${encodeURIComponent(body.ticket)}`) : '';
+    } catch { return ''; }
   }
 
   private showUsage(u: Usage, reply: number): void {

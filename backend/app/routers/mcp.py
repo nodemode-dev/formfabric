@@ -2,7 +2,6 @@ import json
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
-from starlette.concurrency import run_in_threadpool
 
 from app import __version__
 from app.core import window_guard
@@ -29,14 +28,13 @@ def _err(req_id, code: int, message: str) -> dict:
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
 
 
-async def call_tool(name: str, args: dict, inapp: bool = False) -> dict:
-    refusal = agents.switched_off()
-    if refusal is None and not mcp_tools.read_only(name):
-        refusal = await agents.permit(name, inapp) or agents.switched_off()
-    if refusal:
-        return {"content": [{"type": "text", "text": refusal}], "isError": True}
-    reply = await run_in_threadpool(mcp_tools.dispatch, name, args)
-    return mcp_tools.result_of(reply)
+async def call_tool(name: str, args: dict, inapp: bool = False, who: str = "") -> dict:
+    tool = next(t for t in mcp_tools.tools() if t["name"] == name)
+
+    async def ask(tool_name: str, question: str, paths: bool) -> str | None:
+        return await agents.permit(tool_name, inapp, question, paths, who)
+
+    return await mcp_tools.call(name, args, tool, ask, who)
 
 
 @router.post("/mcp")
@@ -76,17 +74,23 @@ async def mcp(request: Request) -> Response:
     elif method == "tools/call":
         name, args = params.get("name"), params.get("arguments") or {}
         names = {t["name"] for t in mcp_tools.tools()}
-        inapp = agents.is_inapp(request.headers.get(agents.INAPP_HEADER, ""))
+        inapp = request.scope.get(window_guard.CALLER) in ("tab", "window")
         if inapp:
             events.publish("agent.activity", tool=name)
-        out = _ok(req_id, await call_tool(name, args, inapp), modern) if name in names and isinstance(args, dict) else _err(req_id, -32602, f"No tool named {name}")
+        if name not in names:
+            out = _err(req_id, -32602, f"No tool named {name}")
+        elif not isinstance(args, dict):
+            out = _ok(req_id, mcp_tools.refusal(f"{name} takes its arguments as a JSON object."), modern)
+        else:
+            out = _ok(req_id, await call_tool(name, args, inapp), modern)
     else:
         out = _err(req_id, -32601, f"Method not found: {method}")
     return Response(content=json.dumps(out), media_type="application/json")
 
 
 class Consent(BaseModel):
-    allow: bool
+    id: str = Field(min_length=1, max_length=64)
+    choice: str = Field(pattern="^(deny|once|always)$")
 
 
 @router.get("/mcp/status")
@@ -107,7 +111,8 @@ def window_poll(since: int = -1) -> dict:
 
 @router.post("/mcp/consent", dependencies=[Depends(window_guard.require_window)])
 async def consent(body: Consent) -> dict:
-    agents.answer(body.allow)
+    if not agents.answer(body.id, body.choice):
+        raise HTTPException(status_code=409, detail="That question is no longer waiting")
     return agents.status()
 
 
@@ -120,6 +125,9 @@ def reset() -> dict:
 class PermitAsk(BaseModel):
     tool: str = Field(min_length=1, max_length=128)
     nonce: str = Field(min_length=16, max_length=64)
+    question: str = Field(default="", max_length=mcp_tools.ASK_ARGS_MAX)
+    paths: bool = False
+    who: str = Field(default="", max_length=256)
 
 
 def require_link(request: Request) -> None:
@@ -134,5 +142,6 @@ async def permit(body: PermitAsk, request: Request) -> dict:
         raise HTTPException(status_code=403, detail=window_guard.REFUSAL)
     refusal = agents.switched_off() or (None if agents.window_live() else window_link.NO_WINDOW)
     if refusal is None:
-        refusal = await agents.permit(body.tool) or agents.switched_off()
+        said = mcp_tools.shown(body.question) or f"{mcp_tools.shown(body.tool)} (tool {mcp_tools.shown(body.tool)})"
+        refusal = await agents.permit(body.tool, False, said, body.paths, body.who) or agents.switched_off()
     return {"refusal": refusal, "proof": window_link.proof(window_link.KEY, body.nonce, refusal is None)}

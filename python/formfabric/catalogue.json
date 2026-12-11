@@ -64,9 +64,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write the garment to a .ffbrc project file (a zip with manifest.json and garment.json). Entries of an opened project this engine does not know are kept.",
@@ -77,7 +77,8 @@
     "properties": {
      "path": {
       "description": "File path of the .ffbrc project.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -106,7 +107,8 @@
     "properties": {
      "path": {
       "description": "File path of the .ffbrc project.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -3225,7 +3227,7 @@
    "annotations": {
     "destructiveHint": false,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Read a DXF pattern file and create panels from it as one undo step. AAMA files (ASTM D6673 layers) give panels with name, outline (curve points on layer 3 become smooth Bezier handles), notches (layers 4, 80 to 83), grain line (7), internal lines (8, role reference) and, when a sew line (14) lies inside the cut line (1), the sew line as outline with the gap as seam allowance. Plain DXF gives a panel per closed outline from lines, polylines, arcs, circles, splines and inserted blocks, with open lines inside it as internal lines. Reports what was skipped.",
@@ -3262,7 +3264,8 @@
      },
      "path": {
       "description": "Path of the DXF file to read. ASCII DXF, release 12 or later.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "smooth_facets": {
       "default": true,
@@ -3295,9 +3298,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write panels to an ASCII DXF file (release 12 entities). The aama flavour follows ASTM D6673: one block per piece with Piece Name, Quantity and Category text, the cut line on layer 1 (outline plus seam allowance when there is one) and the outline as sew line on layer 14, curves flattened to polylines within the tolerance with turn points on layer 2 and curve points on layer 3, notches on layers 4, 80 and 83, grain line on layer 7, internal lines on layer 8 and an annotation on layer 15. The plain flavour writes world-space polylines on named layers. Importing the aama file again restores outline, notches, grain line, internal lines and seam allowance width.",
@@ -3344,7 +3347,8 @@
      },
      "path": {
       "description": "Path of the DXF file to write.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "seam_allowance": {
       "default": true,
@@ -3692,7 +3696,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -3700,7 +3705,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -3708,7 +3714,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -3716,7 +3723,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -3724,7 +3732,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -3732,7 +3741,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -3824,7 +3834,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -3832,7 +3843,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -3840,7 +3852,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -3848,7 +3861,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -3856,7 +3870,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -3864,7 +3879,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -3967,7 +3983,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -3975,7 +3992,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -3983,7 +4001,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -3991,7 +4010,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -3999,7 +4019,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -4007,7 +4028,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -4236,7 +4258,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -4244,7 +4267,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -4252,7 +4276,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -4260,7 +4285,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -4268,7 +4294,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -4276,7 +4303,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -4368,7 +4396,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -4376,7 +4405,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -4384,7 +4414,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -4392,7 +4423,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -4400,7 +4432,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -4408,7 +4441,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -4511,7 +4545,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "displacement": {
             "description": "Image for the displacement map, or null for none.",
@@ -4519,7 +4554,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "metalness": {
             "description": "Image for the metalness map, or null for none.",
@@ -4527,7 +4563,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "normal": {
             "description": "Image for the normal map, or null for none.",
@@ -4535,7 +4572,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "opacity": {
             "description": "Image for the opacity map, or null for none.",
@@ -4543,7 +4581,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            },
            "roughness": {
             "description": "Image for the roughness map, or null for none.",
@@ -4551,7 +4590,8 @@
             "type": [
              "string",
              "null"
-            ]
+            ],
+            "x-ffb-path": "ref"
            }
           },
           "required": [],
@@ -5053,9 +5093,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write a fabric to a .ffab file: a zip with fabric.json and the map images it uses under maps/.",
@@ -5073,7 +5113,8 @@
      "path": {
       "description": "File path of the .ffab file to write.",
       "minLength": 1,
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -5090,7 +5131,7 @@
    "annotations": {
     "destructiveHint": false,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Add the fabric in a .ffab file to the garment as a new fabric. Its map images are stored inside the project and saved with it.",
@@ -5108,7 +5149,8 @@
      "path": {
       "description": "File path of the .ffab file to read.",
       "minLength": 1,
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -7176,7 +7218,7 @@
    "annotations": {
     "destructiveHint": false,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Import a body from an OBJ, glTF, GLB or FBX file (FBX on native builds only), convert to millimetres with y up and stand it on the ground. Skins and skeletons are read from glTF and FBX. Alembic (.abc, Ogawa) imports the polygon meshes of one sample (first by default, or sample), faces reversed from clockwise, transforms ignored. One undo step.",
@@ -7195,7 +7237,8 @@
      },
      "path": {
       "description": "File path of the body.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "sample": {
       "description": "Alembic (.abc) only: which sample (frame) of an animated mesh to import; default 0, the first.",
@@ -9895,7 +9938,8 @@
      },
      "image": {
       "description": "Absolute path of a png, jpg, jpeg, webp or svg image.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "ref"
      },
      "name": {
       "description": "Print name.",
@@ -9992,7 +10036,8 @@
      },
      "image": {
       "description": "Absolute path of a png, jpg, jpeg, webp or svg image.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "ref"
      },
      "name": {
       "description": "Print name.",
@@ -10224,7 +10269,7 @@
    "annotations": {
     "destructiveHint": false,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Import an OBJ or FBX file as a rigid trim glued to a panel point. The mesh is recentred (x and y on the anchor, base at z 0), scaled to millimetres and stored inside the document as a trim style, so the project does not depend on the file afterwards. One undo step.",
@@ -10250,7 +10295,8 @@
      },
      "path": {
       "description": "Absolute path of an .obj or .fbx file, at most 8 MB and 20,000 triangles after triangulation. FBX (ASCII or binary) reads every mesh in the file as one trim in world space, takes its unit and up axis from the file header (millimetres and Y up after conversion) and ignores animation and skin.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "point": {
       "description": "Anchor point on the panel; it must lie inside the outline.",
@@ -10430,7 +10476,8 @@
      },
      "path": {
       "description": "Absolute path of a .bvh, .glb, .gltf or (desktop) .fbx motion file.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "retarget": {
       "description": "{map: {motion joint: body joint}, root: keep|inplace|off, scale, loop, align}.",
@@ -11118,9 +11165,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write the draped garment to a 3D file. Per panel objects or one merged object, UVs from the stored island layout (or tiled for repeating fabric textures), normals, fabric materials (base colour, roughness, metalness, opacity, texture paths), optional thickness (back face and side strips from thickness.set), scale, units and axis. With animation true the active cache layer (or cache, start, end, step) is written as morph targets (glTF), blend shapes (FBX), time sampled points (USD), an OBJ sequence, or a point cache (MDD, PC2). The path must be absolute with the format's extension; files are written atomically and capped at 1 GiB.",
@@ -11186,7 +11233,8 @@
      },
      "path": {
       "description": "Absolute path of the file to write; the extension must match the format (.usda or .usd for usd). Companion files (mtl, bin, OBJ sequence frames) are written beside it.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "quads": {
       "description": "Write the quad mesh made by quad.remesh (OBJ, FBX and USD keep quads; glTF is triangulated by the format). Defaults to true when the project mesh kind is quad and there is no animation. Works with thickness (quad faces are extruded, side walls are quads). Cannot be combined with animation.",
@@ -11411,9 +11459,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Bake texture maps in the UV layout (uv.layout) as 8 bit PNG at the requested square size. Look maps diffuse (fabric base colour or base colour texture), metalness, roughness and opacity are sampled per texel through the tiled fabric mapping; fill_px extends islands 1 to 256 pixels to hide seams and 0 leaves the PNG transparent outside the islands. Also: a tangent space normal map and a displacement map that carry the drape detail of the simulated mesh over a smoothed base surface, and an ambient occlusion map by ray casting through the BVH, with visible bodies as occluders. Writes NAME_MAP.png beside the path, one file per map and UDIM tile. Synchronous; the ray budget is capped.",
@@ -11466,7 +11514,8 @@
      },
      "path": {
       "description": "Absolute path ending in .png. Files are written as NAME_MAP.png, with _UDIM added when the layout uses more than one tile.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "samples": {
       "default": 12,
@@ -11501,9 +11550,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write one merged, packed-UV mesh reduced to a triangle budget with the quadric decimator of the remesh crate (panel borders locked so seams and silhouette stay). Materials are kept; the format follows the extension (.obj, .fbx, .glb, .gltf, .usda). Reports the triangles achieved against the target. Output is triangulated; quads is reserved.",
@@ -11522,7 +11571,8 @@
      },
      "path": {
       "description": "Absolute output path. The extension picks the format: .obj, .fbx, .glb, .gltf or .usda.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "quads": {
       "default": false,
@@ -12486,7 +12536,17 @@
     "additionalProperties": false,
     "properties": {
      "background": {
-      "description": "Background: a CSS colour string, a colour array, or an object. An object with image (an absolute local picture path ending in png, jpg, jpeg or webp; null clears it) and fit (cover or contain, default cover) draws that picture behind the scene, fixed to the screen."
+      "description": "Background: a CSS colour string, a colour array, or an object. An object with image (an absolute local picture path ending in png, jpg, jpeg or webp; null clears it) and fit (cover or contain, default cover) draws that picture behind the scene, fixed to the screen.",
+      "properties": {
+       "image": {
+        "description": "Absolute local picture path ending in png, jpg, jpeg or webp; null clears it.",
+        "type": [
+         "string",
+         "null"
+        ],
+        "x-ffb-path": "ref"
+       }
+      }
      },
      "exposure": {
       "description": "Exposure in stops.",
@@ -12503,7 +12563,8 @@
       "type": [
        "string",
        "null"
-      ]
+      ],
+      "x-ffb-path": "ref"
      },
      "hdri_rotation": {
       "description": "Environment rotation in degrees.",
@@ -12893,9 +12954,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write a flat technical drawing of the garment as SVG or PDF (vector, 1 unit = 1 mm): panel outlines, internal lines (folds dashed), notches, grain lines, seams with ids and lengths, topstitch dashes, zippers, buttons and buttonholes from the trims, panel dimensions and the 3D measures. The file is replaced atomically.",
@@ -12914,7 +12975,8 @@
      },
      "path": {
       "description": "Absolute output path ending in .svg or .pdf (matching format).",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -12928,9 +12990,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write bytes captured in the window (a png snapshot, a webm or mp4 video, or a gif) to a file. The path must be absolute with the extension of the kind, the bytes must carry that format's signature, and the size is capped at 512 MB. The file is replaced atomically.",
@@ -12954,7 +13016,8 @@
      },
      "path": {
       "description": "Absolute output path whose extension matches kind.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      }
     },
     "required": [
@@ -12970,9 +13033,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Start the Live Link for Unreal through USD: write the current draped garment as a usda layer into a folder at once, then replace it atomically every N simulation frames while the simulation runs (and after an edit, and when the simulation settles). Unreal's USD Stage reloads the layer when the file changes. The link follows the live positions without touching the document or undo; any file command (new, open) stops it. Starting again replaces the running link.",
@@ -13005,7 +13068,8 @@
      },
      "folder": {
       "description": "Absolute folder the layer is written into; created when missing. Point Unreal's USD Stage at the file inside it.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "folder"
      },
      "format": {
       "default": "usd",
@@ -13233,9 +13297,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Save a fabric, trim style, style, component, pose, motion or the open garment into the first library folder, with tags and an optional PNG thumbnail. Files are written atomically; the item can be inserted again with library.insert.",
@@ -13403,7 +13467,8 @@
        "type": "string"
       },
       "maxItems": 8,
-      "type": "array"
+      "type": "array",
+      "x-ffb-path": "folder"
      }
     },
     "required": [
@@ -13484,9 +13549,9 @@
   },
   {
    "annotations": {
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
-    "openWorldHint": true,
+    "openWorldHint": false,
     "readOnlyHint": false
    },
    "description": "Write a component to the library as a .ffcomp file: its panels, their internal seams and its ports, nothing else (no fabrics, trims or body). Path must be inside the component folder of a library folder; leave it out to use the first library folder.",
@@ -13507,7 +13572,8 @@
      },
      "path": {
       "description": "Absolute .ffcomp path inside the component folder of a library folder. Leave out to save into the first library folder under the component's name.",
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "file"
      },
      "tags": {
       "items": {
@@ -13546,7 +13612,8 @@
      "from": {
       "description": "Library component id (component/sleeve-l) or an absolute .ffcomp path inside a library folder.",
       "minLength": 1,
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "library"
      },
      "joins": {
       "description": "Joins to make now: [{port, to: {component, port}, reversed, ease}], where port is a port of the inserted component and to a port of a component in the project.",
@@ -13591,7 +13658,8 @@
      "with": {
       "description": "Library component id or an absolute .ffcomp path inside a library folder.",
       "minLength": 1,
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "library"
      }
     },
     "required": [
@@ -13673,7 +13741,8 @@
      "with": {
       "description": "Library component id or an absolute .ffcomp path inside a library folder.",
       "minLength": 1,
-      "type": "string"
+      "type": "string",
+      "x-ffb-path": "library"
      }
     },
     "required": [
@@ -13806,5 +13875,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.34.0"
+ "version": "0.34.1"
 }

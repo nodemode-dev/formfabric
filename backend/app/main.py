@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.core import config, quiet_log, window_guard
+from app.core import agent_key, config, quiet_log, window_guard
 from app.core.isolation import CrossOriginIsolation
 from app.core.local_guard import LocalGuard
 from app.core.window_guard import WindowKeyGuard
@@ -27,6 +27,12 @@ WINDOW_COMMANDS = (cmd_terminal, claude_code, cmd_chat)
 async def lifespan(_: FastAPI):
     quiet_log.install()
     window_guard.announce()
+    window_guard.restore(config.data_dir())
+    window_guard.announce_claim(config.window_url())
+    try:
+        agent_key.issue(config.data_dir())
+    except OSError as exc:
+        print(f"[formfabric] outside agents cannot reach /api/mcp over HTTP this session: {exc}", file=sys.stderr, flush=True)
     loop = asyncio.get_running_loop()
     bus.bind(loop)
     terminal.start(loop)
@@ -43,6 +49,7 @@ async def lifespan(_: FastAPI):
     task = asyncio.create_task(autosave.loop())
     yield
     window_link.withdraw()
+    agent_key.withdraw()
     task.cancel()
     recovery.close()
     cmd_chat.cancel()

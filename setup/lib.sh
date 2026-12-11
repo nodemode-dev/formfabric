@@ -3,6 +3,14 @@ FFB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export FFB_ROOT
 ffb_say() { printf '[formfabric] %s\n' "$*"; }
 ffb_die() { printf '[formfabric] error: %s\n' "$*" >&2; exit 1; }
+ffb_window_claim() {
+  [ -t 2 ] || return 0
+  [ -n "${FFB_WINDOW_CLAIM_CODE:-}" ] && return 0
+  FFB_WINDOW_CLAIM_CODE="$(head -c 18 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n')"
+  FFB_WINDOW_CLAIM_PRINT=1
+  FFB_WINDOW_URL="${FFB_WINDOW_URL:-$1}"
+  export FFB_WINDOW_CLAIM_CODE FFB_WINDOW_CLAIM_PRINT FFB_WINDOW_URL
+}
 ffb_os() {
   case "$(uname -s 2>/dev/null)" in
     Darwin) echo macos ;;

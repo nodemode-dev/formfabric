@@ -476,6 +476,7 @@ export const fi: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Jatka tätä keskustelua Claude Code -päätevälilehdessä",
   "Conversation": "Keskustelu",
   "Decline": "Hylkää",
+  "Always for this tool": "Aina tälle työkalulle",
   "Engine": "Moottori",
   "exited": "päättyi",
   "From Claude Code...": "Claude Codesta...",

@@ -6,7 +6,7 @@ Start with `./formfabric doctor`: it checks the toolchain, the installs and the 
 | --- | --- | --- |
 | 503, "engine module is not built" | the `ffb_engine` Python module is missing or stale | `./formfabric engine build`, then restart the service |
 | A new command is missing in menus, MCP or the skill | the engine was not rebuilt or the reference not synced | `./formfabric engine build`, then `./formfabric agents sync` |
-| Window opens but nothing draws; 401 or 403 on `/api/` | the window key was already given to another page of this launch | close the other page and reload, or restart `./formfabric boot`; the service gives its key to the first window that asks |
+| Window opens but nothing draws; 401 or 403 on `/api/` | the page was opened without this launch's claim address, or the key went to another page | open the `formfabric window: open ...#claim=...` address the launcher printed in its terminal, or restart `./formfabric boot`; the service gives its key only to the page that brings that one-time code |
 | Port already in use | 8380 or 5380 taken | stop the other process or set `FFB_PORT` and `FFB_FRONTEND_PORT`; the Vite HMR port is the frontend port plus one |
 | `sample_load` fails with `unsaved_changes` | the open project has edits | save, or pass `force` true after asking the person |
 | The drape does nothing | no placement, or cloth not built | `sim_reset` first; place panels with `place_panel` or `arrange_place` when the garment is hand-drafted |

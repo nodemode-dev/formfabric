@@ -476,6 +476,7 @@ export const el: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "Συνέχεια αυτής της συζήτησης σε καρτέλα τερματικού Claude Code",
   "Conversation": "Συζήτηση",
   "Decline": "Απόρριψη",
+  "Always for this tool": "Πάντα για αυτό το εργαλείο",
   "Engine": "Μηχανή",
   "exited": "τερματίστηκε",
   "From Claude Code...": "Από το Claude Code...",

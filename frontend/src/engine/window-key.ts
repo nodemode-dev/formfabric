@@ -47,14 +47,40 @@ async function claimOnce(base: string): Promise<string> {
     key = kept;
     return key;
   }
+  const code = claimCode();
+  if (!code) return key;
   try {
-    const response = await fetch(`${base}/api/window/key`, { method: 'POST', cache: 'no-store' });
+    const response = await fetch(`${base}/api/window/key`, {
+      method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }),
+    });
     if (!response.ok) return key;
     const body = (await response.json()) as { key?: unknown };
     if (typeof body.key === 'string' && body.key) {
       key = body.key;
       keep(key);
     }
-  } catch { return key; }
+  } catch { return key; } finally { dropCode(); }
   return key;
 }
+
+const CODE_STORE = 'ffb.claimCode';
+
+function liftCode(): void {
+  const found = /^#claim=([A-Za-z0-9_-]{8,128})$/.exec(location.hash);
+  if (!found) return;
+  try { sessionStorage.setItem(CODE_STORE, found[1]); } catch { pending = found[1]; }
+  history.replaceState(history.state, '', location.pathname + location.search);
+}
+
+let pending = '';
+
+function claimCode(): string {
+  try { return sessionStorage.getItem(CODE_STORE) ?? pending; } catch { return pending; }
+}
+
+function dropCode(): void {
+  pending = '';
+  try { sessionStorage.removeItem(CODE_STORE); } catch { return; }
+}
+
+liftCode();

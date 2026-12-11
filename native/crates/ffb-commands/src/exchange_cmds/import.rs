@@ -3,7 +3,7 @@ use ffb_io::aama::{self, Flavour, Imported, ImportOptions};
 use ffb_pattern::geom::*;
 use serde_json::{json, Value};
 
-use crate::{args, Command, CommandError, Edit, Group, Session, EXTERNAL};
+use crate::{args, Command, CommandError, Edit, Group, Session, WRITE};
 
 const GAP: f64 = 50.0;
 const ROW_WIDTH: f64 = 3000.0;
@@ -12,7 +12,7 @@ fn schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "path": {"type": "string", "description": "Path of the DXF file to read. ASCII DXF, release 12 or later."},
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Path of the DXF file to read. ASCII DXF, release 12 or later."},
             "units": {"type": "string", "enum": ["mm", "cm", "in"], "description": "Unit of the numbers in the file. Omit to detect it: AAMA files declare Units METRIC or ENGLISH, other files may carry the header variable INSUNITS, and millimetres is the fallback."},
             "flavour": {"type": "string", "enum": ["auto", "aama", "plain"], "default": "auto", "description": "aama reads one pattern piece per block with the ASTM D6673 layer numbers (1 cut line, 2 turn points, 3 curve points, 4 notches, 7 grain line, 8 internal lines, 14 sew line). plain reads closed outlines from lines, polylines, arcs, circles, splines and inserted blocks. auto picks aama when the file carries Piece Name or Style Name text."},
             "mode": {"type": "string", "enum": ["add", "as_new"], "default": "add", "description": "add appends the pieces to the pattern to the right of what is there. as_new replaces all panels of the pattern with the imported ones. Either is one undo step."},
@@ -141,7 +141,7 @@ pub(super) fn command() -> Command {
         label: "Import DXF",
         description: "Read a DXF pattern file and create panels from it as one undo step. AAMA files (ASTM D6673 layers) give panels with name, outline (curve points on layer 3 become smooth Bezier handles), notches (layers 4, 80 to 83), grain line (7), internal lines (8, role reference) and, when a sew line (14) lies inside the cut line (1), the sew line as outline with the gap as seam allowance. Plain DXF gives a panel per closed outline from lines, polylines, arcs, circles, splines and inserted blocks, with open lines inside it as internal lines. Reports what was skipped.",
         keys: &[],
-        hints: EXTERNAL,
+        hints: WRITE,
         schema,
         run,
     }

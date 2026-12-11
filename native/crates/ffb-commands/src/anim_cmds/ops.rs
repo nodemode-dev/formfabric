@@ -116,7 +116,7 @@ fn import_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "path": {"type": "string", "description": "Absolute path of a .bvh, .glb, .gltf or (desktop) .fbx motion file."},
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute path of a .bvh, .glb, .gltf or (desktop) .fbx motion file."},
             "body": {"type": "integer", "description": "Body id the motion drives. Defaults to the first body."},
             "name": {"type": "string"},
             "units": {"type": "string", "enum": ["auto", "mm", "cm", "m", "in", "ft"], "description": "Units of the motion file. BVH defaults to a guess from the skeleton height, glTF to metres. FBX is converted by the reader."},

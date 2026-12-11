@@ -4,7 +4,7 @@ use ffb_anim::clip::Clip;
 use ffb_pattern::{Style, StyleKind};
 use serde_json::{json, Map, Value};
 
-use crate::{args, b64, dispatch, Command, CommandError, Group, Session, DESTROY, EXTERNAL, READ, WRITE};
+use crate::{args, b64, dispatch, Command, CommandError, Group, Session, DESTROY, FILE_OUT, READ, WRITE};
 use store::Kind;
 
 const KINDS: [&str; 8] = ["fabric", "trim", "style", "component", "garment", "pose", "motion", "place"];
@@ -55,7 +55,7 @@ fn set_roots_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "paths": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "description": "Absolute folders chosen by the user. The first one receives new items. System folders, the filesystem root and the home folder are refused. An empty list returns to the default [data dir]/library."},
+            "paths": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "x-ffb-path": "folder", "description": "Absolute folders chosen by the user. The first one receives new items. System folders, the filesystem root and the home folder are refused. An empty list returns to the default [data dir]/library."},
             "confirmed": {"type": "boolean", "description": "Must be true, and only after the user has chosen and confirmed these folders."}
         },
         "required": ["paths", "confirmed"],
@@ -422,7 +422,7 @@ pub(crate) fn commands() -> Vec<Command> {
             label: "Add to Library",
             description: "Save a fabric, trim style, style, component, pose, motion or the open garment into the first library folder, with tags and an optional PNG thumbnail. Files are written atomically; the item can be inserted again with library.insert.",
             keys: &[],
-            hints: EXTERNAL,
+            hints: FILE_OUT,
             schema: add_schema,
             run: add_run,
         },

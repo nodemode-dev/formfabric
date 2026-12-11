@@ -71,7 +71,7 @@ def proof(key: str, nonce: str, allowed: bool) -> str:
     return _sign(key, f"verdict\n{nonce}\n{'allow' if allowed else 'refuse'}")
 
 
-def ask(tool: str, wait: float) -> str | None:
+def ask(tool: str, wait: float, question: str = "", paths: bool = False, who: str = "") -> str | None:
     found = _read()
     port, key = found.get("port"), found.get("key")
     if not isinstance(port, int) or isinstance(port, bool) or not 0 < port < 65536 or not isinstance(key, str) or not key:
@@ -79,7 +79,7 @@ def ask(tool: str, wait: float) -> str | None:
     nonce = secrets.token_urlsafe(18)
     request = urllib.request.Request(
         f"http://127.0.0.1:{port}{ROUTE}",
-        data=json.dumps({"tool": tool, "nonce": nonce}).encode("utf-8"),
+        data=json.dumps({"tool": tool, "nonce": nonce, "question": question, "paths": paths, "who": who}).encode("utf-8"),
         headers={"content-type": "application/json", KEY_HEADER: asking(key, nonce), NONCE_HEADER: nonce},
         method="POST",
     )

@@ -476,6 +476,7 @@ export const zhCN: Record<string, string> = {
   "Continue this conversation in a Claude Code terminal tab": "在 Claude Code 终端标签页中继续此对话",
   "Conversation": "对话",
   "Decline": "拒绝",
+  "Always for this tool": "此工具始终允许",
   "Engine": "引擎",
   "exited": "已退出",
   "From Claude Code...": "来自 Claude Code...",

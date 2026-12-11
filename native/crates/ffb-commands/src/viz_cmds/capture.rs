@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 
-use crate::{args, Command, CommandError, Group, Session, EXTERNAL};
+use crate::{args, Command, CommandError, Group, Session, FILE_OUT};
 
 pub(crate) const MAX_BYTES: usize = 512 * 1024 * 1024;
 
@@ -60,7 +60,7 @@ fn schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "path": {"type": "string", "description": "Absolute output path whose extension matches kind."},
+            "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute output path whose extension matches kind."},
             "data": {"type": "string", "description": "The file bytes, base64 encoded (a data: URL prefix is accepted)."},
             "kind": {"type": "string", "enum": ["png", "webm", "mp4", "gif"]}
         },
@@ -98,7 +98,7 @@ pub(crate) fn commands() -> Vec<Command> {
         label: "Write Capture",
         description: "Write bytes captured in the window (a png snapshot, a webm or mp4 video, or a gif) to a file. The path must be absolute with the extension of the kind, the bytes must carry that format's signature, and the size is capped at 512 MB. The file is replaced atomically.",
         keys: &[],
-        hints: EXTERNAL,
+        hints: FILE_OUT,
         schema,
         run: write,
     }]

@@ -39,6 +39,11 @@ def engine_url() -> str:
     return f"http://127.0.0.1:{engine_port()}"
 
 
+def window_url() -> str:
+    given = os.environ.get("FFB_WINDOW_URL", "").strip().rstrip("/")
+    return given if given.startswith(("http://127.0.0.1:", "http://localhost:")) else engine_url()
+
+
 def data_dir() -> Path:
     raw = os.environ.get("FORMFABRIC_DATA_DIR", "").strip()
     path = Path(raw).expanduser() if raw else Path.home() / "Formfabric"
