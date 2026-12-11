@@ -1073,4 +1073,10 @@ export const fi: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric poistettiin sovellusvalikosta. Voit lisätä sen uudelleen Asetuksissa.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric ei voinut muuttaa kohtaansa sovellusvalikossa. Yritä uudelleen Asetuksissa.",
   "Add to the applications menu (AppImage)": "Lisää sovellusvalikkoon (AppImage)",
+  "Interface size": "Käyttöliittymän koko",
+  "Custom size (%)": "Oma koko (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Suurentaa tai pienentää koko ikkunaa 50–200 %. Ctrl tai Cmd yhdessä plussan, miinuksen ja 0:n kanssa tekee saman, ja Näytä-valikossa on Lähennä, Loitonna ja Todellinen koko.",
+  "Zoom In": "Lähennä",
+  "Zoom Out": "Loitonna",
+  "Actual Size": "Todellinen koko",
 };

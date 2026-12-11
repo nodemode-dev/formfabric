@@ -1073,4 +1073,10 @@ export const nb: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric er fjernet fra programmenyen din. Du kan legge det til igjen i Innstillinger.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric kunne ikke endre oppføringen sin i programmenyen. Prøv igjen i Innstillinger.",
   "Add to the applications menu (AppImage)": "Legg til i programmenyen (AppImage)",
+  "Interface size": "Grensesnittstørrelse",
+  "Custom size (%)": "Egen størrelse (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Gjør hele vinduet større eller mindre, fra 50 til 200 %. Ctrl eller Cmd med pluss, minus og 0 gjør det samme, og Visning-menyen har Zoom inn, Zoom ut og Faktisk størrelse.",
+  "Zoom In": "Zoom inn",
+  "Zoom Out": "Zoom ut",
+  "Actual Size": "Faktisk størrelse",
 };

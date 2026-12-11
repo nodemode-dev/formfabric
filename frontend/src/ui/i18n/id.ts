@@ -1073,4 +1073,10 @@ export const id: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric telah dihapus dari menu aplikasi Anda. Anda dapat menambahkannya lagi di Preferensi.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric tidak dapat mengubah entrinya di menu aplikasi. Coba lagi di Preferensi.",
   "Add to the applications menu (AppImage)": "Tambahkan ke menu aplikasi (AppImage)",
+  "Interface size": "Ukuran antarmuka",
+  "Custom size (%)": "Ukuran khusus (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Memperbesar atau memperkecil seluruh jendela, dari 50 hingga 200%. Ctrl atau Cmd dengan plus, minus, dan 0 melakukan hal yang sama, dan menu Tampilan memiliki Perbesar, Perkecil, dan Ukuran Sebenarnya.",
+  "Zoom In": "Perbesar",
+  "Zoom Out": "Perkecil",
+  "Actual Size": "Ukuran Sebenarnya",
 };

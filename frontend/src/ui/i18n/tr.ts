@@ -1073,4 +1073,10 @@ export const tr: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric uygulamalar menünden kaldırıldı. Tercihler'den yeniden ekleyebilirsin.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric uygulamalar menüsündeki girdisini değiştiremedi. Tercihler'den yeniden dene.",
   "Add to the applications menu (AppImage)": "Uygulamalar menüsüne ekle (AppImage)",
+  "Interface size": "Arayüz boyutu",
+  "Custom size (%)": "Özel boyut (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Tüm pencereyi yüzde 50 ile 200 arasında büyütür ya da küçültür. Ctrl ya da Cmd ile artı, eksi ve 0 da aynısını yapar; Görünüm menüsünde Yakınlaştır, Uzaklaştır ve Gerçek Boyut vardır.",
+  "Zoom In": "Yakınlaştır",
+  "Zoom Out": "Uzaklaştır",
+  "Actual Size": "Gerçek Boyut",
 };

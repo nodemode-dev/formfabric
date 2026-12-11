@@ -33,6 +33,7 @@ import { saveThumb } from './shell/home/thumb';
 import { DEMOS } from './ui/demos';
 import { confirmExit, inDesktop, listenShell } from './shell/desktop';
 import { announceDesktopEntry } from './shell/desktop-entry';
+import { scaleChord, syncScale } from './ui/ui-scale';
 import { probeGpu } from './shell/gpu';
 import { LayoutState } from './shell/layout';
 import { buildMenus } from './shell/menus';
@@ -324,7 +325,7 @@ export function startApp(): void {
     if (home.isOpen && !(e.ctrlKey || e.metaKey)) return;
     if (e.key === ' ' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible')) return;
     const cmd = commands.forEvent(e);
-    if (!cmd) return;
+    if (!cmd) { if (scaleChord(e)) e.preventDefault(); return; }
     const field = textFieldFocused();
     const own = ['history.undo', 'history.redo', 'app.cut', 'app.copy', 'app.paste', 'app.select_all'].includes(cmd.id);
     if (field && (own || !(e.ctrlKey || e.metaKey))) return;
@@ -374,5 +375,5 @@ export function startApp(): void {
   document.addEventListener('ff:dock-install', (e) => { void dock.install((e as CustomEvent<{ kind: string }>).detail.kind); });
 
   const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
-  void Promise.race([fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => { revealApp(); void announceDesktopEntry(); });
+  void Promise.race([fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => { revealApp(); void announceDesktopEntry(); void syncScale(); });
 }

@@ -23,6 +23,8 @@ Living context for the window. What would be comments in `frontend/` lives here,
 ### Interface size
 
 - `ui/ui-scale.ts` is the family's file. `main.ts` calls `bootScale()` first, before the window is claimed or anything is drawn: in a browser tab it sets CSS `zoom` on the root from `formai.uiScale`; in the desktop app it does nothing, because the shell has already applied the page zoom as the page loaded.
+- Preferences, Interface, Interface size: a select with the presets 75, 90, 100, 110, 125 and 150% (Custom when the value is none of them) and `Custom size (%)`, a number from 50 to 200 in steps of 5; both follow `UI_SCALE_EVENT`, so a key or menu change shows at once, and `show()` reads the value each time the dialog opens. `app.ts` calls `syncScale()` after the reveal so the window's copy matches the shell's file.
+- `shell/window-commands.ts` :: `app.zoom_in`, `app.zoom_out`, `app.zoom_reset` (Zoom In, Zoom Out, Actual Size; keys `Mod+=`, `Mod+-`, `Mod+0`), at the top of the View menu. The keys go through the command table like every other shortcut, so the native menu's accelerators and the page do not both run them (`native.claim`), and the person can rebind them. A chord the table does not hold (`Mod++` with Shift, `Mod+_`) falls to `scaleChord` in the same keydown handler. No canvas uses these chords: the pattern view and the 3D view zoom with the wheel, and the 3D view's `Alt+0` is unchanged. The seven sentences are in all 27 full tables; the View menu is named as each table names it.
 
 ## v0.33.0 · 2026-12-06
 

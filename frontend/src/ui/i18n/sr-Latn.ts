@@ -1073,4 +1073,10 @@ export const srLatn: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric je uklonjen iz menija aplikacija. Možeš ga ponovo dodati u Postavkama.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric nije mogao da promeni svoju stavku u meniju aplikacija. Pokušaj ponovo u Postavkama.",
   "Add to the applications menu (AppImage)": "Dodaj u meni aplikacija (AppImage)",
+  "Interface size": "Veličina interfejsa",
+  "Custom size (%)": "Prilagođena veličina (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Povećava ili smanjuje ceo prozor, od 50 do 200%. Ctrl ili Cmd sa plusom, minusom i 0 rade isto, a meni Prikaz ima Uvećaj, Umanji i Stvarnu veličinu.",
+  "Zoom In": "Uvećaj",
+  "Zoom Out": "Umanji",
+  "Actual Size": "Stvarna veličina",
 };

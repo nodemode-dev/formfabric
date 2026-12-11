@@ -1073,4 +1073,10 @@ export const cs: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric byl odebrán z nabídky aplikací. V Předvolbách ho můžete přidat znovu.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric nemohl změnit svou položku v nabídce aplikací. Zkuste to znovu v Předvolbách.",
   "Add to the applications menu (AppImage)": "Přidat do nabídky aplikací (AppImage)",
+  "Interface size": "Velikost rozhraní",
+  "Custom size (%)": "Vlastní velikost (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Zvětší nebo zmenší celé okno, od 50 do 200 %. Totéž dělá Ctrl nebo Cmd s plusem, minusem a 0 a nabídka Zobrazení má Přiblížit, Oddálit a Skutečnou velikost.",
+  "Zoom In": "Přiblížit",
+  "Zoom Out": "Oddálit",
+  "Actual Size": "Skutečná velikost",
 };

@@ -1073,4 +1073,10 @@ export const el: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "Το FormFabric αφαιρέθηκε από το μενού εφαρμογών. Μπορείτε να το προσθέσετε ξανά από τις Προτιμήσεις.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "Το FormFabric δεν μπόρεσε να αλλάξει την καταχώρισή του στο μενού εφαρμογών. Δοκιμάστε ξανά από τις Προτιμήσεις.",
   "Add to the applications menu (AppImage)": "Προσθήκη στο μενού εφαρμογών (AppImage)",
+  "Interface size": "Μέγεθος διεπαφής",
+  "Custom size (%)": "Προσαρμοσμένο μέγεθος (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Μεγαλώνει ή μικραίνει όλο το παράθυρο, από 50 έως 200%. Το ίδιο κάνουν τα Ctrl ή Cmd με συν, πλην και 0, και το μενού Προβολή έχει Μεγέθυνση, Σμίκρυνση και Πραγματικό μέγεθος.",
+  "Zoom In": "Μεγέθυνση",
+  "Zoom Out": "Σμίκρυνση",
+  "Actual Size": "Πραγματικό μέγεθος",
 };

@@ -1073,4 +1073,10 @@ export const th: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "ลบ FormFabric ออกจากเมนูแอปพลิเคชันแล้ว คุณเพิ่มกลับได้ในค่ากำหนด",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric เปลี่ยนรายการในเมนูแอปพลิเคชันไม่ได้ ลองอีกครั้งในค่ากำหนด",
   "Add to the applications menu (AppImage)": "เพิ่มลงในเมนูแอปพลิเคชัน (AppImage)",
+  "Interface size": "ขนาดอินเทอร์เฟซ",
+  "Custom size (%)": "ขนาดกำหนดเอง (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "ขยายหรือย่อทั้งหน้าต่าง ตั้งแต่ 50 ถึง 200% กด Ctrl หรือ Cmd กับเครื่องหมายบวก ลบ และ 0 ก็ได้ผลเดียวกัน และเมนูมุมมองมีซูมเข้า ซูมออก และขนาดจริง",
+  "Zoom In": "ซูมเข้า",
+  "Zoom Out": "ซูมออก",
+  "Actual Size": "ขนาดจริง",
 };

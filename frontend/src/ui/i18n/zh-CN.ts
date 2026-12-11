@@ -1073,4 +1073,10 @@ export const zhCN: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric 已从你的应用程序菜单中移除。你可以在首选项中重新添加。",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric 无法更改它在应用程序菜单中的条目。请在首选项中重试。",
   "Add to the applications menu (AppImage)": "添加到应用程序菜单 (AppImage)",
+  "Interface size": "界面大小",
+  "Custom size (%)": "自定义大小 (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "将整个窗口放大或缩小，范围为 50% 到 200%。Ctrl 或 Cmd 加上加号、减号和 0 也可以做到，“视图”菜单中有放大、缩小和实际大小。",
+  "Zoom In": "放大",
+  "Zoom Out": "缩小",
+  "Actual Size": "实际大小",
 };

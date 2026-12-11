@@ -1073,4 +1073,10 @@ export const ja: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric をアプリケーションメニューから削除しました。環境設定で再び追加できます。",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric はアプリケーションメニューの項目を変更できませんでした。環境設定でもう一度お試しください。",
   "Add to the applications menu (AppImage)": "アプリケーションメニューに追加 (AppImage)",
+  "Interface size": "インターフェイスのサイズ",
+  "Custom size (%)": "カスタムサイズ (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "ウインドウ全体を 50 から 200% の範囲で拡大または縮小します。Ctrl または Cmd とプラス、マイナス、0 でも同じことができ、表示メニューには拡大、縮小、実際のサイズがあります。",
+  "Zoom In": "拡大",
+  "Zoom Out": "縮小",
+  "Actual Size": "実際のサイズ",
 };

@@ -1073,4 +1073,10 @@ export const it: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric è stato rimosso dal menu delle applicazioni. Puoi aggiungerlo di nuovo nelle Preferenze.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric non è riuscito a modificare la sua voce nel menu delle applicazioni. Riprova nelle Preferenze.",
   "Add to the applications menu (AppImage)": "Aggiungi al menu delle applicazioni (AppImage)",
+  "Interface size": "Dimensione dell'interfaccia",
+  "Custom size (%)": "Dimensione personalizzata (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Ingrandisce o rimpicciolisce l'intera finestra, dal 50 al 200%. Ctrl o Cmd con più, meno e 0 fanno lo stesso, e il menu Visualizza ha Ingrandisci, Riduci e Dimensioni reali.",
+  "Zoom In": "Ingrandisci",
+  "Zoom Out": "Riduci",
+  "Actual Size": "Dimensioni reali",
 };

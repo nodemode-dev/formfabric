@@ -1073,4 +1073,10 @@ export const vi: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric đã được gỡ khỏi menu ứng dụng của bạn. Bạn có thể thêm lại trong Tùy chọn.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric không thể thay đổi mục của mình trong menu ứng dụng. Hãy thử lại trong Tùy chọn.",
   "Add to the applications menu (AppImage)": "Thêm vào menu ứng dụng (AppImage)",
+  "Interface size": "Kích thước giao diện",
+  "Custom size (%)": "Kích thước tùy chỉnh (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Phóng to hoặc thu nhỏ toàn bộ cửa sổ, từ 50 đến 200%. Ctrl hoặc Cmd cùng dấu cộng, dấu trừ và 0 cũng làm như vậy, và menu Xem có Phóng to, Thu nhỏ và Kích thước thật.",
+  "Zoom In": "Phóng to",
+  "Zoom Out": "Thu nhỏ",
+  "Actual Size": "Kích thước thật",
 };

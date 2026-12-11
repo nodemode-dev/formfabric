@@ -1073,4 +1073,10 @@ export const ar: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "تمت إزالة FormFabric من قائمة التطبيقات. يمكنك إضافته مرة أخرى من التفضيلات.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "تعذّر على FormFabric تغيير إدخاله في قائمة التطبيقات. حاول مرة أخرى من التفضيلات.",
   "Add to the applications menu (AppImage)": "إضافة إلى قائمة التطبيقات (AppImage)",
+  "Interface size": "حجم الواجهة",
+  "Custom size (%)": "حجم مخصص (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "يكبّر النافذة كلها أو يصغّرها، من 50 إلى 200%. يؤدي Ctrl أو Cmd مع علامة الزائد والناقص و0 الأمر نفسه، وفي قائمة العرض تكبير وتصغير والحجم الفعلي.",
+  "Zoom In": "تكبير",
+  "Zoom Out": "تصغير",
+  "Actual Size": "الحجم الفعلي",
 };

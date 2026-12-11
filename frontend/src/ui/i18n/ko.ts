@@ -1073,4 +1073,10 @@ export const ko: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric이 애플리케이션 메뉴에서 제거되었습니다. 환경 설정에서 다시 추가할 수 있습니다.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric이 애플리케이션 메뉴 항목을 바꾸지 못했습니다. 환경 설정에서 다시 시도하세요.",
   "Add to the applications menu (AppImage)": "애플리케이션 메뉴에 추가 (AppImage)",
+  "Interface size": "인터페이스 크기",
+  "Custom size (%)": "사용자 지정 크기 (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "창 전체를 50%에서 200%까지 키우거나 줄입니다. Ctrl 또는 Cmd와 더하기, 빼기, 0으로도 같은 일을 할 수 있고, 보기 메뉴에 확대, 축소, 실제 크기가 있습니다.",
+  "Zoom In": "확대",
+  "Zoom Out": "축소",
+  "Actual Size": "실제 크기",
 };

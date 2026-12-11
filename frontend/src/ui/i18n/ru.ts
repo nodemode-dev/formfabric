@@ -1073,4 +1073,10 @@ export const ru: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric удалён из меню приложений. Добавить его снова можно в Установках.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric не удалось изменить свой пункт в меню приложений. Попробуйте ещё раз в Установках.",
   "Add to the applications menu (AppImage)": "Добавить в меню приложений (AppImage)",
+  "Interface size": "Размер интерфейса",
+  "Custom size (%)": "Свой размер (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Увеличивает или уменьшает всё окно, от 50 до 200%. То же делают Ctrl или Cmd с плюсом, минусом и 0, а в меню «Просмотр» есть «Увеличить», «Уменьшить» и «Фактический размер».",
+  "Zoom In": "Увеличить",
+  "Zoom Out": "Уменьшить",
+  "Actual Size": "Фактический размер",
 };

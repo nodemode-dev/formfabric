@@ -1073,4 +1073,10 @@ export const hu: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "A FormFabric lekerült az alkalmazásmenüdből. A Beállításokban újra hozzáadhatod.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "A FormFabric nem tudta módosítani a bejegyzését az alkalmazásmenüben. Próbáld újra a Beállításokban.",
   "Add to the applications menu (AppImage)": "Hozzáadás az alkalmazásmenühöz (AppImage)",
+  "Interface size": "Felület mérete",
+  "Custom size (%)": "Egyéni méret (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Az egész ablakot nagyítja vagy kicsinyíti, 50 és 200% között. A Ctrl vagy Cmd a pluszjellel, a mínuszjellel és a 0-val ugyanezt teszi, a Nézet menüben pedig ott a Nagyítás, a Kicsinyítés és a Tényleges méret.",
+  "Zoom In": "Nagyítás",
+  "Zoom Out": "Kicsinyítés",
+  "Actual Size": "Tényleges méret",
 };

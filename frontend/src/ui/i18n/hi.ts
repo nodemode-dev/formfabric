@@ -1073,4 +1073,10 @@ export const hi: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric को आपके ऐप्लिकेशन मेनू से हटा दिया गया है। आप इसे प्राथमिकताएँ में फिर से जोड़ सकते हैं।",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric ऐप्लिकेशन मेनू में अपनी प्रविष्टि नहीं बदल सका। प्राथमिकताएँ में फिर से कोशिश करें।",
   "Add to the applications menu (AppImage)": "ऐप्लिकेशन मेनू में जोड़ें (AppImage)",
+  "Interface size": "इंटरफ़ेस का आकार",
+  "Custom size (%)": "अपना आकार (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "पूरी विंडो को 50 से 200% तक बड़ा या छोटा करता है। Ctrl या Cmd के साथ प्लस, माइनस और 0 भी यही करते हैं, और दृश्य मेनू में ज़ूम इन, ज़ूम आउट और वास्तविक आकार हैं।",
+  "Zoom In": "ज़ूम इन",
+  "Zoom Out": "ज़ूम आउट",
+  "Actual Size": "वास्तविक आकार",
 };

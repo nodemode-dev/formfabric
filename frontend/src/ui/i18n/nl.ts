@@ -1073,4 +1073,10 @@ export const nl: Record<string, string> = {
   "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric is uit je toepassingenmenu verwijderd. Je kunt het in Voorkeuren weer toevoegen.",
   "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric kon zijn item in het toepassingenmenu niet wijzigen. Probeer het opnieuw in Voorkeuren.",
   "Add to the applications menu (AppImage)": "Aan het toepassingenmenu toevoegen (AppImage)",
+  "Interface size": "Grootte van de interface",
+  "Custom size (%)": "Eigen grootte (%)",
+  "Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.": "Maakt het hele venster groter of kleiner, van 50 tot 200%. Ctrl of Cmd met plus, min en 0 doen hetzelfde, en het menu Weergave heeft Inzoomen, Uitzoomen en Werkelijke grootte.",
+  "Zoom In": "Inzoomen",
+  "Zoom Out": "Uitzoomen",
+  "Actual Size": "Werkelijke grootte",
 };

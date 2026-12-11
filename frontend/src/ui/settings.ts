@@ -7,6 +7,7 @@ import { THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes'
 import { checkOf, numberRow, selectRow, sliderRow, toggleRow, type Row } from './controls';
 import { serviceUrl } from '../engine/service';
 import { onDesktopEntry, setDesktopEntry } from '../shell/desktop-entry';
+import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 
 export const PREF_SECTIONS = ['General', 'Interface', 'Workspace', 'Performance', 'History & Cache', 'Pattern', 'Drape', 'Viewport', 'Plugins'] as const;
 export type PrefSection = (typeof PREF_SECTIONS)[number];
@@ -124,12 +125,21 @@ export class SettingsDialog extends Dialog {
     accentRow.appendChild(this.accent);
     const intensity = sliderRow('Accent intensity (%)', 0, 150, 5, (v) => setIntensity(v / 100), 100);
     this.rows.set('themeAuto', intensity as unknown as Row<never>);
+    const scalePreset = selectRow('Interface size', [...UI_SCALE_PRESETS.map((s) => [String(Math.round(s * 100)), `${Math.round(s * 100)}%`] as const), ['custom', 'Custom']], (v) => { if (v !== 'custom') void setScale(Number(v) / 100); });
+    const scaleCustom = numberRow('Custom size (%)', UI_SCALE_MIN * 100, UI_SCALE_MAX * 100, 5, (v) => void setScale(v / 100));
+    this.syncScale = (): void => {
+      const pct = Math.round(readScale() * 100);
+      scalePreset.set(UI_SCALE_PRESETS.some((s) => Math.round(s * 100) === pct) ? String(pct) : 'custom');
+      scaleCustom.set(pct);
+    };
+    document.addEventListener(UI_SCALE_EVENT, () => this.syncScale());
     const lights = Object.entries(THEMES).filter(([, th]) => th.light).map(([k, th]) => [k, th.label] as const);
     const darks = Object.entries(THEMES).filter(([, th]) => !th.light).map(([k, th]) => [k, th.label] as const);
     this.intensity = intensity;
     add('Interface',
       grp('Theme', this.grid, accentRow, intensity.el, later(toggle('themeAuto', 'Match system appearance')), cols(later(pickRow('themeLight', 'Light theme', lights)), later(pickRow('themeDark', 'Dark theme', darks))), soon(),
         note('Right-click a theme to favorite it. Theme and accent are shared with the other NodeMode apps on this device.')),
+      grp('Interface size', scalePreset.el, scaleCustom.el, note('Makes the whole window larger or smaller, from 50 to 200%. Ctrl or Cmd with plus, minus and 0 do the same, and the View menu has Zoom In, Zoom Out and Actual Size.')),
       grp('Language and Text', pickRow('language', 'Language', languages() as ReadonlyArray<readonly [string, string]>, (v) => { void setLanguage(v as Lang); return v; }).el,
         pickRow('uiFontSize', 'Interface text size', FONT_SIZES.map((s) => [s, s[0].toUpperCase() + s.slice(1)] as const)).el),
       grp('Motion and Notices', toggle('animations', 'Enable animations').el, slider('noticeSeconds', 'Notice stays (seconds, 0 is automatic)', 0, 30, 1).el));
@@ -236,6 +246,7 @@ export class SettingsDialog extends Dialog {
 
   private intensity!: Row<number>;
   private nodemode!: HTMLInputElement;
+  private syncScale: () => void = () => undefined;
 
   private keep<T>(key: keyof Prefs, row: Row<T>): Row<T> {
     this.rows.set(key, row as unknown as Row<never>);
@@ -251,6 +262,7 @@ export class SettingsDialog extends Dialog {
     }
     this.rows.get('language')?.set(language() as never);
     this.intensity.set(Math.round((readChoice().intensity ?? 1) * 100));
+    this.syncScale();
     setValue(this.nodemode, this.prefs.nodemodeUrl);
     this.paintSeal();
     void fetch(serviceUrl('/api/mcp/status'), { cache: 'no-store' })
