@@ -102,8 +102,8 @@ def cursor_config(folder: Path) -> None:
 
 
 def codex_args() -> list[str]:
-    return ["-c", f'mcp_servers.{SERVER}.url="{mcp_url()}"',
-            "-c", f'mcp_servers.{SERVER}.env_http_headers={{"{agents.INAPP_HEADER}"="{claude_code.TOKEN_ENV}"}}']
+    return ["-c", f"mcp_servers.{SERVER}.url='{mcp_url()}'",
+            "-c", f"mcp_servers.{SERVER}.env_http_headers={{'{agents.INAPP_HEADER}'='{claude_code.TOKEN_ENV}'}}"]
 
 
 def _program(kind: str, fresh: bool) -> dict:
