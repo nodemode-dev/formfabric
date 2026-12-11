@@ -21,7 +21,7 @@ def copied_agents(tmp_path):
 
 def test_the_shared_dock_files_match_their_manifest():
     kept = json.loads((DOCK / "MANIFEST.json").read_text(encoding="utf-8"))
-    assert kept["module"] == "dock" and kept["version"] == "2.3.0"
+    assert kept["module"] == "dock" and kept["version"] == "2.3.1"
     for name, digest in kept["files"].items():
         assert hashlib.sha256((DOCK / name).read_bytes()).hexdigest() == digest, name
 
@@ -41,7 +41,7 @@ def test_the_shared_finder_is_the_family_file_recorded_for_its_version():
 def test_the_engine_reports_the_panel_version_it_was_built_for():
     from app.services import agent_programs
 
-    assert agent_programs.DOCK_CONTRACT == "2.3.0"
+    assert agent_programs.DOCK_CONTRACT == "2.3.1"
 
 
 def test_the_agents_check_finds_a_changed_dock_file(tmp_path):
@@ -58,7 +58,7 @@ def test_the_agents_check_finds_an_older_panel(tmp_path):
     held = json.loads(manifest.read_text(encoding="utf-8"))
     held["version"] = "2.2.1"
     manifest.write_text(json.dumps(held), encoding="utf-8")
-    assert agents.dock_problems() == ["frontend/src/dock/MANIFEST.json: version 2.2.1, this app expects 2.3.0"]
+    assert agents.dock_problems() == ["frontend/src/dock/MANIFEST.json: version 2.2.1, this app expects 2.3.1"]
 
 
 def test_only_stand_in_agent_programs_are_found(tmp_path):
