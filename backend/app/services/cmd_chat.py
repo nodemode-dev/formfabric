@@ -77,12 +77,22 @@ def _usage_of(u: dict) -> tuple[int, int]:
     return context, int(u.get("output_tokens") or 0)
 
 
-def _argv(path: str, text: str, session: str | None, env: dict | None = None) -> list[str]:
-    cmd = [path, "-p", text, "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-           "--mcp-config", claude_code.mcp_config(), "--allowedTools", "mcp__formfabric", "--append-system-prompt", NOTE]
+def _argv(path: str, session: str | None, env: dict | None = None, mcp: str | None = None, note: str | None = None) -> list[str]:
+    cmd = [path, "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+           "--mcp-config", mcp or claude_code.mcp_config(), "--allowedTools", "mcp__formfabric"] + (["--append-system-prompt-file", note] if note else ["--append-system-prompt", NOTE])
     if session:
         cmd += ["--resume", session]
     return agent_lookup.start_argv(cmd, env)
+
+
+def _launch(path: str, session: str | None, env: dict, key: str, folder: str) -> list[str]:
+    try:
+        return _argv(path, session, env)
+    except agent_lookup.CommandLineRefused:
+        if not agent_lookup.windows():
+            raise
+    path, mcp, note = claude_code.windows_words(path, key, agents.INAPP_TOKEN, Path(folder), NOTE)
+    return _argv(path, session, env, mcp, note)
 
 
 def _run(text: str, path: str, folder: str) -> None:
@@ -93,11 +103,17 @@ def _run(text: str, path: str, folder: str) -> None:
     done_out = 0
     call_out = 0
     usage = STATE["usage"]
+    key = f"chat-{uuid.uuid4().hex}"
     try:
         env = claude_code.child_env() | {claude_code.TOKEN_ENV: agents.INAPP_TOKEN}
-        proc = subprocess.Popen(_argv(path, text, STATE["session"], env), cwd=folder, env=env, stdin=subprocess.DEVNULL,
+        proc = subprocess.Popen(_launch(path, STATE["session"], env, key, folder), cwd=folder, env=env, stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1, encoding="utf-8", errors="replace")
         STATE["proc"] = proc
+        try:
+            proc.stdin.write(text)
+            proc.stdin.close()
+        except OSError:
+            pass
 
         def drain() -> None:
             for line in proc.stderr:
@@ -170,6 +186,7 @@ def _run(text: str, path: str, folder: str) -> None:
         reply["error"] = f"Claude Code could not run: {e}"
     finally:
         STATE["proc"] = None
+        claude_code.forget(key)
     if result is None and not reply["error"]:
         reply["error"] = "Stopped" if STATE.get("cancelled") else "Claude Code stopped before answering" + (f": {tail[-1]}" if tail else "")
     elif result is not None and result.get("is_error"):

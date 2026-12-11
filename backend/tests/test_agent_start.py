@@ -87,12 +87,12 @@ def test_a_claude_code_first_message_reaches_claude_intact_under_fish(monkeypatc
     assert json.loads(words[words.index("--mcp-config") + 1])["mcpServers"]["formfabric"]["type"] == "http"
 
 
-def test_a_chat_message_ending_in_a_backslash_reaches_claude_intact_under_fish(monkeypatch):
+def test_a_chat_message_goes_to_claude_on_standard_input_not_on_the_command_line(monkeypatch):
     from app.services import cmd_chat
 
     monkeypatch.setenv("SHELL", "/opt/fish/bin/fish")
-    words = fish_words(cmd_chat._argv("/opt/claude/bin/claude", "save it to C:\\patterns\\", None, {"SHELL": "/opt/fish/bin/fish"})[3])
-    assert words[words.index("-p") + 1] == "save it to C:\\patterns\\"
+    words = fish_words(cmd_chat._argv("/opt/claude/bin/claude", None, {"SHELL": "/opt/fish/bin/fish"})[3])
+    assert words[words.index("-p") + 1] == "--output-format"
     assert words[words.index("--output-format") + 1] == "stream-json"
 
 
