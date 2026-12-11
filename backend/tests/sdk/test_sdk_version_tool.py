@@ -22,7 +22,7 @@ def tree(root, version=VERSION):
         "frontend/src/version.ts": f"export const VERSION = '{version}'\n",
         "python/formfabric/__init__.py": f'__version__ = "{version}"\n',
         "python/pyproject.toml": f'[project]\nname = "formfabric"\nversion = "{version}"\n',
-        "README.md": f"![v](https://img.shields.io/badge/version-v{version}-f97316)\n",
+        "README.md": f"![v](https://img.shields.io/badge/version-v{version}-f97316)\n![s](https://img.shields.io/badge/status-Live%20--%20v{version}-2ea043)\n",
         "CHANGELOG.md": f"# Changelog\n\n## v{version} - 2026-01-01\n\nnotes\n",
         "native/Cargo.lock": f'[[package]]\nname = "ffb-core"\nversion = "{version}"\n\n[[package]]\nname = "serde"\nversion = "1.0.0"\n',
         "src-tauri/Cargo.lock": f'[[package]]\nname = "formfabric"\nversion = "{version}"\n',
@@ -55,7 +55,7 @@ def copy(tmp_path):
 def test_consistent_copy_passes_and_names_the_version_and_site_count(copy):
     done = run(copy)
     assert done.returncode == 0
-    assert f"one version, {VERSION}, across 10 sites and the changelog" in done.stdout
+    assert f"one version, {VERSION}, across 11 sites and the changelog" in done.stdout
 
 
 def test_print_gives_the_anchor_version_from_the_tauri_config(copy):
@@ -74,11 +74,12 @@ def test_print_gives_the_anchor_version_from_the_tauri_config(copy):
         ("python/pyproject.toml", VERSION),
         ("native/Cargo.toml", VERSION),
         ("src-tauri/Cargo.toml", VERSION),
-        ("README.md", VERSION),
+        ("README.md", f"version-v{VERSION}"),
+        ("README.md", f"Live%20--%20v{VERSION}"),
     ],
 )
 def test_a_planted_disagreement_in_one_site_is_reported_by_name_with_exit_one(copy, rel, old):
-    replace(copy, rel, old, "7.4.3")
+    replace(copy, rel, old, old.replace(VERSION, "7.4.3"))
     done = run(copy)
     assert done.returncode == 1
     assert f"[formfabric] {rel}: 7.4.3 (expected {VERSION})" in done.stdout
