@@ -116,7 +116,7 @@ export class Home {
     this.root = el(`<section class="cv-home" aria-label="${t('Home')}" tabindex="-1" hidden>
 <div class="cv-home-drag" data-tauri-drag-region></div>
 <nav class="cv-home-nav">
-<div class="cv-home-brand">${brandMark(26)}formfabric <span translate="no">by nodemode.ai</span></div>
+<div class="cv-home-brand">${brandMark(26)}FormFabric <span translate="no">by nodemode.ai</span></div>
 <button class="cv-home-nav-item is-active" type="button" data-v="start">${icon('panel', 16)}<span>${t('Start')}</span></button>
 <button class="cv-home-nav-item" type="button" data-v="recent">${icon('history', 16)}<span>${t('Recent garments')}</span><span class="cv-badge is-count cv-garment-count">0</span></button>
 <button class="cv-home-nav-item" type="button" data-v="templates">${icon('template', 16)}<span>${t('Templates')}</span><span class="cv-badge is-count cv-tpl-count">0</span></button>
