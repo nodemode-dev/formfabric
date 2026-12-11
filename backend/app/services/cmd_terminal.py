@@ -86,3 +86,14 @@ def agent(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
          description="Whether Claude Code, Codex, Cursor's agent, Antigravity and Grok are installed and start: for each, its path, version, how it was found, where formfabric looked and the line that installs it. The window only.")
 def agents_status(fresh: bool | None = None) -> dict:
     return agent_programs.status(bool(fresh))
+
+
+@command("agents.install", "Install an Agent Program", {"kind": {"type": "string", "description": "claude, codex, cursor, antigravity or grok"}, "cols": {"type": "integer"}, "rows": {"type": "integer"}},
+         description="Runs the maker's install command for Claude Code, Codex, Cursor, Antigravity or Grok in a new terminal tab of formfabric's dock titled Install <Program>, which shows the command; PowerShell on Windows, the login shell elsewhere. The window only.")
+def agents_install(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
+    try:
+        return agent_programs.install_tab(kind, min(1000, max(10, cols or 100)), min(1000, max(4, rows or 30)))
+    except LookupError as exc:
+        raise CommandError(str(exc), 404) from None
+    except OSError as exc:
+        raise CommandError(f"The install could not start: {exc}", 500) from None

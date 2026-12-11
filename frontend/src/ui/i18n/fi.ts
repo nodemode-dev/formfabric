@@ -1060,4 +1060,12 @@ export const fi: Record<string, string> = {
   "Third-party notices": "Kolmansien osapuolten ilmoitukset",
   "Loading the notices...": "Ladataan ilmoituksia...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Ilmoituksia ei voitu ladata. Sovelluksen vieressä oleva THIRD-PARTY-NOTICES.txt sisältää saman tekstin.",
+  "Install {program}": "Asenna {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} asennetaan uudessa välilehdessä. Se avautuu tähän, kun asennus on valmis.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} on asennettu. Se voi pyytää kirjautumaan ensimmäisellä kerralla.",
+  "Install Claude Code": "Asenna Claude Code",
+  "Install Codex": "Asenna Codex",
+  "Install Cursor": "Asenna Cursor",
+  "Install Antigravity": "Asenna Antigravity",
+  "Install Grok": "Asenna Grok",
 };

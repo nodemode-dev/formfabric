@@ -1060,4 +1060,12 @@ export const cs: Record<string, string> = {
   "Third-party notices": "Upozornění třetích stran",
   "Loading the notices...": "Načítání upozornění...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Upozornění se nepodařilo načíst. Stejný text obsahuje soubor THIRD-PARTY-NOTICES.txt vedle aplikace.",
+  "Install {program}": "Nainstalovat {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} se instaluje na nové kartě. Až bude hotovo, otevře se zde.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} je nainstalován. Při prvním spuštění vás může požádat o přihlášení.",
+  "Install Claude Code": "Nainstalovat Claude Code",
+  "Install Codex": "Nainstalovat Codex",
+  "Install Cursor": "Nainstalovat Cursor",
+  "Install Antigravity": "Nainstalovat Antigravity",
+  "Install Grok": "Nainstalovat Grok",
 };

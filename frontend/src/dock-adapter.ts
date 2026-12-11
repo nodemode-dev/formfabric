@@ -81,6 +81,7 @@ export function formfabricDock(deps: DockDeps, openSettings: () => void): Fabric
       close: async (id) => { await link.cmd('terminal.close', { id }); },
       channel: (id) => channel(link, id),
     },
+    install: async (kind, o) => link.cmd<Terminal>('agents.install', { kind, cols: o.cols, rows: o.rows }),
     agentStatus: async () => {
       try { return await link.cmd<DockAgentStatus<FabricKind>>('agents.status'); } catch (err) {
         if (errorKind(err) !== 'oldEngine') return null;

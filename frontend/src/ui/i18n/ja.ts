@@ -1060,4 +1060,12 @@ export const ja: Record<string, string> = {
   "Third-party notices": "サードパーティの通知",
   "Loading the notices...": "通知を読み込んでいます...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "通知を読み込めませんでした。アプリの横にある THIRD-PARTY-NOTICES.txt に同じ内容があります。",
+  "Install {program}": "{program} をインストール",
+  "Installing {program} in a new tab. It opens here when it is done.": "新しいタブで {program} をインストールしています。完了するとここで開きます。",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} をインストールしました。初回はサインインを求められることがあります。",
+  "Install Claude Code": "Claude Code をインストール",
+  "Install Codex": "Codex をインストール",
+  "Install Cursor": "Cursor をインストール",
+  "Install Antigravity": "Antigravity をインストール",
+  "Install Grok": "Grok をインストール",
 };

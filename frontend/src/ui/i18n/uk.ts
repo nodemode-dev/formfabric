@@ -1060,4 +1060,12 @@ export const uk: Record<string, string> = {
   "Third-party notices": "Повідомлення сторонніх розробників",
   "Loading the notices...": "Завантаження повідомлень...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Не вдалося завантажити повідомлення. Той самий текст є у файлі THIRD-PARTY-NOTICES.txt поруч із застосунком.",
+  "Install {program}": "Встановити {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} встановлюється в новій вкладці. Коли все буде готово, програма відкриється тут.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} встановлено. Під час першого запуску може попросити увійти.",
+  "Install Claude Code": "Встановити Claude Code",
+  "Install Codex": "Встановити Codex",
+  "Install Cursor": "Встановити Cursor",
+  "Install Antigravity": "Встановити Antigravity",
+  "Install Grok": "Встановити Grok",
 };

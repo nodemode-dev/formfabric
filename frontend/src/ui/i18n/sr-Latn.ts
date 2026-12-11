@@ -1060,4 +1060,12 @@ export const srLatn: Record<string, string> = {
   "Third-party notices": "Obaveštenja trećih strana",
   "Loading the notices...": "Učitavanje obaveštenja...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Obaveštenja nije bilo moguće učitati. THIRD-PARTY-NOTICES.txt pored aplikacije sadrži isti tekst.",
+  "Install {program}": "Instaliraj {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} se instalira u novoj kartici. Otvoriće se ovde kada bude gotovo.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} je instaliran. Prvi put može tražiti da se prijaviš.",
+  "Install Claude Code": "Instaliraj Claude Code",
+  "Install Codex": "Instaliraj Codex",
+  "Install Cursor": "Instaliraj Cursor",
+  "Install Antigravity": "Instaliraj Antigravity",
+  "Install Grok": "Instaliraj Grok",
 };

@@ -1060,4 +1060,12 @@ export const hu: Record<string, string> = {
   "Third-party notices": "Harmadik féltől származó közlemények",
   "Loading the notices...": "A közlemények betöltése...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "A közleményeket nem sikerült betölteni. Az alkalmazás melletti THIRD-PARTY-NOTICES.txt ugyanezt a szöveget tartalmazza.",
+  "Install {program}": "{program} telepítése",
+  "Installing {program} in a new tab. It opens here when it is done.": "A(z) {program} telepítése egy új lapon folyik. Ha kész, itt nyílik meg.",
+  "{program} is installed. It may ask you to sign in the first time.": "A(z) {program} telepítve van. Első alkalommal bejelentkezést kérhet tőled.",
+  "Install Claude Code": "Claude Code telepítése",
+  "Install Codex": "Codex telepítése",
+  "Install Cursor": "Cursor telepítése",
+  "Install Antigravity": "Antigravity telepítése",
+  "Install Grok": "Grok telepítése",
 };

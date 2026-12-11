@@ -1060,4 +1060,12 @@ export const vi: Record<string, string> = {
   "Third-party notices": "Thông báo của bên thứ ba",
   "Loading the notices...": "Đang tải thông báo...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Không thể tải thông báo. Tệp THIRD-PARTY-NOTICES.txt bên cạnh ứng dụng có cùng nội dung.",
+  "Install {program}": "Cài đặt {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Đang cài đặt {program} trong một thẻ mới. Chương trình sẽ mở ở đây khi xong.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} đã được cài đặt. Lần đầu tiên có thể sẽ yêu cầu bạn đăng nhập.",
+  "Install Claude Code": "Cài đặt Claude Code",
+  "Install Codex": "Cài đặt Codex",
+  "Install Cursor": "Cài đặt Cursor",
+  "Install Antigravity": "Cài đặt Antigravity",
+  "Install Grok": "Cài đặt Grok",
 };

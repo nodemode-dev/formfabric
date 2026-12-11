@@ -4,6 +4,7 @@ import json
 import os
 import secrets
 import shutil
+import threading
 import time
 from pathlib import Path
 
@@ -145,3 +146,32 @@ def open_terminal(kind: str, cols: int, rows: int) -> dict:
     if kind in OWN_FOLDER:
         session.on_close.append(lambda: remove_tab_folder(folder, token))
     return session.describe()
+
+
+TITLES = {"claude": "Claude Code", **{kind: p["title"] for kind, p in PROGRAMS.items()}}
+
+
+def _forget_when_done(session: terminal.Session) -> None:
+    def wait() -> None:
+        while session.alive and session.id in terminal.SESSIONS:
+            time.sleep(1.0)
+        agent_lookup.forget()
+        _cache["value"] = None
+        claude_code._cache["value"] = None
+    threading.Thread(target=wait, name=f"install-{session.id}", daemon=True).start()
+
+
+def install_tab(kind: str, cols: int, rows: int) -> dict:
+    if kind not in TITLES:
+        raise LookupError(f"No agent program called {kind}; formfabric installs {', '.join(TITLES)}")
+    env = terminal.base_env()
+    argv, line = agent_lookup.install_argv(kind, env), agent_lookup.install(kind)
+    if not argv:
+        raise LookupError(f"formfabric has no install command for {TITLES[kind]} on this computer")
+    title = f"Install {TITLES[kind]}"
+    running = next((s for s in terminal.SESSIONS.values() if s.kind == "shell" and s.alive and s.title == title), None)
+    if running is not None:
+        return running.describe() | {"install": line}
+    session = terminal.open_session(str(Path.home()), cols, rows, title, argv, env, "shell", f"\x1b[1m> {line}\x1b[0m\r\n")
+    _forget_when_done(session)
+    return session.describe() | {"install": line}

@@ -1060,4 +1060,12 @@ export const id: Record<string, string> = {
   "Third-party notices": "Pemberitahuan pihak ketiga",
   "Loading the notices...": "Memuat pemberitahuan...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Pemberitahuan tidak dapat dimuat. THIRD-PARTY-NOTICES.txt di samping aplikasi berisi teks yang sama.",
+  "Install {program}": "Pasang {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Memasang {program} di tab baru. Program akan terbuka di sini setelah selesai.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} sudah terpasang. Anda mungkin diminta masuk pada kali pertama.",
+  "Install Claude Code": "Pasang Claude Code",
+  "Install Codex": "Pasang Codex",
+  "Install Cursor": "Pasang Cursor",
+  "Install Antigravity": "Pasang Antigravity",
+  "Install Grok": "Pasang Grok",
 };

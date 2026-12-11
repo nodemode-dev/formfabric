@@ -1060,4 +1060,12 @@ export const el: Record<string, string> = {
   "Third-party notices": "Σημειώσεις τρίτων",
   "Loading the notices...": "Φόρτωση των σημειώσεων...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Δεν ήταν δυνατή η φόρτωση των σημειώσεων. Το THIRD-PARTY-NOTICES.txt δίπλα στην εφαρμογή περιέχει το ίδιο κείμενο.",
+  "Install {program}": "Εγκατάσταση {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Το {program} εγκαθίσταται σε νέα καρτέλα. Θα ανοίξει εδώ όταν ολοκληρωθεί.",
+  "{program} is installed. It may ask you to sign in the first time.": "Το {program} εγκαταστάθηκε. Ίσως σας ζητήσει να συνδεθείτε την πρώτη φορά.",
+  "Install Claude Code": "Εγκατάσταση Claude Code",
+  "Install Codex": "Εγκατάσταση Codex",
+  "Install Cursor": "Εγκατάσταση Cursor",
+  "Install Antigravity": "Εγκατάσταση Antigravity",
+  "Install Grok": "Εγκατάσταση Grok",
 };

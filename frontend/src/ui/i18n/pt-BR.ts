@@ -1060,4 +1060,12 @@ export const ptBR: Record<string, string> = {
   "Third-party notices": "Avisos de terceiros",
   "Loading the notices...": "Carregando os avisos...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Não foi possível carregar os avisos. O THIRD-PARTY-NOTICES.txt ao lado do aplicativo contém o mesmo texto.",
+  "Install {program}": "Instalar {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Instalando {program} em uma nova aba. Ele abre aqui quando terminar.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} está instalado. Na primeira vez, ele pode pedir que você entre na sua conta.",
+  "Install Claude Code": "Instalar Claude Code",
+  "Install Codex": "Instalar Codex",
+  "Install Cursor": "Instalar Cursor",
+  "Install Antigravity": "Instalar Antigravity",
+  "Install Grok": "Instalar Grok",
 };

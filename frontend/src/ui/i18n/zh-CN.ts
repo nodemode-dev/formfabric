@@ -1060,4 +1060,12 @@ export const zhCN: Record<string, string> = {
   "Third-party notices": "第三方声明",
   "Loading the notices...": "正在加载声明...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "无法加载声明。应用旁边的 THIRD-PARTY-NOTICES.txt 包含相同的文本。",
+  "Install {program}": "安装 {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "正在新标签页中安装 {program}，完成后会在这里打开。",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} 已安装。首次使用时可能会要求你登录。",
+  "Install Claude Code": "安装 Claude Code",
+  "Install Codex": "安装 Codex",
+  "Install Cursor": "安装 Cursor",
+  "Install Antigravity": "安装 Antigravity",
+  "Install Grok": "安装 Grok",
 };

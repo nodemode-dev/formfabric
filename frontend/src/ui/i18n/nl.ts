@@ -1060,4 +1060,12 @@ export const nl: Record<string, string> = {
   "Third-party notices": "Kennisgevingen van derden",
   "Loading the notices...": "De kennisgevingen worden geladen...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "De kennisgevingen konden niet worden geladen. THIRD-PARTY-NOTICES.txt naast de app bevat dezelfde tekst.",
+  "Install {program}": "{program} installeren",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} wordt in een nieuw tabblad geïnstalleerd. Het opent hier zodra het klaar is.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} is geïnstalleerd. De eerste keer kan het vragen om in te loggen.",
+  "Install Claude Code": "Claude Code installeren",
+  "Install Codex": "Codex installeren",
+  "Install Cursor": "Cursor installeren",
+  "Install Antigravity": "Antigravity installeren",
+  "Install Grok": "Grok installeren",
 };

@@ -1060,4 +1060,12 @@ export const hi: Record<string, string> = {
   "Third-party notices": "तृतीय-पक्ष सूचनाएँ",
   "Loading the notices...": "सूचनाएँ लोड हो रही हैं...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "सूचनाएँ लोड नहीं हो सकीं। ऐप के पास रखी THIRD-PARTY-NOTICES.txt फ़ाइल में वही पाठ है।",
+  "Install {program}": "{program} इंस्टॉल करें",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} एक नए टैब में इंस्टॉल हो रहा है। पूरा होने पर यह यहीं खुलेगा।",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} इंस्टॉल हो गया है। पहली बार यह आपसे साइन इन करने को कह सकता है।",
+  "Install Claude Code": "Claude Code इंस्टॉल करें",
+  "Install Codex": "Codex इंस्टॉल करें",
+  "Install Cursor": "Cursor इंस्टॉल करें",
+  "Install Antigravity": "Antigravity इंस्टॉल करें",
+  "Install Grok": "Grok इंस्टॉल करें",
 };

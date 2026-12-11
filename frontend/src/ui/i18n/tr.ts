@@ -1060,4 +1060,12 @@ export const tr: Record<string, string> = {
   "Third-party notices": "Üçüncü taraf bildirimleri",
   "Loading the notices...": "Bildirimler yükleniyor...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Bildirimler yüklenemedi. Uygulamanın yanındaki THIRD-PARTY-NOTICES.txt aynı metni içerir.",
+  "Install {program}": "{program} yükle",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} yeni bir sekmede yükleniyor. Bitince burada açılır.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} yüklendi. İlk seferde oturum açmanı isteyebilir.",
+  "Install Claude Code": "Claude Code yükle",
+  "Install Codex": "Codex yükle",
+  "Install Cursor": "Cursor yükle",
+  "Install Antigravity": "Antigravity yükle",
+  "Install Grok": "Grok yükle",
 };

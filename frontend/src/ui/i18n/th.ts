@@ -1060,4 +1060,12 @@ export const th: Record<string, string> = {
   "Third-party notices": "ประกาศของบุคคลที่สาม",
   "Loading the notices...": "กำลังโหลดประกาศ...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "โหลดประกาศไม่ได้ ไฟล์ THIRD-PARTY-NOTICES.txt ที่อยู่ข้างแอปมีข้อความเดียวกัน",
+  "Install {program}": "ติดตั้ง {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "กำลังติดตั้ง {program} ในแท็บใหม่ จะเปิดที่นี่เมื่อเสร็จ",
+  "{program} is installed. It may ask you to sign in the first time.": "ติดตั้ง {program} แล้ว ครั้งแรกอาจขอให้คุณลงชื่อเข้าใช้",
+  "Install Claude Code": "ติดตั้ง Claude Code",
+  "Install Codex": "ติดตั้ง Codex",
+  "Install Cursor": "ติดตั้ง Cursor",
+  "Install Antigravity": "ติดตั้ง Antigravity",
+  "Install Grok": "ติดตั้ง Grok",
 };

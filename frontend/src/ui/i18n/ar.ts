@@ -1060,4 +1060,12 @@ export const ar: Record<string, string> = {
   "Third-party notices": "إشعارات الجهات الخارجية",
   "Loading the notices...": "جارٍ تحميل الإشعارات...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "تعذّر تحميل الإشعارات. يحتوي الملف THIRD-PARTY-NOTICES.txt بجانب التطبيق على النص نفسه.",
+  "Install {program}": "تثبيت {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "يجري تثبيت {program} في علامة تبويب جديدة. سيفتح هنا عند الانتهاء.",
+  "{program} is installed. It may ask you to sign in the first time.": "تم تثبيت {program}. قد يطلب منك تسجيل الدخول في المرة الأولى.",
+  "Install Claude Code": "تثبيت Claude Code",
+  "Install Codex": "تثبيت Codex",
+  "Install Cursor": "تثبيت Cursor",
+  "Install Antigravity": "تثبيت Antigravity",
+  "Install Grok": "تثبيت Grok",
 };

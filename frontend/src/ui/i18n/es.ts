@@ -1060,4 +1060,12 @@ export const es: Record<string, string> = {
   "Third-party notices": "Avisos de terceros",
   "Loading the notices...": "Cargando los avisos...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "No se pudieron cargar los avisos. THIRD-PARTY-NOTICES.txt, junto a la aplicación, contiene el mismo texto.",
+  "Install {program}": "Instalar {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "Instalando {program} en una pestaña nueva. Se abrirá aquí cuando termine.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} está instalado. Puede pedirte que inicies sesión la primera vez.",
+  "Install Claude Code": "Instalar Claude Code",
+  "Install Codex": "Instalar Codex",
+  "Install Cursor": "Instalar Cursor",
+  "Install Antigravity": "Instalar Antigravity",
+  "Install Grok": "Instalar Grok",
 };

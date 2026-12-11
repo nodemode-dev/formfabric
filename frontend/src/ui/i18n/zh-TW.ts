@@ -1060,4 +1060,12 @@ export const zhTW: Record<string, string> = {
   "Third-party notices": "第三方聲明",
   "Loading the notices...": "正在載入聲明...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "無法載入聲明。應用程式旁邊的 THIRD-PARTY-NOTICES.txt 包含相同的文字。",
+  "Install {program}": "安裝 {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "正在新分頁中安裝 {program}，完成後會在這裡開啟。",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} 已安裝。第一次使用時可能會要求你登入。",
+  "Install Claude Code": "安裝 Claude Code",
+  "Install Codex": "安裝 Codex",
+  "Install Cursor": "安裝 Cursor",
+  "Install Antigravity": "安裝 Antigravity",
+  "Install Grok": "安裝 Grok",
 };

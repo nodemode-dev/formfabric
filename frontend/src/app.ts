@@ -370,6 +370,7 @@ export function startApp(): void {
     if (on === undefined) void dock.toggleKind(kind);
     else if (on !== dock.isOpen()) dock.toggle(on);
   });
+  document.addEventListener('ff:dock-install', (e) => { void dock.install((e as CustomEvent<{ kind: string }>).detail.kind); });
 
   const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
   void Promise.race([fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => revealApp());

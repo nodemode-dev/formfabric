@@ -1060,4 +1060,12 @@ export const ru: Record<string, string> = {
   "Third-party notices": "Уведомления сторонних разработчиков",
   "Loading the notices...": "Загрузка уведомлений...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Не удалось загрузить уведомления. Тот же текст есть в файле THIRD-PARTY-NOTICES.txt рядом с приложением.",
+  "Install {program}": "Установить {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} устанавливается в новой вкладке. Когда установка закончится, программа откроется здесь.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} установлен. При первом запуске он может попросить войти в аккаунт.",
+  "Install Claude Code": "Установить Claude Code",
+  "Install Codex": "Установить Codex",
+  "Install Cursor": "Установить Cursor",
+  "Install Antigravity": "Установить Antigravity",
+  "Install Grok": "Установить Grok",
 };

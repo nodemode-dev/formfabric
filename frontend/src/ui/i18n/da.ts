@@ -1060,4 +1060,12 @@ export const da: Record<string, string> = {
   "Third-party notices": "Tredjepartsmeddelelser",
   "Loading the notices...": "Indlæser meddelelserne...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "Meddelelserne kunne ikke indlæses. THIRD-PARTY-NOTICES.txt ved siden af appen indeholder den samme tekst.",
+  "Install {program}": "Installér {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} installeres i en ny fane. Det åbner her, når det er færdigt.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} er installeret. Det beder dig måske om at logge ind første gang.",
+  "Install Claude Code": "Installér Claude Code",
+  "Install Codex": "Installér Codex",
+  "Install Cursor": "Installér Cursor",
+  "Install Antigravity": "Installér Antigravity",
+  "Install Grok": "Installér Grok",
 };

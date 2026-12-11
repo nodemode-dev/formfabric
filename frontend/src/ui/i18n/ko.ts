@@ -1060,4 +1060,12 @@ export const ko: Record<string, string> = {
   "Third-party notices": "타사 고지",
   "Loading the notices...": "고지를 불러오는 중...",
   "The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.": "고지를 불러오지 못했습니다. 앱 옆의 THIRD-PARTY-NOTICES.txt에 같은 내용이 있습니다.",
+  "Install {program}": "{program} 설치",
+  "Installing {program} in a new tab. It opens here when it is done.": "새 탭에서 {program}을(를) 설치하는 중입니다. 완료되면 여기에서 열립니다.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program}이(가) 설치되었습니다. 처음 실행할 때 로그인을 요청할 수 있습니다.",
+  "Install Claude Code": "Claude Code 설치",
+  "Install Codex": "Codex 설치",
+  "Install Cursor": "Cursor 설치",
+  "Install Antigravity": "Antigravity 설치",
+  "Install Grok": "Grok 설치",
 };
