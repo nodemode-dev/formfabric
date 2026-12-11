@@ -2,6 +2,12 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.34.0 · 2026-12-11
+
+### The agent dock 2.3.0
+
+- `dock/` · the family's shared module 2.3.0, copied whole with its `MANIFEST.json` and `CONTRACT.md` (Module 2.3.0: Grok, Install buttons, Claude Code as the first tab). `setup/agents.py` :: `DOCK_VERSION` and the engine's `DOCK_CONTRACT` are 2.3.0; the manifest's dock tab list ends with `grok`. An adapter written for 2.2.x compiles unchanged; the only change without adapter work is the first tab: Claude Code when it is installed, a shell otherwise.
+
 ## v0.33.0 · 2026-12-06
 
 ### workspace/assist · the Assistant drawer (AssistDrawer, api.ts)

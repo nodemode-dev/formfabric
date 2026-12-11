@@ -11,7 +11,7 @@ An agent drafts and drapes garments through the same 255 commands the window use
 | `backend/app/services/mcp_tools.py`, `routers/mcp.py` | the tool list and the HTTP MCP endpoint `/api/mcp` with its consent flow |
 | `backend/app/services/agents.py` | outside-agent consent state |
 | `backend/app/services/window_link.py` | how the stdio server finds the running window and asks it to approve a change |
-| `frontend/src/dock/` | the family's shared agent dock, module 2.2.0, unchanged (hashes in its `MANIFEST.json`); `frontend/src/dock-adapter.ts` connects it to the service |
+| `frontend/src/dock/` | the family's shared agent dock, module 2.3.0, unchanged (hashes in its `MANIFEST.json`); `frontend/src/dock-adapter.ts` connects it to the service |
 | `frontend/src/agent/` | formfabric's own Chat pane and the outside-agent consent dialog |
 | `backend/app/services/claude_code.py`, `agent_programs.py`, `agent_lookup.py`, `cmd_chat.py`, `cmd_terminal.py` | the dock's engine side: Claude Code, Codex, Cursor and Antigravity tabs, finding the programs, Chat and the shell |
 | `setup/agents.py` | `agents sync`, `agents check` and `agents install [--dry-run]` |
