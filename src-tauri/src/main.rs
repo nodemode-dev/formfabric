@@ -12,6 +12,8 @@ use tauri_plugin_updater::UpdaterExt;
 mod engine_start;
 mod packaged;
 mod reveal;
+#[cfg(target_os = "linux")]
+mod system_wayland;
 mod text_edit;
 mod traffic_lights;
 #[cfg(windows)]
@@ -466,6 +468,8 @@ fn main() {
     if let Some(code) = packaged::command_line() {
         std::process::exit(code);
     }
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     let builder = tauri::Builder::default();
     #[cfg(target_os = "macos")]
     let builder = builder.on_web_content_process_terminate(window_state::on_renderer_stopped);
