@@ -168,7 +168,8 @@ def open_session(cwd: str | None = None, cols: int = 100, rows: int = 30, title:
     if not os.path.isdir(where):
         raise FileNotFoundError(f"No folder {where}")
     sid = uuid.uuid4().hex[:12]
-    session = Session(sid, title or f"Terminal {len(SESSIONS) + 1}", where, argv or login_shell(), env or base_env(), kind)
+    shells = sum(1 for s in SESSIONS.values() if s.kind == "shell" and not s.title.startswith("Install "))
+    session = Session(sid, title or f"Terminal {shells + 1}", where, argv or login_shell(), env or base_env(), kind)
     session.cols, session.rows = min(1000, max(10, cols)), min(1000, max(4, rows))
     if banner:
         session.keep(banner)

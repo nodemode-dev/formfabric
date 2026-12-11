@@ -219,7 +219,7 @@ def send(text: str, context: str = "", note: str = "") -> dict:
     if not found["installed"]:
         found = claude_code.info(fresh=True)
     if not found["installed"]:
-        raise CommandError(claude_code.INSTALL, 400)
+        raise CommandError(found.get("said") or claude_code.INSTALL, 400)
     folder = str(claude_code.workdir())
     with _lock:
         if STATE["busy"]:
