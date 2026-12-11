@@ -32,7 +32,7 @@ something outside it could get in:
 - **Agents over MCP** (`./formfabric mcp` and the service's MCP route): an agent
   changing the garment or touching the file system without the person's consent in
   the window.
-- **The agent dock and its programs** (Claude Code, Codex, Cursor, Antigravity):
+- **The agent dock and its programs** (Claude Code, Codex, Cursor, Antigravity, Grok):
   starting a shell or a command there from anywhere but the app's own window, the
   window token leaking into a shell, or a tab's MCP key still working after its
   tab has closed.

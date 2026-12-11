@@ -69,8 +69,8 @@ def close(id: str) -> dict:
     return {"closed": id}
 
 
-@command("terminal.agent", "Open an Agent Program", {"kind": {"type": "string", "description": "codex, cursor or antigravity"}, "cols": {"type": "integer"}, "rows": {"type": "integer"}},
-         description="Starts Codex, Cursor's agent or Antigravity in a terminal tab of formfabric's dock, connected to formfabric's MCP tools with a key made for that tab and ended when it closes. The window only.")
+@command("terminal.agent", "Open an Agent Program", {"kind": {"type": "string", "description": "codex, cursor, antigravity or grok"}, "cols": {"type": "integer"}, "rows": {"type": "integer"}},
+         description="Starts Codex, Cursor's agent, Antigravity or Grok in a terminal tab of formfabric's dock, connected to formfabric's MCP tools with a key made for that tab and ended when it closes. The window only.")
 def agent(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
     try:
         return agent_programs.open_terminal(kind, min(1000, max(10, cols or 100)), min(1000, max(4, rows or 30)))
@@ -83,6 +83,6 @@ def agent(kind: str, cols: int | None = None, rows: int | None = None) -> dict:
 
 
 @command("agents.status", "Agent Programs", {"fresh": {"type": "boolean"}},
-         description="Whether Claude Code, Codex, Cursor's agent and Antigravity are installed and start: for each, its path, version, how it was found, where formfabric looked and the line that installs it. The window only.")
+         description="Whether Claude Code, Codex, Cursor's agent, Antigravity and Grok are installed and start: for each, its path, version, how it was found, where formfabric looked and the line that installs it. The window only.")
 def agents_status(fresh: bool | None = None) -> dict:
     return agent_programs.status(bool(fresh))

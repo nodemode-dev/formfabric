@@ -86,14 +86,14 @@
 ```sh
 ./formfabric py -m formfabric commands   # list the engine commands
 ./formfabric py my_script.py             # run a script against the engine
-./formfabric mcp                         # MCP server on stdio for Claude Code, Codex, Cursor and Antigravity
+./formfabric mcp                         # MCP server on stdio for Claude Code, Codex, Cursor, Antigravity and Grok
 ./formfabric assist                      # the assistant: size, chart, fabric, pattern, yardage, list (python3 only)
 python manual-cmd/main.py                # the same assistant w/ no install at all
 ```
 
 `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. See [`AGENTS.md`](AGENTS.md).
 
-The agent dock (Ctrl+J, Cmd+J on a Mac) holds a shell, Chat & tabs that run the real Claude Code, Codex, Cursor & Antigravity w/ formfabric's MCP server already connected, each tab w/ its own key that ends when the tab closes. A program that is not installed shows its install line.
+The agent dock (Ctrl+J, Cmd+J on a Mac) holds a shell, Chat & tabs that run the real Claude Code, Codex, Cursor, Antigravity & Grok w/ formfabric's MCP server already connected, each tab w/ its own key that ends when the tab closes. A program that is not installed shows its install line.
 
 ```sh
 ./formfabric agents install             # register formfabric w/ Claude Code, Codex, Cursor & Antigravity (--dry-run to preview)

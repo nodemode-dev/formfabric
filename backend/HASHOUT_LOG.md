@@ -5,6 +5,7 @@ Living context for the FastAPI engine service. What would be comments in `backen
 ## v0.34.0 · 2026-12-11
 
 - `services/agent_lookup.py` is the family's finder 1.2.0 byte for byte (sha256 `83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b`), recorded in `tests/test_dock_manifest.py` :: `LOOKUP_HASHES` beside 1.1.0. New in it: Grok (`grok`, folders `~/.grok/bin`, on Windows `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`) with its official install lines, Cursor's Windows install line, `install_argv` (the words that run an install line in a terminal tab: PowerShell on Windows, the login shell elsewhere), and `start_argv` retrying a spaced program path by its short (8.3) name when another word also has a space.
+- `services/agent_programs.py` :: `PROGRAMS`, `OWN_FOLDER`, `write_tab_entry`, `tab_file` · Grok (`grok`, override `FFB_GROK_BIN`) is the fifth program: in `agents.status`, opened by `terminal.agent` kind `grok`. Grok Build reads project `.mcp.json` files in Claude Code's format, so a Grok tab gets a folder of its own (`<data>/agent-tabs/grok/<id>`) like Antigravity, with the `formfabric_tab` entry (`type: http`, the URL and the tab's key in the header) in `.mcp.json`, mode 0600, other entries kept, removed with the folder when the tab closes. `tests/conftest.py` stands in `grok` too, so a real one on the machine is never started.
 
 ## v0.33.0 · 2026-12-06
 

@@ -15,7 +15,9 @@ PROGRAMS = {
     "codex": {"title": "Codex", "install": agent_lookup.install("codex")},
     "cursor": {"title": "Cursor", "install": agent_lookup.install("cursor")},
     "antigravity": {"title": "Antigravity", "install": agent_lookup.install("antigravity")},
+    "grok": {"title": "Grok", "install": agent_lookup.install("grok")},
 }
+OWN_FOLDER = ("antigravity", "grok")
 TABS = tuple(PROGRAMS)
 MCP_URL_VAR = "FFB_MCP_URL"
 SERVER = "formfabric_tab"
@@ -58,15 +60,24 @@ def antigravity_file(folder: Path) -> Path:
     return folder / ".agents" / "mcp_config.json"
 
 
-def write_tab_entry(folder: Path, token: str) -> None:
-    path = antigravity_file(folder)
+def grok_file(folder: Path) -> Path:
+    return folder / ".mcp.json"
+
+
+def tab_file(folder: Path) -> Path:
+    return grok_file(folder) if grok_file(folder).exists() else antigravity_file(folder)
+
+
+def write_tab_entry(folder: Path, token: str, kind: str = "antigravity") -> None:
+    path = grok_file(folder) if kind == "grok" else antigravity_file(folder)
     data = _servers(path)
-    data.setdefault("mcpServers", {})[SERVER] = {"serverUrl": mcp_url(), "headers": {agents.INAPP_HEADER: token}}
+    url = {"type": "http", "url": mcp_url()} if kind == "grok" else {"serverUrl": mcp_url()}
+    data.setdefault("mcpServers", {})[SERVER] = url | {"headers": {agents.INAPP_HEADER: token}}
     _write_private(path, data)
 
 
 def remove_tab_entry(folder: Path, token: str) -> None:
-    path = antigravity_file(folder)
+    path = tab_file(folder)
     try:
         data = _servers(path)
         entry = data.get("mcpServers", {}).get(SERVER)
@@ -115,22 +126,22 @@ def open_terminal(kind: str, cols: int, rows: int) -> dict:
     if found.state != "runs":
         _cache["value"] = None
         raise LookupError(agent_lookup.sentence(found, PROGRAMS[kind]["install"], claude_code.OTHERWISE))
-    folder = tab_folder(kind, secrets.token_hex(6)) if kind == "antigravity" else claude_code.workdir()
+    folder = tab_folder(kind, secrets.token_hex(6)) if kind in OWN_FOLDER else claude_code.workdir()
     if kind == "cursor":
         cursor_config(folder)
     token = agents.issue()
     env = claude_code.child_env(found.path) | {claude_code.TOKEN_ENV: token, MCP_URL_VAR: mcp_url()}
     try:
         argv = agent_lookup.start_argv([found.path] + (codex_args() if kind == "codex" else []), env)
-        if kind == "antigravity":
-            write_tab_entry(folder, token)
+        if kind in OWN_FOLDER:
+            write_tab_entry(folder, token, kind)
         session = terminal.open_session(str(folder), cols, rows, PROGRAMS[kind]["title"], argv, env, kind)
     except BaseException:
         agents.revoke(token)
-        if kind == "antigravity":
+        if kind in OWN_FOLDER:
             remove_tab_folder(folder, token)
         raise
     session.on_close.append(lambda: agents.revoke(token))
-    if kind == "antigravity":
+    if kind in OWN_FOLDER:
         session.on_close.append(lambda: remove_tab_folder(folder, token))
     return session.describe()
