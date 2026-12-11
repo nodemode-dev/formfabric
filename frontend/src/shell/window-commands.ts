@@ -4,7 +4,7 @@ import { t } from '../ui/i18n';
 import { textFieldFocused } from '../ui/native-menu';
 import { loadPrefs, updatePrefs, UNITS, type Prefs } from '../ui/prefs';
 import { PREF_SECTIONS } from '../ui/settings';
-import { readChoice, setTheme } from '../ui/themes';
+import { DEFAULT_THEME, readChoice, setTheme } from '../ui/themes';
 import { zoomIn, zoomOut, zoomReset } from '../ui/ui-scale';
 import { toast } from '../ui/toast';
 import { nativeDialogs, pickPath } from './file-dialog';
@@ -66,7 +66,7 @@ export function registerWindowCommands(ctx: WindowCtx): void {
     toggle('snapGrid', 'app.snap_grid', 'Snap to Grid'),
     toggle('snapPoints', 'app.snap_points', 'Snap to Points'),
     toggle('snapEdges', 'app.snap_edges', 'Snap to Edges'),
-    { id: 'app.theme_toggle', label: 'Light or Dark', run: () => setTheme(readChoice().theme === 'light' ? 'studio' : 'light') },
+    { id: 'app.theme_toggle', label: 'Light or Dark', run: () => setTheme(readChoice().theme === 'light' ? DEFAULT_THEME : 'light') },
     { id: 'app.zoom_in', label: 'Zoom In', keys: ['Mod+='], run: () => void zoomIn() },
     { id: 'app.zoom_out', label: 'Zoom Out', keys: ['Mod+-'], run: () => void zoomOut() },
     { id: 'app.zoom_reset', label: 'Actual Size', keys: ['Mod+0'], run: () => void zoomReset() },

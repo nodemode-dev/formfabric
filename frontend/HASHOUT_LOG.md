@@ -19,6 +19,7 @@ Living context for the window. What would be comments in `frontend/` lives here,
 - New people get FORM-DARK and the FormFabric hue `#eda146` (FormPortal's `design/app-hues.json`); `index.html` and `tokens.css` carry the same defaults so the first paint matches. A saved choice is read as before (`APPEARANCE` stays 3), so existing themes and accents are untouched.
 - AMOLED Black is true black: `--bg-tertiary` is `#000000` in the theme and the pre-paint profile, and `:root[data-oled]` sets `--surface-2`, `--surface-raised` and `--group-head` to `#000000`, so panels, raised rows and group heads are black too (FORM-DARK, also `oled`, gets the same surfaces).
 - `--accent-contrast` is black or white by contrast with the accent (`accentInk`, WCAG luminance; the pre-paint script computes the same before first paint). `--accent-ink` already names accent-coloured text here, so the readable ink has its own name. Every rule that paints the solid accent behind text uses it: primary buttons and their hover, open submenus and hovered menu items with their shortcut keys, the active Preferences rail tab, and Drape's running button. `--text-on-accent` stays for the danger close button. With `#eda146` the ink is black.
+- Light or Dark (`app.theme_toggle`) and the title bar's theme button go from Light back to `DEFAULT_THEME` (FORM-DARK), not the fixed Studio Dark, and Preferences' Dark theme default (`themeDark`) is `form-dark`; a saved `themeDark` is read as saved.
 
 ### Interface size
 
