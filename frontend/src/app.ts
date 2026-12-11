@@ -32,6 +32,7 @@ import { api as libraryApi } from './shell/home/api';
 import { saveThumb } from './shell/home/thumb';
 import { DEMOS } from './ui/demos';
 import { confirmExit, inDesktop, listenShell } from './shell/desktop';
+import { announceDesktopEntry } from './shell/desktop-entry';
 import { probeGpu } from './shell/gpu';
 import { LayoutState } from './shell/layout';
 import { buildMenus } from './shell/menus';
@@ -373,5 +374,5 @@ export function startApp(): void {
   document.addEventListener('ff:dock-install', (e) => { void dock.install((e as CustomEvent<{ kind: string }>).detail.kind); });
 
   const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
-  void Promise.race([fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => revealApp());
+  void Promise.race([fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]).then(() => { revealApp(); void announceDesktopEntry(); });
 }

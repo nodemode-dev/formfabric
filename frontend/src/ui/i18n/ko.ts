@@ -1068,4 +1068,9 @@ export const ko: Record<string, string> = {
   "Install Cursor": "Cursor 설치",
   "Install Antigravity": "Antigravity 설치",
   "Install Grok": "Grok 설치",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric이 애플리케이션 메뉴에 추가되었습니다. 지금 제거하거나 환경 설정에서 언제든지 끌 수 있습니다.",
+  "FormFabric is in your applications menu.": "FormFabric이 애플리케이션 메뉴에 있습니다.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric이 애플리케이션 메뉴에서 제거되었습니다. 환경 설정에서 다시 추가할 수 있습니다.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric이 애플리케이션 메뉴 항목을 바꾸지 못했습니다. 환경 설정에서 다시 시도하세요.",
+  "Add to the applications menu (AppImage)": "애플리케이션 메뉴에 추가 (AppImage)",
 };

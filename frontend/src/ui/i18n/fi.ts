@@ -1068,4 +1068,9 @@ export const fi: Record<string, string> = {
   "Install Cursor": "Asenna Cursor",
   "Install Antigravity": "Asenna Antigravity",
   "Install Grok": "Asenna Grok",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric lisättiin sovellusvalikkoon. Voit poistaa sen nyt tai ottaa tämän pois käytöstä milloin tahansa Asetuksissa.",
+  "FormFabric is in your applications menu.": "FormFabric on sovellusvalikossasi.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric poistettiin sovellusvalikosta. Voit lisätä sen uudelleen Asetuksissa.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric ei voinut muuttaa kohtaansa sovellusvalikossa. Yritä uudelleen Asetuksissa.",
+  "Add to the applications menu (AppImage)": "Lisää sovellusvalikkoon (AppImage)",
 };

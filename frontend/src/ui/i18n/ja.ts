@@ -1068,4 +1068,9 @@ export const ja: Record<string, string> = {
   "Install Cursor": "Cursor をインストール",
   "Install Antigravity": "Antigravity をインストール",
   "Install Grok": "Grok をインストール",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric をアプリケーションメニューに追加しました。今すぐ削除することも、環境設定でいつでもオフにすることもできます。",
+  "FormFabric is in your applications menu.": "FormFabric はアプリケーションメニューにあります。",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric をアプリケーションメニューから削除しました。環境設定で再び追加できます。",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric はアプリケーションメニューの項目を変更できませんでした。環境設定でもう一度お試しください。",
+  "Add to the applications menu (AppImage)": "アプリケーションメニューに追加 (AppImage)",
 };

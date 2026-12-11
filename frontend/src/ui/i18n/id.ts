@@ -1068,4 +1068,9 @@ export const id: Record<string, string> = {
   "Install Cursor": "Pasang Cursor",
   "Install Antigravity": "Pasang Antigravity",
   "Install Grok": "Pasang Grok",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric telah ditambahkan ke menu aplikasi Anda. Anda dapat menghapusnya sekarang atau mematikan ini kapan saja di Preferensi.",
+  "FormFabric is in your applications menu.": "FormFabric ada di menu aplikasi Anda.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric telah dihapus dari menu aplikasi Anda. Anda dapat menambahkannya lagi di Preferensi.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric tidak dapat mengubah entrinya di menu aplikasi. Coba lagi di Preferensi.",
+  "Add to the applications menu (AppImage)": "Tambahkan ke menu aplikasi (AppImage)",
 };

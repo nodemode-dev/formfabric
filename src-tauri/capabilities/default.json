@@ -28,6 +28,8 @@
     "allow-ui-zoom",
     "allow-set-window-title",
     "allow-app-ready",
-    "allow-text-edit"
+    "allow-text-edit",
+    "allow-desktop-entry-status",
+    "allow-desktop-entry-set"
   ]
 }

@@ -9,6 +9,10 @@ Living context for the window. What would be comments in `frontend/` lives here,
 - `dock/` · the family's shared module 2.3.0, copied whole with its `MANIFEST.json` and `CONTRACT.md` (Module 2.3.0: Grok, Install buttons, Claude Code as the first tab). `setup/agents.py` :: `DOCK_VERSION` and the engine's `DOCK_CONTRACT` are 2.3.0; the manifest's dock tab list ends with `grok`. An adapter written for 2.2.x compiles unchanged; the only change without adapter work is the first tab: Claude Code when it is installed, a shell otherwise.
 - `dock-adapter.ts` :: `install` calls `agents.install`, so the dock shows Install buttons for missing programs (More agents rows and Claude Code's note) and opens the program when its install tab ends. `shell/window-commands.ts` adds `app.install_claude`, `app.install_codex`, `app.install_cursor`, `app.install_antigravity`, `app.install_grok` (palette: "Install Claude Code" and so on), which send `ff:dock-install`; `app.ts` passes it to `dock.install(kind)`. The module's three new sentences (`Install {program}`, the installing and installed notes) and the five labels are in all 27 full tables.
 
+### The applications menu entry (Linux AppImage)
+
+- `shell/desktop-entry.ts` :: `announceDesktopEntry`, `setDesktopEntry`, `onDesktopEntry` · after the window is revealed, `app.ts` asks the shell for `desktop_entry_status`; when the outcome is `added` (the first start of an AppImage), one toast says so with a Remove button (the toast's own `actions`, 15 s), which calls `desktop_entry_set(false)`. The sentence names Preferences, formfabric's name for Settings. Preferences, Workspace, Window has the switch "Add to the applications menu (AppImage)", hidden unless the shell reports an AppImage; it follows the shell's state, so the Remove button and the switch agree. Outside the desktop app nothing is asked and the row stays hidden. The five sentences are in all 27 full tables.
+
 ## v0.33.0 · 2026-12-06
 
 ### workspace/assist · the Assistant drawer (AssistDrawer, api.ts)

@@ -1068,4 +1068,9 @@ export const hu: Record<string, string> = {
   "Install Cursor": "Cursor telepítése",
   "Install Antigravity": "Antigravity telepítése",
   "Install Grok": "Grok telepítése",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "A FormFabric felkerült az alkalmazásmenüdbe. Most eltávolíthatod, vagy bármikor kikapcsolhatod a Beállításokban.",
+  "FormFabric is in your applications menu.": "A FormFabric az alkalmazásmenüdben van.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "A FormFabric lekerült az alkalmazásmenüdből. A Beállításokban újra hozzáadhatod.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "A FormFabric nem tudta módosítani a bejegyzését az alkalmazásmenüben. Próbáld újra a Beállításokban.",
+  "Add to the applications menu (AppImage)": "Hozzáadás az alkalmazásmenühöz (AppImage)",
 };

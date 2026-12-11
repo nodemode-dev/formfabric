@@ -1068,4 +1068,9 @@ export const el: Record<string, string> = {
   "Install Cursor": "Εγκατάσταση Cursor",
   "Install Antigravity": "Εγκατάσταση Antigravity",
   "Install Grok": "Εγκατάσταση Grok",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "Το FormFabric προστέθηκε στο μενού εφαρμογών. Μπορείτε να το αφαιρέσετε τώρα ή να το απενεργοποιήσετε οποιαδήποτε στιγμή από τις Προτιμήσεις.",
+  "FormFabric is in your applications menu.": "Το FormFabric βρίσκεται στο μενού εφαρμογών σας.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "Το FormFabric αφαιρέθηκε από το μενού εφαρμογών. Μπορείτε να το προσθέσετε ξανά από τις Προτιμήσεις.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "Το FormFabric δεν μπόρεσε να αλλάξει την καταχώρισή του στο μενού εφαρμογών. Δοκιμάστε ξανά από τις Προτιμήσεις.",
+  "Add to the applications menu (AppImage)": "Προσθήκη στο μενού εφαρμογών (AppImage)",
 };

@@ -1068,4 +1068,9 @@ export const ptBR: Record<string, string> = {
   "Install Cursor": "Instalar Cursor",
   "Install Antigravity": "Instalar Antigravity",
   "Install Grok": "Instalar Grok",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "O FormFabric foi adicionado ao seu menu de aplicativos. Você pode removê-lo agora ou desativar isso a qualquer momento em Preferências.",
+  "FormFabric is in your applications menu.": "O FormFabric está no seu menu de aplicativos.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "O FormFabric foi removido do seu menu de aplicativos. Você pode adicioná-lo de novo em Preferências.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "O FormFabric não conseguiu alterar a entrada dele no menu de aplicativos. Tente de novo em Preferências.",
+  "Add to the applications menu (AppImage)": "Adicionar ao menu de aplicativos (AppImage)",
 };

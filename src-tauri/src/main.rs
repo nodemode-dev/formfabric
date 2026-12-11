@@ -9,6 +9,8 @@ use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 use tauri_plugin_updater::UpdaterExt;
 
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 mod engine_start;
 mod packaged;
 mod reveal;
@@ -24,6 +26,38 @@ const PROJECT_EXT: &str = "ffbrc";
 const FALLBACK_SIZE: (f64, f64) = (1323.0, 860.0);
 const MIN_SIZE: (f64, f64) = (980.0, 640.0);
 const SCREEN_FRACTION: f64 = 0.9;
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formfabric",
+    name: "FormFabric",
+    comment: "Garment design: draw pattern pieces, sew them edge to edge, drape them with a real cloth simulation, animate and export.",
+    categories: "Graphics;3DGraphics;",
+};
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> desktop_entry::Status {
+    desktop_entry::status(&app, &state, &DESKTOP)
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set(app: tauri::AppHandle, on: bool) -> Result<desktop_entry::Outcome, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> serde_json::Value {
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> serde_json::Value {
+    let _ = on;
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
 
 struct Backend(Mutex<Option<CommandChild>>);
 
@@ -479,7 +513,10 @@ fn main() {
         .manage(ExitGate(AtomicBool::new(false)))
         .manage(RestartAfterExit(AtomicBool::new(false)))
         .manage(FoundUpdate(Mutex::new(None)))
-        .manage(window_state::Memory::default())
+        .manage(window_state::Memory::default());
+    #[cfg(target_os = "linux")]
+    let app = app.manage(desktop_entry::DesktopEntry::default());
+    let app = app
         .on_window_event(|window, event| {
             window_state::track(window, event);
             if window.label() == "main"
@@ -507,7 +544,9 @@ fn main() {
             window_state::ui_zoom,
             traffic_lights::set_window_title,
             reveal::app_ready,
-            text_edit::text_edit
+            text_edit::text_edit,
+            desktop_entry_status,
+            desktop_entry_set
         ])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
@@ -516,6 +555,8 @@ fn main() {
         .setup(|app| {
             let handle = app.handle().clone();
             reveal::round_splash(&handle);
+            #[cfg(target_os = "linux")]
+            desktop_entry::sync(&handle, &DESKTOP);
             #[cfg(windows)]
             app.manage(Service(Mutex::new(None)));
             let launch_args: Vec<String> = std::env::args().collect();

@@ -1068,4 +1068,9 @@ export const zhTW: Record<string, string> = {
   "Install Cursor": "安裝 Cursor",
   "Install Antigravity": "安裝 Antigravity",
   "Install Grok": "安裝 Grok",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric 已加入你的應用程式選單。你可以現在移除，也可以隨時在偏好設定中關閉此功能。",
+  "FormFabric is in your applications menu.": "FormFabric 已在你的應用程式選單中。",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric 已從你的應用程式選單移除。你可以在偏好設定中重新加入。",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric 無法變更它在應用程式選單中的項目。請在偏好設定中再試一次。",
+  "Add to the applications menu (AppImage)": "加入應用程式選單 (AppImage)",
 };

@@ -1068,4 +1068,9 @@ export const vi: Record<string, string> = {
   "Install Cursor": "Cài đặt Cursor",
   "Install Antigravity": "Cài đặt Antigravity",
   "Install Grok": "Cài đặt Grok",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric đã được thêm vào menu ứng dụng của bạn. Bạn có thể gỡ nó ngay bây giờ hoặc tắt tùy chọn này bất cứ lúc nào trong Tùy chọn.",
+  "FormFabric is in your applications menu.": "FormFabric có trong menu ứng dụng của bạn.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric đã được gỡ khỏi menu ứng dụng của bạn. Bạn có thể thêm lại trong Tùy chọn.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric không thể thay đổi mục của mình trong menu ứng dụng. Hãy thử lại trong Tùy chọn.",
+  "Add to the applications menu (AppImage)": "Thêm vào menu ứng dụng (AppImage)",
 };

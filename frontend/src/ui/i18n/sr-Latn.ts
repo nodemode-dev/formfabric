@@ -1068,4 +1068,9 @@ export const srLatn: Record<string, string> = {
   "Install Cursor": "Instaliraj Cursor",
   "Install Antigravity": "Instaliraj Antigravity",
   "Install Grok": "Instaliraj Grok",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric je dodat u meni aplikacija. Možeš ga sada ukloniti ili ovo isključiti bilo kada u Postavkama.",
+  "FormFabric is in your applications menu.": "FormFabric je u tvom meniju aplikacija.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric je uklonjen iz menija aplikacija. Možeš ga ponovo dodati u Postavkama.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric nije mogao da promeni svoju stavku u meniju aplikacija. Pokušaj ponovo u Postavkama.",
+  "Add to the applications menu (AppImage)": "Dodaj u meni aplikacija (AppImage)",
 };

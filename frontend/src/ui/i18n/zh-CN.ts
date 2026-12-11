@@ -1068,4 +1068,9 @@ export const zhCN: Record<string, string> = {
   "Install Cursor": "安装 Cursor",
   "Install Antigravity": "安装 Antigravity",
   "Install Grok": "安装 Grok",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric 已添加到你的应用程序菜单。你可以现在移除它，也可以随时在首选项中关闭此功能。",
+  "FormFabric is in your applications menu.": "FormFabric 已在你的应用程序菜单中。",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric 已从你的应用程序菜单中移除。你可以在首选项中重新添加。",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric 无法更改它在应用程序菜单中的条目。请在首选项中重试。",
+  "Add to the applications menu (AppImage)": "添加到应用程序菜单 (AppImage)",
 };

@@ -1068,4 +1068,9 @@ export const nb: Record<string, string> = {
   "Install Cursor": "Installer Cursor",
   "Install Antigravity": "Installer Antigravity",
   "Install Grok": "Installer Grok",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric er lagt til i programmenyen din. Du kan fjerne det nå eller slå dette av når som helst i Innstillinger.",
+  "FormFabric is in your applications menu.": "FormFabric er i programmenyen din.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric er fjernet fra programmenyen din. Du kan legge det til igjen i Innstillinger.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric kunne ikke endre oppføringen sin i programmenyen. Prøv igjen i Innstillinger.",
+  "Add to the applications menu (AppImage)": "Legg til i programmenyen (AppImage)",
 };

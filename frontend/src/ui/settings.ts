@@ -6,6 +6,7 @@ import { DEFAULT_PREFS, FONT_SIZES, LAYOUTS, UNITS, loadPrefs, resetPrefs, updat
 import { THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
 import { checkOf, numberRow, selectRow, sliderRow, toggleRow, type Row } from './controls';
 import { serviceUrl } from '../engine/service';
+import { onDesktopEntry, setDesktopEntry } from '../shell/desktop-entry';
 
 export const PREF_SECTIONS = ['General', 'Interface', 'Workspace', 'Performance', 'History & Cache', 'Pattern', 'Drape', 'Viewport', 'Plugins'] as const;
 export type PrefSection = (typeof PREF_SECTIONS)[number];
@@ -101,6 +102,8 @@ export class SettingsDialog extends Dialog {
     const menusIn = checkOf('Keep the menus in the window (next start)', () => stored(MENUS_KEY), (on) => store(MENUS_KEY, on));
     titleBar.disable(!('__TAURI_INTERNALS__' in window) || isMac);
     menusIn.disable(!('__TAURI_INTERNALS__' in window) || !isMac);
+    const appMenu = toggleRow('Add to the applications menu (AppImage)', (on) => void setDesktopEntry(on));
+    onDesktopEntry((s) => { setHidden(appMenu.el, !s?.appimage); appMenu.set(!!s?.enabled); });
 
     add('General',
       grp('Startup', toggle('autoShowHome', 'Show Home screen at launch').el, toggle('homeOnLastClose', 'Show Home screen when the last document closes').el, later(toggle('updateAtStart', 'Look for updates at start')), soon()),
@@ -133,7 +136,7 @@ export class SettingsDialog extends Dialog {
 
     add('Workspace',
       grp('Layout', pickRow('defaultLayout', 'Layout at start', [['split', 'Pattern and 3D'], ['2d', 'Pattern only'], ['3d', '3D only']]).el, toggle('rememberLayout', 'Remember the layout between sessions').el),
-      grp('Window', titleBar.el, menusIn.el),
+      grp('Window', titleBar.el, menusIn.el, appMenu.el),
       grp('Settings File', ...(['app.settings_export', 'app.settings_import'] as const).map((id) => {
         const b = el<HTMLButtonElement>(`<button class="cv-btn" type="button" data-cmd="${id}">${id === 'app.settings_export' ? 'Export Settings...' : 'Import Settings...'}</button>`);
         b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('ff:command', { detail: { id } })));

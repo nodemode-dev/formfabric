@@ -1068,4 +1068,9 @@ export const tr: Record<string, string> = {
   "Install Cursor": "Cursor yükle",
   "Install Antigravity": "Antigravity yükle",
   "Install Grok": "Grok yükle",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric uygulamalar menüne eklendi. Şimdi kaldırabilir ya da bunu istediğin zaman Tercihler'den kapatabilirsin.",
+  "FormFabric is in your applications menu.": "FormFabric uygulamalar menünde.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric uygulamalar menünden kaldırıldı. Tercihler'den yeniden ekleyebilirsin.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric uygulamalar menüsündeki girdisini değiştiremedi. Tercihler'den yeniden dene.",
+  "Add to the applications menu (AppImage)": "Uygulamalar menüsüne ekle (AppImage)",
 };

@@ -1068,4 +1068,9 @@ export const hi: Record<string, string> = {
   "Install Cursor": "Cursor इंस्टॉल करें",
   "Install Antigravity": "Antigravity इंस्टॉल करें",
   "Install Grok": "Grok इंस्टॉल करें",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric को आपके ऐप्लिकेशन मेनू में जोड़ दिया गया है। आप इसे अभी हटा सकते हैं या प्राथमिकताएँ में कभी भी इसे बंद कर सकते हैं।",
+  "FormFabric is in your applications menu.": "FormFabric आपके ऐप्लिकेशन मेनू में है।",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric को आपके ऐप्लिकेशन मेनू से हटा दिया गया है। आप इसे प्राथमिकताएँ में फिर से जोड़ सकते हैं।",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric ऐप्लिकेशन मेनू में अपनी प्रविष्टि नहीं बदल सका। प्राथमिकताएँ में फिर से कोशिश करें।",
+  "Add to the applications menu (AppImage)": "ऐप्लिकेशन मेनू में जोड़ें (AppImage)",
 };

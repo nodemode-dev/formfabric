@@ -1068,4 +1068,9 @@ export const nl: Record<string, string> = {
   "Install Cursor": "Cursor installeren",
   "Install Antigravity": "Antigravity installeren",
   "Install Grok": "Grok installeren",
+  "FormFabric was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormFabric is aan je toepassingenmenu toegevoegd. Je kunt het nu verwijderen of dit op elk moment uitzetten in Voorkeuren.",
+  "FormFabric is in your applications menu.": "FormFabric staat in je toepassingenmenu.",
+  "FormFabric was removed from your applications menu. You can add it again in Preferences.": "FormFabric is uit je toepassingenmenu verwijderd. Je kunt het in Voorkeuren weer toevoegen.",
+  "FormFabric could not change its applications menu entry. Try again in Preferences.": "FormFabric kon zijn item in het toepassingenmenu niet wijzigen. Probeer het opnieuw in Voorkeuren.",
+  "Add to the applications menu (AppImage)": "Aan het toepassingenmenu toevoegen (AppImage)",
 };
