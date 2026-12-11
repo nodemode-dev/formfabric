@@ -19,8 +19,8 @@ agents over MCP. It gets better through real use and real contributions.
 
 Clone the repository, run `./formfabric_oc_install` once, then `./formfabric` (on
 Windows, `formfabric_oc_install.bat` and `formfabric.bat`). The first installs the
-backend, the engine and the frontend; the second starts the service on 127.0.0.1:8280
-and the window at http://localhost:5280. You need Node 20.19 or newer (22
+backend, the engine and the frontend; the second starts the service on 127.0.0.1:8380
+and the window at http://localhost:5380. You need Node 20.19 or newer (22
 recommended), Python 3.12 or newer, and Rust at the version pinned by
 `rust-toolchain.toml`; `./formfabric doctor` checks them. `./formfabric desktop dev`
 opens the desktop window. The README's "Run it from source" section has the details.

@@ -7,7 +7,7 @@ usage() {
 
 usage: ./formfabric [command] [options]
 
-  (none) | boot       boot backend (8280) and frontend (5280) together
+  (none) | boot       boot backend (8380) and frontend (5380) together
   install             install the backend, the engine and the frontend
   install-desktop     install PyInstaller and check the Rust and Tauri toolchain
   backend             boot the backend only
@@ -16,7 +16,7 @@ usage: ./formfabric [command] [options]
   engine check        cargo check and clippy over the engine workspace
   engine wasm         build the browser engine to frontend/public/engine/ffb_wasm.wasm
   build               production build of the frontend into frontend/dist
-  serve               serve the built frontend from the backend on 127.0.0.1:8280
+  serve               serve the built frontend from the backend on 127.0.0.1:8380
   freeze              freeze the backend into the Tauri sidecar (one-folder src-tauri/engine on macOS)
   desktop dev|build   run or bundle the desktop app; extra arguments such as --config FILE go to tauri
   app [flags]         build the installable desktop app start to finish (same as ./build_app)

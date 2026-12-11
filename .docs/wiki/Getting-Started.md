@@ -11,7 +11,7 @@ Node 22, Python 3.12 or later, Rust (the version is pinned by `rust-toolchain.to
 | Step | Command | Result |
 | --- | --- | --- |
 | Install | `./formfabric_oc_install` (or `./formfabric install`) | frontend packages, backend virtual environment, the `ffb_engine` Python module |
-| Boot | `./formfabric boot` | service on `127.0.0.1:8280`, window on `127.0.0.1:5280` |
+| Boot | `./formfabric boot` | service on `127.0.0.1:8380`, window on `127.0.0.1:5380` |
 | Desktop, development | `./formfabric desktop dev` | the Tauri app with the splash; the app picks a free service port |
 | Desktop, installable | `./formfabric desktop build` or `./build_app` | see [[Building-Desktop-Apps]] |
 

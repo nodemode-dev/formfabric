@@ -7,16 +7,16 @@ from app.core import config
 from .support import run_python
 
 
-@pytest.mark.parametrize("raw,expected", [("", 8280), ("9100", 9100), (" 9100 ", 9100), ("abc", 8280), ("0", 8280), ("-5", 8280), ("80.5", 8280)])
-def test_the_engine_port_comes_from_the_environment_or_falls_back_to_the_documented_8280(monkeypatch, raw, expected):
+@pytest.mark.parametrize("raw,expected", [("", 8380), ("9100", 9100), (" 9100 ", 9100), ("abc", 8380), ("0", 8380), ("-5", 8380), ("80.5", 8380)])
+def test_the_engine_port_comes_from_the_environment_or_falls_back_to_the_documented_8380(monkeypatch, raw, expected):
     monkeypatch.setenv("FFB_PORT", raw)
     assert config.engine_port() == expected
     assert config.engine_url() == f"http://127.0.0.1:{expected}"
 
 
-def test_the_engine_port_is_8280_when_nothing_is_set(monkeypatch):
+def test_the_engine_port_is_8380_when_nothing_is_set(monkeypatch):
     monkeypatch.delenv("FFB_PORT", raising=False)
-    assert config.engine_port() == 8280
+    assert config.engine_port() == 8380
 
 
 def test_the_data_folder_is_the_configured_one_and_is_created(tmp_path, monkeypatch):
@@ -100,8 +100,8 @@ def test_a_packaged_engine_leaves_out_the_preview_server_addresses(monkeypatch):
     assert f"http://localhost:{preview}" in config.window_origins()
 
 
-@pytest.mark.parametrize("raw,expected", [("", "5280"), ("9000", "9000"), ("abc", "5280"), ("0", "5280"), ("65533", "65533"), ("65534", "5280"), ("-1", "5280")])
-def test_the_frontend_port_is_read_once_at_start_and_bad_values_give_the_documented_5280(raw, expected):
+@pytest.mark.parametrize("raw,expected", [("", "5380"), ("9000", "9000"), ("abc", "5380"), ("0", "5380"), ("65533", "65533"), ("65534", "5380"), ("-1", "5380")])
+def test_the_frontend_port_is_read_once_at_start_and_bad_values_give_the_documented_5380(raw, expected):
     out = run_python("from app.core import config; print(config.FRONTEND_PORT)", FFB_FRONTEND_PORT=raw)
     assert out == [expected]
 

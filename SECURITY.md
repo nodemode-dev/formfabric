@@ -25,7 +25,7 @@ is fixed and credit you in the release notes, unless you would rather not be nam
 FormFabric runs on your own machine, so the things that matter most are the ways
 something outside it could get in:
 
-- **The service** binds to loopback (127.0.0.1, port 8280 from source). Anything
+- **The service** binds to loopback (127.0.0.1, port 8380 from source). Anything
   that makes it reachable from another machine, or lets a web page you visit call
   it: getting past the window token, the loopback Host check or the Origin check on
   a route that changes files or the garment.

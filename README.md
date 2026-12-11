@@ -129,12 +129,12 @@ Prefer it in your browser, or want to contribute? Run the web UI straight from t
 git clone git@github.com:nodemode-dev/formfabric.git
 cd formfabric
 ./formfabric_oc_install     # installs the backend, the engine and the frontend
-./formfabric                # web UI at http://localhost:5280
+./formfabric                # web UI at http://localhost:5380
 ```
 
 `./formfabric desktop dev` opens the desktop window instead.
 
-On Windows use `formfabric_oc_install.bat` and `formfabric.bat`. The backend listens on 127.0.0.1:8280 only. `FORMFABRIC_DATA_DIR` moves autosaves, recovery, the Library and the Garments folder Home lists.
+On Windows use `formfabric_oc_install.bat` and `formfabric.bat`. The backend listens on 127.0.0.1:8380 only. `FORMFABRIC_DATA_DIR` moves autosaves, recovery, the Library and the Garments folder Home lists.
 
 > [!IMPORTANT]
 > **Status:** live. FormFabric is built & released for macOS, Windows & Linux. The Live Link to Unreal has not been tried against Unreal itself ([`docs/integration/unreal-live-link.md`](docs/integration/unreal-live-link.md)); see the [CHANGELOG](CHANGELOG.md) for what each version brings.

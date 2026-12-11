@@ -170,7 +170,7 @@ class FakeOpener:
         return FakeResponse(out)
 
 
-def http_error(code, detail=None, url="http://127.0.0.1:8280/x"):
+def http_error(code, detail=None, url="http://127.0.0.1:8380/x"):
     body = json.dumps({"detail": detail}).encode("utf-8") if detail is not None else b"not json"
     return urllib.error.HTTPError(url, code, "status", {}, io.BytesIO(body))
 

@@ -9,7 +9,7 @@ from typing import Any
 
 from .errors import BackendError, CommandError
 
-DEFAULT_PORT = 8280
+DEFAULT_PORT = 8380
 WINDOW_HEADER = "x-ffb-window"
 INAPP_HEADER = "x-formfabric-inapp"
 TOKEN_MIN = 32
