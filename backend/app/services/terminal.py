@@ -71,7 +71,8 @@ def start(loop: asyncio.AbstractEventLoop) -> None:
 
 def login_shell() -> list[str]:
     if os.name == "nt":
-        return [os.environ.get("COMSPEC", "cmd.exe")]
+        comspec = os.environ.get("COMSPEC", "").strip()
+        return [comspec] if comspec and os.path.isfile(comspec) else [shutil.which("powershell.exe") or "powershell.exe"]
     shell = os.environ.get("SHELL") or shutil.which("bash") or "/bin/sh"
     return [shell, "-l"]
 
