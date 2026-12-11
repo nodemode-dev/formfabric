@@ -214,9 +214,15 @@ def test_a_batch_file_path_the_interpreter_would_unquote_is_refused():
         agent_lookup.start_argv([BRACKETED, "--version"], {}, WIN)
     spaced = "C:\\Program Files\\tools\\claude.cmd"
     assert agent_lookup.start_argv([spaced, "--version"], {"COMSPEC": "cmd.exe"}, WIN) == ["cmd.exe", "/c", spaced, "--version"]
-    for words in ([spaced, "-p", "two words"], [spaced, ""], ["C:\\Users\\a@b c\\claude.cmd"]):
-        with pytest.raises(agent_lookup.CommandLineRefused):
-            agent_lookup.start_argv(words, {}, WIN)
+    short = agent_lookup.short_name(spaced)
+    for words in ([spaced, "-p", "two words"], [spaced, ""]):
+        if short == spaced:
+            with pytest.raises(agent_lookup.CommandLineRefused):
+                agent_lookup.start_argv(words, {}, WIN)
+        else:
+            assert agent_lookup.start_argv(words, {}, WIN) == ["cmd.exe", "/c", short, *words[1:]]
+    with pytest.raises(agent_lookup.CommandLineRefused):
+        agent_lookup.start_argv(["C:\\Users\\a@b c\\claude.cmd"], {}, WIN)
 
 
 def test_a_program_the_command_interpreter_cannot_start_is_reported_as_found_but_not_starting(tmp_path):

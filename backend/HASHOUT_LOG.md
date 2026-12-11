@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.34.0 · 2026-12-11
+
+- `services/agent_lookup.py` is the family's finder 1.2.0 byte for byte (sha256 `83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b`), recorded in `tests/test_dock_manifest.py` :: `LOOKUP_HASHES` beside 1.1.0. New in it: Grok (`grok`, folders `~/.grok/bin`, on Windows `%USERPROFILE%\.grok\bin` and `%LOCALAPPDATA%\Programs\grok`) with its official install lines, Cursor's Windows install line, `install_argv` (the words that run an install line in a terminal tab: PowerShell on Windows, the login shell elsewhere), and `start_argv` retrying a spaced program path by its short (8.3) name when another word also has a space.
+
 ## v0.33.0 · 2026-12-06
 
 - The assistant lives in `python/formfabric/assist` (standard library only) so the terminal, `manual-cmd/`, the Python package, the service and agents share one copy. `services/assist.py` appends the repository's `python/` folder to `sys.path` when it is there (source runs) and otherwise relies on the freeze, which now passes `--paths python --collect-submodules formfabric` (both freeze scripts); the frozen engine needs no `catalogue.json` for the assistant, which keeps its tables in Python modules.

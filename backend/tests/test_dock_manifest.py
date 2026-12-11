@@ -26,14 +26,15 @@ def test_the_shared_dock_files_match_their_manifest():
         assert hashlib.sha256((DOCK / name).read_bytes()).hexdigest() == digest, name
 
 
-LOOKUP_HASHES = {"1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e"}
+LOOKUP_HASHES = {"1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e",
+                 "1.2.0": "83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b"}
 
 
 def test_the_shared_finder_is_the_family_file_recorded_for_its_version():
     from app.services import agent_lookup
 
     raw = (REPO / "backend" / "app" / "services" / "agent_lookup.py").read_bytes()
-    assert agent_lookup.VERSION == "1.1.0"
+    assert agent_lookup.VERSION == "1.2.0"
     assert hashlib.sha256(raw).hexdigest() == LOOKUP_HASHES[agent_lookup.VERSION]
 
 
