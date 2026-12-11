@@ -7,7 +7,7 @@ check whether the problem is still there.
 
 | Version | Supported |
 | --- | --- |
-| 0.33.x (latest release) | Yes |
+| 0.34.x (latest release) | Yes |
 | Anything older | No |
 
 ## Reporting a vulnerability
@@ -25,14 +25,14 @@ is fixed and credit you in the release notes, unless you would rather not be nam
 FormFabric runs on your own machine, so the things that matter most are the ways
 something outside it could get in:
 
-- **The service** binds to loopback (127.0.0.1, port 8280 from source). Anything
+- **The service** binds to loopback (127.0.0.1, port 8380 from source). Anything
   that makes it reachable from another machine, or lets a web page you visit call
   it: getting past the window token, the loopback Host check or the Origin check on
   a route that changes files or the garment.
 - **Agents over MCP** (`./formfabric mcp` and the service's MCP route): an agent
   changing the garment or touching the file system without the person's consent in
   the window.
-- **The agent dock and its programs** (Claude Code, Codex, Cursor, Antigravity):
+- **The agent dock and its programs** (Claude Code, Codex, Cursor, Antigravity, Grok):
   starting a shell or a command there from anywhere but the app's own window, the
   window token leaking into a shell, or a tab's MCP key still working after its
   tab has closed.

@@ -1,5 +1,7 @@
 import json
 import os
+import secrets
+import threading
 import time
 from pathlib import Path
 
@@ -8,7 +10,7 @@ from app.services import agent_lookup, agents, terminal
 from app.services.commands import CommandError, command
 
 KEEP_ENV = {"CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CONFIG_DIR"}
-OVERRIDES = {"claude": "FFB_CLAUDE_BIN", "codex": "FFB_CODEX_BIN", "cursor": "FFB_CURSOR_BIN", "antigravity": "FFB_ANTIGRAVITY_BIN"}
+OVERRIDES = {"claude": "FFB_CLAUDE_BIN", "codex": "FFB_CODEX_BIN", "cursor": "FFB_CURSOR_BIN", "antigravity": "FFB_ANTIGRAVITY_BIN", "grok": "FFB_GROK_BIN"}
 OTHERWISE = "give its path in the Agents settings"
 INSTALL = "Claude Code is not installed: install it from https://claude.com/claude-code, run claude once in a terminal to sign in, then open it here again"
 NOTE = ("You are Claude Code running in the terminal dock inside formfabric, the garment pattern and 3D drape app open on this computer. "
@@ -16,6 +18,9 @@ NOTE = ("You are Claude Code running in the terminal dock inside formfabric, the
         "The tools act on the garment open in the window, the person sees every change happen, "
         "and each change is one undo step.")
 TOKEN_ENV = "FFB_INAPP_TOKEN"
+BESIDE = ".formfabric-tab"
+PASTE = ("\x1b[200~", "\x1b[201~")
+FILES: dict[str, list[Path]] = {}
 _cache: dict = {"at": 0.0, "value": None}
 
 
@@ -65,13 +70,96 @@ def workdir() -> Path:
     return folder
 
 
-def argv(path: str, prompt: str | None, resume: str | None = None, env: dict | None = None) -> list[str]:
-    cmd = [path, "--mcp-config", mcp_config(), "--allowedTools", "mcp__formfabric", "--append-system-prompt", NOTE]
+def _private_file(path: Path, text: str) -> Path:
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as fh:
+        fh.write(text)
+    return path
+
+
+def private_file(key: str, stem: str, text: str) -> str:
+    folder = config.data_dir() / "AgentTokens"
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = _private_file(folder / f"{stem}-{secrets.token_hex(8)}{'.json' if stem == 'mcp' else '.txt'}", text)
+    FILES.setdefault(key, []).append(path)
+    return str(path)
+
+
+def forget(key: str) -> None:
+    for gone in FILES.pop(key, []):
+        try:
+            gone.unlink()
+            if gone.parent.name == BESIDE:
+                gone.parent.rmdir()
+        except OSError:
+            pass
+
+
+def spaced(word: str) -> bool:
+    return any(c in word for c in " \t")
+
+
+def plain(path: str) -> str:
+    return agent_lookup.short_name(path) if spaced(path) else path
+
+
+def beside(folder: Path, key: str, *paths: str) -> list[str]:
+    home = folder / BESIDE
+    home.mkdir(mode=0o700, exist_ok=True)
+    out = []
+    for path in paths:
+        source = Path(path)
+        copy = _private_file(home / f"{secrets.token_hex(8)}{source.suffix}", source.read_text(encoding="utf-8"))
+        FILES.setdefault(key, []).append(copy)
+        out.append(os.path.join(BESIDE, copy.name))
+    return out
+
+
+def windows_words(path: str, key: str, token: str, folder: Path, note: str = NOTE) -> tuple[str, str, str]:
+    body = json.loads(mcp_config())
+    body["mcpServers"]["formfabric"]["headers"][agents.INAPP_HEADER] = token
+    mcp_file, note_file = private_file(key, "mcp", json.dumps(body)), private_file(key, "note", note)
+    path, mcp_file, note_file = plain(path), plain(mcp_file), plain(note_file)
+    if spaced(mcp_file) or spaced(note_file):
+        mcp_file, note_file = beside(folder, key, mcp_file, note_file)
+    return path, mcp_file, note_file
+
+
+def type_when_ready(session: terminal.Session, text: str, limit: float = 45.0) -> None:
+    def wait() -> None:
+        started, seen, still = time.time(), "", 0.0
+        while session.alive and time.time() - started < limit:
+            time.sleep(0.3)
+            now = session.scrollback()[-2000:]
+            still = still + 0.3 if now and now == seen else 0.0
+            seen = now
+            if still >= 1.5:
+                terminal.write(session.id, PASTE[0] + text + PASTE[1] + "\r")
+                return
+    threading.Thread(target=wait, name=f"first-message-{session.id}", daemon=True).start()
+
+
+def argv(path: str, prompt: str | None, resume: str | None = None, env: dict | None = None, mcp: str | None = None, note: str | None = None) -> list[str]:
+    cmd = [path, "--mcp-config", mcp or mcp_config(), "--allowedTools", "mcp__formfabric"] + (["--append-system-prompt-file", note] if note else ["--append-system-prompt", NOTE])
     if resume:
         cmd += ["--resume", resume]
     if prompt:
         cmd.append(prompt)
     return agent_lookup.start_argv(cmd, env)
+
+
+def launch(path: str, prompt: str | None, resume: str | None, env: dict, token: str, folder: Path) -> tuple[list[str], str | None]:
+    try:
+        return argv(path, prompt, resume, env), None
+    except agent_lookup.CommandLineRefused:
+        if not agent_lookup.windows():
+            raise
+    path, mcp, note = windows_words(path, token, token, folder)
+    try:
+        return argv(path, prompt, resume, env, mcp, note), None
+    except agent_lookup.CommandLineRefused:
+        if not prompt:
+            raise
+    return argv(path, None, resume, env, mcp, note), prompt
 
 
 @command("claudecode.status", "Claude Code",
@@ -100,18 +188,22 @@ def open_(prompt: str | None = None, cols: int | None = None, rows: int | None =
         raise CommandError(found.get("said") or INSTALL, 400)
     prompt = prompt or _pref("claudeFirstMessage") or None
     env = child_env(found["path"])
-    try:
-        command_line = argv(found["path"], prompt, resume, env)
-    except agent_lookup.CommandLineRefused as exc:
-        raise CommandError(str(exc), 400) from None
     token = agents.issue()
     try:
-        session = terminal.open_session(str(workdir()), cols or 100, rows or 30, "Claude Code (from Chat)" if resume else "Claude Code",
+        folder = workdir()
+        command_line, later = launch(found["path"], prompt, resume, env, token, folder)
+        session = terminal.open_session(str(folder), cols or 100, rows or 30, "Claude Code (from Chat)" if resume else "Claude Code",
                                         command_line, env | {TOKEN_ENV: token}, "claude")
-    except BaseException:
+    except BaseException as exc:
         agents.revoke(token)
+        forget(token)
+        if isinstance(exc, agent_lookup.CommandLineRefused):
+            raise CommandError(str(exc), 400) from None
         raise
     session.on_close.append(lambda: agents.revoke(token))
+    session.on_close.append(lambda: forget(token))
+    if later:
+        type_when_ready(session, later)
     return session.describe()
 
 

@@ -116,7 +116,7 @@ export class Home {
     this.root = el(`<section class="cv-home" aria-label="${t('Home')}" tabindex="-1" hidden>
 <div class="cv-home-drag" data-tauri-drag-region></div>
 <nav class="cv-home-nav">
-<div class="cv-home-brand">${brandMark(26)}formfabric <span translate="no">by nodemode.ai</span></div>
+<div class="cv-home-brand">${brandMark(26)}FormFabric <span translate="no">by nodemode.ai</span></div>
 <button class="cv-home-nav-item is-active" type="button" data-v="start">${icon('panel', 16)}<span>${t('Start')}</span></button>
 <button class="cv-home-nav-item" type="button" data-v="recent">${icon('history', 16)}<span>${t('Recent garments')}</span><span class="cv-badge is-count cv-garment-count">0</span></button>
 <button class="cv-home-nav-item" type="button" data-v="templates">${icon('template', 16)}<span>${t('Templates')}</span><span class="cv-badge is-count cv-tpl-count">0</span></button>
@@ -124,7 +124,7 @@ export class Home {
 <div class="cv-home-open" hidden><div class="cv-home-nav-sep"></div><div class="cv-home-nav-title">${t('Open garment')}</div><div class="cv-home-open-list"></div></div>
 <div class="cv-home-nav-sep"></div>
 <div class="cv-home-nav-title">${t('Agents')}</div>
-<button class="cv-home-nav-item" type="button" data-a="agents">${icon('agent', 16)}<span translate="no">Claude Code, Codex, Cursor, Antigravity</span></button>
+<button class="cv-home-nav-item" type="button" data-a="agents">${icon('agent', 16)}<span translate="no">Claude Code, Codex, Cursor, Antigravity, Grok</span></button>
 <div class="cv-home-nav-foot">
 <button class="cv-home-nav-item" type="button" data-a="back" hidden>${icon('chevronLeft', 16)}<span>${t('Back to Workspace')}</span></button>
 <button class="cv-home-nav-item" type="button" data-a="local" title="${t('Your garments, fabrics and bodies stay on this computer.')}">${icon('cloudOff', 16)}<span>${t('Local only')}</span></button>

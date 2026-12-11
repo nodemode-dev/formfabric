@@ -9,6 +9,35 @@ Living context for the window. What would be comments in `frontend/` lives here,
 - agent/chat-pane.ts :: `ticketed` · Chat pictures load through a 60 s ticket from `/api/window/ticket`; `img.src` never carries the window key.
 - New string: "Always for this tool", in every table.
 
+## v0.34.0 · 2026-12-11
+
+### The agent dock 2.3.0
+
+- `dock/` · the family's shared module 2.3.0, copied whole with its `MANIFEST.json` and `CONTRACT.md` (Module 2.3.0: Grok, Install buttons, Claude Code as the first tab). `setup/agents.py` :: `DOCK_VERSION` and the engine's `DOCK_CONTRACT` are 2.3.0; the manifest's dock tab list ends with `grok`. An adapter written for 2.2.x compiles unchanged; the only change without adapter work is the first tab: Claude Code when it is installed, a shell otherwise.
+- `dock-adapter.ts` :: `install` calls `agents.install`, so the dock shows Install buttons for missing programs (More agents rows and Claude Code's note) and opens the program when its install tab ends. `shell/window-commands.ts` adds `app.install_claude`, `app.install_codex`, `app.install_cursor`, `app.install_antigravity`, `app.install_grok` (palette: "Install Claude Code" and so on), which send `ff:dock-install`; `app.ts` passes it to `dock.install(kind)`. The module's three new sentences (`Install {program}`, the installing and installed notes) and the five labels are in all 27 full tables.
+
+### The applications menu entry (Linux AppImage)
+
+- `shell/desktop-entry.ts` :: `announceDesktopEntry`, `setDesktopEntry`, `onDesktopEntry` · after the window is revealed, `app.ts` asks the shell for `desktop_entry_status`; when the outcome is `added` (the first start of an AppImage), one toast says so with a Remove button (the toast's own `actions`, 15 s), which calls `desktop_entry_set(false)`. The sentence names Preferences, formfabric's name for Settings. Preferences, Workspace, Window has the switch "Add to the applications menu (AppImage)", hidden unless the shell reports an AppImage; it follows the shell's state, so the Remove button and the switch agree. Outside the desktop app nothing is asked and the row stays hidden. The five sentences are in all 27 full tables.
+
+### Themes: 26, FORM-DARK and the FormFabric accent
+
+- `ui/themes.ts` :: `THEMES`, `RETIRED`, `themeProfile`, `accentInk` · the picker offers exactly 26: FORM-DARK (the family's copy of FormPortal's AMOLED theme), the 13 themes formfabric has of its own (90s, Duck, Pro Dark to Soft Dark), and 12 of the family set it had; 9 are light. Deep Ocean, Rose Noir, Terminal Green and High Contrast, family dark themes at the end of the family list, leave the picker but stay in `RETIRED`, which `readChoice`, `applyTheme` and the pre-paint script still read, so anyone who saved one keeps it.
+- New people get FORM-DARK and the FormFabric hue `#eda146` (FormPortal's `design/app-hues.json`); `index.html` and `tokens.css` carry the same defaults so the first paint matches. A saved choice is read as before (`APPEARANCE` stays 3), so existing themes and accents are untouched.
+- AMOLED Black is true black: `--bg-tertiary` is `#000000` in the theme and the pre-paint profile, and `:root[data-oled]` sets `--surface-2`, `--surface-raised` and `--group-head` to `#000000`, so panels, raised rows and group heads are black too (FORM-DARK, also `oled`, gets the same surfaces).
+- `--accent-contrast` is black or white by contrast with the accent (`accentInk`, WCAG luminance; the pre-paint script computes the same before first paint). `--accent-ink` already names accent-coloured text here, so the readable ink has its own name. Every rule that paints the solid accent behind text uses it: primary buttons and their hover, open submenus and hovered menu items with their shortcut keys, the active Preferences rail tab, and Drape's running button. `--text-on-accent` stays for the danger close button. With `#eda146` the ink is black.
+- Light or Dark (`app.theme_toggle`) and the title bar's theme button go from Light back to `DEFAULT_THEME` (FORM-DARK), not the fixed Studio Dark, and Preferences' Dark theme default (`themeDark`) is `form-dark`; a saved `themeDark` is read as saved.
+
+### Interface size
+
+- `ui/ui-scale.ts` is the family's file. `main.ts` calls `bootScale()` first, before the window is claimed or anything is drawn: in a browser tab it sets CSS `zoom` on the root from `formai.uiScale`; in the desktop app it does nothing, because the shell has already applied the page zoom as the page loaded.
+- Preferences, Interface, Interface size: a select with the presets 75, 90, 100, 110, 125 and 150% (Custom when the value is none of them) and `Custom size (%)`, a number from 50 to 200 in steps of 5; both follow `UI_SCALE_EVENT`, so a key or menu change shows at once, and `show()` reads the value each time the dialog opens. `app.ts` calls `syncScale()` after the reveal so the window's copy matches the shell's file.
+- `shell/window-commands.ts` :: `app.zoom_in`, `app.zoom_out`, `app.zoom_reset` (Zoom In, Zoom Out, Actual Size; keys `Mod+=`, `Mod+-`, `Mod+0`), at the top of the View menu. The keys go through the command table like every other shortcut, so the native menu's accelerators and the page do not both run them (`native.claim`), and the person can rebind them. A chord the table does not hold (`Mod++` with Shift, `Mod+_`) falls to `scaleChord` in the same keydown handler. No canvas uses these chords: the pattern view and the 3D view zoom with the wheel, and the 3D view's `Alt+0` is unchanged. The seven sentences are in all 27 full tables; the View menu is named as each table names it.
+
+### Home side panel and About
+
+- The Home side panel header already had FormDeck's `fd-home-brand` shape and measures (`.cv-home-brand`: the FormFabric mark at 26 px, the name, "by nodemode.ai" in the muted 12 px type, 36 px tall). The name now reads FormFabric, the app's name as the window title and About give it, instead of the lowercase repository name. About already shows `Version ${VERSION}` from `version.ts`.
+
 ## v0.33.0 · 2026-12-06
 
 ### workspace/assist · the Assistant drawer (AssistDrawer, api.ts)

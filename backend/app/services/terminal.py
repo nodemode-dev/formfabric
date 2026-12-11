@@ -71,7 +71,8 @@ def start(loop: asyncio.AbstractEventLoop) -> None:
 
 def login_shell() -> list[str]:
     if os.name == "nt":
-        return [os.environ.get("COMSPEC", "cmd.exe")]
+        comspec = os.environ.get("COMSPEC", "").strip()
+        return [comspec] if comspec and os.path.isfile(comspec) else [shutil.which("powershell.exe") or "powershell.exe"]
     shell = os.environ.get("SHELL") or shutil.which("bash") or "/bin/sh"
     return [shell, "-l"]
 
@@ -162,13 +163,16 @@ def _spawn(session: Session) -> None:
 
 
 def open_session(cwd: str | None = None, cols: int = 100, rows: int = 30, title: str | None = None,
-                 argv: list[str] | None = None, env: dict | None = None, kind: str = "shell") -> Session:
+                 argv: list[str] | None = None, env: dict | None = None, kind: str = "shell", banner: str = "") -> Session:
     where = cwd or str(Path.home())
     if not os.path.isdir(where):
         raise FileNotFoundError(f"No folder {where}")
     sid = uuid.uuid4().hex[:12]
-    session = Session(sid, title or f"Terminal {len(SESSIONS) + 1}", where, argv or login_shell(), env or base_env(), kind)
+    shells = sum(1 for s in SESSIONS.values() if s.kind == "shell" and not s.title.startswith("Install "))
+    session = Session(sid, title or f"Terminal {shells + 1}", where, argv or login_shell(), env or base_env(), kind)
     session.cols, session.rows = min(1000, max(10, cols)), min(1000, max(4, rows))
+    if banner:
+        session.keep(banner)
     _spawn(session)
     SESSIONS[sid] = session
     events.publish("terminal.opened", terminal=session.describe())

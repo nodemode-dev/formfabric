@@ -7,7 +7,7 @@ description: "Covers the formfabric Python service in backend/app: FastAPI route
 
 ## Purpose
 
-Own `backend/`. FastAPI bound to 127.0.0.1 only, port 8280 (0 in the desktop app, read from stdout). Hands back routes that match the contract.
+Own `backend/`. FastAPI bound to 127.0.0.1 only, port 8380 (0 in the desktop app, read from stdout). Hands back routes that match the contract.
 
 ## Procedure
 

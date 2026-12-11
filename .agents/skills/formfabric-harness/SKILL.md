@@ -32,9 +32,9 @@ formfabric-harness/
 | ffb-stream | `native/crates/ffb-stream` | stream server for simulation frames |
 | ffb-py | `native/crates/ffb-py` | PyO3 module `ffb_engine` |
 | ffb-wasm | `native/crates/ffb-wasm` | plain C ABI for the page, built to `frontend/public/engine/ffb_wasm.wasm` |
-| Backend | `backend/app/` (FastAPI, 127.0.0.1:8280) | `/api` routes, events socket, MCP router, terminal and chat sockets |
+| Backend | `backend/app/` (FastAPI, 127.0.0.1:8380) | `/api` routes, events socket, MCP router, terminal and chat sockets |
 | Sidecar entry | `backend/formfabric_engine.py` | PyInstaller entry for `formfabric-engine` |
-| Frontend | `frontend/` (vanilla TypeScript, Vite, port 5280) | `src/engine/`, `src/workspace/`, `src/dock/`, `src/ui/`, `src/styles/tokens.css` |
+| Frontend | `frontend/` (vanilla TypeScript, Vite, port 5380) | `src/engine/`, `src/workspace/`, `src/dock/`, `src/ui/`, `src/styles/tokens.css` |
 | Desktop | `src-tauri/` (Tauri 2, id `ai.nodemode.formfabric`) | splash, sidecar spawn, main window, `.ffbrc` association |
 | Python API | `python/formfabric/` (standard library only) | in-process and HTTP backends, commands generated from the catalogue, Garment and Sim helpers, GoF sender; run with `./formfabric py` |
 | Plugins | `backend/plugins`, `backend/app/services/scripting.py`, `routers/plugins.py` | Python files with `run(ffb, args)` and a `PARAMS` dict, run from `/api/plugins/run` |
@@ -60,7 +60,7 @@ catalogue (from ffb-commands)  ->  MCP, palette, menus, shortcuts, agents sync
 1. SEDO: an existing file changes only by single-region hand edits against a fresh read. No `sed -i`, awk, codemods, patch or `git apply`. Copying a reference file to a new path is allowed; adapt it afterwards by hand.
 2. No DOM flash, flicker, layout jump or re-render: write one node and property at a time, reserve space before content arrives, theme before first paint, never rebuild a container to change one node.
 3. Every `z-index` is a `var(--z-*)` token from `frontend/src/styles/tokens.css`.
-4. Vite `server.host` is `false`, port 5280, HMR 5281. uvicorn binds 127.0.0.1 only.
+4. Vite `server.host` is `false`, port 5380, HMR 5381. uvicorn binds 127.0.0.1 only.
 5. No emoji. No U+2014 em dash in markdown. No icon libraries: inline SVG with `currentColor`. Never the three-star sparkle icon.
 6. Near-zero comments, never commented-out code. Rationale goes to the HASHOUT_LOG files.
 7. Self-written tests only where the plan names them; add no other test code.

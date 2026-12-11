@@ -4,7 +4,8 @@ import { t } from '../ui/i18n';
 import { textFieldFocused } from '../ui/native-menu';
 import { loadPrefs, updatePrefs, UNITS, type Prefs } from '../ui/prefs';
 import { PREF_SECTIONS } from '../ui/settings';
-import { readChoice, setTheme } from '../ui/themes';
+import { DEFAULT_THEME, readChoice, setTheme } from '../ui/themes';
+import { zoomIn, zoomOut, zoomReset } from '../ui/ui-scale';
 import { toast } from '../ui/toast';
 import { nativeDialogs, pickPath } from './file-dialog';
 import type { LayoutState } from './layout';
@@ -65,7 +66,10 @@ export function registerWindowCommands(ctx: WindowCtx): void {
     toggle('snapGrid', 'app.snap_grid', 'Snap to Grid'),
     toggle('snapPoints', 'app.snap_points', 'Snap to Points'),
     toggle('snapEdges', 'app.snap_edges', 'Snap to Edges'),
-    { id: 'app.theme_toggle', label: 'Light or Dark', run: () => setTheme(readChoice().theme === 'light' ? 'studio' : 'light') },
+    { id: 'app.theme_toggle', label: 'Light or Dark', run: () => setTheme(readChoice().theme === 'light' ? DEFAULT_THEME : 'light') },
+    { id: 'app.zoom_in', label: 'Zoom In', keys: ['Mod+='], run: () => void zoomIn() },
+    { id: 'app.zoom_out', label: 'Zoom Out', keys: ['Mod+-'], run: () => void zoomOut() },
+    { id: 'app.zoom_reset', label: 'Actual Size', keys: ['Mod+0'], run: () => void zoomReset() },
     { id: 'app.custom_title_bar', label: 'Custom Title Bar', enabled: () => inTauri() && !isMac, checked: () => localStorage.getItem('formfabric.customTitleBar') === '1', run: () => { localStorage.setItem('formfabric.customTitleBar', localStorage.getItem('formfabric.customTitleBar') === '1' ? '0' : '1'); document.dispatchEvent(new CustomEvent('ff:title-bar')); } },
     { id: 'app.menus_in_window', label: 'Menus in Window', enabled: () => inTauri() && isMac, checked: () => localStorage.getItem('formfabric.menusInWindow') === '1', run: () => {
       const on = localStorage.getItem('formfabric.menusInWindow') !== '1';
@@ -74,6 +78,9 @@ export function registerWindowCommands(ctx: WindowCtx): void {
     } },
     { id: 'app.terminal', label: 'Show Terminal', icon: 'terminal', keys: [], run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'shell' } })); } },
     { id: 'app.claude', label: 'Claude Code', icon: 'agent', run: () => { document.dispatchEvent(new CustomEvent('ff:dock-toggle', { detail: { kind: 'claude' } })); } },
+    ...([['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']] as const).map(([kind, name]): Command => ({
+      id: `app.install_${kind}`, label: `Install ${name}`, run: () => { document.dispatchEvent(new CustomEvent('ff:dock-install', { detail: { kind } })); },
+    })),
     { id: 'app.save_as', label: 'Save As...', keys: ['Mod+Shift+S'], run: async () => {
       const from = await ctx.savePlace();
       const path = nativeDialogs() ? await pickPath('save', from) : await promptName('Save As', from ?? 'untitled.ffbrc', 'Save');

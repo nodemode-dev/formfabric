@@ -13,7 +13,7 @@ Own `frontend/`. Vanilla TypeScript, no framework, no icon library. Hands back U
 
 1. `app.ts` stays small: it builds the shell, then calls `mountWorkspace(host, deps)` and `mountDock(host, deps)`.
 2. `ui/commands.ts` builds the command list from the catalogue plus window-only commands; menus, palette, shortcuts and Exact Input read it.
-3. `engine/service.ts` exports `call`, `catalogue` and `onEngineChanged`; the Vite proxy forwards `/api` to 8280 in the browser build.
+3. `engine/service.ts` exports `call`, `catalogue` and `onEngineChanged`; the Vite proxy forwards `/api` to 8380 in the browser build.
 4. Tokens in `styles/tokens.css`; every z-index is a `--z-*` token. Shared keys `nodemode_ui_settings` and `nm:ui-settings-changed`; app keys use the prefix `formfabric.`.
 5. Icons are inline SVG with `currentColor` in one module. Never the three-star sparkle.
 6. Apply the theme before first paint. Write one node and one property at a time; reserve space before content arrives.

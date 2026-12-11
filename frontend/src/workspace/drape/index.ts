@@ -17,8 +17,8 @@ const CSS = `
 .ffd-group .ff3-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .ffd-group .ff3-btn:disabled{opacity:.4;cursor:default;pointer-events:none}
 .ffd-group .ff3-btn svg{flex:none;display:block}
-.ffd-run.is-on{background:var(--accent-color);color:var(--bg-primary)}
-.ffd-run.is-on:hover{background:var(--accent-color);color:var(--bg-primary)}
+.ffd-run.is-on{background:var(--accent-color);color:var(--accent-contrast)}
+.ffd-run.is-on:hover{background:var(--accent-color);color:var(--accent-contrast)}
 .ffd-read{display:flex;align-items:center;justify-content:flex-end;box-sizing:border-box;width:17ch;height:24px;padding:0 6px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--bg-secondary) 88%,transparent);color:var(--text-secondary);font:500 var(--fs-11)/1 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none}
 .ffd-read.is-empty{visibility:hidden}
 `;

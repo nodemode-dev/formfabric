@@ -184,11 +184,11 @@ def sync(check: bool) -> int:
 
 
 MANIFEST = ROOT / "agents" / "manifest.json"
-DOCK = {"present": True, "positions": ["bottom", "right"], "tabs": ["chat", "terminal", "claude-code", "codex", "cursor", "antigravity"]}
+DOCK = {"present": True, "positions": ["bottom", "right"], "tabs": ["chat", "terminal", "claude-code", "codex", "cursor", "antigravity", "grok"]}
 CLIENTS = ("claude", "codex", "cursor", "antigravity")
 DOCK_DIR = ROOT / "frontend" / "src" / "dock"
 DOCK_MANIFEST = DOCK_DIR / "MANIFEST.json"
-DOCK_VERSION = "2.2.1"
+DOCK_VERSION = "2.3.1"
 
 
 def _dock_files() -> dict[str, str]:
