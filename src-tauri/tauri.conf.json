@@ -46,6 +46,11 @@
       "hardenedRuntime": true,
       "entitlements": "entitlements.plist"
     },
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    },
     "fileAssociations": [
       { "ext": ["ffbrc"], "name": "formfabric Project", "description": "formfabric garment project", "role": "Editor", "mimeType": "application/x-formfabric" }
     ],
