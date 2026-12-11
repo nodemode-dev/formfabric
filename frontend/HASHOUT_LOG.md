@@ -20,6 +20,10 @@ Living context for the window. What would be comments in `frontend/` lives here,
 - AMOLED Black is true black: `--bg-tertiary` is `#000000` in the theme and the pre-paint profile, and `:root[data-oled]` sets `--surface-2`, `--surface-raised` and `--group-head` to `#000000`, so panels, raised rows and group heads are black too (FORM-DARK, also `oled`, gets the same surfaces).
 - `--accent-contrast` is black or white by contrast with the accent (`accentInk`, WCAG luminance; the pre-paint script computes the same before first paint). `--accent-ink` already names accent-coloured text here, so the readable ink has its own name. Every rule that paints the solid accent behind text uses it: primary buttons and their hover, open submenus and hovered menu items with their shortcut keys, the active Preferences rail tab, and Drape's running button. `--text-on-accent` stays for the danger close button. With `#eda146` the ink is black.
 
+### Interface size
+
+- `ui/ui-scale.ts` is the family's file. `main.ts` calls `bootScale()` first, before the window is claimed or anything is drawn: in a browser tab it sets CSS `zoom` on the root from `formai.uiScale`; in the desktop app it does nothing, because the shell has already applied the page zoom as the page loaded.
+
 ## v0.33.0 · 2026-12-06
 
 ### workspace/assist · the Assistant drawer (AssistDrawer, api.ts)
