@@ -188,7 +188,7 @@ DOCK = {"present": True, "positions": ["bottom", "right"], "tabs": ["chat", "ter
 CLIENTS = ("claude", "codex", "cursor", "antigravity")
 DOCK_DIR = ROOT / "frontend" / "src" / "dock"
 DOCK_MANIFEST = DOCK_DIR / "MANIFEST.json"
-DOCK_VERSION = "2.3.0"
+DOCK_VERSION = "2.3.1"
 
 
 def _dock_files() -> dict[str, str]:
