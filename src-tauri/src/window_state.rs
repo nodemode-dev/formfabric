@@ -100,8 +100,19 @@ pub fn restore(window: &tauri::WebviewWindow, place: &Place) {
         let _ = window.maximize();
     }
     if place.zoom > 0.0 && (place.zoom - 1.0).abs() > 1e-6 {
-        let _ = window.set_zoom(place.zoom);
+        carry_zoom(window.app_handle(), place.zoom);
     }
+}
+
+/// A zoom an older build kept here becomes the interface size once, unless a size was already chosen, and is then dropped.
+fn carry_zoom(handle: &tauri::AppHandle, zoom: f64) {
+    if (crate::ui_scale::saved(handle) - 1.0).abs() < 1e-6 {
+        let _ = crate::ui_scale::ui_scale_set(handle.clone(), zoom);
+    }
+    let state = handle.state::<Memory>();
+    let Ok(mut kept) = state.0.lock() else { return };
+    kept.place.zoom = 0.0;
+    write(handle, &kept.place);
 }
 
 fn remember(window: &tauri::Window) {
