@@ -2,7 +2,15 @@
 
 How to install formfabric, boot it, open a sample garment and drape it.
 
-## Requirements
+## The desktop app
+
+Download FormFabric from formai.tools (https://formai.tools/get/formfabric/macos, and the same address ending in windows or linux), or from the FormFabric releases on formcompiler's release page (https://github.com/nodemode-dev/formcompiler/releases?q=formfabric-v). formcompiler builds macOS (Apple silicon and Intel), Windows x64 and Linux x64 ([[Releasing]]).
+
+## The Android APK
+
+`formfabric-<version>-android-arm64.apk` is attached to the same release from v0.48.0; v0.48.1 fixed its build, and the release index lists `formfabric-0.48.1-android-arm64.apk`. It needs **Android 14 or later on 64-bit Arm**. It has not been built or run on a device in the project's own checks; see [[Android]].
+
+## Requirements (from source)
 
 Node 22, Python 3.12 or later, Rust (the version is pinned by `rust-toolchain.toml`), and on Linux the Tauri 2 system packages (webkit2gtk 4.1 among them). `./formfabric doctor` checks the toolchain, the installs and the ports.
 
@@ -28,7 +36,7 @@ The window opens on Home while no garment is open: recent garments with previews
 3. Window, Layouts, Drape for a layout made for this work, or View for the 2D, split and 3D layouts.
 4. File, Save writes a `.ffbrc` project. File, Export writes OBJ, glTF, GLB, FBX, USD, MDD or PC2 (see [[Export-and-UV]]).
 
-The menu bar is File, Edit, Pattern, Sew, Drape, Body, Fabric, Output, View, Window and Help. Edit, Command palette finds any command by name; Edit, Shortcuts lists and changes keys; hold Ctrl (Cmd on macOS) for 600 ms to see Key Hints for the current view.
+The menu bar is File, Edit, Pattern, Sew, Drape, Body, Fabric, Output, View, Window and Help. Edit, Search commands... (Ctrl+K) finds any command by name; Edit, Keyboard Shortcuts... (Ctrl+/) lists and changes keys; hold Ctrl (Cmd on macOS) for 600 ms to see Key Hints for the current view.
 
 ## First drape from a script
 
@@ -41,8 +49,8 @@ The same steps as commands: `sample_load` (name `tshirt`, `force` true), `sim_re
 ## Units, files and where data lives
 
 - All geometry is in millimetres, x to the right, y up on the pattern plane. `view_units` changes only the display unit.
-- Project files end in `.ffbrc` (a zip with `manifest.json`, `garment.json` and optional snapshot entries). Fabrics are `.ffab`, styles `.ffstyle`, poses `.ffpose`, motions `.ffmotion`, components `.ffcomp`.
-- The data directory holds `autosave/` (see [[Recovery]]), `library/` and `library_roots.json`, and `Garments/`, the garment library Home lists, with its `.trash` folder inside it.
+- Project files end in `.ffbrc` (a zip with manifest.json, garment.json and optional snapshot entries). Fabrics are `.ffab`, styles `.ffstyle`, poses `.ffpose`, motions `.ffmotion`, components `.ffcomp`.
+- The data directory holds an autosave folder (see [[Recovery]]), a library folder and library_roots.json, and a Garments folder, the garment library Home lists, with its .trash folder inside it.
 
 ## Where to go next
 

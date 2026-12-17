@@ -1,14 +1,14 @@
 # Draping and the solver
 
-The drape runs the cloth simulation on the placed panels around the body. The Rust crate `ffb-sim` is the solver, `ffb-gpu` an optional wgpu compute path, and `ffb-commands/src/sim_cmds/` the commands.
+The drape runs the cloth simulation on the placed panels around the body. The Rust crate `ffb-sim` is the solver, `ffb-gpu` an optional wgpu compute path, and `native/crates/ffb-commands/src/sim_cmds/` the commands.
 
 ## Where it lives
 
 | Path | Holds |
 | --- | --- |
-| `native/crates/ffb-sim/src/` | the model, vertex block descent (VBD), the implicit solver (`implicit/`), contact, self collision, energy |
+| `native/crates/ffb-sim/src/` | the model, vertex block descent (VBD), the implicit solver (`native/crates/ffb-sim/src/implicit/`), contact, self collision, energy |
 | `native/crates/ffb-gpu/src/` | the GPU solver (`vbd.wgsl`, `contact.wgsl`) |
-| `native/crates/ffb-neural/src/`, `ffb-sim/src/neural.rs` | the neural method: the network, its checkpoint reader, and the step that drives it |
+| `native/crates/ffb-neural/src/`, `native/crates/ffb-sim/src/neural.rs` | the neural method: the network, its checkpoint reader, and the step that drives it |
 | `native/crates/ffb-mesh/src/` | constrained Delaunay meshing at the particle distance |
 | `native/crates/ffb-commands/src/sim_cmds/` | `sim_` and `pin_` commands, wind, grab, pinch |
 | `frontend/src/workspace/drape/` | the Drape bar, simulation panel, pins, panel states |
@@ -35,7 +35,7 @@ Other fields: `time_step` (1/240 to 1/15 s), `gravity`, `friction`, `collision_t
 
 ## Neural method
 
-`sim_settings` with `method` `neural` runs the Neural Deformable Optimizer (NeDO, NVIDIA and Dalian University of Technology): a small graph network (113,574 parameters, crate `ffb-neural`) that reads the gradient of the same implicit Euler step the Implicit method solves, plus its own last gradient and step, and proposes the next step for every vertex. `iterations` is its budget per substep: more iterations, closer to the converged answer. Body contact is a penalty in the gradient and every step is projected out of the body. Self contact is Divide and Truncate (DAT, `ffb-sim/src/dat.rs`): at each substep start every vertex-triangle and edge-edge pair within 20 mm is found, and after every step each pair gets a separating plane that no vertex may cross; a vertex also stays within 8.5 mm of where the pairs were found, and the pairs are found again when one reaches that edge. A thickness penalty (the collision thickness) in the gradient keeps layers apart, the truncation keeps them from crossing. Pairs that touch seam vertices are skipped so seams can close, as formfabric's own self contact does. The Neural method does not run the older self contact passes, whatever `self_collision` says, nor the seam hold (DAT keeps its seams shut). Like the other methods, it moves a body that is animated through the frame in smaller substeps instead of jumping it to the next pose; on two CPU cores it is about 20 times slower than VBD and still lets a skirt ride up over a walk, so VBD stays the method for recording motion.
+`sim_settings` with `method` `neural` runs the Neural Deformable Optimizer (NeDO, NVIDIA and Dalian University of Technology): a small graph network (113,574 parameters, crate `ffb-neural`) that reads the gradient of the same implicit Euler step the Implicit method solves, plus its own last gradient and step, and proposes the next step for every vertex. `iterations` is its budget per substep: more iterations, closer to the converged answer. Body contact is a penalty in the gradient and every step is projected out of the body. Self contact is Divide and Truncate (DAT, `native/crates/ffb-sim/src/dat.rs`): at each substep start every vertex-triangle and edge-edge pair within 20 mm is found, and after every step each pair gets a separating plane that no vertex may cross; a vertex also stays within 8.5 mm of where the pairs were found, and the pairs are found again when one reaches that edge. A thickness penalty (the collision thickness) in the gradient keeps layers apart, the truncation keeps them from crossing. Pairs that touch seam vertices are skipped so seams can close, as formfabric's own self contact does. The Neural method does not run the older self contact passes, whatever `self_collision` says, nor the seam hold (DAT keeps its seams shut). Like the other methods, it moves a body that is animated through the frame in smaller substeps instead of jumping it to the next pose; on two CPU cores it is about 20 times slower than VBD and still lets a skirt ride up over a walk, so VBD stays the method for recording motion.
 
 | Preset | Neural (substeps by iterations) |
 | --- | --- |
@@ -62,7 +62,7 @@ Contact reaches 40 mm per substep and clamps the approach to the body, with pene
 
 ## GPU (opt-in)
 
-`sim_settings` with `device` gpu needs an engine built with the `gpu` feature and an adapter; otherwise the state says unavailable and the simulation stays on the CPU. Recording motion uses it too. Since v0.47.0 a moving body is swept through each frame in sub-frames as on the CPU, and after each frame the CPU's seam hold and crossed-face push run on the read-back positions (`ffb-gpu/src/solver.rs` `apply_fix`); on the MPFB2 walk the GPU path matches the CPU (seams under 0.6 mm, no poke-through). The GPU path runs block descent whole, and for the Neural method it runs the network (about four fifths of a neural step's work, `ffb-gpu/src/neural.wgsl`) while the gradient and DAT stay on the CPU; `device_note` says which. It is not the default.
+`sim_settings` with `device` gpu needs an engine built with the `gpu` feature and an adapter; otherwise the state says unavailable and the simulation stays on the CPU. Recording motion uses it too. Since v0.47.0 a moving body is swept through each frame in sub-frames as on the CPU, and after each frame the CPU's seam hold and crossed-face push run on the read-back positions (`native/crates/ffb-gpu/src/solver.rs` `apply_fix`); on the MPFB2 walk the GPU path matches the CPU (seams under 0.6 mm, no poke-through). The GPU path runs block descent whole, and for the Neural method it runs the network (about four fifths of a neural step's work, `native/crates/ffb-gpu/src/neural.wgsl`) while the gradient and DAT stay on the CPU; `device_note` says which. It is not the default.
 
 The network on the GPU was checked against upstream's PyTorch implementation on a software Vulkan device (llvmpipe): the largest difference is 3.3e-6 of the largest step, the same as the CPU path. Speed was not measured on a real GPU; a software device runs it far slower than the CPU and says nothing about real hardware. Moving the gradient and DAT to the GPU as well is the next step for this path.
 
@@ -81,4 +81,4 @@ The `ffb-sim` feature `rayon` is on by default for non-wasm builds; `RAYON_NUM_T
 
 ## Contract for new solver work
 
-Measure before and after with the examples in `ffb-sim/examples/`; report penetration, seam gap and self intersections, not only speed. Keep wasm builds free of rayon and threads.
+Measure before and after with the examples in `native/crates/ffb-sim/examples/`; report penetration, seam gap and self intersections, not only speed. Keep wasm builds free of rayon and threads.

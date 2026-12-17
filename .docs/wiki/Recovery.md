@@ -14,7 +14,7 @@ formfabric autosaves the project and keeps a crash journal, so a killed engine p
 
 ## What is kept
 
-In `[data dir]/autosave/`: `autosave.ffbrc`, `journal.json` (clean flag, start time, autosave time) and `journal.jsonl` (one line per mutating command: number, time, id, arguments). After a crash, the old journal moves to `recovery/` with a copy of the autosave and `info.json`.
+In `[data dir]/autosave/`: `autosave.ffbrc`, journal.json (clean flag, start time, autosave time) and `journal.jsonl` (one line per mutating command: number, time, id, arguments). After a crash, the old journal moves to a recovery folder with a copy of the autosave and an info.json file.
 
 Logged: every successful command that changed the project, except the `sim` and `export` groups, `file_save`, library changes, `component_save`, `fabric_export`, animation recording and playback, and `link_` commands. String arguments over 8192 characters (captures, images) are dropped. The log is cut when an autosave completes, so it always holds the commands since that autosave.
 

@@ -8,7 +8,7 @@ Script formfabric from Python in two ways: the `formfabric` package for scripts 
 | --- | --- |
 | `python/formfabric/` | the package: `backend.py`, `client.py`, `commands.py`, `model.py`, `gof.py`, `schema.py`, `errors.py`, `__main__.py`, `catalogue.json` |
 | `python/pyproject.toml`, `python/README.md` | packaging (standard library only, Python 3.10 or later) and the full guide |
-| `backend/app/services/scripting.py`, `routers/plugins.py` | the plugin runner and `POST /api/plugins/run` |
+| `backend/app/services/scripting.py`, `backend/app/routers/plugins.py` | the plugin runner and `POST /api/plugins/run` |
 | `backend/plugins/` | bundled plugins; `drape_and_export.py` is the sample |
 
 ## The package
@@ -36,7 +36,7 @@ Only FormFabric's own window can change things through the service. The client s
 
 ## Plugins
 
-A plugin is a `.py` file with a top-level `run(ffb, args)` and an optional `PARAMS` dict, kept in `backend/plugins`, `~/.formfabric/plugins` or `FFB_PLUGIN_DIR`. `PARAMS` defaults are applied and values are checked before `run` (failures are `bad_args`). Inside a plugin `ffb.call("sim.step", frames=10)` runs a command and raises `ScriptError` (with `code`) on failure; `ffb.try_call` returns the failure instead, and `ffb.commands` lists names. Run one with `POST /api/plugins/run` and `{"name": "drape_and_export", "args": {"sample": "tshirt", "frames": 60, "format": "glb", "path": "/tmp/out.glb"}}`. That plugin starts from a new project, so save yours first. An unbuilt engine answers 503. Packaged apps bundle `plugins/`.
+A plugin is a Python file with a top-level `run(ffb, args)` and an optional `PARAMS` dict, kept in `backend/plugins`, `~/.formfabric/plugins` or `FFB_PLUGIN_DIR`. `PARAMS` defaults are applied and values are checked before `run` (failures are `bad_args`). Inside a plugin `ffb.call("sim.step", frames=10)` runs a command and raises `ScriptError` (with `code`) on failure; `ffb.try_call` returns the failure instead, and `ffb.commands` lists names. Run one with `POST /api/plugins/run` and `{"name": "drape_and_export", "args": {"sample": "tshirt", "frames": 60, "format": "glb", "path": "/tmp/out.glb"}}`. That plugin starts from a new project, so save yours first. An unbuilt engine answers 503. Packaged apps bundle `backend/plugins/`.
 
 ## Contract
 
