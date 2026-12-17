@@ -135,10 +135,6 @@ async def permit(tool: str, inapp: bool = False, question: str = "", paths: bool
         if item in _queue:
             _queue.remove(item)
         return NO_ANSWER
-    except asyncio.CancelledError:
-        if item in _queue:
-            _queue.remove(item)
-        raise
     if item["answer"] == "always":
         ALWAYS_TOOLS.add(tool)
     if item["answer"] in ("once", "always"):
