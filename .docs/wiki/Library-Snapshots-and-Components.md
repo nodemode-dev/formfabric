@@ -6,17 +6,17 @@ Three workspace features built in Phase 16, all in one drawer: Window, Library (
 
 | Path | Holds |
 | --- | --- |
-| `native/crates/ffb-commands/src/library_cmds.rs` (+ `library_cmds/store.rs`) | the user library on disk |
+| `native/crates/ffb-commands/src/library_cmds.rs` (+ `native/crates/ffb-commands/src/library_cmds/store.rs`) | the user library on disk |
 | `native/crates/ffb-commands/src/snapshot_cmds.rs` | whole-garment snapshots inside the project |
-| `native/crates/ffb-commands/src/component_cmds.rs` (+ `component_cmds/`) | Components and the sample |
+| `native/crates/ffb-commands/src/component_cmds.rs` (+ `native/crates/ffb-commands/src/component_cmds/`) | Components and the sample |
 | `native/crates/ffb-pattern/src/component.rs` | the Component, Port and Join model |
 | `frontend/src/workspace/{library,snapshots,components}/` | the drawer tabs |
 
 ## Library
 
-Items are files in the per-kind formats: fabrics `.ffab`, trims and styles `.ffstyle`, components `.ffcomp`, garments `.ffbrc`, poses `.ffpose`, motions `.ffmotion`, placements `.ffplace`, with a small `index.json` and thumbnails under `<root>/thumbs/`. The default folder is `[data dir]/library`; `library_roots` and `library_set_roots` (up to 8 absolute folders, the first receives new items) change it, and the list persists in `[data dir]/library_roots.json`.
+Items are files in the per-kind formats: fabrics `.ffab`, trims and styles `.ffstyle`, components `.ffcomp`, garments `.ffbrc`, poses `.ffpose`, motions `.ffmotion`, placements `.ffplace`, with a small index.json and thumbnails under `<root>/thumbs/`. The default folder is `[data dir]/library`; `library_roots` and `library_set_roots` (up to 8 absolute folders, the first receives new items) change it, and the list persists in `[data dir]/library_roots.json`.
 
-- `library_list` takes `kind` (fabric, trim, style, component, garment, pose, motion, place) and `query` (matches name or tags). Ids look like `fabric/denim`.
+- `library_list` takes `kind` (fabric, trim, style, component, garment, pose, motion, place) and `query` (matches name or tags). Ids look like fabric/denim.
 - `library_add` saves a selected item (fabric id, style id, component id, a body for a pose, a motion id, or the open project for a garment) with `tags` and a thumbnail.
 - `library_insert` brings an item into the project as one undo step. A garment is not inserted; open it with `file_open`.
 - `library_remove` deletes the file, thumbnail and index entry from disk and cannot be undone. Reads resolve inside the configured roots only.

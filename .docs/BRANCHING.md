@@ -9,15 +9,17 @@
 | `main` | always builds; CI runs on every push; never force pushed |
 | `feat/*`, `fix/*` | code changes, one area per branch; merged by pull request |
 | `docs/*` | changes to `README.md`, `CLAUDE.md`, `AGENTS.md`, `NOTICE.md` and `.docs/wiki/`; the wiki source is reviewed like code |
-| `compile_v*.*.*` | cut from `main` by the owner, one per release build; never edited by hand |
+| `compile_v*.*.*` | created or moved to `main`'s head by the owner's `formai-build`, one per release build; never pushed or edited by hand |
+
+Pull requests merge into `main` with a merge commit, through the owner's `fpush` (or `formpr`), once `ci.yml` passes. Never squash and never rebase-merge.
 
 ## Commits and pull requests
 
-Every commit has one author and committer, `nodemode-ai <mackin@nodemode.ai>`, with no `Co-Authored-By`, `Claude-Session` or other attribution trailer, and pull requests carry no "Generated with" line. Subjects start with the version for release commits (for example `0.17.0 agents and family integration`). A change to a command, setting or screen updates its wiki page and the changelog in the same pull request.
+Every commit has one author and committer, `nodemode-ai <mackin@nodemode.ai>`, with no `Co-Authored-By`, `Claude-Session` or other attribution trailer, and pull requests carry no "Generated with" line. The release commit is the last of its series and reads `chore(release): X.Y.Z` (for example `chore(release): 0.48.1`). A change to a command, setting or screen updates its wiki page and the changelog in the same pull request.
 
 ## Release and tagging
 
-Versions are semantic, written with dots (`0.17.0`, `1.0.0`). The root `VERSION` file, the sites listed by `python3 setup/version.py sites` and a `CHANGELOG.md` heading must agree (`python3 setup/version.py check`). Tags read `v*.*.*` and live on `main` only. The owner pushes `compile_v*` to start the builds.
+Versions are semantic, written with dots (`0.17.0`, `1.0.0`). The root `VERSION` file, the sites listed by `python3 setup/version.py sites` and a `CHANGELOG.md` heading must agree (`python3 setup/version.py check`). Tags read `v*.*.*` and live on `main` only; formcompiler sets them for the gated commit. The owner's `formai-build` creates `compile_v*` to start the builds.
 
 ## Publishing the wiki
 

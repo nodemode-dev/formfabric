@@ -9,7 +9,7 @@ Writing the draped garment to files other tools read: 3D formats with UVs and ma
 | `native/crates/ffb-commands/src/output_cmds/` | export, UV, thickness, bake, game ready, the Live Link scene |
 | `native/crates/ffb-remesh/src/` | field-aligned quad remeshing and the quadric decimator |
 | `native/crates/ffb-commands/src/remesh_cmds/` | `quad_` and `retopo_` commands |
-| `native/crates/ffb-io/src/export/` | the format writers (OBJ, glTF, FBX, USD, Alembic, MDD, PC2) and `weld.rs`; the Ogawa container and archive writer are in `ffb-io/src/abc/`; the project file and DXF-AAMA are in the same crate |
+| `native/crates/ffb-io/src/export/` | the format writers (OBJ, glTF, FBX, USD, Alembic, MDD, PC2) and `weld.rs`; the Ogawa container and archive writer are in `native/crates/ffb-io/src/abc/`; the project file and DXF-AAMA are in the same crate |
 | `native/crates/ffb-body/src/import/abc.rs` | the Alembic reader for body import |
 | `native/crates/ffb-commands/src/output_cmds/bake.rs` | the map baker |
 | `frontend/src/workspace/output/` | the Output panel, UV Editor, guides, bake and export dialogs |

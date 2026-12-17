@@ -6,9 +6,9 @@ formfabric ships no learned weights. A feature that needs a model offers a Downl
 
 | Model | Used by | Size | Licence | Source |
 | --- | --- | --- | --- | --- |
-| `nedo-2026-12-08` | the Neural solver method ([[Draping-and-the-Solver]]) | 462,235 bytes | Apache-2.0 | `github.com/zhojyu/nedo`, `checkpoints/2026-12-08.pt` at commit `50b39c715a5ccbe2599a58eaea6a425e58de780c` |
+| `nedo-2026-12-08` | the Neural solver method ([[Draping-and-the-Solver]]) | 462,235 bytes | Apache-2.0 | github.com/zhojyu/nedo, checkpoints/2026-12-08.pt at commit `50b39c715a5ccbe2599a58eaea6a425e58de780c` |
 
-The file is checked against its SHA-256 (`5df65e05d5b5f9247aa3b35abc78bd22505d395375afcaa14f8263476f85762a`) before it is kept; a file that does not match is deleted. Import file takes a copy you already have and accepts only that exact file. Models live in `models/` in formfabric's data folder.
+The file is checked against its SHA-256 (`5df65e05d5b5f9247aa3b35abc78bd22505d395375afcaa14f8263476f85762a`) before it is kept; a file that does not match is deleted. Import file takes a copy you already have and accepts only that exact file. Models live in the models folder in formfabric's data folder.
 
 Upstream trained this model on garments from HOOD and ContourCraft, motions from the VTO dataset and the SMPL body model. The SMPL model licence restricts commercial use of networks trained with it; the download dialog says so before anything is fetched. Check that your use is allowed.
 

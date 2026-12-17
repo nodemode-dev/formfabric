@@ -26,7 +26,12 @@ Start with `./formfabric doctor`: it checks the toolchain, the installs and the 
 | Welded export still has open edges | weld joins only sewn seam edges; a quad rim with a notch triangle can leave open wall edges on a thick mesh | export triangles, or fix the rim with the topology tools |
 | `build_app --dry-run` reports a file not executable | a lost file mode | restore the executable bit on `build_app` and the `setup/` scripts |
 | Browser console shows a missing WebGPU adapter | headless or software rendering | expected; the solver runs natively, not in the webview |
+| The Android build stops fetching Python's Android runtime | Maven Central turned the download away (v0.48.0) | fixed in v0.48.1: the build falls back to Google's mirror and checks a pinned fingerprint |
+| The Android build stops building pydantic-core's wheel | the wrong maturin version (v0.48.0) | fixed in v0.48.1 |
+| The Android app shows why the engine did not start | the Android Keystore key could not unwrap the data key that seals provider keys | no fix is documented in the code; clearing the app's storage should give it a new key (untested) |
+| The dock's Termux agents tab shows two steps | Termux's permission or property is missing | allow FormFabric to run commands in Termux and add `allow-external-apps=true` to `~/.termux/termux.properties` |
+| A Preferences row is greyed out with "Not available yet" | the setting is shown but not built | nothing to fix; see [[Manual-Settings-and-Shortcuts]] |
 
 ## Getting help
 
-Run the narrowest failing command through the Python API or the MCP server and read the engine's `code` and message; they are the engine's own. Report issues from Help, Report Issue. Include the version (`system_info`), the platform and the steps. Known open items are listed in `CHANGELOG.md`.
+Run the narrowest failing command through the Python API or the MCP server and read the engine's `code` and message; they are the engine's own. Report issues from Help, Report an Issue.... Include the version (`system_info`), the platform and the steps. Known open items are listed in `CHANGELOG.md`.

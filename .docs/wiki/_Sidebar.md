@@ -1,6 +1,18 @@
 **Start**
 - [[Home]]
 - [[Getting-Started]]
+- [[Architecture]]
+
+**User Manual**
+- [[User-Manual]]
+- [[Manual-Home-and-Files]]
+- [[Manual-Pattern]]
+- [[Manual-Sew-and-Trims]]
+- [[Manual-Drape-Body-and-Fabric]]
+- [[Manual-Animate-and-Output]]
+- [[Manual-Library-and-Assistants]]
+- [[Manual-Settings-and-Shortcuts]]
+- [[Manual-Android-and-Touch]]
 
 **Making the garment**
 - [[Pattern-Drafting]]
@@ -29,6 +41,11 @@
 - [[Agents-and-MCP]]
 - [[Python-API-and-Plugins]]
 
-**Operations**
+**Platforms**
 - [[Building-Desktop-Apps]]
+- [[Android]]
+
+**Operations**
+- [[Development-Workflow]]
+- [[Releasing]]
 - [[Troubleshooting]]
