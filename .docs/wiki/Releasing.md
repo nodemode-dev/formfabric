@@ -26,10 +26,11 @@ The v0.48.2 release commit (`git show --stat acba7b2`) changed these; `setup/ver
 | `backend/app/__init__.py` | the service |
 | `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/version.ts` | the window |
 | `python/formfabric/__init__.py`, `python/pyproject.toml` | the Python package |
+| `backend/requirements_android.txt` | the `ffb-py==` pin; the Android build makes the engine wheel at the release version and then installs this pin (v0.49.0 shipped it at 0.48.2 and the Android build failed; checked since v0.49.1) |
 | `README.md` | the version badge and the `Status: Live - vX.Y.Z` badge |
 | `CHANGELOG.md` | the release's section, headed `## vX.Y.Z · YYYY-MM-DD` |
 
-That release also changed `backend/requirements_android.txt`, a test that names the version (`backend/tests/commands/test_mcp_protocol.py`), the version line of `backend/HASHOUT_LOG.md` and `frontend/HASHOUT_LOG.md`, and the version in the modeling skill (`.claude/skills/formfabric-modeling/SKILL.md` and its `.agents` mirror); check `git show --stat` of the last release for anything else that moved.
+That release also changed a test that names the version (`backend/tests/commands/test_mcp_protocol.py`), the version line of `backend/HASHOUT_LOG.md` and `frontend/HASHOUT_LOG.md`, and the version in the modeling skill (`.claude/skills/formfabric-modeling/SKILL.md` and its `.agents` mirror); check `git show --stat` of the last release for anything else that moved.
 
 ## The CHANGELOG
 

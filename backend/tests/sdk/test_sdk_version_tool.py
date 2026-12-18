@@ -22,6 +22,7 @@ def tree(root, version=VERSION):
         "frontend/src/version.ts": f"export const VERSION = '{version}'\n",
         "python/formfabric/__init__.py": f'__version__ = "{version}"\n',
         "python/pyproject.toml": f'[project]\nname = "formfabric"\nversion = "{version}"\n',
+        "backend/requirements_android.txt": f"ffb-py=={version}\nfastapi==0.141.1\n",
         "README.md": f"![v](https://img.shields.io/badge/version-v{version}-f97316)\n![s](https://img.shields.io/badge/status-Live%20--%20v{version}-2ea043)\n",
         "CHANGELOG.md": f"# Changelog\n\n## v{version} - 2026-01-01\n\nnotes\n",
         "native/Cargo.lock": f'[[package]]\nname = "ffb-core"\nversion = "{version}"\n\n[[package]]\nname = "serde"\nversion = "1.0.0"\n',
@@ -55,7 +56,7 @@ def copy(tmp_path):
 def test_consistent_copy_passes_and_names_the_version_and_site_count(copy):
     done = run(copy)
     assert done.returncode == 0
-    assert f"one version, {VERSION}, across 11 sites and the changelog" in done.stdout
+    assert f"one version, {VERSION}, across 12 sites and the changelog" in done.stdout
 
 
 def test_print_gives_the_anchor_version_from_the_tauri_config(copy):
@@ -144,7 +145,7 @@ def test_sites_lists_every_site_and_lock_with_its_version(copy):
     assert rows["VERSION"] == [VERSION]
     assert rows["python/pyproject.toml"] == [VERSION]
     assert rows["native/Cargo.lock"] == [VERSION]
-    assert len(rows) == 12
+    assert len(rows) == 13
 
 
 def test_sites_shows_missing_for_an_absent_file(copy):

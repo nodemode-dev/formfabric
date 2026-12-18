@@ -16,6 +16,7 @@ SITES = [
     ("frontend/src/version.ts", r"VERSION = '([^']+)'"),
     ("python/formfabric/__init__.py", r'__version__ = "([^"]+)"'),
     ("python/pyproject.toml", r'^version = "([^"]+)"'),
+    ("backend/requirements_android.txt", r"^ffb-py==(\S+)\s*$"),
     ("README.md", r"badge/version-v?([0-9][0-9A-Za-z.]*?)-f97316"),
     ("README.md", r"badge/status-Live%20--%20v([0-9][0-9A-Za-z.]*?)-2ea043"),
 ]

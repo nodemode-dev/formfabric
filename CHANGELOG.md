@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.49.1 · 2026-12-18
+
+A build fix release: 0.49.0 did not build for Android or macOS. It carries everything in 0.49.0.
+
+### Fixed
+
+- Android: the app builds again. The package list still asked for the 0.48.2 engine after the 0.49.0 engine was built.
+- macOS: a moment when Apple's signing time service does not answer no longer stops the build; signing tries again up to three times.
+
 ## v0.49.0 · 2026-12-18
 
 Cloth that hangs and moves the way fabric does: garments now drape with the implicit solver.
