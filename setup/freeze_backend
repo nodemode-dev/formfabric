@@ -2,6 +2,21 @@
 set -e
 source "$(dirname "$0")/lib.sh"
 ffb_rust_env
+timestamp_retry() {
+  local try log rc
+  for try in 1 2 3; do
+    log="$(mktemp)"
+    set +e
+    "$@" 2>&1 | tee "$log"
+    rc=${PIPESTATUS[0]}
+    set -e
+    if [ "$rc" = 0 ]; then rm -f "$log"; return 0; fi
+    if ! grep -q "timestamp service is not available" "$log" || [ "$try" = 3 ]; then rm -f "$log"; return "$rc"; fi
+    rm -f "$log"
+    ffb_say "Apple's timestamp service did not answer (try $try of 3); trying again in 30 seconds"
+    sleep 30
+  done
+}
 sign_engine() {
   local ent="$FFB_ROOT/src-tauri/entitlements.plist" f link files=()
   while IFS= read -r link; do
@@ -16,9 +31,9 @@ sign_engine() {
   done < <(find "$1" -type f | awk -F/ '{print NF "\t" $0}' | sort -rn | cut -f2-)
   for f in "${files[@]}"; do
     if file -b "$f" | grep -q 'Mach-O.*executable'; then
-      codesign --force --timestamp --options runtime --entitlements "$ent" --sign "$APPLE_SIGNING_IDENTITY" "$f"
+      timestamp_retry codesign --force --timestamp --options runtime --entitlements "$ent" --sign "$APPLE_SIGNING_IDENTITY" "$f"
     else
-      codesign --force --timestamp --options runtime --sign "$APPLE_SIGNING_IDENTITY" "$f"
+      timestamp_retry codesign --force --timestamp --options runtime --sign "$APPLE_SIGNING_IDENTITY" "$f"
     fi
   done
   find "$1" -type l -path '*.framework/*' -exec rm -f {} +
@@ -54,7 +69,7 @@ if [ "$(ffb_os)" = macos ]; then
   [ -z "${APPLE_SIGNING_IDENTITY:-}" ] || extra+=(--codesign-identity "$APPLE_SIGNING_IDENTITY" --osx-entitlements-file "$FFB_ROOT/src-tauri/entitlements.plist")
 fi
 rm -rf build/pyinstaller dist-engine
-pyinstaller --noconfirm --clean "$mode" --name formfabric-engine \
+timestamp_retry pyinstaller --noconfirm --clean "$mode" --name formfabric-engine \
   --distpath dist-engine --workpath build/pyinstaller --specpath build/pyinstaller \
   --add-data "$src/frontend/dist${sep}frontend_dist" \
   --add-data "$src/THIRD-PARTY-NOTICES.txt${sep}." \
