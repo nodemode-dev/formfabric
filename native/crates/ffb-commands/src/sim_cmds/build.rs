@@ -15,7 +15,8 @@ fn build(session: &mut Session, force: bool) -> Result<(), CommandError> {
     let Session { garment, mesh, bodies, .. } = session;
     let assembled = assemble(garment, mesh, bodies).map_err(|e| CommandError::new("invalid_geometry", e))?;
     if session.sim.auto_method {
-        let want = if assembled.cloth.seams.is_empty() { ffb_sim::Method::Implicit } else { ffb_sim::Method::Vbd };
+        let on_gpu = session.sim.device == "gpu" && super::adapter::gpu_available();
+        let want = if on_gpu { ffb_sim::Method::Vbd } else { ffb_sim::Method::Implicit };
         let mut shared = session.sim.params.lock().unwrap_or_else(|e| e.into_inner());
         if shared.method != want {
             let moved = Params { method: want, ..*shared };
