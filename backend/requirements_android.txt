@@ -1,4 +1,4 @@
-ffb-py==0.49.0
+ffb-py==0.49.1
 fastapi==0.141.1
 starlette==1.10.0
 pydantic==2.14.4
