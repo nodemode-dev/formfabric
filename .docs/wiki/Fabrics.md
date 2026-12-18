@@ -24,7 +24,7 @@ A fabric is a set of physical properties in SI-based units plus a look. Each pan
 
 ## Checking a fabric's drape
 
-Density (g/m2) sets the mass, and the stretch, shear, bending, buckling, friction, thickness and damping fields all reach both the CPU and GPU solvers. `fabric_drape_test` checks the result the way a lab does. Lab values for apparel fabrics run from about 14 percent (a limp acetate tricot) to 95 (a stiff interfacing); on this 300 on 180 mm geometry limp to stiff covers about 30 to 98. At v0.47.0 with the Implicit method the presets settle at 35 (taffeta) to 98 (leather) percent, with poplin 74, linen 87, denim 96. The VBD method gives light, firm fabrics far too low a value (poplin 8); see [[Draping-and-the-Solver]].
+Density (g/m2) sets the mass, and the stretch, shear, bending, buckling, friction, thickness and damping fields all reach both the CPU and GPU solvers. `fabric_drape_test` checks the result the way a lab does. Lab values for apparel fabrics run from about 14 percent (a limp acetate tricot) to 95 (a stiff interfacing); on this 300 on 180 mm geometry limp to stiff covers about 30 to 98. At v0.49.0, with the default (implicit) solver and normal preset at 10 mm, the presets settle at 40.5 (taffeta) to 98.3 (leather) percent, with poplin 73.5, linen 87, denim 96, and the value rises with each fabric's bending length, the cube root of bending over weight, as Cusick found for real cloth. Chiffon reads 57 at 10 mm and 46 at 5 mm; limp fabric needs the finer cloth. The VBD method gives light, firm fabrics far too low a value (poplin 8); see [[Draping-and-the-Solver]].
 
 ## Presets and honesty about the numbers
 
