@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.49.0 · 2026-12-18
+
+Cloth that hangs and moves the way fabric does: garments now drape with the implicit solver.
+
+### Fixed
+
+- Garments drape the way their fabric does. Sewn garments used the block descent solver, which on light, firm fabric such as poplin never settled and hung far too limp: the drape test gave poplin 8 percent where laboratory ranges and the implicit solver give about 74. Auto now uses the implicit solver, and across all 15 fabrics the drape follows each fabric's stiffness and weight as measured cloth does.
+- A walking dress no longer crumples or bunches at the hem: with the normal preset it keeps clean folds, nothing passes through the body, and its seams stay within about 0.1 mm.
+
+### Changed
+
+- The normal preset solves the implicit step more closely, so a recording takes about a third longer. Quality goes one step further.
+- Block descent (VBD) runs by default only on the GPU, which solves nothing else. It can still be chosen on the CPU to compare.
+
+### Known issues
+
+- The sample T-shirt's sleeves bunch at the armhole while walking.
+- On the drape test, limp fabric such as chiffon needs a 5 mm cloth to read true.
+
 ## v0.48.2 · 2026-12-17
 
 A small fix release for agents and the consent question, from kasimos's report and pull request (#47, #48).

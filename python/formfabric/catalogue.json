@@ -6668,7 +6668,7 @@
       "type": "integer"
      },
      "method": {
-      "description": "Solver method: vbd is vertex block descent, implicit is implicit Euler with conjugate gradient, neural is the learned optimizer (NeDO) minimising the same implicit Euler step, with iterations per substep as its budget; it needs its model downloaded (model_download) and runs implicit until then. auto (the default) uses vbd when the garment has seams or links and implicit otherwise. Naming a method pins the choice.",
+      "description": "Solver method: vbd is vertex block descent, implicit is implicit Euler with conjugate gradient, neural is the learned optimizer (NeDO) minimising the same implicit Euler step, with iterations per substep as its budget; it needs its model downloaded (model_download) and runs implicit until then. auto (the default) uses implicit, and vbd when the gpu device runs (the gpu solves vbd only). vbd is not stable on light, firm fabric at fine cloth (fabric_drape_test shows it), so choose it on the cpu only to compare. Naming a method pins the choice.",
       "enum": [
        "auto",
        "vbd",
@@ -7232,7 +7232,7 @@
      },
      "particle_distance": {
       "default": 10.0,
-      "description": "Mesh spacing of the specimen.",
+      "description": "Mesh spacing of the specimen. Limp fabric (bending length under about 1.2 cm, such as chiffon) folds finer than 10 mm can show and reads too high; use 5.",
       "maximum": 30.0,
       "minimum": 5.0,
       "type": "number",
@@ -14192,5 +14192,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.47.0"
+ "version": "0.49.0"
 }

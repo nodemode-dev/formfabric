@@ -50,7 +50,9 @@ Ten substeps at 30 frames per second is a step of 1/300 s, the step the model wa
 
 ## Auto method
 
-`method` is `auto` by default: block descent (`vbd`) when the garment has seams or links, implicit (Gauss-Newton with preconditioned conjugate gradients) otherwise. Naming `vbd` or `implicit` pins the choice. Sewn garments use block descent because the implicit solver did not converge on them (the cloth crumpled and rode up the shoulders). The implicit solver is the accuracy reference: a hanging square stays within 0.007 mm of the conjugate gradient reference.
+`method` is `auto` by default: implicit (Gauss-Newton with preconditioned conjugate gradients) on the CPU, and block descent (`vbd`) when the GPU runs, since the GPU solves VBD only. Naming `vbd` or `implicit` pins the choice. The implicit solver is the accuracy reference: a hanging square stays within 0.007 mm of the conjugate gradient reference.
+
+Before v0.49.0 sewn garments used block descent, because the implicit solver at its normal preset (3 substeps, tolerance 3e-3) crumpled them. That was under-solving: at 4 substeps and 1e-3, the normal preset now, a sleeveless dress walks with 10 self-intersections, nothing through the body and seams near 0.1 mm (block descent: 55). Block descent in turn is unstable on light, firm fabric: started from the implicit solver's rest shape, a poplin drape specimen's fastest point grows two to three times a frame, edges stretch up to 39 percent and it never settles; smaller steps make it worse and only about 100 iterations hold it. On the drape test the implicit solver gives a drape coefficient that rises with the fabric's bending length across all 15 presets, as Cusick's measurements do.
 
 ## Contact and self contact
 
@@ -72,7 +74,9 @@ The `ffb-sim` feature `rayon` is on by default for non-wasm builds; `RAYON_NUM_T
 
 ## Known limits
 
-- VBD drapes light, firm fabric too limp. On the Cusick drape test (`fabric_drape_test`) poplin reaches 8 percent on VBD and 74 on Implicit (lab range for shirting is well above 30); more VBD iterations do not help, more substeps do partly, and the cloth never settles. Implicit is correct for a still drape; it is not the auto method because at the normal preset it tangles a walking skirt. Use the drape test when changing either solver.
+- VBD is unstable on light, firm fabric (see Auto method), which is why it runs only on the GPU by default; the GPU path has the same weakness. Use the drape test (`fabric_drape_test`) when changing either solver.
+- Limp fabric needs fine cloth: at 10 mm chiffon reads 57 percent on the drape test, at 5 mm 46, beside silk and taffeta where its bending length puts it.
+- The sample T-shirt's sleeves bunch at the armhole while walking, and its armhole seams open about 3 mm on either solver.
 - CPU speed misses its targets: about 15 to 22 ms per frame at 676 vertices (target 8 ms) and 150 to 260 ms at 5,000 (target 50 ms) on a shared two-core machine; the 30k vertex shirt at 30 fps is unmeasured.
 - The Quality preset's self contact was unstable on sewn cloth and a recorded walk showed cloth crossing itself in most frames at v0.15.0; work on both was in progress at the audit, so check `CHANGELOG.md` for the current state.
 - GPU: wind direction, layered contact, self contact and real-hardware speed were open; no GPU was available for the 30 fps and 3 mm checks.

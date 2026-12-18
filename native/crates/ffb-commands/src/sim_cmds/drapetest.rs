@@ -26,7 +26,7 @@ fn schema() -> Value {
             "preset": {"type": "string", "description": "Fabric preset id to test instead of a garment fabric (see fabric.presets)."},
             "specimen": num("mm", 100.0, 600.0, 300.0, "Specimen diameter. BS 5058 templates are 240, 300 and 360."),
             "disc": num("mm", 50.0, 400.0, 180.0, "Support disc diameter, 180 in BS 5058."),
-            "particle_distance": num("mm", 5.0, 30.0, 10.0, "Mesh spacing of the specimen."),
+            "particle_distance": num("mm", 5.0, 30.0, 10.0, "Mesh spacing of the specimen. Limp fabric (bending length under about 1.2 cm, such as chiffon) folds finer than 10 mm can show and reads too high; use 5."),
             "frames": num("frames", 30.0, 900.0, 300.0, "Most frames to settle for."),
             "self_collision": {"type": "boolean", "default": true, "description": "Keep the folds from passing through each other."}
         },
