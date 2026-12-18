@@ -61,7 +61,7 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.48.2) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.49.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
@@ -1084,7 +1084,7 @@ Get or set the solver parameters and the quality preset (fast, normal, quality, 
 - `friction`: number; range 0 to 5
 - `gravity`: array of number
 - `iterations`: integer; range 1 to 200; Solver iterations per substep.
-- `method`: string (auto | vbd | implicit | neural); Solver method: vbd is vertex block descent, implicit is implicit Euler with conjugate gradient, neural is the learned optimizer (NeDO) minimising the same implicit Euler step, with iterations per substep as its budget; it needs its model downloaded (model_download) and runs implicit until then. auto (the default) uses vbd when the garment has seams or links and implicit otherwise. Naming a method pins the choice.
+- `method`: string (auto | vbd | implicit | neural); Solver method: vbd is vertex block descent, implicit is implicit Euler with conjugate gradient, neural is the learned optimizer (NeDO) minimising the same implicit Euler step, with iterations per substep as its budget; it needs its model downloaded (model_download) and runs implicit until then. auto (the default) uses implicit, and vbd when the gpu device runs (the gpu solves vbd only). vbd is not stable on light, firm fabric at fine cloth (fabric_drape_test shows it), so choose it on the cpu only to compare. Naming a method pins the choice.
 - `newton`: integer; range 1 to 10; Newton iterations per substep (implicit method).
 - `preset`: string (fast | normal | quality | final); Implicit method: fast 2 substeps, normal 3, quality 4 with self contact, final 6 with 3 Newton iterations and self contact. Block descent: fast 3x6, normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), the last two with self contact. Leave out every field to read the settings.
 - `seam_boost`: number; range 1 to 100; Peak seam stiffness multiplier during the closing phase (1 keeps the seams at their normal stiffness).
@@ -1195,7 +1195,7 @@ Simulate the Cusick drape test of BS 5058 on a fabric: a circular specimen held 
 - `disc`: number; default 180.0; range 50.0 to 400.0; Support disc diameter, 180 in BS 5058.
 - `fabric`: integer; range 0 to inf; Fabric of the open garment to test.
 - `frames`: number; default 300.0; range 30.0 to 900.0; Most frames to settle for.
-- `particle_distance`: number; default 10.0; range 5.0 to 30.0; Mesh spacing of the specimen.
+- `particle_distance`: number; default 10.0; range 5.0 to 30.0; Mesh spacing of the specimen. Limp fabric (bending length under about 1.2 cm, such as chiffon) folds finer than 10 mm can show and reads too high; use 5.
 - `preset`: string; Fabric preset id to test instead of a garment fabric (see fabric.presets).
 - `self_collision`: boolean; default true; Keep the folds from passing through each other.
 - `specimen`: number; default 300.0; range 100.0 to 600.0; Specimen diameter. BS 5058 templates are 240, 300 and 360.
