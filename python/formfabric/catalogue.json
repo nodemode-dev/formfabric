@@ -7602,6 +7602,132 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
+   "description": "Step the simulation until the cloth is still: every window (default 100 ms of simulated time, rounded to frames) the 95th percentile of how far each vertex moved over the window is measured, and once past after_ms (default 500 ms) three quiet windows in a row (under quiet_mm, default 3 mm) end the settle. If max_seconds (default 2) runs out first, the quietest measured state after after_ms is put back. Extra relaxation damping applies during the settle only. Stops with the code unstable if a position goes non-finite or beyond 20 m. The count is in frames, so the same garment settles the same way every time.",
+   "group": "sim",
+   "id": "sim.settle",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "after_ms": {
+      "default": 500.0,
+      "description": "Quiet windows count only after this much simulated time, so a garment that starts still is not taken as settled.",
+      "maximum": 30000.0,
+      "minimum": 0.0,
+      "type": "number",
+      "unit": "ms"
+     },
+     "max_seconds": {
+      "default": 2.0,
+      "description": "Simulated time after which the settle stops even if the cloth still moves.",
+      "maximum": 30.0,
+      "minimum": 0.1,
+      "type": "number",
+      "unit": "s"
+     },
+     "quiet_mm": {
+      "default": 3.0,
+      "description": "The cloth is quiet in a window when 95 percent of its vertices moved less than this over the window.",
+      "maximum": 100.0,
+      "minimum": 0.01,
+      "type": "number",
+      "unit": "mm"
+     },
+     "relaxation": {
+      "default": 60.0,
+      "description": "Extra velocity damping during the settle only, velocities scaled by exp(-relaxation dt) each substep; it is taken off again afterwards. 0 settles with the normal damping.",
+      "maximum": 500.0,
+      "minimum": 0.0,
+      "type": "number",
+      "unit": "1/s"
+     },
+     "window_ms": {
+      "default": 100.0,
+      "description": "Length of one measuring window in simulated time, rounded to whole frames.",
+      "maximum": 2000.0,
+      "minimum": 10.0,
+      "type": "number",
+      "unit": "ms"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Settle",
+   "name": "sim_settle"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Write the simulation's cloth as a JSON packet for other solvers and for recordings: current positions (or the placed state before a step), triangles, the panel ranges, pins with targets, the body meshes, one fabric row per vertex (areal mass in g/m2, then bending, stretch as multiples of the default fabric, and damping 0 to 1), folds as [a, b, left, right, angle in degrees, strength], links as [a, b, rest length, stiffness] and the weld pairs. Millimetres, vertex order as sim.positions per panel.",
+   "group": "export",
+   "id": "sim.export_packet",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "encoding": {
+      "default": "json",
+      "description": "json writes positions as [x, y, z] lists; base64 writes them as little-endian float32, x y z per vertex, base64 encoded.",
+      "enum": [
+       "json",
+       "base64"
+      ],
+      "type": "string"
+     },
+     "path": {
+      "description": "Absolute path of the .json packet to write.",
+      "type": "string",
+      "x-ffb-path": "file"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Export Cloth Packet",
+   "name": "sim_export_packet"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Read the positions of a cloth packet or solver result and set them as the simulation's current state, velocities zero, so a drape solved elsewhere can be inspected, settled further or applied with sim.apply. The count must match the current simulation's cloth vertices in sim.export_packet order.",
+   "group": "export",
+   "id": "sim.import_packet",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "path": {
+      "description": "Absolute path of a .json packet or result to read. Its positions (lists, a flat list, or base64 float32) must have one entry per cloth vertex of the current simulation.",
+      "type": "string",
+      "x-ffb-path": "file"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Import Cloth Packet",
+   "name": "sim_import_packet"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
    "description": "Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). One undo step.",
    "group": "body",
    "id": "body.load_default",
@@ -11357,6 +11483,12 @@
      },
      "layer": {
       "description": "Re-record into this cache layer instead of adding a new one. A locked layer refuses.",
+      "type": "integer"
+     },
+     "loop_blend": {
+      "description": "For a looping clip: simulate this many frames past the end with the motion wrapped to the start, and cross-fade the first frames of the cache from those run-over frames into the recorded ones, so the cloth wraps without a jump. Default 0, no blend; at most half the recorded frames.",
+      "maximum": 30,
+      "minimum": 0,
       "type": "integer"
      },
      "name": {
