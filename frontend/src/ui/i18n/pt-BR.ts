@@ -1158,4 +1158,5 @@ export const ptBR: Record<string, string> = {
   "Count": "Quantidade",
   "Opening": "Abertura",
   "Detach": "Desvincular",
+  "From body sections": "A partir de seções do corpo",
 };

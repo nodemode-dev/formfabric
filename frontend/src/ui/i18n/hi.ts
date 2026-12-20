@@ -1158,4 +1158,5 @@ export const hi: Record<string, string> = {
   "Count": "संख्या",
   "Opening": "खुलाव",
   "Detach": "अलग करें",
+  "From body sections": "शरीर के खंडों से",
 };

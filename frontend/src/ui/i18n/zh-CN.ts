@@ -1158,4 +1158,5 @@ export const zhCN: Record<string, string> = {
   "Count": "数量",
   "Opening": "展开度",
   "Detach": "分离",
+  "From body sections": "按身体截面",
 };

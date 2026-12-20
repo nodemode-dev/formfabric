@@ -1158,4 +1158,5 @@ export const cs: Record<string, string> = {
   "Count": "Počet",
   "Opening": "Rozevření",
   "Detach": "Odpojit",
+  "From body sections": "Z řezů těla",
 };

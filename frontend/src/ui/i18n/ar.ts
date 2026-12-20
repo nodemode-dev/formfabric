@@ -1158,4 +1158,5 @@ export const ar: Record<string, string> = {
   "Count": "العدد",
   "Opening": "الانفتاح",
   "Detach": "فصل",
+  "From body sections": "من مقاطع الجسم",
 };

@@ -1158,4 +1158,5 @@ export const id: Record<string, string> = {
   "Count": "Jumlah",
   "Opening": "Bukaan",
   "Detach": "Lepaskan",
+  "From body sections": "Dari irisan tubuh",
 };

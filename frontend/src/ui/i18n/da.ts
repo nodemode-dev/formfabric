@@ -1158,4 +1158,5 @@ export const da: Record<string, string> = {
   "Count": "Antal",
   "Opening": "Åbning",
   "Detach": "Frakobl",
+  "From body sections": "Fra kropsudsnit",
 };

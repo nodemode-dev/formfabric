@@ -13,6 +13,7 @@ export class PlaceSection {
   private readonly flip: ToggleField;
   private readonly place: HTMLButtonElement;
   private readonly reset: HTMLButtonElement;
+  private readonly sections: HTMLButtonElement;
   private readonly count: HTMLElement;
   private readonly group: HTMLElement;
   private readonly seams: HTMLElement;
@@ -40,7 +41,10 @@ export class PlaceSection {
     label(this.reset.children[1] as HTMLElement, 'Reset placement');
     this.place.addEventListener('click', (e) => { void this.run(); if (e.detail > 0) this.place.blur(); });
     this.reset.addEventListener('click', (e) => { void this.clear(); if (e.detail > 0) this.reset.blur(); });
-    actions.append(this.place, this.reset);
+    this.sections = el<HTMLButtonElement>(`<button class="ff-btn" type="button" disabled>${icon('bodyPin', 14)}<span></span></button>`);
+    label(this.sections.children[1] as HTMLElement, 'From body sections');
+    this.sections.addEventListener('click', (e) => { void this.fromSections(); if (e.detail > 0) this.sections.blur(); });
+    actions.append(this.place, this.reset, this.sections);
     this.group.appendChild(actions);
 
     this.seams = el('<div class="ff-bd-group"><p class="ff-bd-sub"></p><div class="ff-bd-list ff-bd-list-s" data-k="proposals"><p class="ff-bd-empty" data-k="none"></p></div><div class="ff-bd-actions"></div></div>');
@@ -94,6 +98,13 @@ export class PlaceSection {
     } finally {
       if (group) await this.ctx.store.read('pattern.end_drag', {});
     }
+  }
+
+  private async fromSections(): Promise<void> {
+    const body = this.ctx.selected();
+    const panels = this.panels();
+    if (!body || panels.length === 0 || !this.ctx.store.has('place.sections')) return;
+    await this.ctx.store.run('place.sections', { body: body.id, panels });
   }
 
   private async clear(): Promise<void> {
@@ -154,6 +165,7 @@ export class PlaceSection {
     setText(this.count, n > 0 ? String(n) : '');
     setDisabled(this.place, !body || n === 0 || !this.point.select.value);
     setDisabled(this.reset, !body || !this.ctx.store.has('place.reset'));
+    setDisabled(this.sections, !body || n === 0 || !this.ctx.store.has('place.sections'));
   }
 
   update(): void {

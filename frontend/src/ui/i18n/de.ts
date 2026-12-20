@@ -1158,4 +1158,5 @@ export const de: Record<string, string> = {
   "Count": "Anzahl",
   "Opening": "Öffnung",
   "Detach": "Lösen",
+  "From body sections": "Aus Körperschnitten",
 };

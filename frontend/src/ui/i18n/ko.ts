@@ -1158,4 +1158,5 @@ export const ko: Record<string, string> = {
   "Count": "개수",
   "Opening": "열림",
   "Detach": "분리",
+  "From body sections": "신체 단면에서",
 };

@@ -1158,4 +1158,5 @@ export const nb: Record<string, string> = {
   "Count": "Antall",
   "Opening": "Åpning",
   "Detach": "Koble fra",
+  "From body sections": "Fra kroppssnitt",
 };

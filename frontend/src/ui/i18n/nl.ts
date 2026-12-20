@@ -1158,4 +1158,5 @@ export const nl: Record<string, string> = {
   "Count": "Aantal",
   "Opening": "Opening",
   "Detach": "Losmaken",
+  "From body sections": "Vanuit lichaamsdoorsneden",
 };

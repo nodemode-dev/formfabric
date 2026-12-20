@@ -1158,4 +1158,5 @@ export const srLatn: Record<string, string> = {
   "Count": "Broj",
   "Opening": "Otvaranje",
   "Detach": "Odvoji",
+  "From body sections": "Iz preseka tela",
 };

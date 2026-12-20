@@ -1158,4 +1158,5 @@ export const vi: Record<string, string> = {
   "Count": "Số lượng",
   "Opening": "Độ mở",
   "Detach": "Tách",
+  "From body sections": "Từ mặt cắt cơ thể",
 };

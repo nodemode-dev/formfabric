@@ -1158,4 +1158,5 @@ export const ru: Record<string, string> = {
   "Count": "Количество",
   "Opening": "Раскрытие",
   "Detach": "Отсоединить",
+  "From body sections": "По сечениям тела",
 };

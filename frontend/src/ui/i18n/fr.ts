@@ -1158,4 +1158,5 @@ export const fr: Record<string, string> = {
   "Count": "Nombre",
   "Opening": "Ouverture",
   "Detach": "Détacher",
+  "From body sections": "Depuis les sections du corps",
 };

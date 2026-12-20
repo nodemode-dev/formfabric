@@ -1158,4 +1158,5 @@ export const fi: Record<string, string> = {
   "Count": "Määrä",
   "Opening": "Avautuma",
   "Detach": "Irrota",
+  "From body sections": "Vartalon poikkileikkauksista",
 };

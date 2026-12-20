@@ -1158,4 +1158,5 @@ export const zhTW: Record<string, string> = {
   "Count": "數量",
   "Opening": "展開度",
   "Detach": "分離",
+  "From body sections": "依身體截面",
 };

@@ -1158,4 +1158,5 @@ export const uk: Record<string, string> = {
   "Count": "Кількість",
   "Opening": "Розкриття",
   "Detach": "Від'єднати",
+  "From body sections": "За перерізами тіла",
 };

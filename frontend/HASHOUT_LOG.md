@@ -2,6 +2,10 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.54.0 · 2026-12-20 · placement from body sections
+
+- `workspace/body/place.ts` :: `fromSections` · a From body sections button beside Reset placement runs `place.sections` for the selected panels on the selected body with the engine's defaults (top at the waist, 10 mm ease, side kept); disabled without a body, a selection or the command. The string is in all 27 tables.
+
 ## v0.53.0 · 2026-12-20 · the generator section
 
 - `workspace/inspector/index.ts` :: `refreshGen`, `genAct` · with one panel selected that a stored generator owns (`garment.generators`, from `pattern.get`), the Generator section shows its id and kind and the values given to it: Length, Ease and Depth in the display unit, Flare in degrees, Count (pleats for knife and box, gores otherwise), Ratio and Opening. Fields that the kind does not use are disabled. A change sends `generate.update` with that one value; an emptied field sends null, which goes back to the body's measurement or the default, so the field shows empty again. Detach calls `generate.detach`. New skirts come from the Pattern menu's New Skirt from Generator, whose Exact Input dialog the catalogue builds.

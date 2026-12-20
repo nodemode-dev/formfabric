@@ -1158,4 +1158,5 @@ export const el: Record<string, string> = {
   "Count": "Πλήθος",
   "Opening": "Άνοιγμα",
   "Detach": "Αποσύνδεση",
+  "From body sections": "Από τομές σώματος",
 };

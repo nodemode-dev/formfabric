@@ -1158,4 +1158,5 @@ export const sv: Record<string, string> = {
   "Count": "Antal",
   "Opening": "Öppning",
   "Detach": "Koppla loss",
+  "From body sections": "Från kroppssnitt",
 };

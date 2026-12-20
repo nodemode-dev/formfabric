@@ -1158,4 +1158,5 @@ export const tr: Record<string, string> = {
   "Count": "Sayı",
   "Opening": "Açıklık",
   "Detach": "Ayır",
+  "From body sections": "Vücut kesitlerinden",
 };

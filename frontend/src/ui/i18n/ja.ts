@@ -1158,4 +1158,5 @@ export const ja: Record<string, string> = {
   "Count": "数",
   "Opening": "開き",
   "Detach": "切り離す",
+  "From body sections": "体の断面から",
 };

@@ -1158,4 +1158,5 @@ export const hu: Record<string, string> = {
   "Count": "Darabszám",
   "Opening": "Nyitás",
   "Detach": "Leválasztás",
+  "From body sections": "Testmetszetekből",
 };
