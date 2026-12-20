@@ -227,9 +227,13 @@ def test_stdio_initialize_answers_an_unknown_revision_with_its_latest():
     assert result["protocolVersion"] == "2025-11-25"
 
 
-def test_stdio_and_http_give_the_same_instructions_and_server_name(bare):
+def test_stdio_gives_the_http_instructions_and_server_name_and_says_where_its_calls_go(bare):
+    from app import mcp_stdio
+
     over_http = rpc(bare, "initialize", {"protocolVersion": "2025-11-25"})["result"]
     over_stdio = handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}})["result"]
+    base = over_http.pop("instructions")
+    assert over_stdio.pop("instructions") in (base + mcp_stdio.LINKED, base + mcp_stdio.ALONE)
     assert over_http == over_stdio
 
 

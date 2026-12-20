@@ -26,7 +26,7 @@ def inapp_headers() -> dict:
 def test_the_open_list_is_short_and_named():
     from app.core import window_guard
 
-    assert set(window_guard.OPEN) == {"/api/mcp/permit", "/api/window/key"}
+    assert set(window_guard.OPEN) == {"/api/mcp/permit", "/api/mcp/relay", "/api/window/key"}
     assert window_guard.AGENT_PATHS == ("/api/mcp",)
 
 

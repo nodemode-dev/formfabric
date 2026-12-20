@@ -151,3 +151,38 @@ async def permit(body: PermitAsk, request: Request) -> dict:
         said = mcp_tools.shown(body.question) or f"{mcp_tools.shown(body.tool)} (tool {mcp_tools.shown(body.tool)})"
         refusal = await agents.permit(body.tool, False, said, body.paths, body.who) or agents.switched_off()
     return {"refusal": refusal, "proof": window_link.proof(window_link.KEY, body.nonce, refusal is None)}
+
+
+async def _relayed(msg: dict, who: str) -> dict:
+    req_id, method, params = msg.get("id"), msg.get("method"), msg.get("params") or {}
+    if method == "ping":
+        return _ok(req_id, {}, False)
+    if method != "tools/call" or not isinstance(params, dict):
+        return _err(req_id, -32601, f"Method not found: {method}")
+    name, args = params.get("name"), params.get("arguments") or {}
+    if not engine.available() and mcp_tools.needs_engine(name):
+        return _err(req_id, -32000, UNBUILT)
+    if name not in {t["name"] for t in mcp_tools.tools()}:
+        return _err(req_id, -32602, f"No tool named {name}")
+    if not isinstance(args, dict):
+        return _ok(req_id, mcp_tools.refusal(f"{name} takes its arguments as a JSON object."), False)
+    return _ok(req_id, await call_tool(name, args, False, who), False)
+
+
+@router.post("/mcp/relay")
+async def relay(request: Request) -> dict:
+    raw = await request.body()
+    nonce = request.headers.get(window_link.NONCE_HEADER, "")
+    if not window_guard.host_ok(request.headers) or not window_link.relay_ok(request.headers.get(window_link.KEY_HEADER, ""), nonce, raw):
+        raise HTTPException(status_code=403, detail=window_guard.REFUSAL)
+    try:
+        sent = json.loads(raw)
+        msg, who = sent["message"], sent.get("who") or ""
+    except (ValueError, KeyError, TypeError, AttributeError):
+        msg, who = None, ""
+    if not isinstance(msg, dict) or not isinstance(who, str):
+        out = _err(None, -32600, "Invalid request")
+    else:
+        out = await _relayed(msg, who[:256])
+    reply = json.dumps(out)
+    return {"reply": reply, "proof": window_link.relayed(window_link.KEY, nonce, reply)}
