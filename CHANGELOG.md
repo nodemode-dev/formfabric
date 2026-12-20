@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.52.0 · 2026-12-20
+
+A still drape knows when it is done, cloth can go to and come back from other solvers, and looping clips wrap cleanly.
+
+### New
+
+- Drape: `sim.settle` steps until the cloth stops moving (95 percent of it moving less than 3 mm in a tenth of a second, three times running, after half a second) and stops there, or puts back its stillest moment after 2 seconds. Extra damping helps it settle and applies during the settle only. The same garment settles the same way every time.
+- Drape: `sim.export_packet` writes the cloth (positions, triangles, pins, the body, a fabric row per vertex, folds and links) as a JSON packet; `sim.import_packet` reads positions back from a packet or from another solver's result.
+- Fabric: an interchange row for each fabric (areal mass, bending, stretch and damping) that packets carry and read.
+- Animation: `anim.record` takes `loop_blend`, which runs a few frames past the end and cross-fades them into the first frames, so a looping clip has no jump where it wraps.
+
 ## v0.51.0 · 2026-12-20
 
 Seams that can be welded shut, even stitch counts, and pleats and gathers that behave like cloth from the first frame.
