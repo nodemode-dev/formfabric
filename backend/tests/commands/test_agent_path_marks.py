@@ -10,7 +10,7 @@ LOOKS_LIKE_A_PATH = re.compile(r"\b(path|paths|folder|folders|image)\b", re.I)
 READ_AND_NOT_A_PATH = {"sim_settings device", "bake_run maps", "link_start file"}
 CHANGES_ONLY_THE_PROJECT = {
     "body.remove", "cache.merge", "cache.remove", "colorway.delete", "component.remove", "fabric.delete", "file.new", "finish.delete",
-    "hardware.delete", "key.remove", "motion.remove", "pattern.delete", "pattern.delete_point", "pattern.notch_delete", "print.delete",
+    "hardware.delete", "key.remove", "motion.remove", "pattern.delete", "pattern.delete_point", "pattern.notch_delete", "pleat_stitch.delete", "print.delete",
     "sample.load", "sew.delete", "snapshot.remove", "stitch.delete", "style.delete", "tack.delete", "zipper.delete",
 }
 
