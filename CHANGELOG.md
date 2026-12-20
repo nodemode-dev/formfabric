@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.50.0 · 2026-12-19
+
+Panels can be inflated from the window.
+
+### New
+
+- Inspector: a Pressure field under Layer sets a panel's inflation pressure, for every selected panel at once. 0 is none; the cloth is pushed along the panel's normal, the other way for a negative value. Before, pressure could only be set through a script or an agent.
+
 ## v0.49.1 · 2026-12-18
 
 A build fix release: 0.49.0 did not build for Android or macOS. It carries everything in 0.49.0.
