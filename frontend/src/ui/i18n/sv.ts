@@ -1152,4 +1152,10 @@ export const sv: Record<string, string> = {
   "Pleated": "Plisserad",
   "Delaunay": "Delaunay",
   "Lattice": "Gitter",
+  "Generator": "Generator",
+  "Ease": "Rörelsevidd",
+  "Flare": "Utsvängning",
+  "Count": "Antal",
+  "Opening": "Öppning",
+  "Detach": "Koppla loss",
 };

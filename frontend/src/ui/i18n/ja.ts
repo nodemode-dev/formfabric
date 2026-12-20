@@ -1152,4 +1152,10 @@ export const ja: Record<string, string> = {
   "Pleated": "プリーツ",
   "Delaunay": "ドロネー",
   "Lattice": "格子",
+  "Generator": "ジェネレーター",
+  "Ease": "ゆとり",
+  "Flare": "フレア",
+  "Count": "数",
+  "Opening": "開き",
+  "Detach": "切り離す",
 };

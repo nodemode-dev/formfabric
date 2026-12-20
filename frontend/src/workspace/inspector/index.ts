@@ -6,7 +6,7 @@ import { mmText } from '../pattern-view/render-sew';
 import { decimals, fmtArea, fmtLen, fromUnit, toUnit, type Selection } from '../state';
 import { StyleLineSection } from '../styleline/section';
 import { TrimSection } from '../trims/section';
-import type { Panel } from '../types';
+import type { GeneratorRecord, Panel } from '../types';
 
 type FieldKey = 'name' | 'px' | 'py' | 'rot' | 'grain' | 'pd' | 'layer' | 'pr';
 
@@ -19,7 +19,10 @@ const LABELS: Array<[string, string]> = [
   ['smh', 'Seam'], ['smfold', 'Fold'], ['smratio', 'Ratio'], ['smtension', 'Tension'], ['smsa', 'Side A'], ['smsb', 'Side B'],
   ['smla', 'Length A'], ['smlb', 'Length B'], ['smmis', 'Mismatch'], ['smflip', 'Flip'], ['smgather', 'Gather'], ['tkh', 'Tack'], ['tklen', 'Length'],
   ['smweld', 'Weld'], ['smstitch', 'Stitch spacing'], ['smprofile', 'Gather profile'], ['smopen', 'Gather opening'], ['mstyle', 'Mesh style'], ['torsion', 'Torsion'],
+  ['gnh', 'Generator'], ['gnlen', 'Length'], ['gnease', 'Ease'], ['gnflare', 'Flare'], ['gncount', 'Count'], ['gndepth', 'Depth'], ['gnratio', 'Ratio'], ['gnopen', 'Opening'], ['gndetach', 'Detach'],
 ];
+
+const GEN_FIELDS: Array<[string, string, boolean]> = [['gn_len', 'length', true], ['gn_ease', 'ease', true], ['gn_flare', 'flare', false], ['gn_count', 'count', false], ['gn_depth', 'depth', true], ['gn_ratio', 'ratio', false], ['gn_open', 'open', false]];
 
 const WELDS: Array<[string, string]> = [['off', 'Off'], ['on', 'On']];
 const PROFILES: Array<[string, string]> = [['none', 'None'], ['soft', 'Soft'], ['pleat', 'Pleated']];
@@ -74,7 +77,12 @@ const HTML =
   '<span class="ff-ins-label" data-l="smmis"></span><output class="ff-ins-out" data-k="sm_mis">-</output></div>' +
   '<div class="ff-ins-actions ff-ins-actions3"><button class="ff-btn" type="button" data-k="sm_flip" disabled><span data-l="smflip"></span></button><button class="ff-btn" type="button" data-k="sm_gather" disabled><span data-l="smgather"></span></button><button class="ff-btn" type="button" data-k="sm_del" disabled><span data-l="ndel"></span></button></div>' +
   sub('tkh') +
-  '<div class="ff-ins-grid">' + row('tkh', pick('tk_sel')) + '<span class="ff-ins-label" data-l="tklen"></span><output class="ff-ins-out" data-k="tk_len">-</output>' + btn('tk_del', 'ndel') + '</div>';
+  '<div class="ff-ins-grid">' + row('tkh', pick('tk_sel')) + '<span class="ff-ins-label" data-l="tklen"></span><output class="ff-ins-out" data-k="tk_len">-</output>' + btn('tk_del', 'ndel') + '</div>' +
+  sub('gnh') +
+  '<div class="ff-ins-grid"><span class="ff-ins-label" data-l="gnh"></span><output class="ff-ins-out" data-k="gn_kind">-</output>' +
+  row('gnlen', num('gn_len', 'min="0"')) + row('gnease', num('gn_ease', 'min="0"')) + row('gnflare', num('gn_flare', 'min="0" max="40"')) +
+  row('gncount', num('gn_count', 'min="2" max="64" step="1"')) + row('gndepth', num('gn_depth', 'min="0"')) + row('gnratio', num('gn_ratio', 'min="1.1" max="4" step="0.1"')) +
+  row('gnopen', num('gn_open', 'min="0" max="1" step="0.05"')) + btn('gn_detach', 'gndetach') + '</div>';
 
 export class Inspector {
   private readonly input = new Map<string, HTMLInputElement>();
@@ -99,7 +107,7 @@ export class Inspector {
     onLanguage(paint);
     for (const [k, el] of this.input) el.addEventListener('change', () => this.commit(k as FieldKey));
     for (const [k, el] of this.choice) el.addEventListener('change', () => this.extra(k));
-    for (const k of ['sa_clear', 'unlink', 'nt_del', 'sm_flip', 'sm_gather', 'sm_del', 'tk_del']) q(root, `[data-k="${k}"]`).addEventListener('click', () => this.extra(k));
+    for (const k of ['sa_clear', 'unlink', 'nt_del', 'sm_flip', 'sm_gather', 'sm_del', 'tk_del', 'gn_detach']) q(root, `[data-k="${k}"]`).addEventListener('click', () => this.extra(k));
     this.input.get('name')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') (e.target as HTMLElement).blur(); });
     q(root, '[data-k="mirx"]').addEventListener('click', () => this.mirror('x'));
     q(root, '[data-k="miry"]').addEventListener('click', () => this.mirror('y'));
@@ -205,7 +213,49 @@ export class Inspector {
     setDisabled(q(this.root, '[data-k="tk_del"]'), !tack);
   }
 
+  private generator(): GeneratorRecord | undefined {
+    const ids = this.ids();
+    return ids.length === 1 ? this.doc.garment.generators?.find((g) => g.panels.includes(ids[0])) : undefined;
+  }
+
+  private genAct(k: string): boolean {
+    const gen = this.generator();
+    if (!gen) return true;
+    if (k === 'gn_detach') { void this.doc.run('generate.detach', { id: gen.id }); return true; }
+    const field = GEN_FIELDS.find((f) => f[0] === k);
+    if (!field) return true;
+    const raw = this.input.get(k)?.value.trim() ?? '';
+    const kind = String(gen.params.kind ?? '');
+    const key = field[1] === 'count' ? (kind === 'knife' || kind === 'box' ? 'pleats' : 'gores') : field[1];
+    let value: number | null = raw === '' ? null : Number(raw);
+    if (value !== null && !Number.isFinite(value)) return true;
+    if (value !== null && field[2]) value = fromUnit(value, this.unit());
+    if (value !== null && (key === 'pleats' || key === 'gores')) value = Math.round(value);
+    void this.doc.run('generate.update', { id: gen.id, [key]: value });
+    return true;
+  }
+
+  private refreshGen(): void {
+    const gen = this.generator();
+    const u = this.unit();
+    const kind = String(gen?.params.kind ?? '');
+    setText(q(this.root, 'output[data-k="gn_kind"]'), gen ? `#${gen.id} ${kind}` : '-');
+    const pleated = kind === 'knife' || kind === 'box';
+    const counted = pleated || kind === 'gored' || kind.endsWith('circle');
+    const allowed: Record<string, boolean> = { gn_len: true, gn_ease: true, gn_flare: kind === 'a_line' || kind === 'gored', gn_count: counted, gn_depth: pleated, gn_ratio: kind === 'dirndl', gn_open: pleated || kind === 'dirndl' };
+    for (const [k, key, mm] of GEN_FIELDS) {
+      const el = this.input.get(k);
+      if (!el) continue;
+      const pkey = key === 'count' ? (pleated ? 'pleats' : 'gores') : key;
+      const v = gen?.params[pkey];
+      setValue(el, typeof v === 'number' ? (mm ? toUnit(v, u).toFixed(decimals(u) + 1) : String(v)) : '');
+      setDisabled(el, !gen || !allowed[k]);
+    }
+    setDisabled(q(this.root, '[data-k="gn_detach"]'), !gen);
+  }
+
   private extra(k: string): boolean {
+    if (k.startsWith('gn_')) return this.genAct(k);
     if (k.startsWith('sm_') || k.startsWith('tk_')) return this.sewAct(k);
     if (k === 'ms_s') {
       const ids = this.ids();
@@ -378,6 +428,7 @@ export class Inspector {
     for (const k of ['mirx', 'miry']) setDisabled(q(this.root, `[data-k="${k}"]`), !first || locked);
     this.refreshExtra(first, single);
     this.refreshSew();
+    this.refreshGen();
     this.trims.update();
     const out = (k: string, v: string): void => setText(q(this.root, `output[data-k="${k}"]`), v);
     if (!first) {

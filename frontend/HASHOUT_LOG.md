@@ -2,6 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.53.0 · 2026-12-20 · the generator section
+
+- `workspace/inspector/index.ts` :: `refreshGen`, `genAct` · with one panel selected that a stored generator owns (`garment.generators`, from `pattern.get`), the Generator section shows its id and kind and the values given to it: Length, Ease and Depth in the display unit, Flare in degrees, Count (pleats for knife and box, gores otherwise), Ratio and Opening. Fields that the kind does not use are disabled. A change sends `generate.update` with that one value; an emptied field sends null, which goes back to the body's measurement or the default, so the field shows empty again. Detach calls `generate.detach`. New skirts come from the Pattern menu's New Skirt from Generator, whose Exact Input dialog the catalogue builds.
+- Strings: Generator, Ease, Flare, Count, Opening, Detach in all 27 tables.
+
 ## v0.51.0 · 2026-12-20 · weld, stitch rule, gather profile, mesh style and torsion
 
 - `workspace/inspector/index.ts` :: Seam rows `sm_w`, `sm_st`, `sm_gp`, `sm_go` · Weld (Off, On) calls `sew.weld`; Stitch spacing is shown in the display unit and sends `sew.stitch_rule` in mm, an empty or sub-millimetre value sends `spacing: null`; Gather profile and Gather opening call `sew.gather` with the seam's current ratio, so the side-a span is recomputed at the same ratio and does not move, and are disabled while the ratio is 1 or less (the engine refuses gathers below 1). Panel row `ms_s` sends `pattern.set_props` `mesh_style` for every selected panel. Inner row `in_t` sends `pattern.set_inner` `torsion` (0 to 16), enabled for fold lines only, like fold angle and strength.

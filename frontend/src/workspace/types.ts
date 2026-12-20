@@ -38,7 +38,8 @@ export interface Panel {
   mesh_style?: 'auto' | 'delaunay' | 'lattice';
 }
 
-export interface Garment { units: string; panels: Panel[]; selection?: unknown }
+export interface GeneratorRecord { id: number; kind: string; params: Record<string, unknown>; panels: number[]; seams: number[]; stitches: number[]; body: number | null; follow_body: boolean; place: boolean }
+export interface Garment { units: string; panels: Panel[]; selection?: unknown; generators?: GeneratorRecord[] }
 
 export interface PanelMeasure {
   panel: number;

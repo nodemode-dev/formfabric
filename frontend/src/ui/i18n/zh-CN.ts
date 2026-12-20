@@ -1152,4 +1152,10 @@ export const zhCN: Record<string, string> = {
   "Pleated": "褶裥",
   "Delaunay": "Delaunay",
   "Lattice": "规则网格",
+  "Generator": "生成器",
+  "Ease": "放松量",
+  "Flare": "喇叭量",
+  "Count": "数量",
+  "Opening": "展开度",
+  "Detach": "分离",
 };

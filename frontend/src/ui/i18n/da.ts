@@ -1152,4 +1152,10 @@ export const da: Record<string, string> = {
   "Pleated": "Plisseret",
   "Delaunay": "Delaunay",
   "Lattice": "Gitter",
+  "Generator": "Generator",
+  "Ease": "Vidde",
+  "Flare": "Udsving",
+  "Count": "Antal",
+  "Opening": "Åbning",
+  "Detach": "Frakobl",
 };

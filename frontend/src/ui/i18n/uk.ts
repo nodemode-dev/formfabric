@@ -1152,4 +1152,10 @@ export const uk: Record<string, string> = {
   "Pleated": "Плісе",
   "Delaunay": "Делоне",
   "Lattice": "Ґратка",
+  "Generator": "Генератор",
+  "Ease": "Прибавка",
+  "Flare": "Розкльошеність",
+  "Count": "Кількість",
+  "Opening": "Розкриття",
+  "Detach": "Від'єднати",
 };

@@ -1152,4 +1152,10 @@ export const id: Record<string, string> = {
   "Pleated": "Berlipit",
   "Delaunay": "Delaunay",
   "Lattice": "Kisi",
+  "Generator": "Generator",
+  "Ease": "Kelonggaran",
+  "Flare": "Kembangan",
+  "Count": "Jumlah",
+  "Opening": "Bukaan",
+  "Detach": "Lepaskan",
 };

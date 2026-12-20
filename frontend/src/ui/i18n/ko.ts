@@ -1152,4 +1152,10 @@ export const ko: Record<string, string> = {
   "Pleated": "주름",
   "Delaunay": "들로네",
   "Lattice": "격자",
+  "Generator": "생성기",
+  "Ease": "여유분",
+  "Flare": "플레어",
+  "Count": "개수",
+  "Opening": "열림",
+  "Detach": "분리",
 };

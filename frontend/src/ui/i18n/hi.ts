@@ -1152,4 +1152,10 @@ export const hi: Record<string, string> = {
   "Pleated": "प्लीटेड",
   "Delaunay": "डेलोने",
   "Lattice": "जाली",
+  "Generator": "जनरेटर",
+  "Ease": "ढील",
+  "Flare": "फैलाव",
+  "Count": "संख्या",
+  "Opening": "खुलाव",
+  "Detach": "अलग करें",
 };

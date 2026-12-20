@@ -1152,4 +1152,10 @@ export const hu: Record<string, string> = {
   "Pleated": "Rakott",
   "Delaunay": "Delaunay",
   "Lattice": "Rács",
+  "Generator": "Generátor",
+  "Ease": "Bőségráhagyás",
+  "Flare": "Bővülés",
+  "Count": "Darabszám",
+  "Opening": "Nyitás",
+  "Detach": "Leválasztás",
 };

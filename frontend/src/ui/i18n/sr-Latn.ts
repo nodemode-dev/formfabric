@@ -1152,4 +1152,10 @@ export const srLatn: Record<string, string> = {
   "Pleated": "Plisirano",
   "Delaunay": "Delone",
   "Lattice": "Rešetka",
+  "Generator": "Generator",
+  "Ease": "Dodatak za udobnost",
+  "Flare": "Proširenje",
+  "Count": "Broj",
+  "Opening": "Otvaranje",
+  "Detach": "Odvoji",
 };

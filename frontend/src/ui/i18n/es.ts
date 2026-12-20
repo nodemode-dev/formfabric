@@ -1152,4 +1152,10 @@ export const es: Record<string, string> = {
   "Pleated": "Plisado",
   "Delaunay": "Delaunay",
   "Lattice": "Retícula",
+  "Generator": "Generador",
+  "Ease": "Holgura",
+  "Flare": "Vuelo",
+  "Count": "Cantidad",
+  "Opening": "Apertura",
+  "Detach": "Separar",
 };
