@@ -27,7 +27,7 @@ The Pattern workspace is where panels are drawn and shaped in 2D, in millimetres
 | Duplicate | Ctrl+D | copy panels with their inner shapes |
 | Delete Panels | Delete | remove panels |
 | Rename Panel | F2 | give a panel a new name |
-| Panel Properties | | particle distance, layer, grain direction, position, rotation |
+| Panel Properties | | particle distance, layer, pressure, grain direction, position, rotation |
 | Measure, Segment Lengths | | lengths, perimeter, area; every segment's length |
 
 ## Shaping
