@@ -67,7 +67,7 @@ Generated from the engine's command registry (formfabric 0.52.0) by `./formfabri
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
 - History: `history_undo`, `history_redo`, `history_list`
 - Viewing: `view_units`, `mesh_get`, `mesh_stats`, `map_show`, `map_stats`, `compare_snapshot`, `compare_set`, `compare_clear`, `compare_get`, `measure3d_add`, `measure3d_remove`, `measure3d_list`, `viz_get`, `stage_set`, `light_add`, `light_set`, `light_remove`, `view_save`, `view_remove`, `fur_add`, `fur_set`, `fur_remove`, `scene_tree`
-- Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
+- Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `generate_skirt`, `generate_list`, `generate_update`, `generate_detach`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
 - Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
@@ -657,6 +657,63 @@ Create count linked copies of a panel, each shifted by the interval from the pre
 Make a mirror copy or instance an ordinary independent panel that keeps its current geometry. Given a source panel it unlinks every copy derived from it.
 
 - `panel`: integer; required; range 1.0 to 4294967295.0; Panel id as listed by pattern.get.
+
+Note: safe to repeat.
+
+### generate_skirt
+
+Draft a skirt from numbers as real panels and seams: straight, a_line, circle, half_circle, quarter_circle, gored, knife or box pleated, or dirndl. Waist, hip, hip depth and length come from the body unless given. Pleated skirts get crease lines with torsion, pleat stitches at the waist and hip, a lattice mesh with five columns per pleat and a waistband sewn with a pleat gather; the dirndl a gathered waistband seam. With place the panels are wrapped around the body at the waist, length kept, pleats laid by open. The generator is stored, so generate.update changes it and a body resize redrafts it while follow_body holds. One undo step.
+
+- `band`: number; range 0.0 to 120.0; Knife, box and dirndl: waistband height; 0 leaves it out. Default 35.
+- `body`: integer; range 1 to inf; Body to measure and place on. Default the first body.
+- `depth`: number; range 3.0 to 45.0; Knife and box: depth of one fold. Default 25.
+- `ease`: number; range 0.0 to 400.0; Ease added to the hip girth (at most 15 mm of it at the waist). Default 40.
+- `flare`: number; range 0.0 to 40.0; A-line and gored: angle each side seam opens below the hip. Default 8 (A-line) or 10 (gored).
+- `gores`: integer; range 2 to 24; Gored: number of panels (default 6, at least 3). Circle family: number of sections (default 2).
+- `hip`: number; range 300.0 to 3000.0; Hip girth. Default the body's measured hip.
+- `hip_depth`: number; range 50.0 to 600.0; Waist to hip line. Default from the body.
+- `kind`: string (straight | a_line | circle | half_circle | quarter_circle | gored | knife | box | dirndl); required; straight, a_line, circle, half_circle, quarter_circle, gored, knife (pleated), box (pleated) or dirndl (gathered).
+- `length`: number; range 100.0 to 1800.0; Waist to hem. Default waist to knee of the body.
+- `open`: number; range 0.0 to 1.0; Knife, box and dirndl: how folded the skirt starts, 0 flat to 1 fully laid. Default 0.6.
+- `particle_distance`: number; range 4.0 to 40.0; Simulation spacing. Default 15, or two fifths of the pleat depth for pleats so each pleat has five lattice columns.
+- `place`: boolean; default true; Wrap the new panels around the body at the waist, ready to drape.
+- `pleats`: integer; range 2 to 64; Knife and box: pleats around the skirt, half in front and half in back. Default 16 knife, 8 box.
+- `ratio`: number; range 1.1 to 4.0; Dirndl: skirt width over waist. Default 2.
+- `waist`: number; range 300.0 to 2500.0; Waist girth. Default the body's measured waist.
+
+### generate_list
+
+List the stored generators: kind, the values given, the values in use after the body's measurements and defaults, and the panels, seams and pleat stitches each one owns. Read only.
+
+- no parameters
+
+Note: read-only.
+
+### generate_update
+
+Change values of a stored generator and redraft its panels in place: panel ids and paper positions are kept where the panel count allows, its own seams and pleat stitches are rebuilt, other seams on its panels are kept while their segments exist. null puts a value back to its default or the body's measurement. One undo step.
+
+- `band`: ['number', 'null']; range 0.0 to 120.0; Knife, box and dirndl: waistband height; 0 leaves it out. Default 35. Give null to go back to the default.
+- `depth`: ['number', 'null']; range 3.0 to 45.0; Knife and box: depth of one fold. Default 25. Give null to go back to the default.
+- `ease`: ['number', 'null']; range 0.0 to 400.0; Ease added to the hip girth (at most 15 mm of it at the waist). Default 40. Give null to go back to the default.
+- `flare`: ['number', 'null']; range 0.0 to 40.0; A-line and gored: angle each side seam opens below the hip. Default 8 (A-line) or 10 (gored). Give null to go back to the default.
+- `gores`: ['integer', 'null']; range 2 to 24; Gored: number of panels (default 6, at least 3). Circle family: number of sections (default 2). Give null to go back to the default.
+- `hip`: ['number', 'null']; range 300.0 to 3000.0; Hip girth. Default the body's measured hip. Give null to go back to the default.
+- `hip_depth`: ['number', 'null']; range 50.0 to 600.0; Waist to hip line. Default from the body. Give null to go back to the default.
+- `id`: integer; required; range 1 to inf; Generator id as listed by generate.list.
+- `kind`: string (straight | a_line | circle | half_circle | quarter_circle | gored | knife | box | dirndl); Change the kind.
+- `length`: ['number', 'null']; range 100.0 to 1800.0; Waist to hem. Default waist to knee of the body. Give null to go back to the default.
+- `open`: ['number', 'null']; range 0.0 to 1.0; Knife, box and dirndl: how folded the skirt starts, 0 flat to 1 fully laid. Default 0.6. Give null to go back to the default.
+- `particle_distance`: ['number', 'null']; range 4.0 to 40.0; Simulation spacing. Default 15, or two fifths of the pleat depth for pleats so each pleat has five lattice columns. Give null to go back to the default.
+- `pleats`: ['integer', 'null']; range 2 to 64; Knife and box: pleats around the skirt, half in front and half in back. Default 16 knife, 8 box. Give null to go back to the default.
+- `ratio`: ['number', 'null']; range 1.1 to 4.0; Dirndl: skirt width over waist. Default 2. Give null to go back to the default.
+- `waist`: ['number', 'null']; range 300.0 to 2500.0; Waist girth. Default the body's measured waist. Give null to go back to the default.
+
+### generate_detach
+
+Forget a generator; its panels, seams and pleat stitches stay as ordinary pattern pieces and no longer redraft.
+
+- `id`: integer; required; range 1 to inf; Generator id as listed by generate.list.
 
 Note: safe to repeat.
 

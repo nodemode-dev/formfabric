@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.53.0 · 2026-12-20 · generator commands
+
+- The snapshot has 275 commands (`generate.skirt`, `generate.list`, `generate.update`, `generate.detach`), so the engine-absent tool counts are 275 plus the 6 assistant tools. None takes a path; no service code changed.
+
 ## v0.52.0 · 2026-12-20 · cloth packets through the path gate
 
 - `services/agent_paths.py` :: `READS`, `WRITES` · `sim.import_packet` reads and `sim.export_packet` writes a `.json` file named by their `path` argument (marked `x-ffb-path: file` in the engine schema), so an agent's call is checked against its folders like any other file command. `services/engine.py` :: `_READ_LIMITS` gives the import 512 MiB, the engine's own limit, so an oversized file is refused before the engine reads it.
