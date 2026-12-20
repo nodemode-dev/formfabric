@@ -7168,6 +7168,119 @@
   {
    "annotations": {
     "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Hold an edge to the body: every mesh vertex of the spans is pinned to the nearest point of the body's skin, bound to that skin triangle with an offset along its normal, so it follows the body as it moves and the joints turn (a strapless top's neckline, a waistband). The binding is made from where the cloth is when the simulation is built. Lists with sew.list.",
+   "group": "sew",
+   "id": "sew.edge_attach_add",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body id as listed by body.list. Default the first body.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "offset": {
+      "description": "Distance kept off the skin along the skin's normal. Default 3.",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "spans": {
+      "description": "Outline spans whose mesh vertices hold to the body.",
+      "items": {
+       "additionalProperties": false,
+       "properties": {
+        "inner": {
+         "description": "Inner line id inside the panel. Leave out for the outline.",
+         "maximum": 4294967295.0,
+         "minimum": 1.0,
+         "type": "integer"
+        },
+        "panel": {
+         "description": "Panel id as listed by pattern.get.",
+         "maximum": 4294967295.0,
+         "minimum": 1.0,
+         "type": "integer"
+        },
+        "segment": {
+         "description": "Segment of the outline or inner line; segment i runs from point i to point i+1.",
+         "maximum": 100000.0,
+         "minimum": 0.0,
+         "type": "integer"
+        },
+        "t0": {
+         "description": "Start of the span as a curve parameter on the segment. Default 0.",
+         "maximum": 1.0,
+         "minimum": 0.0,
+         "type": "number"
+        },
+        "t1": {
+         "description": "End of the span as a curve parameter on the segment. Default 1. Below t0 walks the span against the line direction.",
+         "maximum": 1.0,
+         "minimum": 0.0,
+         "type": "number"
+        }
+       },
+       "required": [
+        "panel",
+        "segment"
+       ],
+       "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [
+     "spans"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Attach Edge to Body",
+   "name": "sew_edge_attach_add"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Remove one edge attach by id, or all of them.",
+   "group": "sew",
+   "id": "sew.edge_attach_remove",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "all": {
+      "default": false,
+      "description": "Remove every edge attach.",
+      "type": "boolean"
+     },
+     "id": {
+      "description": "Edge attach id.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Remove Edge Attach",
+   "name": "sew_edge_attach_remove"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false,
     "readOnlyHint": false
@@ -8007,6 +8120,53 @@
    "keys": [],
    "label": "Settle",
    "name": "sim_settle"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Bind pins to the body's skin: each pin's present position is tied to the nearest skin triangle by barycentric weights and an offset along its normal, and the pin then follows that triangle as the body moves and is posed or animated (recordings move it every substep). The body's topology is stored with each binding; on a body with another mesh the pin binds again to the nearest triangle of its stored position and sim.state counts it as reanchored. clear removes the bindings.",
+   "group": "sim",
+   "id": "pin.anchor",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body to bind to. Default the first body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "clear": {
+      "default": false,
+      "description": "Remove the skin binding instead, so the pins hold their world target again.",
+      "type": "boolean"
+     },
+     "offset": {
+      "description": "Distance off the skin along its normal. Default: the pin's present distance, at least 1 mm.",
+      "maximum": 100.0,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "pins": {
+      "description": "Pin ids to bind. Leave out for every pin.",
+      "items": {
+       "minimum": 1,
+       "type": "integer"
+      },
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Bind Pins to Skin",
+   "name": "pin_anchor"
   },
   {
    "annotations": {
@@ -8908,6 +9068,107 @@
    "keys": [],
    "label": "Auto Seam",
    "name": "sew_auto"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Place panels from horizontal sections of the posed body: at each height the torso section is split at its mid-depth into a front and a back half, and each panel row is walked along its half at even arc length from the half's middle, so side seams meet on asymmetric bodies and lengths are kept; a row wider than the half carries on past the side, straight out, instead of folding onto the side point. The panel's top edge goes to top (default the waist), each row as far below it as on the paper, held off the skin by ease. Writes each panel's 3D placement and its section record. One undo step.",
+   "group": "body",
+   "id": "place.sections",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body id as listed by body.list. Defaults to the first body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "ease": {
+      "description": "Distance the panels are held off the skin along the section's outward normal. Default 10.",
+      "maximum": 200,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "panels": {
+      "description": "Panels to place.",
+      "items": {
+       "minimum": 1,
+       "type": "integer"
+      },
+      "minItems": 1,
+      "type": "array"
+     },
+     "side": {
+      "default": "auto",
+      "description": "Half of the body each panel goes on. auto keeps the half its current 3D placement is on, front when it has none.",
+      "enum": [
+       "auto",
+       "front",
+       "back"
+      ],
+      "type": "string"
+     },
+     "top": {
+      "description": "Height above the floor of the panels' top edge. Default the body's waist.",
+      "maximum": 3000,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     }
+    },
+    "required": [
+     "panels"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Place on Body Sections",
+   "name": "place_sections"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "Read the front and back half sections of the posed body at the given heights (points as [x, z] in millimetres, at most 48 each, left to right) with their arc lengths and the mid-depth they were split at, for drawing and for planning a placement. Read only.",
+   "group": "body",
+   "id": "place.section_preview",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body id as listed by body.list. Defaults to the first body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "heights": {
+      "description": "Heights above the floor to cut the body at.",
+      "items": {
+       "maximum": 3000,
+       "minimum": 0,
+       "type": "number"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "type": "array",
+      "unit": "mm"
+     }
+    },
+    "required": [
+     "heights"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Body Section Preview",
+   "name": "place_section_preview"
   },
   {
    "annotations": {

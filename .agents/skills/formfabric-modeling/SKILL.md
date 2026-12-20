@@ -68,11 +68,11 @@ Generated from the engine's command registry (formfabric 0.53.0) by `./formfabri
 - History: `history_undo`, `history_redo`, `history_list`
 - Viewing: `view_units`, `mesh_get`, `mesh_stats`, `map_show`, `map_stats`, `compare_snapshot`, `compare_set`, `compare_clear`, `compare_get`, `measure3d_add`, `measure3d_remove`, `measure3d_list`, `viz_get`, `stage_set`, `light_add`, `light_set`, `light_remove`, `view_save`, `view_remove`, `fur_add`, `fur_set`, `fur_remove`, `scene_tree`
 - Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `generate_skirt`, `generate_list`, `generate_update`, `generate_detach`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
-- Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
+- Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
-- Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
+- Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
 - Export: `sim_export_packet`, `sim_import_packet`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
-- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_measure`, `body_joints`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`
+- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_measure`, `body_joints`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
 
 ### system_info
@@ -1155,6 +1155,23 @@ Remove one pleat stitch, several, or all of them.
 
 Note: removes or replaces (undoable).
 
+### sew_edge_attach_add
+
+Hold an edge to the body: every mesh vertex of the spans is pinned to the nearest point of the body's skin, bound to that skin triangle with an offset along its normal, so it follows the body as it moves and the joints turn (a strapless top's neckline, a waistband). The binding is made from where the cloth is when the simulation is built. Lists with sew.list.
+
+- `body`: integer; range 1.0 to 4294967295.0; Body id as listed by body.list. Default the first body.
+- `offset`: number; range 0.0 to 100.0; Distance kept off the skin along the skin's normal. Default 3.
+- `spans`: array of object; required; Outline spans whose mesh vertices hold to the body.
+
+### sew_edge_attach_remove
+
+Remove one edge attach by id, or all of them.
+
+- `all`: boolean; default false; Remove every edge attach.
+- `id`: integer; range 1.0 to 4294967295.0; Edge attach id.
+
+Note: removes or replaces (undoable).
+
 ### sim_start
 
 Start the background simulation at the frame rate. Positions stream to the viewer. Native builds only; use sim.step elsewhere.
@@ -1332,6 +1349,15 @@ Step the simulation until the cloth is still: every window (default 100 ms of si
 - `quiet_mm`: number; default 3.0; range 0.01 to 100.0; The cloth is quiet in a window when 95 percent of its vertices moved less than this over the window.
 - `relaxation`: number; default 60.0; range 0.0 to 500.0; Extra velocity damping during the settle only, velocities scaled by exp(-relaxation dt) each substep; it is taken off again afterwards. 0 settles with the normal damping.
 - `window_ms`: number; default 100.0; range 10.0 to 2000.0; Length of one measuring window in simulated time, rounded to whole frames.
+
+### pin_anchor
+
+Bind pins to the body's skin: each pin's present position is tied to the nearest skin triangle by barycentric weights and an offset along its normal, and the pin then follows that triangle as the body moves and is posed or animated (recordings move it every substep). The body's topology is stored with each binding; on a body with another mesh the pin binds again to the nearest triangle of its stored position and sim.state counts it as reanchored. clear removes the bindings.
+
+- `body`: integer; range 1 to inf; Body to bind to. Default the first body.
+- `clear`: boolean; default false; Remove the skin binding instead, so the pins hold their world target again.
+- `offset`: number; range 0 to 100.0; Distance off the skin along its normal. Default: the pin's present distance, at least 1 mm.
+- `pins`: array of integer; Pin ids to bind. Leave out for every pin.
 
 ### sim_export_packet
 
@@ -1531,6 +1557,25 @@ Propose seams for the garment from the notches on the panels' own outline segmen
 - `min_length`: number; default 10; range 0 to 10000; Ignore outline segments shorter than this.
 - `panels`: array of integer; Only consider the outlines of these panels. Leave out for all panels.
 - `tags`: array of object; Join tags for this call: segments given the same tag are proposed as a seam, whatever their notches. Nothing is stored.
+
+### place_sections
+
+Place panels from horizontal sections of the posed body: at each height the torso section is split at its mid-depth into a front and a back half, and each panel row is walked along its half at even arc length from the half's middle, so side seams meet on asymmetric bodies and lengths are kept; a row wider than the half carries on past the side, straight out, instead of folding onto the side point. The panel's top edge goes to top (default the waist), each row as far below it as on the paper, held off the skin by ease. Writes each panel's 3D placement and its section record. One undo step.
+
+- `body`: integer; range 1 to inf; Body id as listed by body.list. Defaults to the first body.
+- `ease`: number; range 0 to 200; Distance the panels are held off the skin along the section's outward normal. Default 10.
+- `panels`: array of integer; required; Panels to place.
+- `side`: string (auto | front | back); default "auto"; Half of the body each panel goes on. auto keeps the half its current 3D placement is on, front when it has none.
+- `top`: number; range 0 to 3000; Height above the floor of the panels' top edge. Default the body's waist.
+
+### place_section_preview
+
+Read the front and back half sections of the posed body at the given heights (points as [x, z] in millimetres, at most 48 each, left to right) with their arc lengths and the mid-depth they were split at, for drawing and for planning a placement. Read only.
+
+- `body`: integer; range 1 to inf; Body id as listed by body.list. Defaults to the first body.
+- `heights`: array of number; required; Heights above the floor to cut the body at.
+
+Note: read-only.
 
 ### panel_state
 
