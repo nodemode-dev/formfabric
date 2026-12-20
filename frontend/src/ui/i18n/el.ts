@@ -1152,4 +1152,11 @@ export const el: Record<string, string> = {
   "Pleated": "Πλισέ",
   "Delaunay": "Delaunay",
   "Lattice": "Κανονικό πλέγμα",
+  "Generator": "Γεννήτρια",
+  "Ease": "Άνεση",
+  "Flare": "Κλος",
+  "Count": "Πλήθος",
+  "Opening": "Άνοιγμα",
+  "Detach": "Αποσύνδεση",
+  "From body sections": "Από τομές σώματος",
 };

@@ -1152,4 +1152,11 @@ export const nb: Record<string, string> = {
   "Pleated": "Plissert",
   "Delaunay": "Delaunay",
   "Lattice": "Gitter",
+  "Generator": "Generator",
+  "Ease": "Vidde",
+  "Flare": "Utsving",
+  "Count": "Antall",
+  "Opening": "Åpning",
+  "Detach": "Koble fra",
+  "From body sections": "Fra kroppssnitt",
 };

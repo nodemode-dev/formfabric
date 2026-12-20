@@ -158,7 +158,7 @@ fn make(s: &mut Session, a: &Value, kind: &str) -> Result<Value, CommandError> {
             if pins.len() >= MAX_PINS {
                 return Err(bad(format!("a garment holds at most {MAX_PINS} pins")));
             }
-            pins.push(Pin { id: next, panel: id, point: flat2[i], target: Some([f64::from(p[0]), f64::from(p[1]), f64::from(p[2])]) });
+            pins.push(Pin { id: next, panel: id, point: flat2[i], target: Some([f64::from(p[0]), f64::from(p[1]), f64::from(p[2])]), anchor: None });
             next += 1;
             added += 1;
         }

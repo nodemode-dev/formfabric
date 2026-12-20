@@ -12,6 +12,7 @@ pub mod place;
 pub mod place_defaults;
 pub mod pose;
 pub mod resize;
+pub mod section_place;
 pub mod skin;
 mod snapshot;
 

@@ -98,19 +98,21 @@ fn sync_counts(s: &mut Session) {
 }
 
 fn repair(s: &mut Session, ops: Vec<sew::Op>) {
-    if s.garment.seams.is_empty() && s.garment.tacks.is_empty() {
+    if s.garment.seams.is_empty() && s.garment.tacks.is_empty() && s.garment.pleat_stitches.is_empty() && s.garment.edge_attach.is_empty() {
         return;
     }
-    let (seams, tacks) = (s.garment.seams.clone(), s.garment.tacks.clone());
+    let (seams, tacks, stitches, attach) = (s.garment.seams.clone(), s.garment.tacks.clone(), s.garment.pleat_stitches.clone(), s.garment.edge_attach.clone());
     sew::apply_pending(&mut s.garment, ops);
     sew::prune(&mut s.garment);
-    if s.garment.seams == seams && s.garment.tacks == tacks {
+    if s.garment.seams == seams && s.garment.tacks == tacks && s.garment.pleat_stitches == stitches && s.garment.edge_attach == attach {
         return;
     }
     let after = s.garment.clone();
     let mut before = after.clone();
     before.seams = seams;
     before.tacks = tacks;
+    before.pleat_stitches = stitches;
+    before.edge_attach = attach;
     s.history.amend_last(Edit::Garment { label: "Seam Update".into(), before: Box::new(before), after: Box::new(after) });
 }
 

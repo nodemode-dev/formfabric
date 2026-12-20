@@ -1152,4 +1152,11 @@ export const th: Record<string, string> = {
   "Pleated": "จีบพลีต",
   "Delaunay": "เดอโลเนย์",
   "Lattice": "ตาข่ายสม่ำเสมอ",
+  "Generator": "ตัวสร้าง",
+  "Ease": "ระยะเผื่อหลวม",
+  "Flare": "ความบาน",
+  "Count": "จำนวน",
+  "Opening": "การเปิด",
+  "Detach": "แยกออก",
+  "From body sections": "จากภาคตัดของร่างกาย",
 };

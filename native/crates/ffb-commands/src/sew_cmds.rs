@@ -1,3 +1,4 @@
+mod attach;
 mod change;
 mod common;
 mod create;
@@ -25,5 +26,6 @@ pub(crate) fn commands() -> Vec<Command> {
     all.extend(tack::commands());
     all.extend(pleat::commands());
     all.extend(parity::commands());
+    all.extend(attach::commands());
     all
 }

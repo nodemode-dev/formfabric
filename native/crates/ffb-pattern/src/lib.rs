@@ -7,6 +7,7 @@ pub mod output;
 pub mod viz;
 pub mod edit;
 pub mod garment;
+pub mod generate;
 pub mod geom;
 pub mod grain;
 pub mod link;
@@ -58,6 +59,24 @@ pub struct Garment {
     pub joins: Vec<component::Join>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub pleat_stitches: Vec<PleatStitch>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub generators: Vec<GeneratorRecord>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub edge_attach: Vec<EdgeAttach>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GeneratorRecord {
+    pub id: u32,
+    pub kind: String,
+    pub params: Value,
+    pub panels: Vec<u32>,
+    pub seams: Vec<u32>,
+    pub stitches: Vec<u32>,
+    pub body: Option<u32>,
+    pub follow_body: bool,
+    pub place: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -211,6 +230,34 @@ pub struct Pin {
     pub panel: u32,
     pub point: [f64; 2],
     pub target: Option<[f64; 3]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub anchor: Option<SkinAnchor>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SkinAnchor {
+    pub body: u32,
+    pub triangle: u32,
+    pub bary: [f32; 3],
+    pub normal_offset: f32,
+    pub topology: u64,
+    pub point: [f32; 3],
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct EdgeAttach {
+    pub id: u32,
+    pub spans: Vec<SeamEnd>,
+    pub body: u32,
+    pub offset: f64,
+}
+
+impl Default for EdgeAttach {
+    fn default() -> Self {
+        EdgeAttach { id: 0, spans: Vec::new(), body: 0, offset: 3.0 }
+    }
 }
 
 impl Default for Garment {
@@ -240,6 +287,8 @@ impl Default for Garment {
             components: Vec::new(),
             joins: Vec::new(),
             pleat_stitches: Vec::new(),
+            generators: Vec::new(),
+            edge_attach: Vec::new(),
         }
     }
 }
@@ -321,6 +370,23 @@ pub struct Place3D {
     pub rotation: [f64; 4],
     pub bend: f64,
     pub pose: Option<Vec<[f32; 3]>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BodySide {
+    #[default]
+    Front,
+    Back,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SectionPlace {
+    pub body: u32,
+    pub top_mm: f64,
+    pub side: BodySide,
+    pub ease_mm: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -519,6 +585,8 @@ pub struct Panel {
     pub tags: Vec<String>,
     #[serde(skip_serializing_if = "MeshStyle::is_auto")]
     pub mesh_style: MeshStyle,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub section: Option<SectionPlace>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -570,6 +638,7 @@ impl Default for Panel {
             prints: Vec::new(),
             tags: Vec::new(),
             mesh_style: MeshStyle::Auto,
+            section: None,
         }
     }
 }

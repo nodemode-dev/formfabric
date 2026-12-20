@@ -1152,4 +1152,11 @@ export const vi: Record<string, string> = {
   "Pleated": "Xếp ly",
   "Delaunay": "Delaunay",
   "Lattice": "Lưới đều",
+  "Generator": "Bộ tạo",
+  "Ease": "Độ cử động",
+  "Flare": "Độ xòe",
+  "Count": "Số lượng",
+  "Opening": "Độ mở",
+  "Detach": "Tách",
+  "From body sections": "Từ mặt cắt cơ thể",
 };

@@ -15,6 +15,8 @@ pub(crate) struct Extras {
     pub frozen: Vec<(usize, usize)>,
     pub hold: Vec<(usize, usize)>,
     pub anchors: Vec<Anchor>,
+    pub skin: Vec<super::anchors::Skinned>,
+    pub reanchored: usize,
 }
 
 fn vertex_mass(cloth: &Cloth) -> Vec<f32> {

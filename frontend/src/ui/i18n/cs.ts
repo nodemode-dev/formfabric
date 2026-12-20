@@ -1152,4 +1152,11 @@ export const cs: Record<string, string> = {
   "Pleated": "Skládané",
   "Delaunay": "Delaunay",
   "Lattice": "Mřížka",
+  "Generator": "Generátor",
+  "Ease": "Volnost",
+  "Flare": "Rozšíření",
+  "Count": "Počet",
+  "Opening": "Rozevření",
+  "Detach": "Odpojit",
+  "From body sections": "Z řezů těla",
 };

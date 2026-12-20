@@ -127,7 +127,7 @@ fn add(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let mut created = 0;
     record(s, "Add pin", |pins| {
         created = pins.iter().map(|p| p.id).max().unwrap_or(0) + 1;
-        pins.push(Pin { id: created, panel: panel_id, point, target });
+        pins.push(Pin { id: created, panel: panel_id, point, target, anchor: None });
         Ok(())
     })?;
     Ok(json!({"pin": {"id": created, "panel": panel_id, "point": point, "target": target}, "vertex": local, "count": s.garment.pins.len(), "changed": true}))

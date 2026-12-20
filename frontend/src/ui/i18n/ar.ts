@@ -1152,4 +1152,11 @@ export const ar: Record<string, string> = {
   "Pleated": "مطوي",
   "Delaunay": "ديلوني",
   "Lattice": "شبكة منتظمة",
+  "Generator": "المولّد",
+  "Ease": "هامش الراحة",
+  "Flare": "الاتساع",
+  "Count": "العدد",
+  "Opening": "الانفتاح",
+  "Detach": "فصل",
+  "From body sections": "من مقاطع الجسم",
 };

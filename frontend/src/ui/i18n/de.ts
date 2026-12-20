@@ -1152,4 +1152,11 @@ export const de: Record<string, string> = {
   "Pleated": "Gefaltet",
   "Delaunay": "Delaunay",
   "Lattice": "Gitter",
+  "Generator": "Generator",
+  "Ease": "Bewegungszugabe",
+  "Flare": "Ausstellung",
+  "Count": "Anzahl",
+  "Opening": "Öffnung",
+  "Detach": "Lösen",
+  "From body sections": "Aus Körperschnitten",
 };

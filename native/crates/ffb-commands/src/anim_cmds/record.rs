@@ -225,9 +225,10 @@ pub(crate) fn plan_for(s: &mut Session, start: u32, end: u32, name: String, step
             Ok(core.colliders.clone())
         }),
         snapshot: Box::new(move || b.lock().unwrap_or_else(|x| x.into_inner()).snapshot()),
-        step: Box::new(move |colliders, wind, targets| {
+        step: Box::new(move |colliders, wind, mut targets| {
             let mut core = c.lock().unwrap_or_else(|x| x.into_inner());
             core.wind = wind;
+            crate::sim_cmds::follow_skin(&core.extras.skin, &colliders, &mut targets);
             core.colliders.clone_from(&colliders);
             if let Some(st) = core.stepper.as_mut() {
                 st.move_colliders(colliders);

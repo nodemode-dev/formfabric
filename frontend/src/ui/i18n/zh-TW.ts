@@ -1152,4 +1152,11 @@ export const zhTW: Record<string, string> = {
   "Pleated": "褶襉",
   "Delaunay": "Delaunay",
   "Lattice": "規則網格",
+  "Generator": "產生器",
+  "Ease": "鬆份",
+  "Flare": "喇叭量",
+  "Count": "數量",
+  "Opening": "展開度",
+  "Detach": "分離",
+  "From body sections": "依身體截面",
 };

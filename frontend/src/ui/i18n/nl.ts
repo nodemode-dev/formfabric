@@ -1152,4 +1152,11 @@ export const nl: Record<string, string> = {
   "Pleated": "Geplooid",
   "Delaunay": "Delaunay",
   "Lattice": "Rooster",
+  "Generator": "Generator",
+  "Ease": "Bewegingsruimte",
+  "Flare": "Klokwijdte",
+  "Count": "Aantal",
+  "Opening": "Opening",
+  "Detach": "Losmaken",
+  "From body sections": "Vanuit lichaamsdoorsneden",
 };

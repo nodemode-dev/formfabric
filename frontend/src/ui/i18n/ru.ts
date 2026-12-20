@@ -1152,4 +1152,11 @@ export const ru: Record<string, string> = {
   "Pleated": "Плиссе",
   "Delaunay": "Делоне",
   "Lattice": "Решётка",
+  "Generator": "Генератор",
+  "Ease": "Прибавка",
+  "Flare": "Расклёшенность",
+  "Count": "Количество",
+  "Opening": "Раскрытие",
+  "Detach": "Отсоединить",
+  "From body sections": "По сечениям тела",
 };

@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.54.0 · 2026-12-20
+
+Panels placed from the body's own shape, and pins that stay on the skin.
+
+### New
+
+- Body: `place.sections` places panels from horizontal sections of the body, front and back halves walked at even length, so side seams meet even on an asymmetric body and a wide cut opens at the sides; From body sections in the Body drawer does it for the selected panels. `place.section_preview` reads the sections.
+- Drape: `pin.anchor` binds pins to the nearest point of the skin, so they follow the body as it is posed and animated.
+- Sew: `sew.edge_attach_add` holds an edge to the body the same way (a strapless neckline, a waistband); `sew.edge_attach_remove` takes it off.
+
+## v0.53.0 · 2026-12-20
+
+Skirts drafted from numbers, that follow the body.
+
+### New
+
+- Pattern: `generate.skirt` drafts a straight, A-line, circle, half circle, quarter circle, gored, knife pleated, box pleated or dirndl skirt as ordinary panels and seams, measured on the body unless you give the numbers, and wraps it around the body ready to drape. Pleated skirts come with crease lines, pleat stitches and a lattice mesh; pleated and gathered skirts with a waistband.
+- Pattern: the generator is kept with the garment. `generate.update` changes its values in place, `generate.detach` turns it into ordinary pieces, and a resized body redrafts it in the same undo step.
+- Inspector: a Generator section edits the selected skirt's length, ease, flare, pleat or gore count, depth, ratio and opening.
+
+### Fixed
+
+- Deleting a panel also removes its pleat stitches.
+
 ## v0.52.0 · 2026-12-20
 
 A still drape knows when it is done, cloth can go to and come back from other solvers, and looping clips wrap cleanly.

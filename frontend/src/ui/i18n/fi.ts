@@ -1152,4 +1152,11 @@ export const fi: Record<string, string> = {
   "Pleated": "Laskostettu",
   "Delaunay": "Delaunay",
   "Lattice": "Hila",
+  "Generator": "Generaattori",
+  "Ease": "Väljyys",
+  "Flare": "Levenemä",
+  "Count": "Määrä",
+  "Opening": "Avautuma",
+  "Detach": "Irrota",
+  "From body sections": "Vartalon poikkileikkauksista",
 };

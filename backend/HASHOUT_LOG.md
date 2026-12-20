@@ -2,6 +2,14 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.54.0 · 2026-12-20 · placement and skin binding commands
+
+- The snapshot has 280 commands (`place.sections`, `place.section_preview`, `pin.anchor`, `sew.edge_attach_add`, `sew.edge_attach_remove`); the engine-absent tool counts are 280 plus the 6 assistant tools. `sew.edge_attach_remove` is destructive and touches only the project, so `test_agent_path_marks.py` lists it with `sew.delete`. No service code changed.
+
+## v0.53.0 · 2026-12-20 · generator commands
+
+- The snapshot has 275 commands (`generate.skirt`, `generate.list`, `generate.update`, `generate.detach`), so the engine-absent tool counts are 275 plus the 6 assistant tools. None takes a path; no service code changed.
+
 ## v0.52.0 · 2026-12-20 · cloth packets through the path gate
 
 - `services/agent_paths.py` :: `READS`, `WRITES` · `sim.import_packet` reads and `sim.export_packet` writes a `.json` file named by their `path` argument (marked `x-ffb-path: file` in the engine schema), so an agent's call is checked against its folders like any other file command. `services/engine.py` :: `_READ_LIMITS` gives the import 512 MiB, the engine's own limit, so an oversized file is refused before the engine reads it.

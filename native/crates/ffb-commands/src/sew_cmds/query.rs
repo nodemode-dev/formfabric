@@ -19,7 +19,8 @@ fn list(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let seams: Vec<Value> = s.garment.seams.iter().filter(|x| only.is_none_or(|i| i == x.id)).map(|x| describe(&s.garment, x)).collect();
     let tacks = serde_json::to_value(&s.garment.tacks).unwrap_or(Value::Null);
     let stitches = serde_json::to_value(&s.garment.pleat_stitches).unwrap_or(Value::Null);
-    Ok(json!({"count": seams.len(), "seams": seams, "tacks": tacks, "pleat_stitches": stitches}))
+    let attach = serde_json::to_value(&s.garment.edge_attach).unwrap_or(Value::Null);
+    Ok(json!({"count": seams.len(), "seams": seams, "tacks": tacks, "pleat_stitches": stitches, "edge_attach": attach}))
 }
 
 fn check_schema() -> Value {

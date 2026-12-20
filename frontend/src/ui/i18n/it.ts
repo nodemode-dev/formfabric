@@ -1152,4 +1152,11 @@ export const it: Record<string, string> = {
   "Pleated": "Plissettato",
   "Delaunay": "Delaunay",
   "Lattice": "Reticolo",
+  "Generator": "Generatore",
+  "Ease": "Agio",
+  "Flare": "Svasatura",
+  "Count": "Numero",
+  "Opening": "Apertura",
+  "Detach": "Scollega",
+  "From body sections": "Dalle sezioni del corpo",
 };

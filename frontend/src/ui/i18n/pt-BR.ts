@@ -1152,4 +1152,11 @@ export const ptBR: Record<string, string> = {
   "Pleated": "Plissado",
   "Delaunay": "Delaunay",
   "Lattice": "Grade regular",
+  "Generator": "Gerador",
+  "Ease": "Folga",
+  "Flare": "Evasê",
+  "Count": "Quantidade",
+  "Opening": "Abertura",
+  "Detach": "Desvincular",
+  "From body sections": "A partir de seções do corpo",
 };

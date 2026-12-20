@@ -1152,4 +1152,11 @@ export const tr: Record<string, string> = {
   "Pleated": "Pliseli",
   "Delaunay": "Delaunay",
   "Lattice": "Kafes",
+  "Generator": "Oluşturucu",
+  "Ease": "Bolluk payı",
+  "Flare": "Kloş",
+  "Count": "Sayı",
+  "Opening": "Açıklık",
+  "Detach": "Ayır",
+  "From body sections": "Vücut kesitlerinden",
 };
