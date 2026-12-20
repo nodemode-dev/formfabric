@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.54.0 · 2026-12-20
+
+Panels placed from the body's own shape, and pins that stay on the skin.
+
+### New
+
+- Body: `place.sections` places panels from horizontal sections of the body, front and back halves walked at even length, so side seams meet even on an asymmetric body and a wide cut opens at the sides; From body sections in the Body drawer does it for the selected panels. `place.section_preview` reads the sections.
+- Drape: `pin.anchor` binds pins to the nearest point of the skin, so they follow the body as it is posed and animated.
+- Sew: `sew.edge_attach_add` holds an edge to the body the same way (a strapless neckline, a waistband); `sew.edge_attach_remove` takes it off.
+
 ## v0.53.0 · 2026-12-20
 
 Skirts drafted from numbers, that follow the body.
