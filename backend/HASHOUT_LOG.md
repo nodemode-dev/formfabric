@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.51.0 · 2026-12-20 · Windows agents (#55)
+
+- `services/agent_paths.py` :: `_by_handle`, `_plain_dir`, `_place`, `_publish_by_path`, `BINARY` · Every agent file write on Windows failed with "Permission denied": `publish` opened the target folder with `os.open(..., O_DIRECTORY)`, which Windows refuses for a folder, and `_publish_one` creates through `dir_fd=`, which Windows lacks (`os.supports_dir_fd` is empty there). `publish` now keeps the folder-handle path wherever `os.open` and `os.mkdir` take `dir_fd` (macOS, Linux; unchanged), and elsewhere takes a path route with the same rules as far as Windows allows: the approved folder and each subfolder are checked with `lstat` (a folder, not a link, no reparse point, so no junction; the same volume and file id as at the check; its real path is itself), the bytes go to a new hidden `.part` name made with `O_CREAT | O_EXCL | O_BINARY`, every folder is checked again, and the file takes its name by `os.rename`, which on Windows fails when the name exists, so nothing is ever replaced (`os.replace` would replace it). Elsewhere `_place` makes the name with `os.link`, which also refuses an existing name. A temporary left by a failure is removed. What Windows cannot give is a held folder handle, so a folder swapped between the last check and the rename is a narrower window, not a closed one. The agent reads (`_open_checked`, `_copy_in`) open with `O_BINARY` too, which is 0 off Windows, because an `os.open` without it is a text-mode descriptor there and turned the bytes of a binary file into CRLF text.
+
 ## v0.49.1 · 2026-12-18 · the Android pin is a version site
 
 - `requirements_android.txt` pinned `ffb-py==0.48.2` through the 0.49.0 bump and the Android build failed; `setup/version.py` checks it now. `tests/sdk/test_sdk_version_tool.py`'s tree carries the file and expects 12 sites (13 rows from `sites`, README counting once).

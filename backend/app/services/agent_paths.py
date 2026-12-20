@@ -1,6 +1,7 @@
 import os
 import posixpath
 import re
+import secrets
 import shutil
 import stat
 import sys
@@ -17,6 +18,7 @@ FOLDERS_MAX = 50
 NOFOLLOW = getattr(os, "O_NOFOLLOW_ANY", 0) or getattr(os, "O_NOFOLLOW", 0)
 DIRECTORY = getattr(os, "O_DIRECTORY", 0)
 CLOEXEC = getattr(os, "O_CLOEXEC", 0)
+BINARY = getattr(os, "O_BINARY", 0)
 READ_LIMIT = 1024 * 1024 * 1024
 READS = {"file.open", "exchange.import_dxf", "fabric.import", "body.import", "trim.import", "motion.import", "motion.takes"}
 WRITES = {"file.save", "exchange.export_dxf", "fabric.export", "export.run", "gameready.run", "schematic.export", "capture.write", "bake.run"}
@@ -245,7 +247,7 @@ def _fd_path(fd: int) -> str | None:
 
 
 def _open_checked(real: str, ident: tuple[int, ...]) -> int:
-    fd = os.open(real, os.O_RDONLY | NOFOLLOW | CLOEXEC)
+    fd = os.open(real, os.O_RDONLY | NOFOLLOW | CLOEXEC | BINARY)
     st = os.fstat(fd)
     where = _fd_path(fd)
     same = where is None or os.path.realpath(where) == real
@@ -258,7 +260,7 @@ def _open_checked(real: str, ident: tuple[int, ...]) -> int:
 def _copy_in(real: str, ident: tuple[int, ...], target: Path) -> None:
     fd = _open_checked(real, ident)
     try:
-        out = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW | CLOEXEC, 0o600)
+        out = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW | CLOEXEC | BINARY, 0o600)
         try:
             while chunk := os.read(fd, 1 << 20):
                 os.write(out, chunk)
@@ -275,6 +277,54 @@ def _open_parent(parent: str, ident: tuple[int, int]) -> int:
         os.close(fd)
         raise Refused(f"{parent} changed after it was checked; formfabric wrote nothing there.")
     return fd
+
+
+def _by_handle() -> bool:
+    return os.open in os.supports_dir_fd and os.mkdir in os.supports_dir_fd
+
+
+def _plain_dir(path: str, ident: tuple[int, int] | None = None) -> tuple[int, int]:
+    st = os.lstat(path)
+    linked = stat.S_ISLNK(st.st_mode) or getattr(st, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    moved = os.path.normcase(os.path.realpath(path)) != os.path.normcase(path)
+    if linked or moved or not stat.S_ISDIR(st.st_mode) or (ident is not None and (st.st_dev, st.st_ino) != ident):
+        raise Refused(f"{path} changed after it was checked, or is a link or junction; formfabric wrote nothing there.")
+    return st.st_dev, st.st_ino
+
+
+def _place(temp: str, final: str) -> None:
+    if os.name == "nt":
+        os.rename(temp, final)
+    else:
+        os.link(temp, final)
+
+
+def _publish_by_path(box: Path, rel: str, parent: str, ident: tuple[int, int]) -> None:
+    parts = rel.split(os.sep)
+    chain = [(parent, _plain_dir(parent, ident))]
+    for part in parts[:-1]:
+        folder = os.path.join(chain[-1][0], part)
+        try:
+            os.mkdir(folder, 0o755)
+        except FileExistsError:
+            pass
+        chain.append((folder, _plain_dir(folder)))
+    folder = chain[-1][0]
+    temp = os.path.join(folder, f".{parts[-1]}.{secrets.token_hex(6)}.part")
+    out = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW | CLOEXEC | BINARY, 0o644)
+    try:
+        try:
+            with open(box / rel, "rb") as handle:
+                while chunk := handle.read(1 << 20):
+                    os.write(out, chunk)
+        finally:
+            os.close(out)
+        for where, mark in chain:
+            _plain_dir(where, mark)
+        _place(temp, os.path.join(folder, parts[-1]))
+    finally:
+        if os.path.lexists(temp):
+            os.unlink(temp)
 
 
 def _staged_files(box: Path) -> list[str]:
@@ -383,13 +433,17 @@ def publish(s: Staged) -> dict:
     made: list[str] = []
     try:
         for box, rel, parent, ident in s.files:
-            fd = _open_parent(parent, ident)
+            fd = _open_parent(parent, ident) if _by_handle() else None
             try:
-                _publish_one(box, rel, fd)
+                if fd is None:
+                    _publish_by_path(box, rel, parent, ident)
+                else:
+                    _publish_one(box, rel, fd)
             except FileExistsError:
                 return {"ok": False, "error": {"code": "exists", "message": f"{os.path.join(parent, rel)} appeared while the person was asked; formfabric replaced nothing. Already written: {', '.join(made) or 'nothing'}."}}
             finally:
-                os.close(fd)
+                if fd is not None:
+                    os.close(fd)
             made.append(os.path.join(parent, rel))
         return {**s.reply, "result": _swap(s.reply.get("result"), s.swaps)}
     finally:
