@@ -9,7 +9,7 @@ A body is a collider for the cloth: a mesh with a skeleton and skin weights, a c
 | `native/crates/ffb-body/src/` | bodies, import, measurements, resize, poses, skinning, placement volumes and points |
 | `native/crates/ffb-commands/src/body_cmds/` | body commands |
 | `native/crates/ffb-commands/src/place_cmds/` | placement and Place Panel |
-| `assets/bodies/` | the two CC0 bodies (licence text beside each) |
+| `assets/bodies/` | the two CC0 bodies (licence text beside each); the desktop builds carry them inside the frozen engine, which points `FF_BODIES_DIR` at them |
 | `frontend/src/workspace/body/` | the Body drawer, pose, placement and collision editors |
 
 ## Bodies
