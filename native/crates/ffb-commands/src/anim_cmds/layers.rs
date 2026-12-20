@@ -72,7 +72,7 @@ fn cut(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     put_entry(s, cache_entry(first_id), first);
     let new_id = super::alloc_cache_id(s);
     put_entry(s, cache_entry(new_id), second);
-    let upper = CacheLayer { id: new_id, name: format!("{} cut", layer.name), start: frame, frames: tail, visible: layer.visible, entry: cache_entry(new_id), kind: layer.kind, locked: false, offset: 0, source: layer.source };
+    let upper = CacheLayer { id: new_id, name: format!("{} cut", layer.name), start: frame, frames: tail, visible: layer.visible, entry: cache_entry(new_id), kind: layer.kind, locked: false, offset: 0, source: layer.source, welds: layer.welds.clone() };
     edit_garment(s, "Cut cache", |g| {
         let low = &mut g.anim.caches[k];
         low.frames = head;

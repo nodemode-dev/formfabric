@@ -1809,7 +1809,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Set particle distance, layer, grain direction, position or rotation on one or more panels, and the fold angle (0 to 360, 180 flat) and strength (0 to 20) of one inner line. Only the given values change.",
+   "description": "Set particle distance, mesh style (auto, delaunay, lattice), layer, grain direction, position or rotation on one or more panels, and the fold angle (0 to 360, 180 flat) and strength (0 to 20) of one inner line. Only the given values change.",
    "group": "pattern",
    "id": "pattern.set_props",
    "inputSchema": {
@@ -1846,6 +1846,15 @@
       "maximum": 100.0,
       "minimum": -100.0,
       "type": "integer"
+     },
+     "mesh_style": {
+      "description": "How the panel is meshed for the solver. delaunay: refined constrained Delaunay at the particle distance. lattice: a regular triangular lattice at the particle distance, refined only where it meets the outline, which suits pleats and the neural solver's graph. auto: lattice when the panel has fold lines with torsion, else delaunay.",
+      "enum": [
+       "auto",
+       "delaunay",
+       "lattice"
+      ],
+      "type": "string"
      },
      "panels": {
       "description": "Panel ids to change.",
@@ -2466,7 +2475,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Set the role (shape, fold, dart, reference), fold angle (0 to 360, 180 flat, lower folds to the front, higher to the back), fold strength (0 to 20) and closed state of an inner shape. Only the given values change; geometry is untouched.",
+   "description": "Set the role (shape, fold, dart, reference), fold angle (0 to 360, 180 flat, lower folds to the front, higher to the back), fold strength (0 to 20), crease torsion (0 to 16) and closed state of an inner shape. Only the given values change; geometry is untouched.",
    "group": "pattern",
    "id": "pattern.set_inner",
    "inputSchema": {
@@ -2510,6 +2519,12 @@
        "reference"
       ],
       "type": "string"
+     },
+     "torsion": {
+      "description": "Fold lines only: extra torsional stiffness of the crease, scaled in the solver by the crease length (300 mm counts once). 0 for none; above 0 also lets the panel mesh as a regular lattice while its mesh style is auto.",
+      "maximum": 16.0,
+      "minimum": 0.0,
+      "type": "number"
      }
     },
     "required": [
@@ -2652,6 +2667,97 @@
    "keys": [],
    "label": "Match Length",
    "name": "pattern_match_length"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "Check the whole garment without changing it: open or self-crossing outlines, panels without area, coordinates beyond 50,000 mm, names over 80 characters, particle distances out of range, seams that refer to missing lines or segments, have a side under 0.5 mm, sew a span onto itself or carry a stitch rule, weld or gather profile that cannot apply, tacks and pleat stitches on missing panels, and hems that add nothing. Returns ok, the error and warning counts and each issue with its kind and id.",
+   "group": "pattern",
+   "id": "pattern.validate",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Validate Pattern",
+   "name": "pattern_validate"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Notches, 3D placement, and every seam, tack, pin and pleat stitch on the panel are removed, since their segments no longer exist. One undo step.",
+   "group": "pattern",
+   "id": "pattern.cut",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "from": {
+      "description": "A point on the cut line.",
+      "items": {
+       "maximum": 100000.0,
+       "minimum": -100000.0,
+       "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array",
+      "unit": "mm"
+     },
+     "gap": {
+      "default": 20.0,
+      "description": "How far the new piece is moved away from the cut on the pattern plane.",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "panel": {
+      "description": "Panel id as listed by pattern.get.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "space": {
+      "description": "world: points on the pattern plane. local: points inside the panel before its position, rotation and mirror apply.",
+      "enum": [
+       "world",
+       "local"
+      ],
+      "type": "string"
+     },
+     "to": {
+      "description": "A second point on the cut line; the line runs through both, across the whole panel.",
+      "items": {
+       "maximum": 100000.0,
+       "minimum": -100000.0,
+       "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array",
+      "unit": "mm"
+     }
+    },
+    "required": [
+     "panel",
+     "from",
+     "to"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Cut Panel",
+   "name": "pattern_cut"
   },
   {
    "annotations": {
@@ -6329,7 +6435,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Create knife or box pleats on a panel: parallel fold lines from a start line (from and to, or an existing inner line) added to one side, with fold angles 0 (front) or 360 (back, reverse) on the creases, and seams that close each pleat. A knife pleat has three lines with the middle one creased and the outer two sewn together; a box pleat has five lines, creases at the second and fourth, both outer lines sewn to the middle one. Returns the new inner line ids per pleat and the seam ids.",
+   "description": "Create knife or box pleats on a panel: parallel fold lines from a start line (from and to, or an existing inner line) added to one side, with fold angles 0 (front) or 360 (back, reverse) on the creases, and seams that close each pleat. A knife pleat has three lines with the middle one creased and the outer two sewn together; a box pleat has five lines, creases at the second and fourth, both outer lines sewn to the middle one. Creases carry a torsion (default 1) that the solver scales by crease length, and the panel meshes as a regular lattice while its mesh style is auto. With stitch, a pleat stitch joins the start points of each pleat's outer lines. Returns the new inner line ids per pleat, the seam ids and the pleat stitch ids.",
    "group": "sew",
    "id": "sew.pleat",
    "inputSchema": {
@@ -6416,6 +6522,11 @@
       ],
       "type": "string"
      },
+     "stitch": {
+      "default": false,
+      "description": "Add a pleat stitch joining the start points of the outer lines of each pleat, so an unsewn pleat stays laid at its top.",
+      "type": "boolean"
+     },
      "strength": {
       "description": "Fold strength of the crease lines.",
       "maximum": 20.0,
@@ -6433,6 +6544,12 @@
       "minItems": 2,
       "type": "array",
       "unit": "mm"
+     },
+     "torsion": {
+      "description": "Extra torsional stiffness of the creases, scaled in the solver by the crease length. Default 1; 0 for none.",
+      "maximum": 16.0,
+      "minimum": 0.0,
+      "type": "number"
      }
     },
     "required": [
@@ -6451,12 +6568,27 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Gather side b onto side a at a ratio of 1 or more: side a is shortened from its end so that side b is the given multiple of it, and the seam ratio is stored. The cloth of side b bunches up to fit when simulated.",
+   "description": "Gather side b onto side a at a ratio of 1 or more: side a is shortened from its end so that side b is the given multiple of it, and the seam ratio is stored. The cloth of side b bunches up to fit when simulated. With a profile (soft or pleat) the gathered edge starts the drape already opened into folds sized to the excess and walked at even material spacing, by open (0 to 1); rest lengths are unchanged.",
    "group": "sew",
    "id": "sew.gather",
    "inputSchema": {
     "additionalProperties": false,
     "properties": {
+     "open": {
+      "description": "How far the folds are opened at the start, 0 (flat) to 1 (fully opened to the support length). Default 0.5.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "type": "number"
+     },
+     "profile": {
+      "description": "How the gathered edge is opened before the drape starts. soft: rounded folds to both faces. pleat: folds that double back under their ridge. none: start flat and let the seam compress it. Leave out to keep the seam's current profile.",
+      "enum": [
+       "none",
+       "soft",
+       "pleat"
+      ],
+      "type": "string"
+     },
      "ratio": {
       "description": "Arc length of side b over side a, 1 or more. Side a is shortened from its end until it fits; side b keeps its spans.",
       "maximum": 20.0,
@@ -6479,6 +6611,207 @@
    "keys": [],
    "label": "Gather",
    "name": "sew_gather"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Turn welding on or off for one or several seams. A welded seam joins the sewn samples of both sides into one solver particle each (joined across seams that meet), so the seam cannot gape; panels keep their own UVs and per-panel vertex counts. Off by default. Welding changes the solver's particle count: recorded caches are kept but report weld_changed in anim.get until they are recorded again, and the neural solver builds its graph on the welded mesh. Sides with unequal sample counts weld only where samples line up; give the seam a stitch rule for a full weld.",
+   "group": "sew",
+   "id": "sew.weld",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "seam": {
+      "description": "Seam id as listed by sew.list.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "seams": {
+      "description": "Several seam ids.",
+      "items": {
+       "minimum": 1,
+       "type": "integer"
+      },
+      "minItems": 1,
+      "type": "array"
+     },
+     "weld": {
+      "description": "true joins the sewn samples of both sides into shared particles in the solver; false keeps them as seam links.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "weld"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Weld Seam",
+   "name": "sew_weld"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Give one or several seams a stitch spacing: both sides are meshed with the same number of samples, the larger of round(length / spacing) over the two sides, at least one per segment, at equal material distance, so unequal sides gather evenly and a weld joins every sample. Needs both sides on whole outline segments. spacing null removes the rule.",
+   "group": "sew",
+   "id": "sew.stitch_rule",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "seam": {
+      "description": "Seam id as listed by sew.list.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "seams": {
+      "description": "Several seam ids.",
+      "items": {
+       "minimum": 1,
+       "type": "integer"
+      },
+      "minItems": 1,
+      "type": "array"
+     },
+     "spacing": {
+      "description": "Stitch spacing. Both sides get max(round(length a / spacing), round(length b / spacing)) samples, at least one per segment, spread at equal material distance. null removes the rule.",
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "type": [
+       "number",
+       "null"
+      ],
+      "unit": "mm"
+     }
+    },
+    "required": [
+     "spacing"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Stitch Rule",
+   "name": "sew_stitch_rule"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Add a pleat stitch: a short soft link between two points of one panel (nearest mesh vertices), pulled to 0.5 mm, that holds a pleat laid without sewing its lines. Stiffness is a share of the cloth's stretch stiffness, capped at 1.",
+   "group": "sew",
+   "id": "pleat_stitch.add",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "description": "First end of the stitch on the panel.",
+      "items": {
+       "maximum": 100000.0,
+       "minimum": -100000.0,
+       "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array",
+      "unit": "mm"
+     },
+     "panel": {
+      "description": "Panel that carries both ends of the stitch.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "space": {
+      "default": "world",
+      "description": "world: coordinates on the pattern plane. local: coordinates inside the panel before its position, rotation and mirror apply.",
+      "enum": [
+       "world",
+       "local"
+      ],
+      "type": "string"
+     },
+     "stiffness": {
+      "description": "Pull of the stitch as a share of the cloth's stretch stiffness, 0 to 1 (default 0.25).",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "type": "number"
+     },
+     "to": {
+      "description": "Second end of the stitch on the panel.",
+      "items": {
+       "maximum": 100000.0,
+       "minimum": -100000.0,
+       "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array",
+      "unit": "mm"
+     }
+    },
+    "required": [
+     "panel",
+     "at",
+     "to"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Add Pleat Stitch",
+   "name": "pleat_stitch_add"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Remove one pleat stitch, several, or all of them.",
+   "group": "sew",
+   "id": "pleat_stitch.delete",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "all": {
+      "default": false,
+      "description": "Remove every pleat stitch.",
+      "type": "boolean"
+     },
+     "stitch": {
+      "description": "Pleat stitch id as listed by sew.list.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "stitches": {
+      "description": "Several pleat stitch ids.",
+      "items": {
+       "minimum": 1,
+       "type": "integer"
+      },
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Delete Pleat Stitch",
+   "name": "pleat_stitch_delete"
   },
   {
    "annotations": {
@@ -9858,7 +10191,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Add an edge finish along spans. piping and binding create a strip panel of the given width, sewn to the spans by a real seam, and record it in generated. elastic and shirring create an elastic strip that shrinks to ratio and pulls the edge in. tape, bond and press stiffen a band of the given half width along the spans. crease adds a fold line from the start of the first span to the end of the last. One undo step.",
+   "description": "Add an edge finish along spans. piping and binding create a strip panel of the given width, sewn to the spans by a real seam, and record it in generated. elastic and shirring create an elastic strip that shrinks to ratio and pulls the edge in. tape, bond and press stiffen a band of the given half width along the spans. crease adds a fold line from the start of the first span to the end of the last. hem marks a turned hem of width (its depth) and layers: the band's triangles carry the extra plies as mass, thickness and bending in the solver. One undo step.",
    "group": "sew",
    "id": "finish.add",
    "inputSchema": {
@@ -9878,7 +10211,7 @@
       "type": "integer"
      },
      "kind": {
-      "description": "piping and binding generate a strip panel sewn along the spans; elastic and shirring generate a narrow elastic strip (shirring when the spans lie on inner lines); tape, bond and press stiffen a band along the spans; skive softens a band along the spans (the inverse of bond); crease adds a fold line between the ends of the spans.",
+      "description": "piping and binding generate a strip panel sewn along the spans; elastic and shirring generate a narrow elastic strip (shirring when the spans lie on inner lines); tape, bond and press stiffen a band along the spans; skive softens a band along the spans (the inverse of bond); crease adds a fold line between the ends of the spans; hem marks a turned hem of the given depth whose extra layers add mass and bending to the band.",
       "enum": [
        "piping",
        "binding",
@@ -9888,9 +10221,16 @@
        "bond",
        "press",
        "crease",
-       "skive"
+       "skive",
+       "hem"
       ],
       "type": "string"
+     },
+     "layers": {
+      "description": "Hem only: plies turned under, 1 to 4 (default 1). Each adds the fabric's mass again and raises the band's bending by the square of the ply count.",
+      "maximum": 4.0,
+      "minimum": 1.0,
+      "type": "integer"
      },
      "percent": {
       "description": "Skive only: how far the band is shaved down, 0 to 100 percent (default 50). Bending stiffness and thickness of the band are scaled by one minus the percent (floor 5 percent for bending, 10 percent for thickness).",
@@ -9958,7 +10298,7 @@
       "type": "number"
      },
      "width": {
-      "description": "Piping 1 to 15 mm (default 6), binding 1 to 50 mm per side (default 12), elastic 1 to 50 mm (default 8), tape, bond and press: band half width on each side, 1 to 100 mm (default 10).",
+      "description": "Piping 1 to 15 mm (default 6), binding 1 to 50 mm per side (default 12), elastic 1 to 50 mm (default 8), tape, bond and press: band half width on each side, 1 to 100 mm (default 10). Hem: depth of the turned hem, 3 to 100 mm (default 25).",
       "maximum": 100.0,
       "minimum": 1.0,
       "type": "number",
@@ -9999,6 +10339,12 @@
      "finish": {
       "description": "Finish id as returned by finish.add.",
       "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "layers": {
+      "description": "Hem only: plies turned under, 1 to 4.",
+      "maximum": 4.0,
       "minimum": 1.0,
       "type": "integer"
      },
@@ -14192,5 +14538,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.50.0"
+ "version": "0.51.0"
 }

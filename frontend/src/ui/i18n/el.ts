@@ -1143,4 +1143,13 @@ export const el: Record<string, string> = {
   "Install Grok Build": "Εγκατάσταση Grok Build",
   "Install Ollama": "Εγκατάσταση Ollama",
   "Save a Copy to the Device": "Αποθήκευση αντιγράφου στη συσκευή",
+  "Stitch spacing": "Απόσταση βελονιών",
+  "Gather profile": "Προφίλ σουρωτού",
+  "Gather opening": "Άνοιγμα σουρωτού",
+  "Mesh style": "Στυλ πλέγματος",
+  "Torsion": "Στρέψη",
+  "Soft": "Μαλακό",
+  "Pleated": "Πλισέ",
+  "Delaunay": "Delaunay",
+  "Lattice": "Κανονικό πλέγμα",
 };

@@ -5,7 +5,7 @@ export interface Pt { p: Vec; kind: PointKind; h_in: Vec | null; h_out: Vec | nu
 
 export type InnerRole = 'shape' | 'fold' | 'dart' | 'reference';
 
-export interface Inner { id: number; kind: string; points: Pt[]; closed: boolean; fold_angle: number; fold_strength: number; role?: InnerRole }
+export interface Inner { id: number; kind: string; points: Pt[]; closed: boolean; fold_angle: number; fold_strength: number; role?: InnerRole; torsion?: number }
 
 export type NotchKind = 'slit' | 'v' | 't' | 'u';
 export type CornerStyle = 'miter' | 'square' | 'round' | 'mirror';
@@ -35,6 +35,7 @@ export interface Panel {
   grain_line?: [Vec, Vec] | null;
   grain_line_effective?: GrainEffective;
   link?: PanelLink | null;
+  mesh_style?: 'auto' | 'delaunay' | 'lattice';
 }
 
 export interface Garment { units: string; panels: Panel[]; selection?: unknown }

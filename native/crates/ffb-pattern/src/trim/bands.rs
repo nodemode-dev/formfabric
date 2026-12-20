@@ -79,6 +79,33 @@ fn near(lines: &[Vec<V2>], p: V2) -> f64 {
     best
 }
 
+pub fn hem_bands(garment: &Garment, meshes: &BTreeMap<u32, TrimMesh>) -> BTreeMap<u32, Vec<u32>> {
+    let mut out: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
+    for f in garment.finishes.iter().filter(|f| f.kind == EdgeKind::Hem && f.layers > 0) {
+        let depth = if f.width > 0.0 { f.width } else { 20.0 };
+        let mut bands = Vec::new();
+        gather(garment, &f.spans, depth, 2.0, &mut bands);
+        for band in bands {
+            let Some(mesh) = meshes.get(&band.panel) else { continue };
+            let slot = out.entry(band.panel).or_insert_with(|| vec![0; mesh.triangles.len()]);
+            if slot.len() != mesh.triangles.len() {
+                continue;
+            }
+            for (k, tri) in mesh.triangles.iter().enumerate() {
+                let corners: Vec<V2> = tri.iter().filter_map(|i| mesh.positions.get(*i as usize).copied()).collect();
+                if corners.len() == 3 {
+                    let centre = [(corners[0][0] + corners[1][0] + corners[2][0]) / 3.0, (corners[0][1] + corners[1][1] + corners[2][1]) / 3.0];
+                    if near(&band.lines, centre) <= band.half {
+                        slot[k] = slot[k].max(f.layers);
+                    }
+                }
+            }
+        }
+    }
+    out.retain(|_, v| v.iter().any(|x| *x > 0));
+    out
+}
+
 pub fn stiffen_bands(garment: &Garment, meshes: &BTreeMap<u32, TrimMesh>) -> BTreeMap<u32, Vec<f32>> {
     let mut out: BTreeMap<u32, Vec<f32>> = BTreeMap::new();
     let mut boost: BTreeMap<u32, Vec<f32>> = BTreeMap::new();

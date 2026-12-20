@@ -1,6 +1,7 @@
 pub mod anim;
 pub mod bezier;
 pub mod component;
+pub mod cut;
 pub mod dart;
 pub mod output;
 pub mod viz;
@@ -55,6 +56,8 @@ pub struct Garment {
     pub style_lines: Vec<StyleLine>,
     pub components: Vec<component::Component>,
     pub joins: Vec<component::Join>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub pleat_stitches: Vec<PleatStitch>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -107,6 +110,12 @@ pub struct Seam {
     pub ratio: f64,
     pub tension: f64,
     pub side: SeamSide,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub weld: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stitch_rule: Option<StitchRule>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gather: Option<GatherProfile>,
 }
 
 impl Default for Seam {
@@ -122,7 +131,59 @@ impl Default for Seam {
             ratio: 1.0,
             tension: 1.0,
             side: SeamSide::Auto,
+            weld: false,
+            stitch_rule: None,
+            gather: None,
         }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StitchRule {
+    pub spacing: f64,
+}
+
+impl Default for StitchRule {
+    fn default() -> Self {
+        StitchRule { spacing: 10.0 }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GatherKind {
+    #[default]
+    Soft,
+    Pleat,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GatherProfile {
+    pub profile: GatherKind,
+    pub open: f64,
+}
+
+impl Default for GatherProfile {
+    fn default() -> Self {
+        GatherProfile { profile: GatherKind::Soft, open: 0.5 }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PleatStitch {
+    pub id: u32,
+    pub panel: u32,
+    pub at: [f64; 2],
+    pub to: [f64; 2],
+    pub stiffness: f64,
+}
+
+impl Default for PleatStitch {
+    fn default() -> Self {
+        PleatStitch { id: 0, panel: 0, at: [0.0, 0.0], to: [0.0, 0.0], stiffness: 0.25 }
     }
 }
 
@@ -178,6 +239,7 @@ impl Default for Garment {
             style_lines: Vec::new(),
             components: Vec::new(),
             joins: Vec::new(),
+            pleat_stitches: Vec::new(),
         }
     }
 }
@@ -336,6 +398,12 @@ impl<'de> Deserialize<'de> for SharedMesh {
 }
 
 impl Garment {
+    pub fn welded_seams(&self) -> Vec<u32> {
+        let mut ids: Vec<u32> = self.seams.iter().filter(|s| s.weld).map(|s| s.id).collect();
+        ids.sort_unstable();
+        ids
+    }
+
     pub fn approx_bytes(&self) -> usize {
         let mut lean = self.clone();
         for style in &mut lean.styles {
@@ -392,6 +460,7 @@ pub enum EdgeKind {
     Bond,
     Press,
     Skive,
+    Hem,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -405,6 +474,12 @@ pub struct EdgeFinish {
     pub strength: f64,
     pub fabric: Option<u32>,
     pub generated: Vec<u32>,
+    #[serde(skip_serializing_if = "is_zero_u32")]
+    pub layers: u32,
+}
+
+fn is_zero_u32(v: &u32) -> bool {
+    *v == 0
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -442,6 +517,33 @@ pub struct Panel {
     pub state: PanelState,
     pub prints: Vec<Print>,
     pub tags: Vec<String>,
+    #[serde(skip_serializing_if = "MeshStyle::is_auto")]
+    pub mesh_style: MeshStyle,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MeshStyle {
+    #[default]
+    Auto,
+    Delaunay,
+    Lattice,
+}
+
+impl MeshStyle {
+    pub fn is_auto(&self) -> bool {
+        *self == MeshStyle::Auto
+    }
+}
+
+impl Panel {
+    pub fn lattice(&self) -> bool {
+        match self.mesh_style {
+            MeshStyle::Lattice => true,
+            MeshStyle::Delaunay => false,
+            MeshStyle::Auto => self.inner.iter().any(|i| i.role == InnerRole::Fold && i.torsion > 0.0),
+        }
+    }
 }
 
 impl Default for Panel {
@@ -467,6 +569,7 @@ impl Default for Panel {
             state: PanelState::default(),
             prints: Vec::new(),
             tags: Vec::new(),
+            mesh_style: MeshStyle::Auto,
         }
     }
 }
@@ -510,6 +613,12 @@ pub struct Inner {
     pub fold_angle: f64,
     pub fold_strength: f64,
     pub role: InnerRole,
+    #[serde(skip_serializing_if = "is_zero_f64")]
+    pub torsion: f64,
+}
+
+fn is_zero_f64(v: &f64) -> bool {
+    *v == 0.0
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -532,6 +641,7 @@ impl Default for Inner {
             fold_angle: 180.0,
             fold_strength: 0.0,
             role: InnerRole::Shape,
+            torsion: 0.0,
         }
     }
 }

@@ -11,7 +11,8 @@ fn inner_schema() -> Value {
         "panel": sc::panel(),
         "inner": sc::int("Inner shape id inside the panel.", 1.0, 4_294_967_295.0, None),
         "role": sc::text("shape: ordinary inner line. fold: the line folds at fold_angle. dart: a dart. reference: a construction line that does not shape the cloth.", &["shape", "fold", "dart", "reference"]),
-        "closed": sc::flag("Whether the shape closes back on its first point.", false)
+        "closed": sc::flag("Whether the shape closes back on its first point.", false),
+        "torsion": sc::ratio("Fold lines only: extra torsional stiffness of the crease, scaled in the solver by the crease length (300 mm counts once). 0 for none; above 0 also lets the panel mesh as a regular lattice while its mesh style is auto.", 0.0, 16.0, None)
     });
     sc::fold_fields(&mut props);
     for key in ["fold_angle", "fold_strength", "closed"] {
@@ -54,7 +55,8 @@ fn set_inner(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         shape.role = role.unwrap_or(shape.role);
         shape.fold_angle = number_or(a, "fold_angle", shape.fold_angle);
         shape.fold_strength = number_or(a, "fold_strength", shape.fold_strength);
-        Ok(json!({"inner": shape.id, "role": shape.role, "closed": shape.closed, "kind": shape.kind, "fold_angle": shape.fold_angle, "fold_strength": shape.fold_strength}))
+        shape.torsion = number_or(a, "torsion", shape.torsion);
+        Ok(json!({"inner": shape.id, "role": shape.role, "closed": shape.closed, "kind": shape.kind, "fold_angle": shape.fold_angle, "fold_strength": shape.fold_strength, "torsion": shape.torsion}))
     })
 }
 
@@ -64,7 +66,7 @@ pub(super) fn commands() -> Vec<Command> {
         mcp: "pattern_set_inner",
         group: Group::Pattern,
         label: "Inner Shape Properties",
-        description: "Set the role (shape, fold, dart, reference), fold angle (0 to 360, 180 flat, lower folds to the front, higher to the back), fold strength (0 to 20) and closed state of an inner shape. Only the given values change; geometry is untouched.",
+        description: "Set the role (shape, fold, dart, reference), fold angle (0 to 360, 180 flat, lower folds to the front, higher to the back), fold strength (0 to 20), crease torsion (0 to 16) and closed state of an inner shape. Only the given values change; geometry is untouched.",
         keys: &[],
         hints: SET,
         schema: inner_schema,

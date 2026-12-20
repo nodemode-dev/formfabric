@@ -25,6 +25,9 @@ fn uint(a: &Value, key: &str, max: u64) -> Result<Option<u32>, CommandError> {
 fn cache_json(s: &Session, c: &ffb_pattern::anim::CacheLayer) -> Value {
     let mut out = serde_json::to_value(c).unwrap_or(Value::Null);
     if let Some(map) = out.as_object_mut() {
+        if c.kind == ffb_pattern::anim::CacheKind::Pattern && c.welds != s.garment.welded_seams() {
+            map.insert("weld_changed".into(), json!(true));
+        }
         match entry(s, &c.entry).map(cachefmt::read_header) {
             Some(Ok(h)) => {
                 let max = |f: fn(&cachefmt::FrameStat) -> f32| h.stats.iter().map(f).fold(0.0f32, f32::max);

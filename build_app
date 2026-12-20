@@ -48,6 +48,8 @@ if [ "$dry" = 1 ]; then
   ls .claude/skills/*/SKILL.md >/dev/null 2>&1 && have "skills: $(ls -d .claude/skills/*/ | wc -l) folders with SKILL.md" || miss ".claude/skills/*/SKILL.md"
   ls backend/plugins/*.py >/dev/null 2>&1 && have "bundled plugins: $(ls backend/plugins/*.py | wc -l)" || miss "backend/plugins/*.py"
   grep -q "backend/plugins" setup/freeze_backend && have "freeze_backend bundles the plugins" || miss "freeze_backend does not bundle backend/plugins"
+  ls assets/bodies/*/body.glb >/dev/null 2>&1 && have "library bodies: $(ls assets/bodies/*/body.glb | wc -l)" || miss "assets/bodies/*/body.glb"
+  grep -q "assets/bodies" setup/freeze_backend && grep -q 'assets\\bodies' setup/freeze_backend.bat && have "freeze_backend and freeze_backend.bat bundle the library bodies" || miss "freeze_backend or freeze_backend.bat does not bundle assets/bodies"
   if command -v python3 >/dev/null 2>&1; then
     python3 setup/version.py check && have "version sites agree" || miss "version sites disagree (python3 setup/version.py sites)"
     python3 - <<'EOT' && have "tauri.conf.json: identifier, externalBin, file association, updater off" || miss "tauri.conf.json fields (identifier ai.nodemode.formfabric, externalBin, ffbrc association, createUpdaterArtifacts false)"

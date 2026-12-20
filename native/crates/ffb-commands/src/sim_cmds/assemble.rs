@@ -10,12 +10,16 @@ use ffb_sim::{Cloth, Collider, PinPoint, SeamBind, SeamPair};
 
 use super::adapter;
 use super::drape::placement_signature;
+use super::gather;
 use super::seams;
 use super::states::{Anchor, Extras};
 use crate::mesh_cmds::MeshState;
 
 const GRAVITY_MM: f32 = 9810.0;
 const PRESSURE_WEIGHTS: f32 = 8.0;
+const WELD_EDGE: f64 = 0.2;
+const PLEAT_STITCH_CAP: f32 = 1.0;
+const PLEAT_STITCH_REST: f32 = 0.5;
 
 #[derive(Debug, Clone)]
 pub(crate) struct Slice {
@@ -30,6 +34,7 @@ pub(crate) struct Assembled {
     pub slices: Vec<Slice>,
     pub colliders: Vec<Collider>,
     pub extras: Extras,
+    pub welds: Vec<[u32; 2]>,
 }
 
 #[derive(Default)]
@@ -88,7 +93,17 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
         h.u64(fit_sig);
         let positions: Vec<[f32; 3]> = match panel.place3d.as_ref().and_then(|p| p.pose.as_ref()).filter(|pose| pose.len() == m.positions.len()) {
             Some(pose) => pose.clone(),
-            None => layout::positions_3d(m, panel).as_chunks::<3>().0.to_vec(),
+            None => {
+                let mut flat = layout::positions_3d(m, panel).as_chunks::<3>().0.to_vec();
+                if gather::preopen(garment, panel, m, &mut flat) > 0 {
+                    for seam in garment.seams.iter().filter(|s| s.gather.is_some() && s.b.iter().any(|e| e.panel == panel.id)) {
+                        h.u64(u64::from(seam.id));
+                        h.f64(seam.ratio);
+                        h.f64(seam.gather.as_ref().map_or(0.0, |g| g.open + if g.profile == ffb_pattern::GatherKind::Pleat { 2.0 } else { 0.0 }));
+                    }
+                }
+                flat
+            }
         };
         let (fabric_id, physical) = physical_for(garment, panel.fabric);
         let pressure = if panel.pressure.is_finite() { panel.pressure as f32 } else { 0.0 };
@@ -142,15 +157,25 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
     });
     let seam_k = cloth.materials.iter().map(|m| m.stretch_weft.max(m.stretch_warp)).fold(0.0, f32::max).max(1.0);
     let pull = |seam: u32, tension: f64| if seam == 0 { tension as f32 } else { (tension as f32 * seam_k).max(1.0e-6) };
+    let welded: Vec<u32> = garment.seams.iter().filter(|s| s.weld).map(|s| s.id).collect();
+    let mut welds: Vec<[u32; 2]> = Vec::new();
     for binding in sewn.chain(adapter::trim_bindings(garment, &meshes)) {
         match binding {
             Binding::Pair { seam, a, b, rest_length, stiffness } => {
                 if let (Some(sa), Some(sb)) = (start_of(a.panel), start_of(b.panel)) {
-                    cloth.seams.push(SeamPair { a: (sa + a.vertex as usize) as u32, b: (sb + b.vertex as usize) as u32, rest_length: rest_length as f32, stiffness: pull(seam, stiffness) });
+                    let (va, vb) = ((sa + a.vertex as usize) as u32, (sb + b.vertex as usize) as u32);
+                    if seam != 0 && rest_length <= 0.0 && welded.contains(&seam) {
+                        welds.push([va, vb]);
+                    }
+                    cloth.seams.push(SeamPair { a: va, b: vb, rest_length: rest_length as f32, stiffness: pull(seam, stiffness) });
                 }
             }
             Binding::Edge { seam, a, b0, b1, w, rest_length, stiffness } => {
                 if let (Some(sa), Some(s0), Some(s1)) = (start_of(a.panel), start_of(b0.panel), start_of(b1.panel)) {
+                    if seam != 0 && rest_length <= 0.0 && welded.contains(&seam) && !(WELD_EDGE..=1.0 - WELD_EDGE).contains(&w) {
+                        let near = if w < 0.5 { s0 + b0.vertex as usize } else { s1 + b1.vertex as usize };
+                        welds.push([(sa + a.vertex as usize) as u32, near as u32]);
+                    }
                     cloth.binds.push(SeamBind {
                         a: (sa + a.vertex as usize) as u32,
                         b: [(s0 + b0.vertex as usize) as u32, (s1 + b1.vertex as usize) as u32],
@@ -172,6 +197,23 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
             }
         }
     }
+    let mut hems: Vec<(u16, u32, u16)> = Vec::new();
+    for (id, layers) in crate::trim_cmds::hem_bands(garment, &meshes) {
+        let Some(&(from, count)) = tri_ranges.get(&id) else { continue };
+        for (k, plies) in layers.iter().enumerate().take(count).filter(|(_, l)| **l > 0) {
+            let base = cloth.triangle_material[from + k];
+            let made = match hems.iter().find(|(b, l, _)| *b == base && l == plies) {
+                Some((_, _, m)) => *m,
+                None => {
+                    cloth.materials.push(adapter::hemmed(&cloth.materials[base as usize], *plies));
+                    let m = (cloth.materials.len() - 1) as u16;
+                    hems.push((base, *plies, m));
+                    m
+                }
+            };
+            cloth.triangle_material[from + k] = made;
+        }
+    }
     let vertex_at = |end: &ffb_pattern::TackEnd| -> Option<usize> {
         let id = end.panel?;
         let local = nearest_vertex(meshes.get(&id)?, end.point)?;
@@ -187,6 +229,14 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
             _ => {}
         }
     }
+    for stitch in &garment.pleat_stitches {
+        let (Some(m), Some(start)) = (meshes.get(&stitch.panel), start_of(stitch.panel)) else { continue };
+        let (Some(a), Some(b)) = (nearest_vertex(m, stitch.at), nearest_vertex(m, stitch.to)) else { continue };
+        if a != b {
+            let k = link_k * (stitch.stiffness as f32).clamp(0.0, PLEAT_STITCH_CAP);
+            cloth.seams.push(SeamPair { a: (start + a) as u32, b: (start + b) as u32, rest_length: PLEAT_STITCH_REST, stiffness: k.max(1.0e-6) });
+        }
+    }
     for pin in &garment.pins {
         let (Some(m), Some(start)) = (meshes.get(&pin.panel), start_of(pin.panel)) else { continue };
         let Some(local) = nearest_vertex(m, pin.point) else { continue };
@@ -199,7 +249,7 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
     cloth.folds.extend(adapter::style_folds(garment, &meshes, &starts));
     let mut colliders = adapter::body_colliders(garment, bodies);
     colliders.push(adapter::floor());
-    Ok(Assembled { cloth, slices, colliders, extras })
+    Ok(Assembled { cloth, slices, colliders, extras, welds })
 }
 
 pub(crate) fn nearest_vertex(mesh: &PanelMesh, point: [f64; 2]) -> Option<usize> {

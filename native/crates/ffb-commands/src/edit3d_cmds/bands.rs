@@ -90,7 +90,7 @@ pub fn styleline_folds(garment: &Garment, meshes: &BTreeMap<u32, PanelMesh>, sta
             if cos < 0.8 {
                 continue;
             }
-            out.push(Fold { edge: [start + a, start + b], opposite: [start + opp[0], start + opp[1]], angle: f.fold_angle.to_radians() as f32, strength: f.fold_strength as f32 });
+            out.push(Fold { edge: [start + a, start + b], opposite: [start + opp[0], start + opp[1]], angle: f.fold_angle.to_radians() as f32, strength: f.fold_strength as f32, torsion: 0.0 });
         }
     }
     out

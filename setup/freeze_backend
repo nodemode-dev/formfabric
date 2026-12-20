@@ -61,6 +61,8 @@ extra=()
 [ ! -d "$FFB_ROOT/.claude/skills" ] || extra+=(--add-data "$src/.claude/skills${sep}.claude/skills")
 [ -z "$(ls "$FFB_ROOT/backend/plugins"/*.py 2>/dev/null)" ] || extra+=(--add-data "$src/backend/plugins${sep}plugins")
 [ ! -d "$FFB_ROOT/assets/samples" ] || extra+=(--add-data "$src/assets/samples${sep}assets/samples")
+[ -f "$FFB_ROOT/assets/bodies/mpfb2-female/body.glb" ] || ffb_die "assets/bodies is missing, so the app would ship with no library bodies"
+extra+=(--add-data "$src/assets/bodies${sep}assets/bodies")
 if [ "$(ffb_os)" = windows ]; then extra+=(--hidden-import winpty); else extra+=(--hidden-import ptyprocess); fi
 if [ "$(ffb_os)" = windows ] && [ "${FFB_ENGINE_WINDOWED:-1}" != 0 ]; then extra+=(--noconsole); fi
 mode=--onefile

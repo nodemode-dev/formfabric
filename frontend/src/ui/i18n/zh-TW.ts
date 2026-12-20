@@ -1143,4 +1143,13 @@ export const zhTW: Record<string, string> = {
   "Install Grok Build": "安裝 Grok Build",
   "Install Ollama": "安裝 Ollama",
   "Save a Copy to the Device": "將副本儲存到裝置",
+  "Stitch spacing": "針距",
+  "Gather profile": "抽皺形態",
+  "Gather opening": "抽皺展開",
+  "Mesh style": "網格方式",
+  "Torsion": "扭轉",
+  "Soft": "柔和",
+  "Pleated": "褶襉",
+  "Delaunay": "Delaunay",
+  "Lattice": "規則網格",
 };

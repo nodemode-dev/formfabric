@@ -2,6 +2,13 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.51.0 · 2026-12-20 · weld, stitch rule, gather profile, mesh style and torsion
+
+- `workspace/inspector/index.ts` :: Seam rows `sm_w`, `sm_st`, `sm_gp`, `sm_go` · Weld (Off, On) calls `sew.weld`; Stitch spacing is shown in the display unit and sends `sew.stitch_rule` in mm, an empty or sub-millimetre value sends `spacing: null`; Gather profile and Gather opening call `sew.gather` with the seam's current ratio, so the side-a span is recomputed at the same ratio and does not move, and are disabled while the ratio is 1 or less (the engine refuses gathers below 1). Panel row `ms_s` sends `pattern.set_props` `mesh_style` for every selected panel. Inner row `in_t` sends `pattern.set_inner` `torsion` (0 to 16), enabled for fold lines only, like fold angle and strength.
+- `workspace/pattern-view/render-sew.ts` :: `drawSew` · a welded seam is drawn hollow: its 3 or 4 px stroke gets a 1 px line of the background colour down the middle, so it reads as a double line without another pass. Pleat stitches are a line between their two points with a 10 px tick across each end, in the text colour.
+- `workspace/pattern-view/sew-geom.ts`, `sew-types.ts`, `doc.ts` · the snapshot carries `pleat_stitches` from `pattern.get` (absent when empty); points are panel-local and placed like tack ends. The seam fields `weld`, `stitch_rule` and `gather` are optional, since the engine leaves them out of the document while they hold their defaults.
+- Strings: Stitch spacing, Gather profile, Gather opening, Mesh style, Torsion, Soft, Pleated, Delaunay, Lattice in all 27 tables; Weld, Off, On, None and Auto were already there.
+
 ## v0.50.0 · 2026-12-19 · panel pressure in the Inspector (#53)
 
 - `workspace/inspector/index.ts` :: field `pr` - a Pressure row under Layer writes `pattern.set_props` `pressure` for every selected panel, unitless as the engine takes it (no `fromUnit`), within the schema's -1000000 to 1000000. Enabled whenever a panel is selected, locked or not, like particle distance and layer; it shows the first panel's value and is blank with nothing selected. The label reuses the existing "Pressure" string, which every language table already has, so no table changed.

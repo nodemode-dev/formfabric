@@ -16,6 +16,20 @@ def resource_dir() -> str:
     return getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 
 
+BODIES_ENV = "FF_BODIES_DIR"
+
+
+def bundled_bodies() -> str | None:
+    folder = os.path.join(resource_dir(), "assets", "bodies")
+    return folder if os.path.isdir(folder) else None
+
+
+def find_bodies() -> None:
+    folder = bundled_bodies()
+    if folder is not None:
+        os.environ.setdefault(BODIES_ENV, folder)
+
+
 def selfcheck() -> int:
     info = {"python": sys.version.split()[0]}
     failed = False
@@ -42,6 +56,9 @@ def selfcheck() -> int:
         info["app"] = f"failed: {type(exc).__name__}: {exc}"
         failed = True
     info["dist_bundled"] = os.path.isdir(os.path.join(resource_dir(), "frontend_dist"))
+    info["bodies_bundled"] = bundled_bodies() is not None
+    if getattr(sys, "frozen", False) and not info["bodies_bundled"]:
+        failed = True
     print(json.dumps(info))
     return 1 if failed else 0
 
@@ -70,6 +87,7 @@ def free_port() -> int:
 
 
 def main() -> int:
+    find_bodies()
     if "--selfcheck" in sys.argv:
         return selfcheck()
     if len(sys.argv) > 1 and sys.argv[1] == "mcp":

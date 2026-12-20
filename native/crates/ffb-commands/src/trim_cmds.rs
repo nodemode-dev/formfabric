@@ -12,7 +12,7 @@ mod sync;
 mod zipper;
 
 #[allow(unused_imports)]
-pub use sync::{session_stiffen_bands, session_trim_bindings, stiffen_bands, trim_bindings};
+pub use sync::{hem_bands, session_stiffen_bands, session_trim_bindings, stiffen_bands, trim_bindings};
 
 use crate::{Command, Session};
 

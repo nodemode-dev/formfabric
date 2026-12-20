@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 BACKEND = Path(__file__).resolve().parents[2]
-VERSION = "0.50.0"
+VERSION = "0.51.0"
 
 
 def well_formed(body, req_id):
@@ -165,7 +165,7 @@ def test_the_tool_list_without_the_engine_still_lists_the_engine_tools_and_the_a
         pytest.skip("the native engine is built here")
     names = {t["name"] for t in rpc(bare, "tools/list", req_id=12)["result"]["tools"]}
     assert {"assist_size", "assist_size_chart", "assist_fabric", "assist_pattern", "assist_yardage", "assist_catalogue", "pattern_get", "file_save"} <= names
-    assert len(names) == 262 + 6
+    assert len(names) == 268 + 6
 
 
 def test_tool_listing_follows_the_tool_shape_when_the_engine_is_built(bare):
@@ -227,9 +227,13 @@ def test_stdio_initialize_answers_an_unknown_revision_with_its_latest():
     assert result["protocolVersion"] == "2025-11-25"
 
 
-def test_stdio_and_http_give_the_same_instructions_and_server_name(bare):
+def test_stdio_gives_the_http_instructions_and_server_name_and_says_where_its_calls_go(bare):
+    from app import mcp_stdio
+
     over_http = rpc(bare, "initialize", {"protocolVersion": "2025-11-25"})["result"]
     over_stdio = handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}})["result"]
+    base = over_http.pop("instructions")
+    assert over_stdio.pop("instructions") in (base + mcp_stdio.LINKED, base + mcp_stdio.ALONE)
     assert over_http == over_stdio
 
 
@@ -246,7 +250,7 @@ def test_stdio_tool_list_without_the_engine_still_lists_the_engine_tools_and_the
         pytest.skip("the native engine is built here")
     tools = well_formed(handle({"jsonrpc": "2.0", "id": 9, "method": "tools/list"}), 9)["result"]["tools"]
     names = {t["name"] for t in tools}
-    assert {"assist_catalogue", "assist_size", "pattern_get", "file_save"} <= names and len(names) == 262 + 6
+    assert {"assist_catalogue", "assist_size", "pattern_get", "file_save"} <= names and len(names) == 268 + 6
 
 
 def test_stdio_program_answers_one_line_per_request_and_none_for_notifications(tmp_path):

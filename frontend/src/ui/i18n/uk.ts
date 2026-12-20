@@ -1143,4 +1143,13 @@ export const uk: Record<string, string> = {
   "Install Grok Build": "Встановити Grok Build",
   "Install Ollama": "Встановити Ollama",
   "Save a Copy to the Device": "Зберегти копію на пристрої",
+  "Stitch spacing": "Крок стібків",
+  "Gather profile": "Профіль збирання",
+  "Gather opening": "Розкриття збирання",
+  "Mesh style": "Тип сітки",
+  "Torsion": "Кручення",
+  "Soft": "М'який",
+  "Pleated": "Плісе",
+  "Delaunay": "Делоне",
+  "Lattice": "Ґратка",
 };

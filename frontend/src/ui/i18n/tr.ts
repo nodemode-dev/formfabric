@@ -1143,4 +1143,13 @@ export const tr: Record<string, string> = {
   "Install Grok Build": "Grok Build'i kur",
   "Install Ollama": "Ollama'yı kur",
   "Save a Copy to the Device": "Cihaza bir kopya kaydet",
+  "Stitch spacing": "Dikiş aralığı",
+  "Gather profile": "Büzgü profili",
+  "Gather opening": "Büzgü açıklığı",
+  "Mesh style": "Ağ stili",
+  "Torsion": "Burulma",
+  "Soft": "Yumuşak",
+  "Pleated": "Pliseli",
+  "Delaunay": "Delaunay",
+  "Lattice": "Kafes",
 };

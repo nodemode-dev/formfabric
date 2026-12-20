@@ -174,7 +174,7 @@ fn finish(piece: Piece, name: String, mut points: Vec<Point>, cut_flat: Option<V
         let kind = kind_of(label, pts.len(), closed);
         let fold = label.as_deref().and_then(|l| label_value(l, "angle")).and_then(|v| v.parse::<f64>().ok()).unwrap_or(180.0);
         let strength = label.as_deref().and_then(|l| label_value(l, "strength")).and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0);
-        panel.inner.push(Inner { id: 0, kind, points: pts, closed, fold_angle: fold, fold_strength: strength, role: role_of(label) });
+        panel.inner.push(Inner { id: 0, kind, points: pts, closed, fold_angle: fold, fold_strength: strength, role: role_of(label), torsion: 0.0 });
     }
 
     panel.grain_line = piece.grain.map(|g| [shift(g[0], origin), shift(g[1], origin)]);

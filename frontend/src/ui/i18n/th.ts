@@ -1143,4 +1143,13 @@ export const th: Record<string, string> = {
   "Install Grok Build": "ติดตั้ง Grok Build",
   "Install Ollama": "ติดตั้ง Ollama",
   "Save a Copy to the Device": "บันทึกสำเนาลงในอุปกรณ์",
+  "Stitch spacing": "ระยะห่างฝีเข็ม",
+  "Gather profile": "รูปแบบการจับย่น",
+  "Gather opening": "การเปิดรอยย่น",
+  "Mesh style": "รูปแบบเมช",
+  "Torsion": "แรงบิด",
+  "Soft": "นุ่ม",
+  "Pleated": "จีบพลีต",
+  "Delaunay": "เดอโลเนย์",
+  "Lattice": "ตาข่ายสม่ำเสมอ",
 };

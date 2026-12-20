@@ -12,7 +12,9 @@ export interface SeamGeo { seam: Seam; a: Chain; b: Chain; color: string; mismat
 
 export interface TackGeo { tack: Tack; a: Vec | null; b: Vec | null }
 
-export interface SewScene { seams: SeamGeo[]; tacks: TackGeo[] }
+export interface StitchGeo { a: Vec; b: Vec }
+
+export interface SewScene { seams: SeamGeo[]; tacks: TackGeo[]; stitches?: StitchGeo[] }
 
 export interface LineSpan { ref: LineRef; n: number; closed: boolean; p0: number; p1: number }
 
@@ -133,7 +135,12 @@ export function buildSewScene(geos: PanelGeo[], sew: SewSnapshot): SewScene {
     return geo ? place(geo.panel, e.point) : null;
   };
   const tacks = sew.tacks.map((tack): TackGeo => ({ tack, a: end(tack.a), b: end(tack.b) }));
-  return { seams, tacks };
+  const stitches: StitchGeo[] = [];
+  for (const s of sew.stitches ?? []) {
+    const geo = byId.get(s.panel);
+    if (geo) stitches.push({ a: place(geo.panel, s.at), b: place(geo.panel, s.to) });
+  }
+  return { seams, tacks, stitches };
 }
 
 export function seamAt(scene: SewScene, w: Vec, tol: number): { seam: SeamGeo; side: 'a' | 'b'; f: number; d: number } | null {

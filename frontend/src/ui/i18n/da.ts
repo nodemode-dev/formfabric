@@ -1143,4 +1143,13 @@ export const da: Record<string, string> = {
   "Install Grok Build": "Installer Grok Build",
   "Install Ollama": "Installer Ollama",
   "Save a Copy to the Device": "Gem en kopi på enheden",
+  "Stitch spacing": "Stingafstand",
+  "Gather profile": "Rynkeprofil",
+  "Gather opening": "Rynkeåbning",
+  "Mesh style": "Netstil",
+  "Torsion": "Torsion",
+  "Soft": "Blød",
+  "Pleated": "Plisseret",
+  "Delaunay": "Delaunay",
+  "Lattice": "Gitter",
 };

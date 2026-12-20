@@ -10,6 +10,16 @@ from app.services import agents, engine, mcp_tools, window_link  # noqa: E402
 
 VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 CLIENT = {"name": ""}
+LINKED = (
+    " This stdio session hands every tool call to the open formfabric window's engine, so changes show in the window live and stay "
+    "after this session ends."
+)
+ALONE = (
+    " No formfabric window was open when this session started, so tool calls run in this session's own engine, which starts empty and "
+    "is gone when the session ends: read-only tools answer, and tools that change the garment are refused. Every call looks for the "
+    "window again, so once the person opens formfabric the calls go to the window's engine."
+)
+PROBE = {"jsonrpc": "2.0", "id": "formfabric-probe", "method": "ping"}
 
 
 def log(message: str) -> None:
@@ -33,9 +43,15 @@ def handle(msg: dict) -> str | None:
         info = params.get("clientInfo")
         CLIENT["name"] = agents.shown_name(info.get("name")) if isinstance(info, dict) else ""
         asked = params.get("protocolVersion")
-        return reply(req_id, {"protocolVersion": asked if asked in VERSIONS else VERSIONS[0], "capabilities": {"tools": {}}, "serverInfo": {"name": "formfabric", "version": __version__}, "instructions": mcp_tools.INSTRUCTIONS})
+        linked = window_link.relay(PROBE, CLIENT["name"], window_link.PROBE_SECONDS) is not None
+        said = mcp_tools.INSTRUCTIONS + (LINKED if linked else ALONE)
+        return reply(req_id, {"protocolVersion": asked if asked in VERSIONS else VERSIONS[0], "capabilities": {"tools": {}}, "serverInfo": {"name": "formfabric", "version": __version__}, "instructions": said})
     if method == "ping":
         return reply(req_id, {})
+    if method == "tools/call":
+        relayed = window_link.relay(msg, CLIENT["name"])
+        if relayed is not None:
+            return json.dumps(relayed)
     if method == "tools/call" and not engine.available() and mcp_tools.needs_engine(params.get("name")):
         return reply(req_id, error={"code": -32000, "message": engine.UNAVAILABLE})
     if method == "tools/list":

@@ -18,7 +18,12 @@ const LABELS: Array<[string, string]> = [
   ['inner', 'Inner Shape'], ['ishape', 'Shape'], ['role', 'Role'], ['fangle', 'Fold angle'], ['fstrength', 'Fold strength'],
   ['smh', 'Seam'], ['smfold', 'Fold'], ['smratio', 'Ratio'], ['smtension', 'Tension'], ['smsa', 'Side A'], ['smsb', 'Side B'],
   ['smla', 'Length A'], ['smlb', 'Length B'], ['smmis', 'Mismatch'], ['smflip', 'Flip'], ['smgather', 'Gather'], ['tkh', 'Tack'], ['tklen', 'Length'],
+  ['smweld', 'Weld'], ['smstitch', 'Stitch spacing'], ['smprofile', 'Gather profile'], ['smopen', 'Gather opening'], ['mstyle', 'Mesh style'], ['torsion', 'Torsion'],
 ];
+
+const WELDS: Array<[string, string]> = [['off', 'Off'], ['on', 'On']];
+const PROFILES: Array<[string, string]> = [['none', 'None'], ['soft', 'Soft'], ['pleat', 'Pleated']];
+const STYLES: Array<[string, string]> = [['auto', 'Auto'], ['delaunay', 'Delaunay'], ['lattice', 'Lattice']];
 
 const FOLDS: Array<[string, string]> = [['turned', 'Turned'], ['flat', 'Flat'], ['custom', 'Custom']];
 
@@ -43,6 +48,7 @@ const HTML =
   '<span class="ff-ins-label" data-l="pd"></span>' + num('pd', 'min="0.1"') +
   '<span class="ff-ins-label" data-l="layer"></span>' + num('layer', 'step="1"') +
   '<span class="ff-ins-label" data-l="pr"></span>' + num('pr', 'min="-1000000" max="1000000"') +
+  row('mstyle', pick('ms_s')) +
   '</div>' +
   '<div class="ff-ins-grid ff-ins-ro">' +
   '<span class="ff-ins-label" data-l="perimeter"></span><output data-k="perimeter">-</output>' +
@@ -56,11 +62,13 @@ const HTML =
   sub('notches') +
   '<div class="ff-ins-grid">' + row('notch', pick('nt_sel')) + row('kind', pick('nt_k')) + row('depth', num('nt_d', 'min="0.5"')) + row('swidth', num('nt_w', 'min="0.1"')) + btn('nt_del', 'ndel') + '</div>' +
   sub('inner') +
-  '<div class="ff-ins-grid">' + row('ishape', pick('in_sel')) + row('role', pick('in_r')) + row('fangle', num('in_a', 'min="0" max="360"')) + row('fstrength', num('in_s', 'min="0" max="20"')) + '</div>' +
+  '<div class="ff-ins-grid">' + row('ishape', pick('in_sel')) + row('role', pick('in_r')) + row('fangle', num('in_a', 'min="0" max="360"')) + row('fstrength', num('in_s', 'min="0" max="20"')) + row('torsion', num('in_t', 'min="0" max="16" step="0.1"')) + '</div>' +
   sub('smh') +
   '<div class="ff-ins-grid">' + row('smh', pick('sm_sel')) + row('smfold', pick('sm_f')) + row('fangle', num('sm_a', 'min="0" max="360"')) + row('fstrength', num('sm_s', 'min="0" max="20"')) +
   row('smratio', num('sm_r', 'min="0.05" max="20" step="0.05"')) + row('smtension', num('sm_t', 'min="0" max="20" step="0.1"')) +
-  row('smsa', pick('sm_sa')) + '<span class="ff-ins-label" data-l="smsb"></span><output class="ff-ins-out" data-k="sm_sb">-</output>' +
+  row('smsa', pick('sm_sa')) + row('smweld', pick('sm_w')) + row('smstitch', num('sm_st', 'min="0" max="1000" step="0.5"')) +
+  row('smprofile', pick('sm_gp')) + row('smopen', num('sm_go', 'min="0" max="1" step="0.05"')) +
+  '<span class="ff-ins-label" data-l="smsb"></span><output class="ff-ins-out" data-k="sm_sb">-</output>' +
   '<span class="ff-ins-label" data-l="smla"></span><output class="ff-ins-out" data-k="sm_la">-</output>' +
   '<span class="ff-ins-label" data-l="smlb"></span><output class="ff-ins-out" data-k="sm_lb">-</output>' +
   '<span class="ff-ins-label" data-l="smmis"></span><output class="ff-ins-out" data-k="sm_mis">-</output></div>' +
@@ -127,7 +135,17 @@ export class Inspector {
     else if (k === 'sm_gather') void this.doc.run('sew.gather', { seam, ratio: Math.min(20, Math.max(1, num('sm_r') || 1.5)) });
     else if (k === 'sm_f') void this.doc.run('sew.edit', { seam, fold: text('sm_f') });
     else if (k === 'sm_sa') void this.doc.run('sew.edit', { seam, side: text('sm_sa') });
-    else {
+    else if (k === 'sm_w') void this.doc.run('sew.weld', { seam, weld: text('sm_w') === 'on' });
+    else if (k === 'sm_gp' || k === 'sm_go') {
+      const ratio = this.doc.sew.seams.find((s) => s.id === seam)?.ratio ?? 1;
+      const open = num('sm_go');
+      if (ratio <= 1) return true;
+      if (k === 'sm_gp') void this.doc.run('sew.gather', { seam, ratio, profile: text('sm_gp') });
+      else if (Number.isFinite(open)) void this.doc.run('sew.gather', { seam, ratio, open: Math.min(1, Math.max(0, open)) });
+    } else if (k === 'sm_st') {
+      const v = fromUnit(num('sm_st'), this.unit());
+      void this.doc.run('sew.stitch_rule', { seam, spacing: Number.isFinite(v) && v >= 1 ? Math.min(1000, v) : null });
+    } else {
       const v = num(k);
       if (!Number.isFinite(v)) return true;
       if (k === 'sm_a') void this.doc.run('sew.edit', { seam, fold: 'custom', fold_angle: Math.min(360, Math.max(0, v)) });
@@ -166,6 +184,15 @@ export class Inspector {
     set('sm_t', cur ? String(Math.round(cur.tension * 1000) / 1000) : '');
     for (const k of ['sm_f', 'sm_r', 'sm_t', 'sm_sa']) off(k, !cur);
     for (const k of ['sm_a', 'sm_s']) off(k, !custom);
+    this.fill('sm_w', WELDS.map(([v, l]) => [v, t(l)]), cur?.weld ? 'on' : 'off');
+    this.fill('sm_gp', PROFILES.map(([v, l]) => [v, t(l)]), cur?.gather?.profile ?? 'none');
+    const spacing = cur?.stitch_rule?.spacing;
+    set('sm_st', spacing ? toUnit(spacing, u).toFixed(decimals(u) + 1) : '');
+    set('sm_go', cur?.gather ? String(Math.round(cur.gather.open * 100) / 100) : '');
+    off('sm_w', !cur);
+    off('sm_st', !cur);
+    off('sm_gp', !cur || cur.ratio <= 1);
+    off('sm_go', !cur || cur.ratio <= 1 || !cur.gather);
     out('sm_sb', cur ? t('Derived from placement') : '-');
     out('sm_la', inf ? fmtLen(inf.length_a, u) : '-');
     out('sm_lb', inf ? fmtLen(inf.length_b, u) : '-');
@@ -180,7 +207,12 @@ export class Inspector {
 
   private extra(k: string): boolean {
     if (k.startsWith('sm_') || k.startsWith('tk_')) return this.sewAct(k);
-    if (!['sa_w', 'sa_c', 'sa_clear', 'unlink', 'nt_sel', 'nt_k', 'nt_d', 'nt_w', 'nt_del', 'in_sel', 'in_r', 'in_a', 'in_s'].includes(k)) return false;
+    if (k === 'ms_s') {
+      const ids = this.ids();
+      if (ids.length) void this.doc.run('pattern.set_props', { panels: ids, mesh_style: this.choice.get('ms_s')?.value || 'auto' });
+      return true;
+    }
+    if (!['sa_w', 'sa_c', 'sa_clear', 'unlink', 'nt_sel', 'nt_k', 'nt_d', 'nt_w', 'nt_del', 'in_sel', 'in_r', 'in_a', 'in_s', 'in_t'].includes(k)) return false;
     const ids = this.ids();
     const panel = ids.length === 1 ? this.doc.panel(ids[0]) : undefined;
     if (!panel) return true;
@@ -207,6 +239,9 @@ export class Inspector {
     else if (k === 'in_a' || k === 'in_s') {
       const v = num(k);
       if (inner && Number.isFinite(v)) void this.doc.run('pattern.set_inner', k === 'in_a' ? { panel: panel.id, inner, fold_angle: Math.min(360, Math.max(0, v)) } : { panel: panel.id, inner, fold_strength: Math.min(20, Math.max(0, v)) });
+    } else if (k === 'in_t') {
+      const v = num(k);
+      if (inner && Number.isFinite(v)) void this.doc.run('pattern.set_inner', { panel: panel.id, inner, torsion: Math.min(16, Math.max(0, v)) });
     }
     return true;
   }
@@ -274,10 +309,14 @@ export class Inspector {
     const fold = pickInner?.role === 'fold';
     set('in_a', pickInner && fold ? String(Math.round(pickInner.fold_angle * 100) / 100) : '');
     set('in_s', pickInner && fold ? String(Math.round(pickInner.fold_strength * 100) / 100) : '');
+    set('in_t', pickInner && fold ? String(Math.round((pickInner.torsion ?? 0) * 100) / 100) : '');
     off('in_sel', !pickInner);
     off('in_r', !pickInner || lock);
     off('in_a', !fold || lock);
     off('in_s', !fold || lock);
+    off('in_t', !fold || lock);
+    this.fill('ms_s', STYLES.map(([v, l]) => [v, t(l)]), first?.mesh_style ?? 'auto');
+    off('ms_s', !first || lock);
   }
 
   focusName(): void {

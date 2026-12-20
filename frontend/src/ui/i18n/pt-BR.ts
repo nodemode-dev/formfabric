@@ -1143,4 +1143,13 @@ export const ptBR: Record<string, string> = {
   "Install Grok Build": "Instalar Grok Build",
   "Install Ollama": "Instalar Ollama",
   "Save a Copy to the Device": "Salvar uma cópia no dispositivo",
+  "Stitch spacing": "Espaçamento dos pontos",
+  "Gather profile": "Perfil do franzido",
+  "Gather opening": "Abertura do franzido",
+  "Mesh style": "Estilo da malha",
+  "Torsion": "Torção",
+  "Soft": "Suave",
+  "Pleated": "Plissado",
+  "Delaunay": "Delaunay",
+  "Lattice": "Grade regular",
 };

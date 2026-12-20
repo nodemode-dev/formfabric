@@ -2,25 +2,26 @@ use ffb_fabric::Physical;
 use ffb_sim::{compare_positions, reference_step, Cloth, Collider, Material, Method, Params};
 
 #[cfg(feature = "gpu")]
-pub(crate) use ffb_gpu::AnyStepper as Stepper;
+pub(crate) use ffb_gpu::AnyStepper as Raw;
 #[cfg(not(feature = "gpu"))]
-pub(crate) use ffb_sim::Solver as Stepper;
+pub(crate) use ffb_sim::Solver as Raw;
+pub(crate) use super::weld::Welded as Stepper;
 pub(crate) use ffb_sim::StepStats as Stats;
 
 #[cfg(feature = "gpu")]
-pub(crate) fn new_stepper(cloth: Cloth, params: Params, want_gpu: bool) -> (Stepper, String) {
-    Stepper::new(cloth, params, want_gpu)
+pub(crate) fn new_stepper(cloth: Cloth, params: Params, want_gpu: bool) -> (Raw, String) {
+    Raw::new(cloth, params, want_gpu)
 }
 
 #[cfg(not(feature = "gpu"))]
-pub(crate) fn new_stepper(cloth: Cloth, params: Params, want_gpu: bool) -> (Stepper, String) {
+pub(crate) fn new_stepper(cloth: Cloth, params: Params, want_gpu: bool) -> (Raw, String) {
     let note = if want_gpu { "gpu is not built into this engine; running on the cpu".to_string() } else { String::new() };
-    (Stepper::new(cloth, params), note)
+    (Raw::new(cloth, params), note)
 }
 
 #[cfg(feature = "gpu")]
 pub(crate) fn accepts(stepper: &Stepper, params: &Params) -> bool {
-    stepper.accepts(params)
+    stepper.inner.accepts(params)
 }
 
 #[cfg(not(feature = "gpu"))]
@@ -30,17 +31,17 @@ pub(crate) fn accepts(_stepper: &Stepper, _params: &Params) -> bool {
 
 #[cfg(feature = "gpu")]
 pub(crate) fn self_hits(stepper: &Stepper) -> u32 {
-    stepper.self_intersections().map_or(0, |v| v.len() as u32)
+    stepper.inner.self_intersections().map_or(0, |v| v.len() as u32)
 }
 
 #[cfg(not(feature = "gpu"))]
 pub(crate) fn self_hits(stepper: &Stepper) -> u32 {
-    stepper.self_intersections().len() as u32
+    stepper.inner.self_intersections().len() as u32
 }
 
 #[cfg(feature = "gpu")]
 pub(crate) fn is_gpu(stepper: &Stepper) -> bool {
-    stepper.is_gpu()
+    stepper.inner.is_gpu()
 }
 
 #[cfg(not(feature = "gpu"))]
@@ -80,6 +81,18 @@ pub(crate) fn stiffened(m: &Material, factor: f32) -> Material {
         bending_weft: m.bending_weft * k,
         bending_warp: m.bending_warp * k,
         bending_bias: m.bending_bias * k,
+        ..*m
+    }
+}
+
+pub(crate) fn hemmed(m: &Material, layers: u32) -> Material {
+    let plies = 1.0 + layers as f32;
+    Material {
+        density: m.density * plies,
+        thickness: m.thickness * plies,
+        bending_weft: m.bending_weft * plies * plies,
+        bending_warp: m.bending_warp * plies * plies,
+        bending_bias: m.bending_bias * plies * plies,
         ..*m
     }
 }

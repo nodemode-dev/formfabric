@@ -114,6 +114,7 @@ fn describe(c: &super::runtime::Core, session: &Session) -> Value {
         "fps": round(1.0 / f64::from(p.time_step), 2),
         "kinetic_energy": c.stepper.as_ref().map(|s| round(f64::from(s.kinetic_energy()), 3)),
         "seam_gap": c.stepper.as_ref().map(|s| round(f64::from(s.max_link_gap()), 2)),
+        "welded": c.stepper.as_ref().and_then(|s| s.particles()).map(|(vertices, particles)| json!({"vertices": vertices, "particles": particles, "merged": vertices - particles})),
         "neural": neural_json(c.stepper.as_ref().and_then(|s| s.neural_residual()), c.stepper.as_ref().and_then(|s| s.neural_error()).map(str::to_string)),
         "closing": !c.closing_over && c.stepper.is_some(),
         "closing_frames_done": c.closing_done,

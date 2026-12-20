@@ -4,6 +4,8 @@ use ffb_mesh::PanelMesh;
 use ffb_pattern::{InnerRole, Panel};
 use ffb_sim::Fold;
 
+const TORSION_LENGTH: f64 = 300.0;
+
 pub(crate) fn inner_folds(panel: &Panel, mesh: &PanelMesh, start: u32) -> Vec<Fold> {
     let wanted: Vec<_> = panel.inner.iter().filter(|i| i.role == InnerRole::Fold).collect();
     if wanted.is_empty() {
@@ -17,6 +19,7 @@ pub(crate) fn inner_folds(panel: &Panel, mesh: &PanelMesh, start: u32) -> Vec<Fo
     }
     let mut out = Vec::new();
     for inner in wanted {
+        let torsion = if inner.torsion > 0.0 { inner.torsion * (ffb_pattern::path::length(&inner.points, inner.closed) / TORSION_LENGTH).clamp(0.25, 4.0) } else { 0.0 };
         for (id, chain) in &mesh.inner_edges {
             if *id != inner.id {
                 continue;
@@ -28,6 +31,7 @@ pub(crate) fn inner_folds(panel: &Panel, mesh: &PanelMesh, start: u32) -> Vec<Fo
                         opposite: [start + o[0], start + o[1]],
                         angle: inner.fold_angle.to_radians() as f32,
                         strength: inner.fold_strength as f32,
+                        torsion: torsion as f32,
                     });
                 }
             }

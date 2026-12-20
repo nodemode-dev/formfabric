@@ -61,16 +61,16 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.50.0) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.51.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
 - History: `history_undo`, `history_redo`, `history_list`
 - Viewing: `view_units`, `mesh_get`, `mesh_stats`, `map_show`, `map_stats`, `compare_snapshot`, `compare_set`, `compare_clear`, `compare_get`, `measure3d_add`, `measure3d_remove`, `measure3d_list`, `viz_get`, `stage_set`, `light_add`, `light_set`, `light_remove`, `view_save`, `view_remove`, `fur_add`, `fur_set`, `fur_remove`, `scene_tree`
-- Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
+- Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
 - Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
-- Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
+- Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
 - Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_measure`, `body_joints`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
 - Export: `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
@@ -395,13 +395,14 @@ Note: safe to repeat; in the window: F2.
 
 ### pattern_set_props
 
-Set particle distance, layer, grain direction, position or rotation on one or more panels, and the fold angle (0 to 360, 180 flat) and strength (0 to 20) of one inner line. Only the given values change.
+Set particle distance, mesh style (auto, delaunay, lattice), layer, grain direction, position or rotation on one or more panels, and the fold angle (0 to 360, 180 flat) and strength (0 to 20) of one inner line. Only the given values change.
 
 - `fold_angle`: number; range 0.0 to 360.0; Fold angle of the inner line: 180 is flat, lower folds to the front, higher to the back.
 - `fold_strength`: number; range 0.0 to 20.0; How firmly the fold holds its angle, 0 for none.
 - `grain`: number; range -360.0 to 360.0; Grain line direction inside the panel.
 - `inner`: integer; range 1.0 to 4294967295.0; Inner line id whose fold is set by fold_angle and fold_strength; needs exactly one panel.
 - `layer`: integer; range -100.0 to 100.0; Layer order for overlapping panels; higher lies on top.
+- `mesh_style`: string (auto | delaunay | lattice); How the panel is meshed for the solver. delaunay: refined constrained Delaunay at the particle distance. lattice: a regular triangular lattice at the particle distance, refined only where it meets the outline, which suits pleats and the neural solver's graph. auto: lattice when the panel has fold lines with torsion, else delaunay.
 - `panels`: array of integer; required; Panel ids to change.
 - `particle_distance`: number; range 0.8 to 700.0; Simulation particle spacing.
 - `position`: array of number; Absolute panel position on the pattern plane.
@@ -513,7 +514,7 @@ Note: safe to repeat.
 
 ### pattern_set_inner
 
-Set the role (shape, fold, dart, reference), fold angle (0 to 360, 180 flat, lower folds to the front, higher to the back), fold strength (0 to 20) and closed state of an inner shape. Only the given values change; geometry is untouched.
+Set the role (shape, fold, dart, reference), fold angle (0 to 360, 180 flat, lower folds to the front, higher to the back), fold strength (0 to 20), crease torsion (0 to 16) and closed state of an inner shape. Only the given values change; geometry is untouched.
 
 - `closed`: boolean; Whether the shape closes back on its first point.
 - `fold_angle`: number; range 0.0 to 360.0; Fold angle of the inner line: 180 is flat, lower folds to the front, higher to the back.
@@ -521,6 +522,7 @@ Set the role (shape, fold, dart, reference), fold angle (0 to 360, 180 flat, low
 - `inner`: integer; required; range 1.0 to 4294967295.0; Inner shape id inside the panel.
 - `panel`: integer; required; range 1.0 to 4294967295.0; Panel id as listed by pattern.get.
 - `role`: string (shape | fold | dart | reference); shape: ordinary inner line. fold: the line folds at fold_angle. dart: a dart. reference: a construction line that does not shape the cloth.
+- `torsion`: number; range 0.0 to 16.0; Fold lines only: extra torsional stiffness of the crease, scaled in the solver by the crease length (300 mm counts once). 0 for none; above 0 also lets the panel mesh as a regular lattice while its mesh style is auto.
 
 Note: safe to repeat.
 
@@ -549,6 +551,24 @@ Make a run of consecutive segments as long as the sum of reference segments (of 
 - `segments`: array of integer; required; Consecutive segments of the target to resize together. For an outline the run may wrap past the last segment.
 
 Note: safe to repeat.
+
+### pattern_validate
+
+Check the whole garment without changing it: open or self-crossing outlines, panels without area, coordinates beyond 50,000 mm, names over 80 characters, particle distances out of range, seams that refer to missing lines or segments, have a side under 0.5 mm, sew a span onto itself or carry a stitch rule, weld or gather profile that cannot apply, tacks and pleat stitches on missing panels, and hems that add nothing. Returns ok, the error and warning counts and each issue with its kind and id.
+
+- no parameters
+
+Note: read-only.
+
+### pattern_cut
+
+Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Notches, 3D placement, and every seam, tack, pin and pleat stitch on the panel are removed, since their segments no longer exist. One undo step.
+
+- `from`: array of number; required; A point on the cut line.
+- `gap`: number; default 20.0; range 0.0 to 10000.0; How far the new piece is moved away from the cut on the pattern plane.
+- `panel`: integer; required; range 1.0 to 4294967295.0; Panel id as listed by pattern.get.
+- `space`: string (world | local); world: points on the pattern plane. local: points inside the panel before its position, rotation and mirror apply.
+- `to`: array of number; required; A second point on the cut line; the line runs through both, across the whole panel.
 
 ### pattern_dart
 
@@ -1009,7 +1029,7 @@ Note: removes or replaces (undoable).
 
 ### sew_pleat
 
-Create knife or box pleats on a panel: parallel fold lines from a start line (from and to, or an existing inner line) added to one side, with fold angles 0 (front) or 360 (back, reverse) on the creases, and seams that close each pleat. A knife pleat has three lines with the middle one creased and the outer two sewn together; a box pleat has five lines, creases at the second and fourth, both outer lines sewn to the middle one. Returns the new inner line ids per pleat and the seam ids.
+Create knife or box pleats on a panel: parallel fold lines from a start line (from and to, or an existing inner line) added to one side, with fold angles 0 (front) or 360 (back, reverse) on the creases, and seams that close each pleat. A knife pleat has three lines with the middle one creased and the outer two sewn together; a box pleat has five lines, creases at the second and fourth, both outer lines sewn to the middle one. Creases carry a torsion (default 1) that the solver scales by crease length, and the panel meshes as a regular lattice while its mesh style is auto. With stitch, a pleat stitch joins the start points of each pleat's outer lines. Returns the new inner line ids per pleat, the seam ids and the pleat stitch ids.
 
 - `count`: integer; range 1.0 to 64.0; Number of pleats.
 - `depth`: number; range 1.0 to 1000.0; Depth of one fold, the distance between neighbouring lines of a pleat.
@@ -1022,17 +1042,61 @@ Create knife or box pleats on a panel: parallel fold lines from a start line (fr
 - `sew`: boolean; default true; Create the seams that close the pleats.
 - `side`: string (left | right); default "left"; Side of the first pleat line, walking from to, where the next lines are added.
 - `space`: string (world | local); default "world"; world: coordinates on the pattern plane. local: coordinates inside the panel before its position, rotation and mirror apply.
+- `stitch`: boolean; default false; Add a pleat stitch joining the start points of the outer lines of each pleat, so an unsewn pleat stays laid at its top.
 - `strength`: number; range 0.0 to 20.0; Fold strength of the crease lines.
 - `to`: array of number; End of the first pleat line.
+- `torsion`: number; range 0.0 to 16.0; Extra torsional stiffness of the creases, scaled in the solver by the crease length. Default 1; 0 for none.
 
 ### sew_gather
 
-Gather side b onto side a at a ratio of 1 or more: side a is shortened from its end so that side b is the given multiple of it, and the seam ratio is stored. The cloth of side b bunches up to fit when simulated.
+Gather side b onto side a at a ratio of 1 or more: side a is shortened from its end so that side b is the given multiple of it, and the seam ratio is stored. The cloth of side b bunches up to fit when simulated. With a profile (soft or pleat) the gathered edge starts the drape already opened into folds sized to the excess and walked at even material spacing, by open (0 to 1); rest lengths are unchanged.
 
+- `open`: number; range 0.0 to 1.0; How far the folds are opened at the start, 0 (flat) to 1 (fully opened to the support length). Default 0.5.
+- `profile`: string (none | soft | pleat); How the gathered edge is opened before the drape starts. soft: rounded folds to both faces. pleat: folds that double back under their ridge. none: start flat and let the seam compress it. Leave out to keep the seam's current profile.
 - `ratio`: number; required; range 1.0 to 20.0; Arc length of side b over side a, 1 or more. Side a is shortened from its end until it fits; side b keeps its spans.
 - `seam`: integer; required; range 1.0 to 4294967295.0; Seam id as listed by sew.list.
 
 Note: safe to repeat.
+
+### sew_weld
+
+Turn welding on or off for one or several seams. A welded seam joins the sewn samples of both sides into one solver particle each (joined across seams that meet), so the seam cannot gape; panels keep their own UVs and per-panel vertex counts. Off by default. Welding changes the solver's particle count: recorded caches are kept but report weld_changed in anim.get until they are recorded again, and the neural solver builds its graph on the welded mesh. Sides with unequal sample counts weld only where samples line up; give the seam a stitch rule for a full weld.
+
+- `seam`: integer; range 1.0 to 4294967295.0; Seam id as listed by sew.list.
+- `seams`: array of integer; Several seam ids.
+- `weld`: boolean; required; true joins the sewn samples of both sides into shared particles in the solver; false keeps them as seam links.
+
+Note: safe to repeat.
+
+### sew_stitch_rule
+
+Give one or several seams a stitch spacing: both sides are meshed with the same number of samples, the larger of round(length / spacing) over the two sides, at least one per segment, at equal material distance, so unequal sides gather evenly and a weld joins every sample. Needs both sides on whole outline segments. spacing null removes the rule.
+
+- `seam`: integer; range 1.0 to 4294967295.0; Seam id as listed by sew.list.
+- `seams`: array of integer; Several seam ids.
+- `spacing`: ['number', 'null']; required; range 1.0 to 1000.0; Stitch spacing. Both sides get max(round(length a / spacing), round(length b / spacing)) samples, at least one per segment, spread at equal material distance. null removes the rule.
+
+Note: safe to repeat.
+
+### pleat_stitch_add
+
+Add a pleat stitch: a short soft link between two points of one panel (nearest mesh vertices), pulled to 0.5 mm, that holds a pleat laid without sewing its lines. Stiffness is a share of the cloth's stretch stiffness, capped at 1.
+
+- `at`: array of number; required; First end of the stitch on the panel.
+- `panel`: integer; required; range 1.0 to 4294967295.0; Panel that carries both ends of the stitch.
+- `space`: string (world | local); default "world"; world: coordinates on the pattern plane. local: coordinates inside the panel before its position, rotation and mirror apply.
+- `stiffness`: number; range 0.0 to 1.0; Pull of the stitch as a share of the cloth's stretch stiffness, 0 to 1 (default 0.25).
+- `to`: array of number; required; Second end of the stitch on the panel.
+
+### pleat_stitch_delete
+
+Remove one pleat stitch, several, or all of them.
+
+- `all`: boolean; default false; Remove every pleat stitch.
+- `stitch`: integer; range 1.0 to 4294967295.0; Pleat stitch id as listed by sew.list.
+- `stitches`: array of integer; Several pleat stitch ids.
+
+Note: removes or replaces (undoable).
 
 ### sim_start
 
@@ -1705,16 +1769,17 @@ Fray an edge or a seam for rendering: stores a stitch whose style carries the fr
 
 ### finish_add
 
-Add an edge finish along spans. piping and binding create a strip panel of the given width, sewn to the spans by a real seam, and record it in generated. elastic and shirring create an elastic strip that shrinks to ratio and pulls the edge in. tape, bond and press stiffen a band of the given half width along the spans. crease adds a fold line from the start of the first span to the end of the last. One undo step.
+Add an edge finish along spans. piping and binding create a strip panel of the given width, sewn to the spans by a real seam, and record it in generated. elastic and shirring create an elastic strip that shrinks to ratio and pulls the edge in. tape, bond and press stiffen a band of the given half width along the spans. crease adds a fold line from the start of the first span to the end of the last. hem marks a turned hem of width (its depth) and layers: the band's triangles carry the extra plies as mass, thickness and bending in the solver. One undo step.
 
 - `angle`: number; range 0.0 to 360.0; Crease only: fold angle, 180 flat, lower folds to the front, higher to the back. Default 120.
 - `fabric`: integer; range 1.0 to 4294967295.0; Fabric id of the strip; default is the fabric of the first span panel.
-- `kind`: string (piping | binding | elastic | shirring | tape | bond | press | crease | skive); required; piping and binding generate a strip panel sewn along the spans; elastic and shirring generate a narrow elastic strip (shirring when the spans lie on inner lines); tape, bond and press stiffen a band along the spans; skive softens a band along the spans (the inverse of bond); crease adds a fold line between the ends of the spans.
+- `kind`: string (piping | binding | elastic | shirring | tape | bond | press | crease | skive | hem); required; piping and binding generate a strip panel sewn along the spans; elastic and shirring generate a narrow elastic strip (shirring when the spans lie on inner lines); tape, bond and press stiffen a band along the spans; skive softens a band along the spans (the inverse of bond); crease adds a fold line between the ends of the spans; hem marks a turned hem of the given depth whose extra layers add mass and bending to the band.
+- `layers`: integer; range 1.0 to 4.0; Hem only: plies turned under, 1 to 4 (default 1). Each adds the fabric's mass again and raises the band's bending by the square of the ply count.
 - `percent`: number; range 0.0 to 100.0; Skive only: how far the band is shaved down, 0 to 100 percent (default 50). Bending stiffness and thickness of the band are scaled by one minus the percent (floor 5 percent for bending, 10 percent for thickness).
 - `ratio`: number; range 0.2 to 2.0; Elastic and shirring: length of the elastic at rest over its drawn length, 0.2 to 2 (default 0.8; 0.7 for shirring). Below 1 gathers the edge.
 - `spans`: array of object; required; Spans of one or more panels the finish follows, in walking order.
 - `strength`: number; range 0.0 to 20.0; Elastic: seam tension, default 1. Tape default 3, bond default 5, press default 1.5: stiffness multiplier of the band. Crease: fold strength 0 to 20, default 1.
-- `width`: number; range 1.0 to 100.0; Piping 1 to 15 mm (default 6), binding 1 to 50 mm per side (default 12), elastic 1 to 50 mm (default 8), tape, bond and press: band half width on each side, 1 to 100 mm (default 10).
+- `width`: number; range 1.0 to 100.0; Piping 1 to 15 mm (default 6), binding 1 to 50 mm per side (default 12), elastic 1 to 50 mm (default 8), tape, bond and press: band half width on each side, 1 to 100 mm (default 10). Hem: depth of the turned hem, 3 to 100 mm (default 25).
 
 Note: in the window: Shift+E.
 
@@ -1724,6 +1789,7 @@ Change the width, ratio (elastic), strength or fabric (piping, binding, elastic)
 
 - `fabric`: integer; range 1.0 to 4294967295.0; Piping, binding and elastic only: fabric id of the strip.
 - `finish`: integer; required; range 1.0 to 4294967295.0; Finish id as returned by finish.add.
+- `layers`: integer; range 1.0 to 4.0; Hem only: plies turned under, 1 to 4.
 - `percent`: number; range 0.0 to 100.0; Skive only: percent shaved down, 0 to 100.
 - `ratio`: number; range 0.2 to 2.0; Elastic only: rest length over drawn length, 0.2 to 2.
 - `strength`: number; range 0.0 to 20.0; Elastic seam tension, or stiffness multiplier of tape, bond and press, 0 to 20.

@@ -134,7 +134,7 @@ def test_every_api_read_but_a_short_named_list_refuses_a_caller_without_a_key(ap
             answered.append(f"{path} {r.status_code}")
     assert not answered, "reads that answer a caller with no key: " + ", ".join(answered)
     assert set(window_guard.OPEN_READS) == {"/api/health", "/api/version", "/api/engine/catalogue"}
-    assert set(window_guard.OPEN) == {"/api/window/key", "/api/mcp/permit"}
+    assert set(window_guard.OPEN) == {"/api/window/key", "/api/mcp/permit", "/api/mcp/relay"}
     assert bare.get("/api/window/key").json() == {"secondClaim": window_guard.CLAIM["secondClaim"]}
 
 

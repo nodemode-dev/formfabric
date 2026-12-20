@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.51.0 · 2026-12-20
+
+Seams that can be welded shut, even stitch counts, and pleats and gathers that behave like cloth from the first frame.
+
+### New
+
+- Sew: `sew.weld` joins the sewn points of a seam into shared solver particles, so a welded seam cannot gape. Off by default. Panels keep their own UVs and vertex numbering everywhere outside the solver; caches recorded before a weld change are marked in `anim.get`.
+- Sew: `sew.stitch_rule` gives a seam a stitch spacing; both sides get the same number of points, spread at equal distances along the cloth, so unequal sides gather evenly.
+- Sew: `sew.gather` takes a `profile` (soft or pleat) and an `open` amount, so a gathered edge starts the drape already folded instead of flat and squeezed.
+- Sew: `sew.pleat` creases carry a torsion that stiffens them by their length, and `stitch` adds pleat stitches; `pleat_stitch.add` and `pleat_stitch.delete` place them by hand.
+- Trims: `finish.add` has a hem kind with a depth and 1 to 4 layers; the hem band is heavier and stiffer in the drape.
+- Pattern: a mesh style per panel (auto, delaunay, lattice); lattice keeps a regular triangle grid, which suits pleats.
+- Pattern: `pattern.validate` checks the whole garment and lists errors and warnings; `pattern.cut` cuts a panel in two along a line.
+- Inspector: rows for weld, stitch spacing, gather profile and opening, mesh style and crease torsion. The pattern view draws welded seams as a double line and pleat stitches as ticks.
+
+### Fixed
+
+- Windows: an agent can save files again (#55). `file_save`, `schematic_export` and every other agent write failed with "Permission denied" in any folder, because Windows cannot open a folder the way macOS and Linux do. On Windows the file is now written under a temporary name in the approved folder and then given its name, with the same rules as elsewhere: no link or junction out of the folder, and an existing file is never replaced. Agent file reads on Windows keep their bytes exactly.
+- Agents: `formfabric mcp` now works on the open window's garment (#55). Each stdio session used to run its own engine, so its changes never showed in the window and were gone when the session ended. When a window is open, every tool call goes to the window's engine, with the same approvals as before, so changes appear live and stay; with no window open the session works as before and its instructions say so.
+- Desktop app: the library bodies are in the installed app (#55). `body_list` showed an empty library and the t-shirt sample could not load MPFB2 Female, because the build left the bodies out on Windows, macOS and Linux. The engine now carries MPFB2 Female and MPFB2 Male, and the build stops if they are missing.
+
 ## v0.50.0 · 2026-12-19
 
 Panels can be inflated from the window.

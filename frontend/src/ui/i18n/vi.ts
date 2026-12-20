@@ -1143,4 +1143,13 @@ export const vi: Record<string, string> = {
   "Install Grok Build": "Cài Grok Build",
   "Install Ollama": "Cài Ollama",
   "Save a Copy to the Device": "Lưu bản sao vào thiết bị",
+  "Stitch spacing": "Khoảng cách mũi may",
+  "Gather profile": "Kiểu nhún",
+  "Gather opening": "Độ mở nếp nhún",
+  "Mesh style": "Kiểu lưới",
+  "Torsion": "Xoắn",
+  "Soft": "Mềm",
+  "Pleated": "Xếp ly",
+  "Delaunay": "Delaunay",
+  "Lattice": "Lưới đều",
 };

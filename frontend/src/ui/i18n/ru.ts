@@ -1143,4 +1143,13 @@ export const ru: Record<string, string> = {
   "Install Grok Build": "Установить Grok Build",
   "Install Ollama": "Установить Ollama",
   "Save a Copy to the Device": "Сохранить копию на устройстве",
+  "Stitch spacing": "Шаг стежков",
+  "Gather profile": "Профиль сборки",
+  "Gather opening": "Раскрытие сборки",
+  "Mesh style": "Тип сетки",
+  "Torsion": "Кручение",
+  "Soft": "Мягкий",
+  "Pleated": "Плиссе",
+  "Delaunay": "Делоне",
+  "Lattice": "Решётка",
 };
