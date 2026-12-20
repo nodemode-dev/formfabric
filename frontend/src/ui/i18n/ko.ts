@@ -1143,4 +1143,13 @@ export const ko: Record<string, string> = {
   "Install Grok Build": "Grok Build 설치",
   "Install Ollama": "Ollama 설치",
   "Save a Copy to the Device": "기기에 사본 저장",
+  "Stitch spacing": "땀 간격",
+  "Gather profile": "개더 형태",
+  "Gather opening": "개더 열림",
+  "Mesh style": "메시 방식",
+  "Torsion": "비틀림",
+  "Soft": "부드럽게",
+  "Pleated": "주름",
+  "Delaunay": "들로네",
+  "Lattice": "격자",
 };

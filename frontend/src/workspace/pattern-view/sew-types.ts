@@ -16,7 +16,12 @@ export interface Seam {
   ratio: number;
   tension: number;
   side: SeamSide;
+  weld?: boolean;
+  stitch_rule?: { spacing: number } | null;
+  gather?: { profile: 'soft' | 'pleat'; open: number } | null;
 }
+
+export interface PleatStitch { id: number; panel: number; at: Vec; to: Vec; stiffness: number }
 
 export interface SeamInfo {
   id: number;
@@ -34,6 +39,7 @@ export interface Tack { id: number; a: TackEnd; b: TackEnd; length: number }
 export interface SewSnapshot {
   seams: Seam[];
   tacks: Tack[];
+  stitches?: PleatStitch[];
   info: Map<number, SeamInfo>;
   bad: Map<number, number>;
   failed?: boolean;

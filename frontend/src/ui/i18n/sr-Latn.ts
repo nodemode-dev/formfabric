@@ -1143,4 +1143,13 @@ export const srLatn: Record<string, string> = {
   "Install Grok Build": "Instaliraj Grok Build",
   "Install Ollama": "Instaliraj Ollama",
   "Save a Copy to the Device": "Sačuvaj kopiju na uređaju",
+  "Stitch spacing": "Razmak bodova",
+  "Gather profile": "Profil nabora",
+  "Gather opening": "Otvaranje nabora",
+  "Mesh style": "Stil mreže",
+  "Torsion": "Torzija",
+  "Soft": "Meko",
+  "Pleated": "Plisirano",
+  "Delaunay": "Delone",
+  "Lattice": "Rešetka",
 };

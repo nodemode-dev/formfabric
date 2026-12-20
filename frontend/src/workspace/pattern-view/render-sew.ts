@@ -8,6 +8,7 @@ type Map2 = (x: number, y: number) => [number, number];
 const STUB = 22;
 const FAR = 110;
 const GAP = 40;
+const TICK = 5;
 
 function trace(g: CanvasRenderingContext2D, c: Chain, map: Map2): void {
   c.pts.forEach((p, i) => {
@@ -112,6 +113,16 @@ export function drawSew(g: CanvasRenderingContext2D, scene: SewScene, map: Map2,
       trace(g, ch, map);
       g.stroke();
     }
+    if (sg.seam.weld) {
+      g.strokeStyle = c.bg;
+      g.lineWidth = 1;
+      for (const ch of [sg.a, sg.b]) {
+        g.beginPath();
+        trace(g, ch, map);
+        g.stroke();
+      }
+      g.strokeStyle = color;
+    }
     g.globalAlpha = 1;
     ends(g, sg.a, map, color, on, c);
     ends(g, sg.b, map, color, on, c);
@@ -146,6 +157,28 @@ export function drawSew(g: CanvasRenderingContext2D, scene: SewScene, map: Map2,
       g.arc(s[0], s[1], on ? 4.5 : 3.5, 0, Math.PI * 2);
       g.fill();
     }
+  }
+  g.strokeStyle = c.text;
+  g.globalAlpha = 0.85;
+  g.lineWidth = 1.4;
+  g.setLineDash([]);
+  for (const st of scene.stitches ?? []) {
+    const a = map(st.a[0], st.a[1]);
+    const b = map(st.b[0], st.b[1]);
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const l = Math.hypot(dx, dy);
+    if (l < 1) continue;
+    const nx = (-dy / l) * TICK;
+    const ny = (dx / l) * TICK;
+    g.beginPath();
+    g.moveTo(a[0], a[1]);
+    g.lineTo(b[0], b[1]);
+    for (const p of [a, b]) {
+      g.moveTo(p[0] - nx, p[1] - ny);
+      g.lineTo(p[0] + nx, p[1] + ny);
+    }
+    g.stroke();
   }
   g.restore();
 }

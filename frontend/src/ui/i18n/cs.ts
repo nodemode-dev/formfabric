@@ -1143,4 +1143,13 @@ export const cs: Record<string, string> = {
   "Install Grok Build": "Nainstalovat Grok Build",
   "Install Ollama": "Nainstalovat Ollama",
   "Save a Copy to the Device": "Uložit kopii do zařízení",
+  "Stitch spacing": "Rozestup stehů",
+  "Gather profile": "Profil řasení",
+  "Gather opening": "Rozevření řasení",
+  "Mesh style": "Styl sítě",
+  "Torsion": "Torze",
+  "Soft": "Měkké",
+  "Pleated": "Skládané",
+  "Delaunay": "Delaunay",
+  "Lattice": "Mřížka",
 };

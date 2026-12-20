@@ -1143,4 +1143,13 @@ export const ar: Record<string, string> = {
   "Install Grok Build": "تثبيت Grok Build",
   "Install Ollama": "تثبيت Ollama",
   "Save a Copy to the Device": "حفظ نسخة على الجهاز",
+  "Stitch spacing": "تباعد الغرز",
+  "Gather profile": "شكل التجعيد",
+  "Gather opening": "فتح التجعيد",
+  "Mesh style": "نمط الشبكة",
+  "Torsion": "الالتواء",
+  "Soft": "ناعم",
+  "Pleated": "مطوي",
+  "Delaunay": "ديلوني",
+  "Lattice": "شبكة منتظمة",
 };

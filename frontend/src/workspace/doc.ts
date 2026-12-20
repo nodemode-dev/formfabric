@@ -1,7 +1,7 @@
 import type { WasmEngine } from '../engine/wasm';
 import type { EngineApi } from '../shell/deps';
 import { geoOf, type PanelGeo } from './geom';
-import type { Seam, SeamInfo, SewSnapshot, Tack } from './pattern-view/sew-types';
+import type { PleatStitch, Seam, SeamInfo, SewSnapshot, Tack } from './pattern-view/sew-types';
 import { EMPTY_SEW } from './pattern-view/sew-types';
 import type { Garment, Panel, PanelMeasure } from './types';
 
@@ -57,9 +57,10 @@ export class DocStore {
   }
 
   private async pullSew(g: Garment): Promise<SewSnapshot> {
-    const raw = g as Garment & { seams?: Seam[]; tacks?: Tack[] };
+    const raw = g as Garment & { seams?: Seam[]; tacks?: Tack[]; pleat_stitches?: PleatStitch[] };
     const seams = raw.seams ?? [];
     const tacks = raw.tacks ?? [];
+    const stitches = raw.pleat_stitches ?? [];
     const info = new Map<number, SeamInfo>();
     const bad = new Map<number, number>();
     let failed = false;
@@ -73,7 +74,7 @@ export class DocStore {
         for (const m of check.mismatched) bad.set(m.id, m.mismatch);
       } catch { failed = true; }
     }
-    return { seams, tacks, info, bad, failed };
+    return { seams, tacks, stitches, info, bad, failed };
   }
 
   private async pull(): Promise<void> {

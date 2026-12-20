@@ -1143,4 +1143,13 @@ export const ja: Record<string, string> = {
   "Install Grok Build": "Grok Build をインストール",
   "Install Ollama": "Ollama をインストール",
   "Save a Copy to the Device": "コピーをデバイスに保存",
+  "Stitch spacing": "ステッチ間隔",
+  "Gather profile": "ギャザーの形状",
+  "Gather opening": "ギャザーの開き",
+  "Mesh style": "メッシュの種類",
+  "Torsion": "ねじれ",
+  "Soft": "ソフト",
+  "Pleated": "プリーツ",
+  "Delaunay": "ドロネー",
+  "Lattice": "格子",
 };

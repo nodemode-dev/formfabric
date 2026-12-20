@@ -1143,4 +1143,13 @@ export const nl: Record<string, string> = {
   "Install Grok Build": "Grok Build installeren",
   "Install Ollama": "Ollama installeren",
   "Save a Copy to the Device": "Een kopie op het apparaat opslaan",
+  "Stitch spacing": "Steekafstand",
+  "Gather profile": "Rimpelprofiel",
+  "Gather opening": "Rimpelopening",
+  "Mesh style": "Meshstijl",
+  "Torsion": "Torsie",
+  "Soft": "Zacht",
+  "Pleated": "Geplooid",
+  "Delaunay": "Delaunay",
+  "Lattice": "Rooster",
 };

@@ -1143,4 +1143,13 @@ export const fi: Record<string, string> = {
   "Install Grok Build": "Asenna Grok Build",
   "Install Ollama": "Asenna Ollama",
   "Save a Copy to the Device": "Tallenna kopio laitteelle",
+  "Stitch spacing": "Pistoväli",
+  "Gather profile": "Rypytyksen profiili",
+  "Gather opening": "Rypytyksen avautuma",
+  "Mesh style": "Verkon tyyli",
+  "Torsion": "Vääntö",
+  "Soft": "Pehmeä",
+  "Pleated": "Laskostettu",
+  "Delaunay": "Delaunay",
+  "Lattice": "Hila",
 };

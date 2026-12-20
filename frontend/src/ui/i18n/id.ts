@@ -1143,4 +1143,13 @@ export const id: Record<string, string> = {
   "Install Grok Build": "Pasang Grok Build",
   "Install Ollama": "Pasang Ollama",
   "Save a Copy to the Device": "Simpan salinan ke perangkat",
+  "Stitch spacing": "Jarak jahitan",
+  "Gather profile": "Profil kerutan",
+  "Gather opening": "Bukaan kerutan",
+  "Mesh style": "Gaya mesh",
+  "Torsion": "Torsi",
+  "Soft": "Lembut",
+  "Pleated": "Berlipit",
+  "Delaunay": "Delaunay",
+  "Lattice": "Kisi",
 };

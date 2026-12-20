@@ -1143,4 +1143,13 @@ export const hu: Record<string, string> = {
   "Install Grok Build": "Grok Build telepítése",
   "Install Ollama": "Ollama telepítése",
   "Save a Copy to the Device": "Másolat mentése az eszközre",
+  "Stitch spacing": "Öltéstávolság",
+  "Gather profile": "Ráncolás profilja",
+  "Gather opening": "Ráncolás nyitása",
+  "Mesh style": "Hálóstílus",
+  "Torsion": "Csavarás",
+  "Soft": "Lágy",
+  "Pleated": "Rakott",
+  "Delaunay": "Delaunay",
+  "Lattice": "Rács",
 };
