@@ -160,6 +160,7 @@ pub struct Params {
     pub close_frames: u32,
     pub close_gap: f32,
     pub seam_boost: f32,
+    pub relaxation: f32,
 }
 
 impl Params {
@@ -207,6 +208,7 @@ impl Default for Params {
             close_frames: 60,
             close_gap: 2.0,
             seam_boost: 25.0,
+            relaxation: 0.0,
         }
     }
 }

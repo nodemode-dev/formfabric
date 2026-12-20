@@ -95,6 +95,44 @@ pub fn from_slider(f: &Field, slider: f64) -> f64 {
     }
 }
 
+fn geo(values: &[f64]) -> f64 {
+    let logs: f64 = values.iter().map(|v| v.max(1e-9).ln()).sum();
+    (logs / values.len() as f64).exp()
+}
+
+fn bending_level(p: &Physical) -> f64 {
+    geo(&[p.bending_weft, p.bending_warp, p.bending_bias])
+}
+
+fn stretch_level(p: &Physical) -> f64 {
+    geo(&[p.stretch_weft, p.stretch_warp])
+}
+
+pub const ROW_FIELDS: [&str; 4] = ["mass_g_m2", "bending", "stretch", "damping"];
+
+pub fn to_row(p: &Physical) -> [f32; 4] {
+    let reference = Physical::default();
+    [p.density as f32, (bending_level(p) / bending_level(&reference)) as f32, (stretch_level(p) / stretch_level(&reference)) as f32, p.damping.clamp(0.0, 1.0) as f32]
+}
+
+pub fn from_row(row: [f32; 4], base: &Physical) -> Physical {
+    let reference = Physical::default();
+    let finite = |v: f32, fallback: f64| if v.is_finite() && v > 0.0 { f64::from(v) } else { fallback };
+    let bend = finite(row[1], 1.0) * bending_level(&reference) / bending_level(base);
+    let stretch = finite(row[2], 1.0) * stretch_level(&reference) / stretch_level(base);
+    Physical {
+        density: finite(row[0], base.density).clamp(1.0, 3000.0),
+        bending_weft: (base.bending_weft * bend).clamp(0.01, 100_000.0),
+        bending_warp: (base.bending_warp * bend).clamp(0.01, 100_000.0),
+        bending_bias: (base.bending_bias * bend).clamp(0.01, 100_000.0),
+        stretch_weft: (base.stretch_weft * stretch).clamp(1.0, 1_000_000.0),
+        stretch_warp: (base.stretch_warp * stretch).clamp(1.0, 1_000_000.0),
+        shear: (base.shear * stretch).clamp(0.1, 100_000.0),
+        damping: if row[3].is_finite() { f64::from(row[3]).clamp(0.0, 1.0) } else { base.damping },
+        ..base.clone()
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct SiPhysical {
     pub stretch_weft: f64,

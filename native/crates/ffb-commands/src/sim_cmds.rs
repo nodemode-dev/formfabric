@@ -6,11 +6,13 @@ mod drape;
 mod drapetest;
 mod gather;
 mod ops;
+mod packet;
 mod pinch;
 mod pins;
 mod refit;
 mod runtime;
 mod seams;
+mod settle;
 mod states;
 mod weld;
 mod wind;
@@ -119,5 +121,7 @@ pub(crate) fn commands() -> Vec<Command> {
     all.extend(pinch::commands());
     all.extend(refit::commands());
     all.extend(drapetest::commands());
+    all.extend(settle::commands());
+    all.extend(packet::commands());
     all
 }

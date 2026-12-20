@@ -151,6 +151,33 @@ impl Welded {
         }
     }
 
+    pub(crate) fn set_positions(&mut self, p: &[[f32; 3]]) {
+        match &self.map {
+            Some(m) => {
+                let n = self.inner.positions().len();
+                let mut sum = vec![[0.0f64; 3]; n];
+                let mut count = vec![0u32; n];
+                for (q, &v) in p.iter().zip(&m.of) {
+                    if let Some(s) = sum.get_mut(v as usize) {
+                        for (a, b) in s.iter_mut().zip(q) {
+                            *a += f64::from(*b);
+                        }
+                        count[v as usize] += 1;
+                    }
+                }
+                let mut merged: Vec<[f32; 3]> = self.inner.positions().to_vec();
+                for ((slot, s), c) in merged.iter_mut().zip(&sum).zip(&count) {
+                    if *c > 0 {
+                        *slot = s.map(|x| (x / f64::from(*c)) as f32);
+                    }
+                }
+                self.inner.set_positions(&merged);
+            }
+            None => self.inner.set_positions(p),
+        }
+        self.refresh();
+    }
+
     pub(crate) fn step(&mut self) -> StepStats {
         let stats = self.inner.step();
         self.refresh();

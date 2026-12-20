@@ -418,7 +418,7 @@ impl Solver {
         for p in &self.pins {
             self.pin_pos[p.vertex as usize] = p.prev + (p.target - p.prev) * frac;
         }
-        let damp = 1.0 / (1.0 + self.params.air_damping.max(0.0) as f64 * AIR_RATE * h);
+        let damp = (-(self.params.relaxation.max(0.0) as f64) * h).exp() / (1.0 + self.params.air_damping.max(0.0) as f64 * AIR_RATE * h);
         let gl = g.length();
         let gdir = if gl > 0.0 { g / gl } else { DVec3::ZERO };
         for i in 0..n {

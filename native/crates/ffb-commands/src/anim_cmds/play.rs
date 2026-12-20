@@ -9,6 +9,8 @@ use serde_json::{json, Value};
 
 use super::ops::cache_index;
 use super::record::{flat, plan_for, spawn, summary, MAX_RECORD_FRAMES};
+
+const MAX_LOOP_BLEND: u64 = 30;
 use super::rig::cache_entry;
 use super::{bad, edit_garment, entry, lock_job, put_entry, OBJECT_BASE};
 use crate::{no_args, Command, CommandError, Group, Session, READ, SET, WRITE};
@@ -128,7 +130,8 @@ fn record_schema() -> Value {
             "storage": {"type": "string", "enum": ["f32", "quantized"], "description": "f32 keeps exact positions; quantized stores 16 bit positions per panel and frame (half the size, error under extent / 131070)."},
             "validate": {"type": "boolean", "description": "Measure body penetration, self intersections and vertex displacement every frame. Default true."},
             "reset": {"type": "boolean", "description": "Rebuild the cloth from its placed state first. Default false: recording continues from the current draped state."},
-            "layer": {"type": "integer", "description": "Re-record into this cache layer instead of adding a new one. A locked layer refuses."}
+            "layer": {"type": "integer", "description": "Re-record into this cache layer instead of adding a new one. A locked layer refuses."},
+            "loop_blend": {"type": "integer", "minimum": 0, "maximum": MAX_LOOP_BLEND, "description": "For a looping clip: simulate this many frames past the end with the motion wrapped to the start, and cross-fade the first frames of the cache from those run-over frames into the recorded ones, so the cloth wraps without a jump. Default 0, no blend; at most half the recorded frames."}
         },
         "required": [],
         "additionalProperties": false
@@ -165,6 +168,11 @@ fn record(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let steps = a.get("steps").and_then(Value::as_u64).map_or(2, |x| x.clamp(1, 8) as u32);
     let validate = a.get("validate").and_then(Value::as_bool).unwrap_or(true);
     let quantized = a.get("storage").and_then(Value::as_str) == Some("quantized");
+    let loop_blend = a.get("loop_blend").and_then(Value::as_u64).unwrap_or(0).min(MAX_LOOP_BLEND) as u32;
+    let half = (end - start).div_ceil(2);
+    if loop_blend > half {
+        return Err(bad(format!("loop_blend must be at most half the recorded frames ({half})")));
+    }
     if s.anim.alive.load(Ordering::Acquire) {
         return Err(CommandError::new("busy", "the previous recording is still stopping; try again in a moment"));
     }
@@ -187,7 +195,8 @@ fn record(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         crate::dispatch(s, "sim.step", &json!({"frames": 1}))?;
     }
     s.anim.cancel = Arc::new(AtomicBool::new(false));
-    let plan = plan_for(s, start, end, name.clone(), steps, validate, quantized)?;
+    let mut plan = plan_for(s, start, end, name.clone(), steps, validate, quantized)?;
+    plan.loop_blend = loop_blend;
     {
         let mut j = lock_job(&s.anim.job);
         let warnings = std::mem::take(&mut j.warnings);

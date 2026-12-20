@@ -30,7 +30,7 @@ The retarget copies each limb's world direction from the clip, but three things 
 ## Recording and playback
 
 1. Drape the garment first (see [[Draping-and-the-Solver]]); recording continues from the current draped state unless `reset` is true.
-2. `anim_record` runs on a background thread: for each frame it poses the bodies, moves the colliders, applies wind tracks and steps the cloth (`steps` solver frames per timeline frame, default 2). With `validate` it measures body penetration, self intersections and vertex displacement each frame. `storage` is `f32` or `quantized`.
+2. `anim_record` runs on a background thread: for each frame it poses the bodies, moves the colliders, applies wind tracks and steps the cloth (`steps` solver frames per timeline frame, default 2). With `validate` it measures body penetration, self intersections and vertex displacement each frame. `storage` is `f32` or `quantized`. For a looping clip, `loop_blend` (up to 30 frames, at most half the range) runs that many frames past the end with the motion wrapped to the start, then cross-fades the first frames of the cache from those run-over frames into the recorded ones (frame i of n takes (i + 1) / (n + 1) of the recorded frame), so the cloth wraps without a jump; the frames are held in memory until the end of the recording.
 3. `job_state` reports phase, frame and warnings; when `ready` is true `job_harvest` stores the result as a cache layer (one undo step). `anim_stop` keeps the frames recorded so far.
 4. `cache_set` renames, shows, hides or activates a cache; `cache_remove` deletes one; `cache_frame` streams one frame; `anim_play` and `anim_pause` play and pause. Caches are saved in the project.
 
