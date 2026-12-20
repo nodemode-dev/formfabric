@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 use crate::{dispatch, Command, CommandError, Edit, Group, Session, DESTROY, READ};
 
 use draft::{Draft, SpanRef};
+pub(crate) use info::Info;
 
 const NAMES: [(&str, &str, &str); 3] = [
     ("tshirt", "Basic T-Shirt", "Front, back and two set-in sleeves drafted from the body bust, hip, shoulder width, arm length and neck."),

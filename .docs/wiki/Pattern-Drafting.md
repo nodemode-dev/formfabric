@@ -24,6 +24,20 @@ A garment is a list of panels. Each panel is an outline of points with optional 
 - `pattern_cut` cuts a panel in two along a straight line; the new piece moves 20 mm away on the paper. Seams, tacks, pins and pleat stitches on the cut panel are removed, as their segments no longer exist.
 - `pattern_validate` checks the whole garment without changing it (outlines, coordinates within 50,000 mm, names, particle distances, seam ends, stitch rules, welds, gather profiles, tacks, pleat stitches, hems) and lists each issue as an error or a warning.
 
+## Skirt generators
+
+`generate_skirt` drafts a skirt from numbers as ordinary panels and seams; `kind` is straight, a_line, circle, half_circle, quarter_circle, gored, knife, box or dirndl. Waist, hip, waist-to-hip depth and length (waist to knee) are measured on the body unless given; ease (default 40 mm) goes on the hip, at most 15 mm of it on the waist.
+
+| Kind | Drafted as |
+| --- | --- |
+| straight, a_line | front and back, waist to hip straight, then straight down (a_line opens by `flare`, default 8 degrees) |
+| gored | `gores` panels (default 6) shaped the same way, flare default 10 degrees |
+| circle, half_circle, quarter_circle | annular sectors whose waist radius is the waist over the swept angle, split into `gores` sections (default 2) |
+| knife, box | front and back rectangles with the pleat cloth added, crease lines with torsion (outer fold to the back, inner crease to the front), pleat stitches at the waist and the hip, a waistband sewn with a pleat gather; particle distance two fifths of the pleat depth, so a pleat has five lattice columns |
+| dirndl | front and back rectangles `ratio` times the waist (default 2), gathered onto a waistband with a soft gather |
+
+With `place` (default true) the panels are wrapped round the body at the waist: each depth below the waist goes onto a circle of the skirt's own girth at that depth (never inside the body plus 12 mm), lowered so the drafted length is kept; a full circle therefore starts as a flat disc and falls when draped, and pleats start laid by `open`. The record is stored in the garment (`generators`): `generate_list` shows it with the values in use, `generate_update` changes values and redrafts in place, `generate_detach` turns the panels into ordinary ones. While `follow_body` holds, `body_resize`, `body_load_default` and `body_import` redraft it from the new measurements in the same undo step. The Inspector shows the generator of the selected panel with its length, ease, flare, count, depth, ratio and opening; an empty field goes back to the measured or default value. A garment estimated over 64,000 particles gets a warning.
+
 ## Allowance, notches and pattern tools
 
 | Command | Does |

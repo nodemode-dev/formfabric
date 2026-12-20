@@ -7,6 +7,7 @@ pub mod output;
 pub mod viz;
 pub mod edit;
 pub mod garment;
+pub mod generate;
 pub mod geom;
 pub mod grain;
 pub mod link;
@@ -58,6 +59,22 @@ pub struct Garment {
     pub joins: Vec<component::Join>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub pleat_stitches: Vec<PleatStitch>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub generators: Vec<GeneratorRecord>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GeneratorRecord {
+    pub id: u32,
+    pub kind: String,
+    pub params: Value,
+    pub panels: Vec<u32>,
+    pub seams: Vec<u32>,
+    pub stitches: Vec<u32>,
+    pub body: Option<u32>,
+    pub follow_body: bool,
+    pub place: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -240,6 +257,7 @@ impl Default for Garment {
             components: Vec::new(),
             joins: Vec::new(),
             pleat_stitches: Vec::new(),
+            generators: Vec::new(),
         }
     }
 }

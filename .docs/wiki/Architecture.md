@@ -40,7 +40,7 @@ One garment document lives in the Rust engine. The window, the MCP server, the P
 1. A menu row, a shortcut, the palette, an MCP tool, `ffb.call` in a plugin or `formfabric` in Python names a command by id (`pattern.rectangle`) with its arguments.
 2. The service checks the caller's key (window key, a dock tab's key, or the agent key); a change from an outside agent waits for the person's consent in the window.
 3. The service passes the call to the engine module; the registry validates the arguments against the command's schema and runs it as one undo step.
-4. `hooks.rs` runs the after-change hooks in order (pattern tools, sew, body, place, trim, edit3d, mesh, sim, anim, output, remesh, viz, link, component), so derived state follows.
+4. `hooks.rs` runs the after-change hooks in order (pattern tools, generate, sew, body, place, trim, edit3d, mesh, sim, anim, output, remesh, viz, link, formshot, component), so derived state follows. The generate hook comes before sew so a redrafted skirt's seams are pruned and recounted in the same change.
 5. The autosave journal records the mutating command; events stream to the window, which redraws what changed.
 
 ## Contract
