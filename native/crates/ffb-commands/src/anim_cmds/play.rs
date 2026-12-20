@@ -79,6 +79,7 @@ fn harvest(s: &mut Session) -> Result<Option<u32>, CommandError> {
     let removable: Vec<u32> = old_trims.iter().filter(|t| !t.1).map(|t| t.0).collect();
     edit_garment(s, "Record animation", |g| {
         let mut stored = id;
+        let welds = g.welded_seams();
         match target.and_then(|t| g.anim.caches.iter().position(|c| c.id == t)) {
             Some(at) => {
                 let c = &mut g.anim.caches[at];
@@ -86,9 +87,10 @@ fn harvest(s: &mut Session) -> Result<Option<u32>, CommandError> {
                 c.frames = done.frames;
                 c.entry = name.clone();
                 c.offset = 0;
+                c.welds = welds;
                 stored = c.id;
             }
-            None => g.anim.caches.push(CacheLayer { id, name: done.name.clone(), start: done.start, frames: done.frames, visible: true, entry: name.clone(), ..CacheLayer::default() }),
+            None => g.anim.caches.push(CacheLayer { id, name: done.name.clone(), start: done.start, frames: done.frames, visible: true, entry: name.clone(), welds, ..CacheLayer::default() }),
         }
         g.anim.caches.retain(|c| !removable.contains(&c.id));
         if let Some(tid) = trim_id {

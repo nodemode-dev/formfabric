@@ -149,6 +149,7 @@ fn props_schema() -> Value {
         "grain": sc::deg("Grain line direction inside the panel.", -360.0, 360.0, None),
         "position": sc::xy("Absolute panel position on the pattern plane."),
         "rotation": sc::deg("Absolute panel rotation.", -360.0, 360.0, None),
+        "mesh_style": sc::text("How the panel is meshed for the solver. delaunay: refined constrained Delaunay at the particle distance. lattice: a regular triangular lattice at the particle distance, refined only where it meets the outline, which suits pleats and the neural solver's graph. auto: lattice when the panel has fold lines with torsion, else delaunay.", &["auto", "delaunay", "lattice"]),
         "inner": sc::inner()
     });
     sc::fold_fields(&mut props);
@@ -171,6 +172,13 @@ fn set_props(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         return Err(bad("fold settings need inner and exactly one panel"));
     }
     let position = optional_vec2(a, "position")?;
+    let style = match text(a, "mesh_style") {
+        None => None,
+        Some("auto") => Some(ffb_pattern::MeshStyle::Auto),
+        Some("delaunay") => Some(ffb_pattern::MeshStyle::Delaunay),
+        Some("lattice") => Some(ffb_pattern::MeshStyle::Lattice),
+        Some(other) => return Err(bad(format!("mesh_style must be auto, delaunay or lattice, not {other}"))),
+    };
     let indices = ids.iter().map(|&id| index_of(s, id)).collect::<Result<Vec<_>, _>>()?;
     let mut edits = Vec::new();
     for &i in &indices {
@@ -188,6 +196,7 @@ fn set_props(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         p.grain = number_or(a, "grain", p.grain);
         p.rotation = number_or(a, "rotation", p.rotation);
         p.position = position.unwrap_or(p.position);
+        p.mesh_style = style.unwrap_or(p.mesh_style);
         if *p != before {
             edits.push(replace(i, "Panel Properties", before, p.clone()));
         }
@@ -269,7 +278,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "pattern_set_props",
             group: Group::Pattern,
             label: "Panel Properties",
-            description: "Set particle distance, layer, grain direction, position or rotation on one or more panels, and the fold angle (0 to 360, 180 flat) and strength (0 to 20) of one inner line. Only the given values change.",
+            description: "Set particle distance, mesh style (auto, delaunay, lattice), layer, grain direction, position or rotation on one or more panels, and the fold angle (0 to 360, 180 flat) and strength (0 to 20) of one inner line. Only the given values change.",
             keys: &[],
             hints: SET,
             schema: props_schema,

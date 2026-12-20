@@ -22,6 +22,10 @@ pub fn stiffen_bands(garment: &Garment, meshes: &BTreeMap<u32, PanelMesh>) -> BT
     trim::stiffen_bands(garment, &views(meshes))
 }
 
+pub fn hem_bands(garment: &Garment, meshes: &BTreeMap<u32, PanelMesh>) -> BTreeMap<u32, Vec<u32>> {
+    trim::hem_bands(garment, &views(meshes))
+}
+
 pub fn session_meshes(s: &mut Session) -> BTreeMap<u32, PanelMesh> {
     let Session { garment, mesh, .. } = s;
     let mut out = BTreeMap::new();

@@ -1,3 +1,4 @@
+mod check;
 mod create;
 mod derived;
 mod grain;
@@ -24,5 +25,6 @@ pub(crate) fn commands() -> Vec<Command> {
     all.extend(grain::commands());
     all.extend(inner::commands());
     all.extend(lengths::commands());
+    all.extend(check::commands());
     all
 }

@@ -18,11 +18,21 @@ A seam joins a side of one panel to a side of another. Each side is a list of sp
 | `sew_free` | sews a span of one segment (curve parameters `t0` to `t1`) to a span of another, so a seam can start and end anywhere |
 | `sew_multi` | sews a list of spans to another list as one seam, for a sleeve cap into an armhole made of front and back pieces |
 | `sew_auto` | proposes seams from the notches; `apply` true creates them as one undo step; pairs need equal notch counts and are chosen together as one minimum-cost assignment |
-| `sew_pleat` | knife or box pleats on a panel with fold lines and closing seams |
-| `sew_gather` | gathers side b onto side a at a ratio of 1 or more |
-| `sew_edit`, `sew_flip`, `sew_delete`, `sew_list` | change fields (sides, reversed, fold, ratio, tension), reverse side b, remove, list with side lengths |
+| `sew_pleat` | knife or box pleats on a panel with fold lines and closing seams; creases carry a `torsion` (default 1) and `stitch` adds pleat stitches at the top of each pleat |
+| `sew_gather` | gathers side b onto side a at a ratio of 1 or more; `profile` (soft or pleat) and `open` (0 to 1) start the drape with the gathered edge already opened into folds |
+| `sew_edit`, `sew_flip`, `sew_delete`, `sew_list` | change fields (sides, reversed, fold, ratio, tension), reverse side b, remove, list with side lengths and pleat stitches |
+| `sew_weld` | joins the sewn samples of both sides into shared solver particles (off by default) |
+| `sew_stitch_rule` | gives a seam a stitch spacing, so both sides mesh with the same sample count |
+| `pleat_stitch_add`, `pleat_stitch_delete` | short soft links between two points of one panel that hold a pleat laid without a seam |
 | `tack_add`, `tack_delete` | temporary point-to-point constraints between panel points or to a body point |
 | `sew_rip`, `sew_mend` | leave seams out of the simulation without deleting them, and close them again |
+
+## Welds, stitch counts, pleats and gathers
+
+- The stitch rule: both sides get max(round(length a / spacing), round(length b / spacing)) samples, at least one per segment, shared out over the side's segments by length and placed at equal material distance along each curve. It needs both sides on whole outline segments; `pattern_validate` reports a rule that cannot apply. It overrides the natural count, and also applies to gathered seams, which is what makes a gather even.
+- A welded seam is assembled with one solver particle per pair of sewn samples, joined transitively across seams that meet (a corner where three seams meet becomes one particle). Each panel keeps its own UVs and its own vertex numbering everywhere outside the solver: streamed positions, `sim_positions`, pins, grabbing, caches and export all read per-panel vertices, expanded from the shared particles. Only lined-up samples weld (bindings within 20 percent of a vertex), so give a welded seam a stitch rule. `sim_state` reports `welded` (vertices, particles, merged). Recorded caches keep the weld set they were recorded with; `anim_get` marks a cache `weld_changed` once the weld set differs.
+- Pleat physics: a crease's torsion multiplies its hinge stiffness by 1 + torsion times its length over 300 mm (clamped to a quarter and four times). Pleat stitches are links pulled to 0.5 mm with a stiffness of up to the cloth's stretch stiffness. A panel whose mesh style is auto meshes as a regular lattice once it carries a crease with torsion.
+- Gather profiles: the folds are sized to the excess (wavelength from 2.5 particle distances, at least 12 mm, so the mesh can resolve them), walked at constant material distance along side b, and fade into the panel over one wavelength. Soft folds lift to both faces; pleat folds lift to one face and slide back under their ridge. Rest lengths are untouched.
 
 ## Checking before a drape
 

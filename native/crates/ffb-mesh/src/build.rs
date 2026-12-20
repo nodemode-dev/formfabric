@@ -14,6 +14,8 @@ const MAX_ESTIMATED_VERTICES: f64 = 3_000_000.0;
 const MAX_SEGMENT_COUNT: usize = 100_000;
 const EQUILATERAL: f64 = 0.433_012_701_892_219_3;
 const AREA_FACTOR: f64 = 1.6;
+const LATTICE_AREA_FACTOR: f64 = 3.0;
+const LATTICE_MIN_ANGLE: f64 = 12.0;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct MeshOptions {
@@ -226,7 +228,8 @@ pub fn build_panel(panel: &Panel, options: &MeshOptions) -> Result<PanelMesh, Me
         guard.insert(verts[*a as usize], verts[*b as usize]);
     }
 
-    let lattice = lattice_points(&verts[..nb], bb, d, options.jitter, &guard);
+    let regular = panel.lattice();
+    let lattice = lattice_points(&verts[..nb], bb, d, if regular { 0.0 } else { options.jitter }, &guard);
 
     let free_end = verts.len();
     let centre = [0.5 * (bb[0][0] + bb[1][0]), 0.5 * (bb[0][1] + bb[1][1])];
@@ -250,10 +253,11 @@ pub fn build_panel(panel: &Panel, options: &MeshOptions) -> Result<PanelMesh, Me
         return fail("the triangulation merged coincident vertices");
     }
 
-    let max_area = EQUILATERAL * d * d * AREA_FACTOR;
+    let max_area = EQUILATERAL * d * d * if regular { LATTICE_AREA_FACTOR } else { AREA_FACTOR };
     let limit = (lattice.len() + free_end) * 2 + 1000;
+    let angle = if regular { options.min_angle.min(LATTICE_MIN_ANGLE) } else { options.min_angle };
     let parameters = RefinementParameters::<f64>::new()
-        .with_angle_limit(AngleLimit::from_deg(options.min_angle.clamp(0.0, 33.0)))
+        .with_angle_limit(AngleLimit::from_deg(angle.clamp(0.0, 33.0)))
         .with_max_allowed_area(max_area)
         .with_max_additional_vertices(limit)
         .keep_constraint_edges()

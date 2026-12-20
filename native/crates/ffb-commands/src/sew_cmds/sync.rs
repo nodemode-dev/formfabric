@@ -7,9 +7,58 @@ use ffb_pattern::{path, Garment};
 
 use crate::{Edit, Session};
 
+fn segment_length(garment: &Garment, panel: u32, segment: usize) -> Option<f64> {
+    let p = garment.panels.iter().find(|p| p.id == panel)?;
+    if segment >= path::seg_count(p.outline.len(), true) || !p.particle_distance.is_finite() || p.particle_distance <= 0.0 {
+        return None;
+    }
+    Some(arc_length(&path::seg(&p.outline, segment), ffb_mesh::resample::flatten_tolerance(p.particle_distance)))
+}
+
+type SideCounts = Vec<Vec<(u32, usize, usize)>>;
+
+pub(crate) fn stitch_count(garment: &Garment, seam: &ffb_pattern::Seam) -> Option<(usize, SideCounts)> {
+    let spacing = seam.stitch_rule.as_ref()?.spacing;
+    if !spacing.is_finite() || spacing <= 0.0 {
+        return None;
+    }
+    let mut sides = Vec::new();
+    let mut n = 1usize;
+    for side in [&seam.a, &seam.b] {
+        if side.is_empty() || !side.iter().all(sew::is_full) {
+            return None;
+        }
+        let lengths: Vec<f64> = side.iter().map(|e| segment_length(garment, e.panel, e.segment)).collect::<Option<_>>()?;
+        let total: f64 = lengths.iter().sum();
+        n = n.max((total / spacing).round() as usize).max(side.len());
+        sides.push((side, lengths, total));
+    }
+    let mut out = Vec::new();
+    for (side, lengths, total) in sides {
+        let share: Vec<f64> = lengths.iter().map(|l| if total > 0.0 { l / total * n as f64 } else { n as f64 / lengths.len() as f64 }).collect();
+        let mut counts: Vec<usize> = share.iter().map(|x| (x.floor() as usize).max(1)).collect();
+        let mut order: Vec<usize> = (0..counts.len()).collect();
+        order.sort_by(|a, b| (share[*b] - share[*b].floor()).total_cmp(&(share[*a] - share[*a].floor())));
+        let mut k = 0;
+        while counts.iter().sum::<usize>() < n && !order.is_empty() {
+            counts[order[k % order.len()]] += 1;
+            k += 1;
+        }
+        out.push(side.iter().zip(counts).map(|(e, c)| (e.panel, e.segment, c)).collect());
+    }
+    Some((n, out))
+}
+
 fn forced_counts(garment: &Garment) -> BTreeMap<u32, BTreeMap<usize, usize>> {
     let mut out: BTreeMap<u32, BTreeMap<usize, usize>> = BTreeMap::new();
     for seam in &garment.seams {
+        if let Some((_, sides)) = stitch_count(garment, seam) {
+            for (panel, segment, n) in sides.into_iter().flatten() {
+                let slot = out.entry(panel).or_default().entry(segment).or_insert(n);
+                *slot = (*slot).max(n);
+            }
+            continue;
+        }
         if (seam.ratio - 1.0).abs() > 1e-9 || seam.a.len() != 1 || seam.b.len() != 1 {
             continue;
         }

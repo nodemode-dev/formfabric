@@ -6,14 +6,16 @@ use serde_json::{json, Value};
 use super::common::*;
 use crate::{Command, CommandError, Group, Session, DESTROY, WRITE};
 
-const KINDS: [&str; 9] = ["piping", "binding", "elastic", "shirring", "tape", "bond", "press", "crease", "skive"];
+const KINDS: [&str; 10] = ["piping", "binding", "elastic", "shirring", "tape", "bond", "press", "crease", "skive", "hem"];
+const MAX_HEM_LAYERS: f64 = 4.0;
 
 fn add_schema() -> Value {
     obj(
         json!({
-            "kind": {"type": "string", "enum": KINDS, "description": "piping and binding generate a strip panel sewn along the spans; elastic and shirring generate a narrow elastic strip (shirring when the spans lie on inner lines); tape, bond and press stiffen a band along the spans; skive softens a band along the spans (the inverse of bond); crease adds a fold line between the ends of the spans."},
+            "kind": {"type": "string", "enum": KINDS, "description": "piping and binding generate a strip panel sewn along the spans; elastic and shirring generate a narrow elastic strip (shirring when the spans lie on inner lines); tape, bond and press stiffen a band along the spans; skive softens a band along the spans (the inverse of bond); crease adds a fold line between the ends of the spans; hem marks a turned hem of the given depth whose extra layers add mass and bending to the band."},
             "spans": spans("Spans of one or more panels the finish follows, in walking order."),
-            "width": num("Piping 1 to 15 mm (default 6), binding 1 to 50 mm per side (default 12), elastic 1 to 50 mm (default 8), tape, bond and press: band half width on each side, 1 to 100 mm (default 10).", 1.0, 100.0, Some("mm")),
+            "width": num("Piping 1 to 15 mm (default 6), binding 1 to 50 mm per side (default 12), elastic 1 to 50 mm (default 8), tape, bond and press: band half width on each side, 1 to 100 mm (default 10). Hem: depth of the turned hem, 3 to 100 mm (default 25).", 1.0, 100.0, Some("mm")),
+            "layers": int("Hem only: plies turned under, 1 to 4 (default 1). Each adds the fabric's mass again and raises the band's bending by the square of the ply count.", 1.0, MAX_HEM_LAYERS),
             "ratio": num("Elastic and shirring: length of the elastic at rest over its drawn length, 0.2 to 2 (default 0.8; 0.7 for shirring). Below 1 gathers the edge.", 0.2, 2.0, None),
             "strength": num("Elastic: seam tension, default 1. Tape default 3, bond default 5, press default 1.5: stiffness multiplier of the band. Crease: fold strength 0 to 20, default 1.", 0.0, 20.0, None),
             "fabric": ident("Fabric id of the strip; default is the fabric of the first span panel."),
@@ -39,6 +41,7 @@ fn width_range(kind: &str) -> (f64, f64, f64) {
         "binding" => (1.0, 50.0, 12.0),
         "elastic" => (1.0, 50.0, 8.0),
         "shirring" => (1.0, 50.0, 6.0),
+        "hem" => (3.0, 100.0, 25.0),
         _ => (1.0, 100.0, 10.0),
     }
 }
@@ -51,8 +54,17 @@ fn edge_kind(kind: &str) -> EdgeKind {
         "tape" => EdgeKind::Tape,
         "bond" => EdgeKind::Bond,
         "skive" => EdgeKind::Skive,
+        "hem" => EdgeKind::Hem,
         _ => EdgeKind::Press,
     }
+}
+
+fn hem_layers(a: &Value, old: u32) -> Result<u32, CommandError> {
+    let layers = count(a, "layers").map_or(old.max(1), |l| l as u32);
+    if !(1..=MAX_HEM_LAYERS as u32).contains(&layers) {
+        return Err(bad("layers must be between 1 and 4"));
+    }
+    Ok(layers)
 }
 
 fn describe(garment: &Garment, f: &EdgeFinish) -> Value {
@@ -108,9 +120,13 @@ fn add(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
             return Err(missing(format!("no fabric with id {f}")));
         }
     }
+    if a.get("layers").is_some() && name != "hem" {
+        return Err(bad("layers applies to hem only"));
+    }
+    let layers = if name == "hem" { hem_layers(a, 1)? } else { 0 };
     let id = next_finish_id(&s.garment);
     let before = s.garment.clone();
-    let mut finish = EdgeFinish { id, kind: edge_kind(name), spans: ends.clone(), width, ratio: if strip_kind(name) == Some(StripKind::Elastic) { ratio } else { 1.0 }, strength: strength.unwrap_or(0.0), fabric, generated: Vec::new() };
+    let mut finish = EdgeFinish { id, kind: edge_kind(name), spans: ends.clone(), width, ratio: if strip_kind(name) == Some(StripKind::Elastic) { ratio } else { 1.0 }, strength: strength.unwrap_or(0.0), fabric, generated: Vec::new(), layers };
     if let Some(kind) = strip_kind(name) {
         let strip = build_strip(&s.garment, kind, id, &ends, width, ratio, fabric).map_err(geometry)?;
         let tension = if kind == StripKind::Elastic { strength.unwrap_or(1.0) } else { 1.0 };
@@ -133,6 +149,7 @@ fn set_schema() -> Value {
             "ratio": num("Elastic only: rest length over drawn length, 0.2 to 2.", 0.2, 2.0, None),
             "strength": num("Elastic seam tension, or stiffness multiplier of tape, bond and press, 0 to 20.", 0.0, 20.0, None),
             "percent": num("Skive only: percent shaved down, 0 to 100.", 0.0, 100.0, Some("percent")),
+            "layers": int("Hem only: plies turned under, 1 to 4.", 1.0, MAX_HEM_LAYERS),
             "fabric": ident("Piping, binding and elastic only: fabric id of the strip.")
         }),
         &["finish"],
@@ -148,6 +165,7 @@ fn kind_text(kind: EdgeKind) -> &'static str {
         EdgeKind::Bond => "bond",
         EdgeKind::Press => "press",
         EdgeKind::Skive => "skive",
+        EdgeKind::Hem => "hem",
     }
 }
 
@@ -186,7 +204,11 @@ fn set(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
             return Err(missing(format!("no fabric with id {f}")));
         }
     }
-    let mut next = EdgeFinish { width, ratio, strength, fabric, ..old.clone() };
+    if a.get("layers").is_some() && old.kind != EdgeKind::Hem {
+        return Err(bad("layers applies to hem only"));
+    }
+    let layers = if old.kind == EdgeKind::Hem { hem_layers(a, old.layers)? } else { old.layers };
+    let mut next = EdgeFinish { width, ratio, strength, fabric, layers, ..old.clone() };
     if next == old {
         return Ok(json!({"changed": false, "finish": describe(&s.garment, &old)}));
     }
@@ -246,7 +268,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "finish_add",
             group: Group::Sew,
             label: "Add Edge Finish",
-            description: "Add an edge finish along spans. piping and binding create a strip panel of the given width, sewn to the spans by a real seam, and record it in generated. elastic and shirring create an elastic strip that shrinks to ratio and pulls the edge in. tape, bond and press stiffen a band of the given half width along the spans. crease adds a fold line from the start of the first span to the end of the last. One undo step.",
+            description: "Add an edge finish along spans. piping and binding create a strip panel of the given width, sewn to the spans by a real seam, and record it in generated. elastic and shirring create an elastic strip that shrinks to ratio and pulls the edge in. tape, bond and press stiffen a band of the given half width along the spans. crease adds a fold line from the start of the first span to the end of the last. hem marks a turned hem of width (its depth) and layers: the band's triangles carry the extra plies as mass, thickness and bending in the solver. One undo step.",
             keys: &["Shift+E"],
             hints: WRITE,
             schema: add_schema,

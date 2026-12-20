@@ -40,6 +40,7 @@ pub(crate) struct Core {
     pub device_note: String,
     pub on_gpu: bool,
     pub pulse: Arc<Pulse>,
+    pub welds: Vec<[u32; 2]>,
 }
 
 #[derive(Default)]
@@ -88,7 +89,9 @@ impl Core {
     }
 
     pub fn make_stepper(&mut self, cloth: Cloth) -> Stepper {
-        let (stepper, note) = adapter::new_stepper(cloth, self.params, self.want_gpu);
+        let (cloth, of) = super::weld::compress(cloth, &self.welds);
+        let (raw, note) = adapter::new_stepper(cloth, self.params, self.want_gpu);
+        let stepper = Stepper::new(raw, of);
         self.on_gpu = adapter::is_gpu(&stepper) || (self.params.method == ffb_sim::Method::Neural && note.starts_with("gpu:"));
         self.device_note = note;
         stepper
@@ -104,7 +107,8 @@ impl Core {
 
     fn install_inner(&mut self, assembled: Assembled, keep: bool) {
         self.sync_params();
-        let Assembled { mut cloth, slices, colliders, extras } = assembled;
+        let Assembled { mut cloth, slices, colliders, extras, welds } = assembled;
+        self.welds = welds;
         let colliders = if keep { self.colliders.clone() } else { colliders };
         let mut start = cloth.clone();
         if let Some(old) = &self.stepper {

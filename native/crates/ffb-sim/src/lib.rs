@@ -37,6 +37,19 @@ pub struct Cloth {
     pub folds: Vec<Fold>,
     pub pins: Vec<PinPoint>,
     pub binds: Vec<SeamBind>,
+    pub corner_rest: Vec<[[f32; 2]; 3]>,
+}
+
+pub const WELDED: u32 = u32::MAX;
+
+impl Cloth {
+    pub fn rest_corners(&self, triangle: usize) -> [[f32; 2]; 3] {
+        if let Some(r) = self.corner_rest.get(triangle) {
+            return *r;
+        }
+        let t = self.triangles[triangle];
+        t.map(|i| self.rest.get(i as usize).copied().unwrap_or([0.0, 0.0]))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -89,6 +102,7 @@ pub struct Fold {
     pub opposite: [u32; 2],
     pub angle: f32,
     pub strength: f32,
+    pub torsion: f32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]

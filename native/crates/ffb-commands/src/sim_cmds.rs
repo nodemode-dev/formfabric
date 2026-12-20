@@ -4,6 +4,7 @@ mod assemble;
 mod build;
 mod drape;
 mod drapetest;
+mod gather;
 mod ops;
 mod pinch;
 mod pins;
@@ -11,6 +12,7 @@ mod refit;
 mod runtime;
 mod seams;
 mod states;
+mod weld;
 mod wind;
 
 use std::collections::HashMap;

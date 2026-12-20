@@ -68,6 +68,9 @@ pub fn panel_key(panel: &Panel, options: &MeshOptions) -> u64 {
             point(&mut h, p);
         }
     }
+    if panel.lattice() {
+        h.u64(0x6c61_7474);
+    }
     h.f64(options.min_angle);
     h.f64(options.jitter);
     h.f64(options.inset);

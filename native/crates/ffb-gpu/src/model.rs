@@ -116,7 +116,7 @@ fn make_hinge(pos: &[DVec3], rest2: &[DVec2], mats: &[Material], cloth: &Cloth, 
     let m0 = &mats[mat_idx(t0)];
     let m1 = &mats[mat_idx(t1.unwrap_or(t0))];
     let g = cloth.triangle_grain.get(t0).copied().unwrap_or(0.0) as f64;
-    let same = panel(v[0]) == panel(v[1]) && panel(v[0]) == panel(v[2]) && panel(v[0]) == panel(v[3]);
+    let same = panel(v[0]) != ffb_sim::WELDED && panel(v[0]) == panel(v[1]) && panel(v[0]) == panel(v[2]) && panel(v[0]) == panel(v[3]);
     let (le, a1, a2, phi) = if same {
         let r: Vec<DVec2> = v.iter().map(|&i| grain_rest(rest2[i as usize], g, m0)).collect();
         let e = r[1] - r[0];
@@ -164,9 +164,8 @@ impl GpuModel {
             }
             let m = mat_of(ti);
             let g = grain_of(ti);
-            let r0 = rest2[t[0] as usize];
-            let r1 = rest2[t[1] as usize];
-            let r2 = rest2[t[2] as usize];
+            let corners = cloth.corner_rest.get(ti).map(|c| c.map(|r| DVec2::new(r[0] as f64, r[1] as f64)));
+            let [r0, r1, r2] = corners.unwrap_or([rest2[t[0] as usize], rest2[t[1] as usize], rest2[t[2] as usize]]);
             let raw_area = 0.5 * (r1 - r0).perp_dot(r2 - r0).abs();
             for &i in t {
                 mass[i as usize] += raw_area / 3.0 * m.density as f64;
@@ -243,7 +242,7 @@ impl GpuModel {
         }
         for fold in &cloth.folds {
             let key = ekey(fold.edge[0], fold.edge[1]);
-            let boost = 1.0 + FOLD_GAIN * fold.strength.clamp(0.0, 1.0) as f64;
+            let boost = (1.0 + FOLD_GAIN * fold.strength.clamp(0.0, 1.0) as f64) * (1.0 + fold.torsion.clamp(0.0, ffb_sim::model::MAX_TORSION) as f64);
             if let Some(&hi) = hinge_of.get(&key) {
                 let h = &mut hinges[hi];
                 h.theta0 = fold.angle as f64;
@@ -255,7 +254,7 @@ impl GpuModel {
                 continue;
             }
             let mut v = ids;
-            if panel(v[0]) == panel(v[2]) && panel(v[0]) == panel(v[3]) {
+            if panel(v[0]) != ffb_sim::WELDED && panel(v[0]) == panel(v[2]) && panel(v[0]) == panel(v[3]) {
                 let e = rest2[v[1] as usize] - rest2[v[0] as usize];
                 let s2 = e.perp_dot(rest2[v[2] as usize] - rest2[v[0] as usize]);
                 let s3 = e.perp_dot(rest2[v[3] as usize] - rest2[v[0] as usize]);

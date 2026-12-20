@@ -61,6 +61,8 @@ pub struct CacheLayer {
     pub locked: bool,
     pub offset: i32,
     pub source: u32,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub welds: Vec<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
