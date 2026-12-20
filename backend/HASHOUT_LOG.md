@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.52.0 · 2026-12-20 · cloth packets through the path gate
+
+- `services/agent_paths.py` :: `READS`, `WRITES` · `sim.import_packet` reads and `sim.export_packet` writes a `.json` file named by their `path` argument (marked `x-ffb-path: file` in the engine schema), so an agent's call is checked against its folders like any other file command. `services/engine.py` :: `_READ_LIMITS` gives the import 512 MiB, the engine's own limit, so an oversized file is refused before the engine reads it.
+
 ## v0.51.0 · 2026-12-20 · six new engine commands
 
 - The snapshot catalogue has 268 commands (`sew.weld`, `sew.stitch_rule`, `pleat_stitch.add`, `pleat_stitch.delete`, `pattern.validate`, `pattern.cut` added), so the engine-absent tool counts in `tests/commands/test_command_routes.py` and `test_mcp_protocol.py` are 268 plus the 6 assistant tools. `pleat_stitch.delete` is destructive and touches only the project, so `test_agent_path_marks.py` lists it with `tack.delete`; no service code changed.

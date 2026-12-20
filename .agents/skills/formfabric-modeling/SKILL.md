@@ -61,19 +61,19 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.51.0) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.52.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
 - History: `history_undo`, `history_redo`, `history_list`
 - Viewing: `view_units`, `mesh_get`, `mesh_stats`, `map_show`, `map_stats`, `compare_snapshot`, `compare_set`, `compare_clear`, `compare_get`, `measure3d_add`, `measure3d_remove`, `measure3d_list`, `viz_get`, `stage_set`, `light_add`, `light_set`, `light_remove`, `view_save`, `view_remove`, `fur_add`, `fur_set`, `fur_remove`, `scene_tree`
 - Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
-- Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
+- Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
+- Export: `sim_export_packet`, `sim_import_packet`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
 - Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_measure`, `body_joints`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
-- Export: `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
 
 ### system_info
 
@@ -1266,6 +1266,31 @@ Simulate the Cusick drape test of BS 5058 on a fabric: a circular specimen held 
 
 Note: read-only.
 
+### sim_settle
+
+Step the simulation until the cloth is still: every window (default 100 ms of simulated time, rounded to frames) the 95th percentile of how far each vertex moved over the window is measured, and once past after_ms (default 500 ms) three quiet windows in a row (under quiet_mm, default 3 mm) end the settle. If max_seconds (default 2) runs out first, the quietest measured state after after_ms is put back. Extra relaxation damping applies during the settle only. Stops with the code unstable if a position goes non-finite or beyond 20 m. The count is in frames, so the same garment settles the same way every time.
+
+- `after_ms`: number; default 500.0; range 0.0 to 30000.0; Quiet windows count only after this much simulated time, so a garment that starts still is not taken as settled.
+- `max_seconds`: number; default 2.0; range 0.1 to 30.0; Simulated time after which the settle stops even if the cloth still moves.
+- `quiet_mm`: number; default 3.0; range 0.01 to 100.0; The cloth is quiet in a window when 95 percent of its vertices moved less than this over the window.
+- `relaxation`: number; default 60.0; range 0.0 to 500.0; Extra velocity damping during the settle only, velocities scaled by exp(-relaxation dt) each substep; it is taken off again afterwards. 0 settles with the normal damping.
+- `window_ms`: number; default 100.0; range 10.0 to 2000.0; Length of one measuring window in simulated time, rounded to whole frames.
+
+### sim_export_packet
+
+Write the simulation's cloth as a JSON packet for other solvers and for recordings: current positions (or the placed state before a step), triangles, the panel ranges, pins with targets, the body meshes, one fabric row per vertex (areal mass in g/m2, then bending, stretch as multiples of the default fabric, and damping 0 to 1), folds as [a, b, left, right, angle in degrees, strength], links as [a, b, rest length, stiffness] and the weld pairs. Millimetres, vertex order as sim.positions per panel.
+
+- `encoding`: string (json | base64); default "json"; json writes positions as [x, y, z] lists; base64 writes them as little-endian float32, x y z per vertex, base64 encoded.
+- `path`: string; required; Absolute path of the .json packet to write.
+
+Note: removes or replaces (undoable).
+
+### sim_import_packet
+
+Read the positions of a cloth packet or solver result and set them as the simulation's current state, velocities zero, so a drape solved elsewhere can be inspected, settled further or applied with sim.apply. The count must match the current simulation's cloth vertices in sim.export_packet order.
+
+- `path`: string; required; Absolute path of a .json packet or result to read. Its positions (lists, a flat list, or base64 float32) must have one entry per cloth vertex of the current simulation.
+
 ### body_load_default
 
 Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). One undo step.
@@ -2021,6 +2046,7 @@ Record a cache layer on a background thread: for each frame pose the bodies (mot
 
 - `end`: integer; range 0 to inf; Last frame to record. Default the play range end.
 - `layer`: integer; Re-record into this cache layer instead of adding a new one. A locked layer refuses.
+- `loop_blend`: integer; range 0 to 30; For a looping clip: simulate this many frames past the end with the motion wrapped to the start, and cross-fade the first frames of the cache from those run-over frames into the recorded ones, so the cloth wraps without a jump. Default 0, no blend; at most half the recorded frames.
 - `name`: string; Cache layer name.
 - `reset`: boolean; Rebuild the cloth from its placed state first. Default false: recording continues from the current draped state.
 - `start`: integer; range 0 to inf; First frame to record. Default the play range start.

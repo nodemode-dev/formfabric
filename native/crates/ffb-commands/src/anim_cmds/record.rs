@@ -129,6 +129,7 @@ pub(crate) struct Plan {
     pub sink: Option<Arc<dyn FrameSink>>,
     pub garment: Option<ffb_pattern::Garment>,
     pub pin_keys: Vec<(u32, Vec<ffb_anim::Key>)>,
+    pub loop_blend: u32,
 }
 
 fn pin_targets(keys: &[(u32, Vec<ffb_anim::Key>)], frame: f64) -> Vec<(u32, [f32; 3])> {
@@ -277,6 +278,7 @@ pub(crate) fn plan_for(s: &mut Session, start: u32, end: u32, name: String, step
         sink: s.sink.clone(),
         garment: if keyed { Some(s.garment.clone()) } else { None },
         pin_keys: crate::sim_cmds::keyed_pin_vertices(s),
+        loop_blend: 0,
     })
 }
 
@@ -358,14 +360,18 @@ fn run(mut p: Plan) {
         j.phase = "running";
     }
     let mut stopped_at = None;
-    for f in p.start..=p.end {
+    let blend = p.loop_blend.min(total / 2);
+    let mut held: Vec<(Vec<Vec<f32>>, Vec<BodyFrame>, FrameStat)> = Vec::new();
+    let mut runover: Vec<Vec<Vec<f32>>> = Vec::new();
+    for f in p.start..=p.end + blend {
         if p.cancel.load(Ordering::Acquire) {
-            stopped_at = Some(f);
+            stopped_at = Some(f.min(p.end + 1));
             break;
         }
+        let af = if f > p.end { f - total } else { f };
         let began = Instant::now();
         if let (Some(g), Some(rekey)) = (p.garment.as_mut(), rekey.as_mut()) {
-            if apply_cloth_keys(g, &p.anim, f64::from(f)) {
+            if apply_cloth_keys(g, &p.anim, f64::from(af)) {
                 if let Err(e) = rekey(g, &[]) {
                     fail(&p.job, format!("the cloth could not be rebuilt for the panel or fabric keys at frame {f}: {e}"));
                     break;
@@ -376,7 +382,7 @@ fn run(mut p: Plan) {
             if r.measure_keys.is_empty() {
                 continue;
             }
-            let targets = r.measurement_targets(f64::from(f));
+            let targets = r.measurement_targets(f64::from(af));
             let changed = targets.len() != r.measured.len() || targets.iter().zip(&r.measured).any(|(a, b)| a.0 != b.0 || (a.1 - b.1).abs() > 0.05);
             if changed {
                 if let Some(b) = resized(&r.pristine, &targets) {
@@ -386,7 +392,7 @@ fn run(mut p: Plan) {
             }
         }
         for sub in 1..=k {
-            let ft = f64::from(f) - 1.0 + f64::from(sub) / f64::from(k);
+            let ft = f64::from(af) - 1.0 + f64::from(sub) / f64::from(k);
             let ft = ft.max(f64::from(p.start));
             let mut colliders: Vec<ffb_sim::Collider> = Vec::with_capacity(p.mesh_bodies.len() + tail.len());
             for i in &p.mesh_bodies {
@@ -426,7 +432,7 @@ fn run(mut p: Plan) {
         for (slot, i) in p.mesh_bodies.iter().enumerate() {
             match p.rigs.iter().position(|r| r.index == *i) {
                 Some(ri) => {
-                    let ev = p.rigs[ri].evaluate(&p.anim, f64::from(f));
+                    let ev = p.rigs[ri].evaluate(&p.anim, f64::from(af));
                     frames_bodies.push(body_frame(&p.bodies[*i], &ev, &specs[slot]));
                     if p.sink.is_some() {
                         streamed.push((p.bodies[*i].id, rig_positions(&p.rigs[ri], &mut working[*i], &p.bodies, &ev)));
@@ -438,7 +444,13 @@ fn run(mut p: Plan) {
                 }
             }
         }
-        if let Err(e) = writer.push(&panels, &frames_bodies, stat.clone()) {
+        if f > p.end {
+            runover.push(panels);
+            continue;
+        }
+        if blend > 0 {
+            held.push((panels, frames_bodies, stat.clone()));
+        } else if let Err(e) = writer.push(&panels, &frames_bodies, stat.clone()) {
             fail(&p.job, e);
             break;
         }
@@ -454,6 +466,21 @@ fn run(mut p: Plan) {
         j.frame += 1;
         j.stats.push(stat);
         j.ms += began.elapsed().as_secs_f32() * 1000.0;
+    }
+    let k = runover.len().min(held.len());
+    for (i, over) in runover.iter().take(k).enumerate() {
+        let w = (i + 1) as f32 / (k + 1) as f32;
+        for (dst, src) in held[i].0.iter_mut().zip(over) {
+            for (d, s) in dst.iter_mut().zip(src) {
+                *d = s + (*d - s) * w;
+            }
+        }
+    }
+    for (panels, bodies, stat) in held {
+        if let Err(e) = writer.push(&panels, &bodies, stat) {
+            fail(&p.job, e);
+            break;
+        }
     }
     (p.ops.end)();
     let header_frames = writer.header().frames;

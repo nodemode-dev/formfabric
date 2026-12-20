@@ -19,6 +19,11 @@ The drape runs the cloth simulation on the placed panels around the body. The Ru
 2. `sim_step` with `frames` advances on the calling thread (60 to 120 frames settles a sample); `sim_start` and `sim_stop` run it in the background and stream positions to the window; `sim_toggle` is the Space key.
 3. `sim_state` reports the frame, vertex count, seam gap, method, device and the last step statistics.
 4. `sim_apply` writes the draped state into the document as one undo step (each panel gets the placement that best fits its draped vertices), so the shape survives saving; `sim_positions` reads vertices.
+5. `sim_settle` steps until the cloth is still and stops there: every window (default 100 ms of simulated time, in whole frames) it takes the 95th percentile of how far each vertex moved, and after `after_ms` (default 500 ms) three quiet windows in a row (under `quiet_mm`, default 3 mm) end it. If `max_seconds` (default 2) runs out first, the quietest measured state is put back. During the settle only, `relaxation` (default 60 per second) adds velocity damping, exp(-relaxation h) per substep on top of the air damping; it is the `relaxation` field of the solver parameters and is 0 at all other times. The count is in frames, so a settle is repeatable. A position that goes non-finite or beyond 20 m stops it with the code `unstable`.
+
+## Cloth packets
+
+`sim_export_packet` writes the simulation's cloth as JSON (`formfabric-cloth-packet`, version 1, millimetres): positions (lists or base64 float32), triangles, the panel ranges, pins and targets, the body meshes, one fabric row per vertex, folds, links and weld pairs. The fabric row is formfabric's own interchange mapping of a fabric (`ffb_fabric::units::to_row` and `from_row`): areal mass in g/m2, bending and stretch as multiples of the default fabric (geometric means of the three bending values and of weft and warp stretch), and damping 0 to 1. `sim_import_packet` reads the positions of a packet or of another solver's result in the same vertex order and makes them the current state, velocities zero, ready for `sim_settle` or `sim_apply`.
 
 ## Presets
 
