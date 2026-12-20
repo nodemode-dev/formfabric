@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.53.0 · 2026-12-20
+
+Skirts drafted from numbers, that follow the body.
+
+### New
+
+- Pattern: `generate.skirt` drafts a straight, A-line, circle, half circle, quarter circle, gored, knife pleated, box pleated or dirndl skirt as ordinary panels and seams, measured on the body unless you give the numbers, and wraps it around the body ready to drape. Pleated skirts come with crease lines, pleat stitches and a lattice mesh; pleated and gathered skirts with a waistband.
+- Pattern: the generator is kept with the garment. `generate.update` changes its values in place, `generate.detach` turns it into ordinary pieces, and a resized body redrafts it in the same undo step.
+- Inspector: a Generator section edits the selected skirt's length, ease, flare, pleat or gore count, depth, ratio and opening.
+
+### Fixed
+
+- Deleting a panel also removes its pleat stitches.
+
 ## v0.52.0 · 2026-12-20
 
 A still drape knows when it is done, cloth can go to and come back from other solvers, and looping clips wrap cleanly.
