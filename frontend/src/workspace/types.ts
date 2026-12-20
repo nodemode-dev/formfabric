@@ -27,6 +27,7 @@ export interface Panel {
   grain: number;
   particle_distance: number;
   layer: number;
+  pressure?: number;
   seam_allowance?: SeamAllowance | null;
   seam_outline?: Pt[] | null;
   notches?: Notch[];

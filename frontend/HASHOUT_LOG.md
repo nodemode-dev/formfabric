@@ -2,6 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.50.0 · 2026-12-19 · panel pressure in the Inspector (#53)
+
+- `workspace/inspector/index.ts` :: field `pr` - a Pressure row under Layer writes `pattern.set_props` `pressure` for every selected panel, unitless as the engine takes it (no `fromUnit`), within the schema's -1000000 to 1000000. Enabled whenever a panel is selected, locked or not, like particle distance and layer; it shows the first panel's value and is blank with nothing selected. The label reuses the existing "Pressure" string, which every language table already has, so no table changed.
+- `workspace/types.ts` :: `Panel.pressure` - optional, read as 0 when absent. The engine folds the value into the solver's assembly key, so the next drape step uses it with no reset; the solver clamps it to eight times the panel's weight per area.
+
 ## v0.48.2 · 2026-12-17 · consent prompt attention (kasimos, #48)
 
 - `agent/agent-link.ts` :: `attention` - when a new MCP consent question appears, the desktop window requests critical user attention (flashes the window and taskbar button on Windows, bounces the dock on macOS, urgency on Linux) and clears it when the person answers, the question disappears or the link stops. Uses the already-granted `core:window:allow-request-user-attention` permission; no new strings.

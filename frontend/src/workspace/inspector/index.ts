@@ -8,11 +8,11 @@ import { StyleLineSection } from '../styleline/section';
 import { TrimSection } from '../trims/section';
 import type { Panel } from '../types';
 
-type FieldKey = 'name' | 'px' | 'py' | 'rot' | 'grain' | 'pd' | 'layer';
+type FieldKey = 'name' | 'px' | 'py' | 'rot' | 'grain' | 'pd' | 'layer' | 'pr';
 
 const LABELS: Array<[string, string]> = [
   ['title', 'Inspector'], ['name', 'Name'], ['pos', 'Position'], ['rot', 'Rotation'], ['grain', 'Grain'], ['pd', 'Particle distance'],
-  ['layer', 'Layer'], ['perimeter', 'Perimeter'], ['area', 'Area'], ['mirx', 'Mirror X'], ['miry', 'Mirror Y'],
+  ['layer', 'Layer'], ['pr', 'Pressure'], ['perimeter', 'Perimeter'], ['area', 'Area'], ['mirx', 'Mirror X'], ['miry', 'Mirror Y'],
   ['seam', 'Seam Allowance'], ['swidth', 'Width'], ['corners', 'Corners'], ['clear', 'Clear'], ['link', 'Link'], ['unlink', 'Unlink'],
   ['notches', 'Notches'], ['notch', 'Notch'], ['kind', 'Kind'], ['depth', 'Depth'], ['ndel', 'Delete'],
   ['inner', 'Inner Shape'], ['ishape', 'Shape'], ['role', 'Role'], ['fangle', 'Fold angle'], ['fstrength', 'Fold strength'],
@@ -42,6 +42,7 @@ const HTML =
   '<span class="ff-ins-label" data-l="grain"></span>' + num('grain') +
   '<span class="ff-ins-label" data-l="pd"></span>' + num('pd', 'min="0.1"') +
   '<span class="ff-ins-label" data-l="layer"></span>' + num('layer', 'step="1"') +
+  '<span class="ff-ins-label" data-l="pr"></span>' + num('pr', 'min="-1000000" max="1000000"') +
   '</div>' +
   '<div class="ff-ins-grid ff-ins-ro">' +
   '<span class="ff-ins-label" data-l="perimeter"></span><output data-k="perimeter">-</output>' +
@@ -315,6 +316,7 @@ export class Inspector {
       if (k === 'rot') args.rotation = v;
       else if (k === 'grain') args.grain = v;
       else if (k === 'pd') args.particle_distance = fromUnit(v, u);
+      else if (k === 'pr') args.pressure = v;
       else args.layer = Math.round(v);
     }
     void this.doc.run('pattern.set_props', args);
@@ -333,14 +335,14 @@ export class Inspector {
     off('name', !single);
     for (const k of ['px', 'py', 'rot']) off(k, !single || locked);
     off('grain', !first || locked);
-    for (const k of ['pd', 'layer']) off(k, !first);
+    for (const k of ['pd', 'layer', 'pr']) off(k, !first);
     for (const k of ['mirx', 'miry']) setDisabled(q(this.root, `[data-k="${k}"]`), !first || locked);
     this.refreshExtra(first, single);
     this.refreshSew();
     this.trims.update();
     const out = (k: string, v: string): void => setText(q(this.root, `output[data-k="${k}"]`), v);
     if (!first) {
-      for (const k of ['name', 'px', 'py', 'rot', 'grain', 'pd', 'layer']) set(k, '');
+      for (const k of ['name', 'px', 'py', 'rot', 'grain', 'pd', 'layer', 'pr']) set(k, '');
       out('perimeter', '-');
       out('area', '-');
       return;
@@ -352,6 +354,7 @@ export class Inspector {
     set('grain', String(Math.round(first.grain * 100) / 100));
     set('pd', toUnit(first.particle_distance, u).toFixed(d));
     set('layer', String(first.layer));
+    set('pr', String(first.pressure ?? 0));
     const m = single ? this.doc.measure(first.id) : null;
     out('perimeter', m ? fmtLen(m.perimeter, u) : '-');
     out('area', m ? fmtArea(m.area, u) : '-');
