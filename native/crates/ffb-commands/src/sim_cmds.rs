@@ -1,4 +1,5 @@
 mod adapter;
+mod anchors;
 mod apply;
 mod assemble;
 mod build;
@@ -25,6 +26,7 @@ use crate::{Command, Session};
 
 pub(crate) use adapter::self_hits;
 pub(crate) use build::keyed_rebuilder;
+pub(crate) use anchors::follow as follow_skin;
 pub(crate) use pinch::current_positions;
 pub(crate) use drape::rigid_fit;
 pub(crate) use pins::{keyed_vertices as keyed_pin_vertices, MAX_PINS};
@@ -122,6 +124,7 @@ pub(crate) fn commands() -> Vec<Command> {
     all.extend(refit::commands());
     all.extend(drapetest::commands());
     all.extend(settle::commands());
+    all.extend(anchors::commands());
     all.extend(packet::commands());
     all
 }

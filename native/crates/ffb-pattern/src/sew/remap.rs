@@ -175,4 +175,10 @@ pub fn prune(garment: &mut Garment) {
     let live: Vec<u32> = garment.panels.iter().map(|p| p.id).collect();
     garment.tacks.retain(|t| [&t.a, &t.b].iter().all(|e| e.panel.is_none_or(|p| live.contains(&p))));
     garment.pleat_stitches.retain(|s| live.contains(&s.panel));
+    let mut attach = std::mem::take(&mut garment.edge_attach);
+    for a in attach.iter_mut() {
+        a.spans.retain(|e| end_valid(garment, e));
+    }
+    attach.retain(|a| !a.spans.is_empty());
+    garment.edge_attach = attach;
 }

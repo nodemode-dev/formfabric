@@ -244,6 +244,9 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
         let held = cloth.positions[vertex];
         cloth.pins.push(PinPoint { vertex: vertex as u32, target: pin.target.map_or(held, |t| [t[0] as f32, t[1] as f32, t[2] as f32]) });
     }
+    let bound = super::anchors::bind_all(garment, bodies, &meshes, &start_of, &mut cloth);
+    extras.skin = bound.skin;
+    extras.reanchored = bound.reanchored;
     cloth.folds = folds;
     let starts: BTreeMap<u32, u32> = slices.iter().map(|s| (s.id, s.start as u32)).collect();
     cloth.folds.extend(adapter::style_folds(garment, &meshes, &starts));

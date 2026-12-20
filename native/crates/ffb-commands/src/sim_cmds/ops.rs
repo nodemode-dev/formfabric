@@ -105,6 +105,8 @@ fn describe(c: &super::runtime::Core, session: &Session) -> Value {
         "wind": c.wind.enabled,
         "frozen_vertices": c.extras.frozen.iter().map(|f| f.1).sum::<usize>(),
         "held_vertices": c.extras.hold.iter().map(|f| f.1).sum::<usize>(),
+        "skin_pins": c.extras.skin.len(),
+        "reanchored": c.extras.reanchored,
         "preset": session.sim.preset,
         "method": adapter::method_name(&p),
         "method_auto": session.sim.auto_method,
