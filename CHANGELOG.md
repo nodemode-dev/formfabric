@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.59.0 · 2026-12-21
+
+Hand-drafted patterns that grade to the body.
+
+### New
+
+- Pattern: `grade.rule_add` binds outline points to a body measurement with a fraction; `grade.apply` regrades every bound panel to the body's measurements and refuses a grade that would break an outline; `grade.fit` fits the paper's girths to the body plus ease without a simulation and sets the rules so the garment then follows the body; `grade.report` and `grade.rule_remove`. With `grade.auto` on, a body slider, pinned tape or resize regrades the pattern in the same undo step.
+- Inspector: a Grading section adds rules from the selected points and grades to the body.
+
 ## v0.58.0 · 2026-12-21
 
 The drape keeps its fit when the body changes.
