@@ -2,6 +2,11 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.64.0 · 2026-12-21 · the motion pack
+
+- `services/packs.py` :: `PACKS` · `motion` joins `bodies` with its record (`native/form3d-motion.json`), its engine command (`motion.pack`) and its archive override (`FORM3D_MOTION_ARCHIVE`); the router, the installer and `setup/form3d_packs.py` were already generic over the names, so `/api/packs/motion/download` and `./formfabric packs motion` work with no other change.
+- The snapshot has 317 commands (`attach.add`, `attach.list`, `attach.set`, `attach.remove`, `motion.pack`, `motion.list`, `motion.check`, `hair.check`, `hair.clear`); none takes a path. `motion.check` and `hair.check` run inside the command, as `refit` does, so a long check holds the engine for its length.
+
 ## v0.63.0 · 2026-12-21 · tissue commands
 
 - The snapshot has 308 commands (`tissue.set`, `tissue.get`, `tissue.simulate`); none takes a path and each change is one undo step, so no gate list changes. `tissue.simulate` steps the cloth inside the command (up to 600 frames), as `refit` does, so a long run holds the engine for its length.

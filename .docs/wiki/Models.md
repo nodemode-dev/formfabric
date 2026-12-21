@@ -30,6 +30,7 @@ Body data comes the same way: nothing is fetched until you ask. The form3d data 
 | Pack | Record | Used by | Size | Licence |
 | --- | --- | --- | --- | --- |
 | `form3d-bodies` 0.3.0 | `native/form3d-bodies.json` | the library bodies, evaluated from shape values ([[Bodies-and-Placement]]) | 143,667,200 bytes | MPFB2 assets CC0-1.0, Momentum Human Rig Apache-2.0 (the pack's `NOTICE.md`) |
+| `form3d-motion` 0.1.0 | `native/form3d-motion.json` | the garment motion check's clips, retargeted by form3d's `frg-motion` ([[Bodies-and-Placement]]); `./formfabric packs motion` or the Body drawer's Garment checks | 85,340,160 bytes | Microsoft Rocketbox clips MIT (the pack's `NOTICE.md`, and `NOTICE.md` here) |
 
 | Route | Does |
 | --- | --- |

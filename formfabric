@@ -24,6 +24,7 @@ usage: ./formfabric [command] [options]
   py [args]           run the backend venv's Python with the formfabric package importable (python/README.md)
   assist [command]    the formfabric assistant: size, chart, fabric, pattern, yardage, list; no command opens a menu (python3 only)
   packs bodies        download the form3d body pack into the data folder, checked against native/form3d-bodies.json
+  packs motion        download the form3d motion pack (Rocketbox clips) the same way, checked against native/form3d-motion.json
   i18n extract|check  collect the English interface strings, or check each language table against strings.json
   agents sync|install refresh the agent skills' tool reference (sync), or register formfabric with Claude Code, Codex and Cursor (install)
   doctor              check the toolchain, installs and ports

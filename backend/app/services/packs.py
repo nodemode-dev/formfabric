@@ -12,7 +12,10 @@ from app.core import config
 
 ENV = "FFB_PACKS_DIR"
 STAMP = ".form3d-sha256"
-PACKS = {"bodies": {"record": "form3d-bodies.json", "command": "body.pack", "archive_env": "FORM3D_BODIES_ARCHIVE", "title": "form3d body pack"}}
+PACKS = {
+    "bodies": {"record": "form3d-bodies.json", "command": "body.pack", "archive_env": "FORM3D_BODIES_ARCHIVE", "title": "form3d body pack"},
+    "motion": {"record": "form3d-motion.json", "command": "motion.pack", "archive_env": "FORM3D_MOTION_ARCHIVE", "title": "form3d motion pack"},
+}
 _lock = threading.Lock()
 _jobs: dict = {name: {"state": "idle", "done": 0, "total": 0, "error": None} for name in PACKS}
 
