@@ -2,7 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
-## v0.56.0 · 2026-12-21 · the Body shape section
+## v0.57.0 · 2026-12-21 · tape measures and their overlay
+
+- `workspace/body/tapes.ts` :: `TapesSection` · fourteen fixed rows (name, current, target, pin) in the existing measurement table layout, built at mount; values come from one `shape.tapes` call per store change with a ticket. A target typed and committed pins that tape; the pin button pins at the current value or releases it; its title gives the residual. Unpin all releases every pin.
+- `workspace/body/tapemarks.ts`, `view3d/annot.ts` :: `drawBodyTapes` · the tape lines live in a small shared module like `posemode.ts`, and the 3D View draws them on its 2D overlay canvas after the cloth tapes: pinned tapes solid and thicker, the rest dashed, each labelled at its right-most point with its name and length in the garment's unit. No WebGL pass and no new stream payload: fourteen polylines of at most a few dozen points project in well under a millisecond. Closing the drawer clears them.
+- Strings: 11 new ones in all 27 tables.
 
 - `workspace/body/shape.ts` :: `ShapeSection`, `SHAPE_GROUPS` · the 30 rows are built once at mount from a fixed list (id, name, hint, shown range), in the pack's five groups, so the section has its full height before any reply arrives and never re-renders; values come from `shape.get` and are patched row by row (`SlideRow.set`), a ticket dropping stale replies. A row commits on release (`change`), one `shape.set` and one undo step; the hint is the row's title. Without a body made from the pack every row is disabled and a one-line note says why. Reset sliders keeps height, body form and age, which define the library body. Names and hints are English keys translated through `label` and `t`, the same strings as the pack's table, so the pack's ids stay the only link.
 - `BodyInfo` gains `shaped` and `model` from `body.list`.

@@ -10,6 +10,8 @@ import { EditorSection } from './editor';
 import { PlaceSection } from './place';
 import { PoseSection } from './pose';
 import { ShapeSection } from './shape';
+import { setTapeMarks } from './tapemarks';
+import { TapesSection } from './tapes';
 import { BodyStore } from './store';
 import type { BodyInfo } from './types';
 import { label, repaint, titled } from './widgets';
@@ -22,6 +24,7 @@ const SECTIONS: Array<[string, string, string]> = [
   ['import', 'Import Body', 'fileIn'],
   ['editor', 'Body Editor', 'ruler'],
   ['shape', 'Body shape', 'body'],
+  ['tapes', 'Tape measures', 'ruler'],
   ['pose', 'Poses', 'pose'],
   ['collision', 'Collision', 'layers'],
   ['place', 'Placement', 'bodyPin'],
@@ -41,6 +44,7 @@ export class BodyPanel implements Ctx {
   private readonly library: LibrarySection;
   private readonly editor: EditorSection;
   private readonly shape: ShapeSection;
+  private readonly tapes: TapesSection;
   private readonly pose: PoseSection;
   private readonly collision: CollisionSection;
   private readonly place: PlaceSection;
@@ -77,6 +81,7 @@ export class BodyPanel implements Ctx {
     new ImportSection(part('import'), this);
     this.editor = new EditorSection(part('editor'), this);
     this.shape = new ShapeSection(part('shape'), this);
+    this.tapes = new TapesSection(part('tapes'), this);
     this.pose = new PoseSection(part('pose'), this);
     this.collision = new CollisionSection(part('collision'), this);
     this.place = new PlaceSection(part('place'), this);
@@ -133,7 +138,7 @@ export class BodyPanel implements Ctx {
       if (this.store.stale || !this.store.loaded) await this.store.refresh();
       if (!this.isOpen) return;
       this.render();
-    }
+    } else setTapeMarks([]);
     setHidden(this.drawer, !on);
   }
 
@@ -143,6 +148,7 @@ export class BodyPanel implements Ctx {
     this.library.update();
     this.editor.update();
     this.shape.update();
+    this.tapes.update();
     this.pose.update();
     this.collision.update();
     setHidden(this.placeSec, !this.place.available());
