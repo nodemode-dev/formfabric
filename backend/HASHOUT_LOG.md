@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.57.0 · 2026-12-21 · tape commands and the CSV write gate
+
+- The snapshot has 288 commands (`shape.tapes`, `shape.pin`, `shape.unpin`, `shape.export_csv`). `services/agent_paths.py` :: `WRITES` gains `shape.export_csv`, whose `path` is marked `x-ffb-path: file`, so an agent's export is checked against its folders like every other file write.
+
 ## v0.56.0 · 2026-12-21 · shape commands
 
 - The snapshot has 284 commands (`shape.get`, `shape.set`, `shape.reset`); none takes a path or destroys anything, so no gate list changes. No service code changed.

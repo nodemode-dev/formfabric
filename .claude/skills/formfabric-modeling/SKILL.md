@@ -71,8 +71,8 @@ Generated from the engine's command registry (formfabric 0.56.0) by `./formfabri
 - Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
-- Export: `sim_export_packet`, `sim_import_packet`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
-- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
+- Export: `sim_export_packet`, `sim_import_packet`, `shape_export_csv`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
+- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_tapes`, `shape_pin`, `shape_unpin`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
 
 ### system_info
@@ -1423,7 +1423,7 @@ Note: safe to repeat.
 
 ### body_resize
 
-Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. One undo step.
+Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. On a body made from the body pack the targets pin its tapes instead (shape.pin) and the staged solver refits its shape, so the pins hold while sliders move; the reply lists the tapes with their residuals. One undo step.
 
 - `arm_length`: number
 - `bust`: number; Same as chest.
@@ -1515,6 +1515,42 @@ Put every body slider back to its default (the average adult at 173 cm and 30 ye
 - `keep`: array of string; Slider ids to keep, such as ["height", "form"].
 
 Note: safe to repeat.
+
+### shape_tapes
+
+The tape measures of a body made from the body pack, in millimetres on the standing body: height, shoulder width, inseam, shoulder height, and the neck, chest, waist, hip, upper arm, thigh, calf, wrist and head girths and the arm length, each with its group (frame, torso, limbs, extremities), its pinned target and residual when pinned, and with lines its points for drawing. stages reports the last solve's largest residual after each stage.
+
+- `id`: integer
+- `lines`: boolean; Include each tape's points in millimetres. Default true.
+
+Note: read-only.
+
+### shape_pin
+
+Pin tape measures to targets in millimetres and fit the body to them with the staged solver: the frame first (height, shoulders, inseam), then the torso girths, then the limbs, then the wrist and head, each stage holding the pins before it, from the shape the sliders give. Height is pinned exactly; the other pins are met as closely as the body's shape allows and the reply gives each residual. Pins stay while sliders move, so a pinned waist holds when body fat changes. One undo step.
+
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `tapes`: object; required; Tape name to target in millimetres: height, shoulder_width, inseam, shoulder_height, neck, chest, waist, hip, arm_length, upper_arm, thigh, calf, wrist, head.
+
+Note: safe to repeat.
+
+### shape_unpin
+
+Release pinned tapes (all of them when tapes is left out); the body relaxes back toward the shape its sliders give. One undo step.
+
+- `id`: integer
+- `tapes`: array of string; Tape names to release; default all.
+
+Note: safe to repeat.
+
+### shape_export_csv
+
+Write a body's tape measures (value, pinned target and residual in millimetres) and its slider values to a CSV file.
+
+- `id`: integer
+- `path`: string; required; Absolute path of the .csv file to write.
+
+Note: removes or replaces (undoable).
 
 ### place_volume_set
 

@@ -8432,7 +8432,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. One undo step.",
+   "description": "Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. On a body made from the body pack the targets pin its tapes instead (shape.pin) and the staged solver refits its shape, so the pins hold while sliders move; the reply lists the tapes with their residuals. One undo step.",
    "group": "body",
    "id": "body.resize",
    "inputSchema": {
@@ -8766,6 +8766,127 @@
    "keys": [],
    "label": "Reset Body Shape",
    "name": "shape_reset"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The tape measures of a body made from the body pack, in millimetres on the standing body: height, shoulder width, inseam, shoulder height, and the neck, chest, waist, hip, upper arm, thigh, calf, wrist and head girths and the arm length, each with its group (frame, torso, limbs, extremities), its pinned target and residual when pinned, and with lines its points for drawing. stages reports the last solve's largest residual after each stage.",
+   "group": "body",
+   "id": "shape.tapes",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "lines": {
+      "description": "Include each tape's points in millimetres. Default true.",
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Body Tapes",
+   "name": "shape_tapes"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Pin tape measures to targets in millimetres and fit the body to them with the staged solver: the frame first (height, shoulders, inseam), then the torso girths, then the limbs, then the wrist and head, each stage holding the pins before it, from the shape the sliders give. Height is pinned exactly; the other pins are met as closely as the body's shape allows and the reply gives each residual. Pins stay while sliders move, so a pinned waist holds when body fat changes. One undo step.",
+   "group": "body",
+   "id": "shape.pin",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "tapes": {
+      "description": "Tape name to target in millimetres: height, shoulder_width, inseam, shoulder_height, neck, chest, waist, hip, arm_length, upper_arm, thigh, calf, wrist, head.",
+      "type": "object"
+     }
+    },
+    "required": [
+     "tapes"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Pin Tapes",
+   "name": "shape_pin"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Release pinned tapes (all of them when tapes is left out); the body relaxes back toward the shape its sliders give. One undo step.",
+   "group": "body",
+   "id": "shape.unpin",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "tapes": {
+      "description": "Tape names to release; default all.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Unpin Tapes",
+   "name": "shape_unpin"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Write a body's tape measures (value, pinned target and residual in millimetres) and its slider values to a CSV file.",
+   "group": "export",
+   "id": "shape.export_csv",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "path": {
+      "description": "Absolute path of the .csv file to write.",
+      "type": "string",
+      "x-ffb-path": "file"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Export Body Measurements",
+   "name": "shape_export_csv"
   },
   {
    "annotations": {
