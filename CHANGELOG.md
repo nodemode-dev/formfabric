@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.60.0 · 2026-12-21
+
+Bodies made from the pack take stances.
+
+### New
+
+- Body: `body.stance` poses a body made from the pack in one of form3d's 24 stances (standing, walking, seated, kneeling, squatting, reaching), with an amount and a mirror, planted on the floor through form3d's `frg-pose`; the stance is kept when a slider or a pinned tape changes the body. `body.hip_drag` moves the hips with both feet held, and `body.plant` stands any pose on the floor with both feet.
+- Body drawer: a Stances section with the stance list, Amount, Plant feet, Lower hips and Raise hips.
+
 ## v0.59.0 · 2026-12-21
 
 Hand-drafted patterns that grade to the body.
