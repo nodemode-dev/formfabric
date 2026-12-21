@@ -8671,6 +8671,105 @@
   {
    "annotations": {
     "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The body sliders of a body made from the form3d body pack: the 30 sliders in five groups (Body, Torso, Legs, Arms, Head and neck) with names, hints, ranges, defaults and values as shown, sides where set, the slider a limit held and where, the pinned height in millimetres, the adult age, the stance abduction the body asks for, and the body's measurements.",
+   "group": "body",
+   "id": "shape.get",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Body Shape",
+   "name": "shape_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Set body sliders and evaluate the body again from the pack: the same values make the same body on the MPFB2 and MHR bases. Most sliders run from -100 to 100 with 0 the average; height is centimetres and pins the height exactly; age is years and never below 18. The pose, collision settings and visibility stay; a skirt generator that follows the body redrafts. One undo step; wrap a slider drag in pattern.begin_drag and pattern.end_drag.",
+   "group": "body",
+   "id": "shape.set",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "replace": {
+      "description": "Start from every slider at its default instead of the current values.",
+      "type": "boolean"
+     },
+     "sliders": {
+      "description": "Slider id to value, as shape.get shows them: most from -100 to 100 with 0 the average, height in centimetres (145 to 210), age in years (18 to 90). <id>.left or <id>.right sets one side of a slider with sides. null puts a slider back to its default.",
+      "type": "object"
+     },
+     "units": {
+      "description": "display (default) as shown, or stored (-1 to 1 for the -100 to 100 sliders).",
+      "enum": [
+       "display",
+       "stored"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "sliders"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Set Body Shape",
+   "name": "shape_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Put every body slider back to its default (the average adult at 173 cm and 30 years), except the slider ids listed in keep. One undo step.",
+   "group": "body",
+   "id": "shape.reset",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "keep": {
+      "description": "Slider ids to keep, such as [\"height\", \"form\"].",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Reset Body Shape",
+   "name": "shape_reset"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
     "idempotentHint": false,
     "openWorldHint": false,
     "readOnlyHint": false

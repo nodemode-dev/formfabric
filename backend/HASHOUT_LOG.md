@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.56.0 · 2026-12-21 · shape commands
+
+- The snapshot has 284 commands (`shape.get`, `shape.set`, `shape.reset`); none takes a path or destroys anything, so no gate list changes. No service code changed.
+
 ## v0.55.0 · 2026-12-21 · the form3d data packs
 
 - `services/packs.py` · modelled on `services/models.py`: a background thread downloads the archive the record names, stops past the record's size, checks the SHA-256, unpacks into a staging folder inside `packs/` (every member must sit under the one top folder, be a file or a folder, no `..`, `filter="data"`), swaps it in with `os.replace` and writes the `.form3d-sha256` stamp last, so the engine never sees a half-written pack. The record comes from the engine (`body.pack`), which embeds `native/form3d-bodies.json`, and from that file when no engine module is built (the CLI on a fresh clone). `FORM3D_BODIES_ARCHIVE` (or `--archive`) installs a local copy, still checked, as the pack's README asks.
