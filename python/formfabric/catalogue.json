@@ -3694,6 +3694,209 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
+   "description": "Bind outline points of a panel to a body measurement: when the measurement changes by d millimetres, grade.apply moves the points by fraction times d along x or y on the paper (handles keep their shape). The measurement's value now is stored as the rule's base. Measurement names are those of body.measure and, on a body made from the pack, its tapes (waist, hip, chest, thigh and the rest). One undo step.",
+   "group": "pattern",
+   "id": "grade.rule_add",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "axis": {
+      "default": "x",
+      "enum": [
+       "x",
+       "y"
+      ],
+      "type": "string"
+     },
+     "body": {
+      "description": "Body to measure. Defaults to the grading body, else the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "fraction": {
+      "default": 0.25,
+      "description": "Share of the measurement change the points move; negative moves the other way. A girth split over four side seams is 0.25 each side.",
+      "maximum": 4,
+      "minimum": -4,
+      "type": "number"
+     },
+     "measure": {
+      "type": "string"
+     },
+     "panel": {
+      "minimum": 1,
+      "type": "integer"
+     },
+     "points": {
+      "description": "Outline point indices.",
+      "items": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [
+     "panel",
+     "points",
+     "measure"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Add Grade Rule",
+   "name": "grade_rule_add"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Remove a grade rule. One undo step.",
+   "group": "pattern",
+   "id": "grade.rule_remove",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Remove Grade Rule",
+   "name": "grade_rule_remove"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Regrade every bound panel to the body's measurements now: each rule moves its points by fraction times the change since its base, then takes the new value as its base. A grade that would make an outline cross itself is refused and nothing moves. One undo step.",
+   "group": "pattern",
+   "id": "grade.apply",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body to measure. Defaults to the grading body, else the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Grade to Body",
+   "name": "grade_apply"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Fit the pattern's girths to the body plus ease, from the paper, without a simulation: for each measurement, the garment girth is the width of the panels its x rules sit on, at the height of their points (a mirrored or linked panel counts twice), and the rules' points move out or in so that girth equals the body's plus the ease. The rules' fractions are then set so the garment girth follows the body one to one. One undo step.",
+   "group": "pattern",
+   "id": "grade.fit",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body to measure. Defaults to the grading body, else the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "targets": {
+      "description": "Measurement to ease in millimetres, such as {\"waist\": 20, \"hip\": 40}.",
+      "type": "object"
+     }
+    },
+    "required": [
+     "targets"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Fit Pattern to Body",
+   "name": "grade_fit"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The grade rules with their bases, what each would move now on the body, and per measurement the garment girth from the paper against the body's.",
+   "group": "pattern",
+   "id": "grade.report",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body to measure. Defaults to the grading body, else the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Grading",
+   "name": "grade_report"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Regrade automatically after every change to the grading body (a slider, a pinned tape, a resize), inside the same undo step. Off by default, so nothing on the paper moves without asking.",
+   "group": "pattern",
+   "id": "grade.auto",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body to measure. Defaults to the grading body, else the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "on": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "on"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Grade Automatically",
+   "name": "grade_auto"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
    "description": "Read a DXF pattern file and create panels from it as one undo step. AAMA files (ASTM D6673 layers) give panels with name, outline (curve points on layer 3 become smooth Bezier handles), notches (layers 4, 80 to 83), grain line (7), internal lines (8, role reference) and, when a sew line (14) lies inside the cut line (1), the sew line as outline with the gap as seam allowance. Plain DXF gives a panel per closed outline from lines, polylines, arcs, circles, splines and inserted blocks, with open lines inside it as internal lines. Reports what was skipped.",
    "group": "file",
    "id": "exchange.import_dxf",
