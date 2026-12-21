@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.64.0 · 2026-12-21
+
+Accessories, the garment motion check and hair against garments.
+
+### New
+
+- Body: `attach.add` puts a bracelet, necklace, belt, hat or glasses on a body made from the body pack, sized from the body where it goes and bound through form3d's `frg-attach` (to a joint, or to the surface of the nose bridge for glasses), so it follows every pose, stance and shape change. Accessories are drawn with the body and, unless `collide` is off, garments and hair collide with them. `attach.list`, `attach.set` and `attach.remove`.
+- Simulation: `motion.check` plays a clip from the form3d motion pack on the body while the garment simulates: the clip is retargeted onto the body by form3d's `frg-motion`, and the reply gives the garment's deepest penetration, how far it slid over the skin and a verdict. `motion.list` lists the 471 clips and `motion.pack` reports the pack. The motion pack (the Microsoft Rocketbox clips, MIT, about 81 MB) is downloaded only when asked: `./formfabric packs motion`, or the Body drawer.
+- Simulation: `hair.check` grows a plain test groom on the body's head with form3d's `frg-groom` and runs it with `frg-hairsim` against the body, the simulated garment and colliding accessories, reports how much hair ends up inside them and draws the strands; `hair.clear` removes them.
+- Body drawer: an Accessories section (Kind, Side, Add accessory, Remove accessory) and a Garment checks section (Clip, Motion check, Hair check, Clear hair, Download motion pack).
+
+### Notes
+
+- Both checks are one way: the garment does not feel the hair, and the body does not feel the garment. The hair treats the garment as a surface whose outside is the side its triangles face.
+- A motion check runs a full cloth step per frame and holds the engine for its length; a few seconds of clip can take minutes. Tight panels on the `normal` preset slide off the leg in a walk, which the check reports.
+- Glasses are bound to a surface point, so they are lost when the body changes base (`shape.base`); add them again.
+
 ## v0.63.0 · 2026-12-21
 
 Soft tissue under tight garments.
