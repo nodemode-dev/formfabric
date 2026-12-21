@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.63.0 · 2026-12-21
+
+Soft tissue under tight garments.
+
+### New
+
+- Engine: form3d 0.14.0 is pinned (`native/form3d.json`). The form3d crates the engine already linked are unchanged in it.
+- Body: `tissue.set` gives a body made from the body pack soft tissue under the skin through form3d's `frg-tissue`, in any of nine regions (breasts, glutes, belly, thighs, upper arms). The tissue is carried by the posed body and settles under gravity; the settled skin is then the body's surface in the 3D View and the collider garments simulate against. It settles again after every stance, pose, slider or pinned tape change, in that change's undo step. `tissue.simulate` moves the body to a stance over a number of frames while the tissue follows with its own inertia and the garment simulates against the moving tissue surface. `tissue.get` reports it.
+- Body drawer: a Soft tissue section (Region, Gravity, Add tissue, Remove tissue).
+
+### Fixed
+
+- Body drawer: the buttons of the Stances and Tight panels sections show their icons and labels side by side again.
+
+### Notes
+
+- The coupling is one way: the tissue follows the pose and gravity and garments collide against it, but a tight garment does not press the tissue in, because form3d's tissue step takes no outside load yet. A tight garment therefore rests on uncompressed tissue, and its strain reads higher than it would on a real body.
+- The sag the tissue takes at the rest pose counts as zero. In poses that tip a region far from upright (seated, kneeling, squatting) that zero is applied in the standing direction, an error of at most the rest sag (a few millimetres).
+
 ## v0.62.0 · 2026-12-21
 
 Tight garments.
