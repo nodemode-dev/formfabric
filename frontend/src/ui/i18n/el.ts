@@ -1289,4 +1289,10 @@ export const el: Record<string, string> = {
   "Left arm": "Αριστερό χέρι",
   "Right arm": "Δεξί χέρι",
   "Cut tight panel": "Κοπή εφαρμοστού κομματιού",
+  "Soft tissue": "Μαλακοί ιστοί",
+  "All regions": "Όλες οι περιοχές",
+  "Breasts": "Στήθη",
+  "Gravity": "Βαρύτητα",
+  "Add tissue": "Προσθήκη ιστών",
+  "Remove tissue": "Αφαίρεση ιστών",
 };

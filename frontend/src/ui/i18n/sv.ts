@@ -1289,4 +1289,10 @@ export const sv: Record<string, string> = {
   "Left arm": "Vänster arm",
   "Right arm": "Höger arm",
   "Cut tight panel": "Klipp tajt del",
+  "Soft tissue": "Mjukvävnad",
+  "All regions": "Alla områden",
+  "Breasts": "Bröst",
+  "Gravity": "Gravitation",
+  "Add tissue": "Lägg till vävnad",
+  "Remove tissue": "Ta bort vävnad",
 };

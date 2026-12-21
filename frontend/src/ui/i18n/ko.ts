@@ -1289,4 +1289,10 @@ export const ko: Record<string, string> = {
   "Left arm": "왼쪽 팔",
   "Right arm": "오른쪽 팔",
   "Cut tight panel": "밀착 패널 재단",
+  "Soft tissue": "연부 조직",
+  "All regions": "모든 부위",
+  "Breasts": "가슴",
+  "Gravity": "중력",
+  "Add tissue": "조직 추가",
+  "Remove tissue": "조직 제거",
 };

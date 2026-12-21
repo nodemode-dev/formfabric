@@ -1289,4 +1289,10 @@ export const nl: Record<string, string> = {
   "Left arm": "Linkerarm",
   "Right arm": "Rechterarm",
   "Cut tight panel": "Strak deel knippen",
+  "Soft tissue": "Zacht weefsel",
+  "All regions": "Alle gebieden",
+  "Breasts": "Borsten",
+  "Gravity": "Zwaartekracht",
+  "Add tissue": "Weefsel toevoegen",
+  "Remove tissue": "Weefsel verwijderen",
 };

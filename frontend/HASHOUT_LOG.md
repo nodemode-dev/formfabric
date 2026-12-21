@@ -2,6 +2,10 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.63.0 · 2026-12-21 · the Soft tissue section
+
+- `workspace/body/tissue.ts` :: `TissueSection` · Region (all, or a pair: breasts, glutes, thighs, upper arms, or the belly), Gravity (0 to 2, default 1), Add tissue (one `tissue.set` with those regions) and Remove tissue (`tissue.set` with `enabled: false`). Enabled only on a body made from the pack, like Stances. The tissue's surface reaches the 3D View through the body stream, which republishes when the offsets change, so the section draws nothing of its own. `tissue.simulate` is left to the command line and agents: it moves the body to a stance, which the Stances section already owns.
+
 ## v0.62.0 · 2026-12-21 · the Tight panels section
 
 - `workspace/body/tight.ts` :: `TightSection` · region select (left and right leg and arm, torso), Ease in percent (-40 to 10; -20, or -10 for the torso when the region changes), and Cut tight panel, which runs one `tight.cut` on the selected body. Settings beyond ease (clearance, drop, length, band, softening) are agent and Python only for now. Strings: 7 new in all 27 tables.

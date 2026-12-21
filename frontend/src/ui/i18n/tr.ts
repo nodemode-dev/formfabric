@@ -1289,4 +1289,10 @@ export const tr: Record<string, string> = {
   "Left arm": "Sol kol",
   "Right arm": "Sağ kol",
   "Cut tight panel": "Dar parça kes",
+  "Soft tissue": "Yumuşak doku",
+  "All regions": "Tüm bölgeler",
+  "Breasts": "Göğüsler",
+  "Gravity": "Yerçekimi",
+  "Add tissue": "Doku ekle",
+  "Remove tissue": "Dokuyu kaldır",
 };

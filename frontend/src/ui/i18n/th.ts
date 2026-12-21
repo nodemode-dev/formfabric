@@ -1289,4 +1289,10 @@ export const th: Record<string, string> = {
   "Left arm": "แขนซ้าย",
   "Right arm": "แขนขวา",
   "Cut tight panel": "ตัดชิ้นแนบตัว",
+  "Soft tissue": "เนื้อเยื่ออ่อน",
+  "All regions": "ทุกบริเวณ",
+  "Breasts": "หน้าอก",
+  "Gravity": "แรงโน้มถ่วง",
+  "Add tissue": "เพิ่มเนื้อเยื่อ",
+  "Remove tissue": "ลบเนื้อเยื่อ",
 };

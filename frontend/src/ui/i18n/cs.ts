@@ -1289,4 +1289,10 @@ export const cs: Record<string, string> = {
   "Left arm": "Levá paže",
   "Right arm": "Pravá paže",
   "Cut tight panel": "Vystřihnout přiléhavý díl",
+  "Soft tissue": "Měkké tkáně",
+  "All regions": "Všechny oblasti",
+  "Breasts": "Prsa",
+  "Gravity": "Gravitace",
+  "Add tissue": "Přidat tkáně",
+  "Remove tissue": "Odebrat tkáně",
 };

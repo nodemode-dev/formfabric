@@ -1289,4 +1289,10 @@ export const id: Record<string, string> = {
   "Left arm": "Lengan kiri",
   "Right arm": "Lengan kanan",
   "Cut tight panel": "Potong panel ketat",
+  "Soft tissue": "Jaringan lunak",
+  "All regions": "Semua area",
+  "Breasts": "Payudara",
+  "Gravity": "Gravitasi",
+  "Add tissue": "Tambah jaringan",
+  "Remove tissue": "Hapus jaringan",
 };

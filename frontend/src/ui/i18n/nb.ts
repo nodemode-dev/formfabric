@@ -1289,4 +1289,10 @@ export const nb: Record<string, string> = {
   "Left arm": "Venstre arm",
   "Right arm": "Høyre arm",
   "Cut tight panel": "Klipp tettsittende del",
+  "Soft tissue": "Bløtvev",
+  "All regions": "Alle områder",
+  "Breasts": "Bryster",
+  "Gravity": "Tyngdekraft",
+  "Add tissue": "Legg til vev",
+  "Remove tissue": "Fjern vev",
 };

@@ -1289,4 +1289,10 @@ export const ru: Record<string, string> = {
   "Left arm": "Левая рука",
   "Right arm": "Правая рука",
   "Cut tight panel": "Выкроить облегающую деталь",
+  "Soft tissue": "Мягкие ткани",
+  "All regions": "Все области",
+  "Breasts": "Грудь",
+  "Gravity": "Гравитация",
+  "Add tissue": "Добавить ткани",
+  "Remove tissue": "Убрать ткани",
 };

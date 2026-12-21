@@ -1289,4 +1289,10 @@ export const de: Record<string, string> = {
   "Left arm": "Linker Arm",
   "Right arm": "Rechter Arm",
   "Cut tight panel": "Enges Teil zuschneiden",
+  "Soft tissue": "Weichgewebe",
+  "All regions": "Alle Bereiche",
+  "Breasts": "Brüste",
+  "Gravity": "Schwerkraft",
+  "Add tissue": "Gewebe hinzufügen",
+  "Remove tissue": "Gewebe entfernen",
 };

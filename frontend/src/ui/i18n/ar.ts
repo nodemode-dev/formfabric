@@ -1289,4 +1289,10 @@ export const ar: Record<string, string> = {
   "Left arm": "الذراع اليسرى",
   "Right arm": "الذراع اليمنى",
   "Cut tight panel": "قص قطعة ضيقة",
+  "Soft tissue": "الأنسجة الرخوة",
+  "All regions": "كل المناطق",
+  "Breasts": "الثديان",
+  "Gravity": "الجاذبية",
+  "Add tissue": "إضافة الأنسجة",
+  "Remove tissue": "إزالة الأنسجة",
 };

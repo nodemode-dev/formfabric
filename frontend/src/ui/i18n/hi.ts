@@ -1289,4 +1289,10 @@ export const hi: Record<string, string> = {
   "Left arm": "बायाँ हाथ",
   "Right arm": "दायाँ हाथ",
   "Cut tight panel": "चुस्त पैनल काटें",
+  "Soft tissue": "कोमल ऊतक",
+  "All regions": "सभी क्षेत्र",
+  "Breasts": "स्तन",
+  "Gravity": "गुरुत्व",
+  "Add tissue": "ऊतक जोड़ें",
+  "Remove tissue": "ऊतक हटाएँ",
 };

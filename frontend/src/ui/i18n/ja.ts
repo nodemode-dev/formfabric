@@ -1289,4 +1289,10 @@ export const ja: Record<string, string> = {
   "Left arm": "左腕",
   "Right arm": "右腕",
   "Cut tight panel": "タイトパーツを裁断",
+  "Soft tissue": "軟部組織",
+  "All regions": "すべての部位",
+  "Breasts": "胸",
+  "Gravity": "重力",
+  "Add tissue": "組織を追加",
+  "Remove tissue": "組織を削除",
 };

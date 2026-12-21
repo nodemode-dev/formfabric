@@ -1289,4 +1289,10 @@ export const zhCN: Record<string, string> = {
   "Left arm": "左臂",
   "Right arm": "右臂",
   "Cut tight panel": "裁剪紧身裁片",
+  "Soft tissue": "软组织",
+  "All regions": "全部部位",
+  "Breasts": "胸部",
+  "Gravity": "重力",
+  "Add tissue": "添加组织",
+  "Remove tissue": "移除组织",
 };

@@ -1289,4 +1289,10 @@ export const ptBR: Record<string, string> = {
   "Left arm": "Braço esquerdo",
   "Right arm": "Braço direito",
   "Cut tight panel": "Cortar peça justa",
+  "Soft tissue": "Tecido mole",
+  "All regions": "Todas as regiões",
+  "Breasts": "Seios",
+  "Gravity": "Gravidade",
+  "Add tissue": "Adicionar tecido",
+  "Remove tissue": "Remover tecido",
 };

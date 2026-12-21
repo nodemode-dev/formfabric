@@ -1289,4 +1289,10 @@ export const hu: Record<string, string> = {
   "Left arm": "Bal kar",
   "Right arm": "Jobb kar",
   "Cut tight panel": "Simuló darab kivágása",
+  "Soft tissue": "Lágy szövet",
+  "All regions": "Minden terület",
+  "Breasts": "Mellek",
+  "Gravity": "Gravitáció",
+  "Add tissue": "Szövet hozzáadása",
+  "Remove tissue": "Szövet eltávolítása",
 };

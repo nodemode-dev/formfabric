@@ -1289,4 +1289,10 @@ export const fi: Record<string, string> = {
   "Left arm": "Vasen käsivarsi",
   "Right arm": "Oikea käsivarsi",
   "Cut tight panel": "Leikkaa tyköistuva kappale",
+  "Soft tissue": "Pehmytkudos",
+  "All regions": "Kaikki alueet",
+  "Breasts": "Rinnat",
+  "Gravity": "Painovoima",
+  "Add tissue": "Lisää kudos",
+  "Remove tissue": "Poista kudos",
 };

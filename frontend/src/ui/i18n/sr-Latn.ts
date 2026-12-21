@@ -1289,4 +1289,10 @@ export const srLatn: Record<string, string> = {
   "Left arm": "Leva ruka",
   "Right arm": "Desna ruka",
   "Cut tight panel": "Iseci pripijeni deo",
+  "Soft tissue": "Meko tkivo",
+  "All regions": "Sve oblasti",
+  "Breasts": "Grudi",
+  "Gravity": "Gravitacija",
+  "Add tissue": "Dodaj tkivo",
+  "Remove tissue": "Ukloni tkivo",
 };

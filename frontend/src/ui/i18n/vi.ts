@@ -1289,4 +1289,10 @@ export const vi: Record<string, string> = {
   "Left arm": "Tay trái",
   "Right arm": "Tay phải",
   "Cut tight panel": "Cắt mảnh bó sát",
+  "Soft tissue": "Mô mềm",
+  "All regions": "Mọi vùng",
+  "Breasts": "Ngực",
+  "Gravity": "Trọng lực",
+  "Add tissue": "Thêm mô",
+  "Remove tissue": "Bỏ mô",
 };
