@@ -83,10 +83,16 @@ pub(crate) fn apply(s: &mut Session, i: usize, label: &str, shape: BodyShape) ->
     let before = s.bodies[i].clone();
     let next = ffb_shape::rebuild(&before, &shape).map_err(engine)?;
     let shaped = ffb_shape::shaped(&shape).map_err(engine)?;
-    let out = describe(&next, &shape, &shaped);
+    let mut out = describe(&next, &shape, &shaped);
     s.bodies[i] = next.clone();
-    let change = BodyChange { id: next.id, index: i, before: Some(Box::new(before)), after: Some(Box::new(next)), light: false };
-    s.record(Edit::Bodies { label: label.into(), changes: vec![change] });
+    let change = BodyChange { id: next.id, index: i, before: Some(Box::new(before)), after: Some(Box::new(next.clone())), light: false };
+    let mut edits = vec![Edit::Bodies { label: label.into(), changes: vec![change] }];
+    if s.garment.drapes.iter().any(|d| d.body == next.id) {
+        let rebuilt = crate::sim_cmds::reconstruct(s, &next);
+        out["conformed"] = json!(rebuilt.poses.iter().map(|p| p.0).collect::<Vec<u32>>());
+        edits.extend(crate::sim_cmds::write_poses(s, &rebuilt.poses, label));
+    }
+    s.record(if edits.len() == 1 { edits.remove(0) } else { Edit::Many { label: label.into(), edits } });
     Ok(out)
 }
 

@@ -63,6 +63,19 @@ pub struct Garment {
     pub generators: Vec<GeneratorRecord>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub edge_attach: Vec<EdgeAttach>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub drapes: Vec<DrapeBake>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DrapeBake {
+    pub panel: u32,
+    pub body: u32,
+    pub topology: u64,
+    pub triangles: Vec<u32>,
+    pub bary: Vec<[f32; 2]>,
+    pub offsets: Vec<[f32; 3]>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -289,6 +302,7 @@ impl Default for Garment {
             pleat_stitches: Vec::new(),
             generators: Vec::new(),
             edge_attach: Vec::new(),
+            drapes: Vec::new(),
         }
     }
 }

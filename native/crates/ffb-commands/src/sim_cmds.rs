@@ -3,6 +3,7 @@ mod anchors;
 mod apply;
 mod assemble;
 mod build;
+mod conform;
 mod drape;
 mod drapetest;
 mod gather;
@@ -27,6 +28,7 @@ use crate::{Command, Session};
 pub(crate) use adapter::self_hits;
 pub(crate) use build::keyed_rebuilder;
 pub(crate) use anchors::follow as follow_skin;
+pub(crate) use conform::{conform_to, reconstruct, write_poses};
 pub(crate) use pinch::current_positions;
 pub(crate) use drape::rigid_fit;
 pub(crate) use pins::{keyed_vertices as keyed_pin_vertices, MAX_PINS};
@@ -36,6 +38,7 @@ pub struct SimState {
     pub(crate) running: Arc<AtomicBool>,
     pub(crate) generation: Arc<AtomicU64>,
     pub(crate) seen: HashMap<u32, u64>,
+    pub(crate) conformed: HashMap<u64, conform::Poses>,
     pub(crate) preset: String,
     pub(crate) device: String,
     pub(crate) auto_method: bool,
@@ -55,6 +58,7 @@ impl Default for SimState {
             running: Arc::new(AtomicBool::new(false)),
             generation: Arc::new(AtomicU64::new(0)),
             seen: HashMap::new(),
+            conformed: HashMap::new(),
             preset: "normal".into(),
             device: "cpu".into(),
             auto_method: true,
@@ -126,5 +130,6 @@ pub(crate) fn commands() -> Vec<Command> {
     all.extend(settle::commands());
     all.extend(anchors::commands());
     all.extend(packet::commands());
+    all.extend(conform::commands());
     all
 }
