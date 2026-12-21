@@ -2,6 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.64.0 · 2026-12-21 · the Accessories and Garment checks sections
+
+- `workspace/body/accessories.ts` :: `AccessorySection` · Kind (bracelet, necklace, belt, hat, glasses), Side (used by the bracelet), Add accessory (`attach.add`) and Remove accessory, which reads `attach.list` and removes the last one added; the list itself is not drawn, so the section never changes height. Accessories and the hair check's strands arrive with the body's own stream object (the engine appends them to the skin mesh), so `view3d` needed no change.
+- `workspace/body/checks.ts` :: `ChecksSection` · Clip (four clips of the motion pack by file name, not translated: a neutral walk, a run, a crouch and a breathing idle), Motion check, Hair check, Clear hair and Download motion pack (`downloadPack('motion')`, kept disabled rather than hidden once the pack is there, so nothing moves). The note below the buttons is reserved from the first paint with the pack hint and then shows the engine's verdict of the last check; engine text is English, as the engine's error toasts are.
+
 ## v0.63.0 · 2026-12-21 · the Soft tissue section
 
 - `workspace/body/tissue.ts` :: `TissueSection` · Region (all, or a pair: breasts, glutes, thighs, upper arms, or the belly), Gravity (0 to 2, default 1), Add tissue (one `tissue.set` with those regions) and Remove tissue (`tissue.set` with `enabled: false`). Enabled only on a body made from the pack, like Stances. The tissue's surface reaches the 3D View through the body stream, which republishes when the offsets change, so the section draws nothing of its own. `tissue.simulate` is left to the command line and agents: it moves the body to a stance, which the Stances section already owns.
