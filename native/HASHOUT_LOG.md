@@ -2,6 +2,13 @@
 
 Living context for the Rust engine. What would be comments in the crates lives here, newest first. Read before editing anything under `native/`.
 
+## v0.56.0 · 2026-12-21 · the body sliders
+
+- `ffb-commands/src/shape_cmds.rs` · a new command module, `shape.get`, `shape.set`, `shape.reset`, in the Body group. No hook group of its own: a shape change rebuilds the body inside the command (`ffb_shape::rebuild`, which keeps id, pose, skin offset, friction, visibility and origin) and records one full `BodyChange`, so undo restores the exact mesh, and the existing hooks run after it as for `body.resize` (the body stream republishes, placement follows). `generate_cmds::FOLLOWS` gains `shape.set` and `shape.reset`, so a skirt that follows its body redrafts after a slider (checked: an A-line on MPFB2 Female redrafted to the new hip after `hips` 80).
+- Values arrive as the user sees them (`-100..100`, centimetres, years) and are divided by the slider's `display` factor, not passed through `SliderDef::from_display`, which clamps: an out-of-range value is refused with the shown range instead of silently clamped. `units: stored` takes the table's own units. Sides are `<id>.left` and `<id>.right` and only on sliders whose `sides` is set; `null` removes a value so it falls back to its default. The stored record holds only the values given, so a slider table change in a later pack moves the defaults with it.
+- Measured on MPFB2 Female from the pack (dev build, two busy cores): a `shape.set` re-evaluates and rebuilds the body in 0.03 to 0.05 s, so a slider commits on release without a drag preview. Waist 60 widens the waist girth by 48 mm with the height fixed; height 180 cm grows the height by exactly 210 mm (the pin); shoulders -100 on a full, short body is held at 0 by the pack's narrow-shoulder limit and reported as `limited_to`.
+- The 18-year floor is the crate's (`frg-body` floors the age macro wherever it is read); `shape.set` also refuses an age below 18 at the door.
+
 ## v0.55.0 · 2026-12-21 · form3d adopted, bodies from the body pack
 
 - form3d 0.9.0 is pinned (`native/form3d.json`, the record exactly as packed): it is the newest pack with `frg-body` 0.5.0 (sliders, the 18-year floor), `frg-measure` 0.5.0 and `frg-pose` 0.7.0, which this round's next versions need. The workspace points at `../vendor/form3d-0.9.0/crates/<crate>`; the vendor folder sits beside `native/`, outside the cargo workspace, as form3d's README asks, so its crates keep their own workspace fields. Only `frg-core` and `frg-body` are named for now (`frg-drive` comes through `frg-body`); each later crate is added in the version that uses it. No form3d crate is copied or edited.

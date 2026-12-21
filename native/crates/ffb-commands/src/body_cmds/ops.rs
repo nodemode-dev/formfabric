@@ -46,6 +46,8 @@ pub(super) fn summary(b: &Body) -> Value {
         "friction": b.friction,
         "posed_joints": posed,
         "measurements": b.measurements,
+        "shaped": b.shape.is_some(),
+        "model": b.shape.as_ref().map(|s| s.model.clone()),
     })
 }
 
