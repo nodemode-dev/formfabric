@@ -469,6 +469,7 @@ dependencies = [
  "frg-body",
  "frg-measure",
  "frg-pose",
+ "frg-tissue",
  "frg-weights",
  "glam",
  "serde",
@@ -576,6 +577,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "frg-face"
+version = "0.17.1"
+dependencies = [
+ "frg-core",
+ "frg-drive",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-facesolve"
+version = "0.8.0"
+dependencies = [
+ "frg-body",
+ "frg-core",
+ "frg-face",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "frg-measure"
 version = "0.5.0"
 dependencies = [
@@ -602,6 +626,17 @@ dependencies = [
  "frg-analyze",
  "frg-core",
  "glam",
+]
+
+[[package]]
+name = "frg-tissue"
+version = "0.12.0"
+dependencies = [
+ "frg-body",
+ "frg-facesolve",
+ "glam",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -42,8 +42,24 @@ pub struct Body {
     pub friction: f64,
     pub visible: bool,
     pub shape: Option<BodyShape>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tissue: Option<Tissue>,
     #[serde(skip)]
     pub colors: Vec<[u8; 3]>,
+}
+
+/// Soft tissue on a body: the regions that carry it, its settings, and where it holds the skin in the body's
+/// current pose, as offsets in millimetres from the skinned surface. `key` names the pose and shape the offsets
+/// were computed for; the posed surface uses them only while it matches.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Tissue {
+    pub regions: Vec<String>,
+    pub gravity: f64,
+    pub settle: f64,
+    pub key: u64,
+    pub vertices: Vec<u32>,
+    pub offsets: Vec<[f32; 3]>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]

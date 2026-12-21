@@ -298,7 +298,7 @@ fn pose_report(b: &Body, shape: &BodyShape) -> Value {
     json!({"id": b.id, "stance": stance, "offset_mm": b.pose_offset, "posed_joints": b.pose.len(), "measurements": b.measurements})
 }
 
-fn stance(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+pub(crate) fn stance(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let i = pick(s, a)?;
     let mut shape = shape_of(&s.bodies[i])?.clone();
     let mut state = ffb_shape::posing::state_of(&shape).map_err(engine)?;

@@ -173,7 +173,7 @@ fn flat(points: &[[f32; 3]]) -> Vec<f32> {
     points.iter().flat_map(|p| p.iter().copied()).collect()
 }
 
-fn scene(s: &Session, skip: &[u32], moving: Collider) -> Vec<Collider> {
+pub(super) fn scene(s: &Session, skip: &[u32], moving: Collider) -> Vec<Collider> {
     let others: Vec<Body> = s.bodies.iter().filter(|b| !skip.contains(&b.id)).cloned().collect();
     let mut all = adapter::body_colliders(&s.garment, &others);
     all.push(moving);

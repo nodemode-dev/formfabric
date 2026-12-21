@@ -32,6 +32,13 @@ fn signatures(body: &Body) -> (u64, u64) {
         }
         math::hash_f32s(&mut p, q);
     }
+    if let Some(tissue) = &body.tissue {
+        p ^= tissue.key;
+        p = p.wrapping_mul(0x0000_0100_0000_01b3);
+        for d in &tissue.offsets {
+            math::hash_f32s(&mut p, d);
+        }
+    }
     (t.max(2), p)
 }
 

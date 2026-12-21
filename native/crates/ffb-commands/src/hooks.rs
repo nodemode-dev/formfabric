@@ -4,6 +4,7 @@ pub(crate) fn after_change(session: &mut Session, command: &str) {
     crate::pattern_tools_cmds::after_change(session, command);
     crate::generate_cmds::after_change(session, command);
     crate::sew_cmds::after_change(session, command);
+    crate::tissue_cmds::after_change(session, command);
     crate::body_cmds::after_change(session, command);
     crate::grade_cmds::after_change(session, command);
     crate::place_cmds::after_change(session, command);

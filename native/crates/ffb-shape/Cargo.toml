@@ -13,6 +13,7 @@ frg-body.workspace = true
 frg-measure.workspace = true
 frg-pose.workspace = true
 frg-weights.workspace = true
+frg-tissue.workspace = true
 glam.workspace = true
 serde.workspace = true
 serde_json.workspace = true

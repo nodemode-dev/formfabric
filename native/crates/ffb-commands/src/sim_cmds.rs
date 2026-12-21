@@ -16,6 +16,7 @@ mod runtime;
 mod seams;
 mod settle;
 mod states;
+pub(crate) mod surface;
 mod weld;
 mod wind;
 
@@ -39,6 +40,7 @@ pub struct SimState {
     pub(crate) generation: Arc<AtomicU64>,
     pub(crate) seen: HashMap<u32, u64>,
     pub(crate) conformed: HashMap<u64, conform::Poses>,
+    pub(crate) tissue: HashMap<u32, ffb_shape::tissue::Live>,
     pub(crate) preset: String,
     pub(crate) device: String,
     pub(crate) auto_method: bool,
@@ -59,6 +61,7 @@ impl Default for SimState {
             generation: Arc::new(AtomicU64::new(0)),
             seen: HashMap::new(),
             conformed: HashMap::new(),
+            tissue: HashMap::new(),
             preset: "normal".into(),
             device: "cpu".into(),
             auto_method: true,
