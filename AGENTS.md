@@ -21,7 +21,7 @@ Rules that apply to every edit:
 
 | Where | Holds |
 | --- | --- |
-| `native/crates/` | 15 Rust crates (core, pattern, fabric, mesh, sim, gpu, body, shape, anim, remesh, io, commands, stream, py, wasm), building against the pinned form3d archive in `vendor/` (`setup/form3d.py`); `ffb-commands/src/*_cmds` has one module per command group (including `scene_cmds`, `generate_cmds`, `shape_cmds`, `grade_cmds` and `tight_cmds`), 305 commands, with `hooks.rs` running each group's `after_change` in a fixed order |
+| `native/crates/` | 15 Rust crates (core, pattern, fabric, mesh, sim, gpu, body, shape, anim, remesh, io, commands, stream, py, wasm), building against the pinned form3d archive in `vendor/` (`setup/form3d.py`); `ffb-commands/src/*_cmds` has one module per command group (including `scene_cmds`, `generate_cmds`, `shape_cmds`, `grade_cmds`, `tight_cmds` and `tissue_cmds`), 308 commands, with `hooks.rs` running each group's `after_change` in a fixed order |
 | `backend/app/` | FastAPI service: routers, engine dispatch, autosave and recovery journal, plugins, MCP, docks; `backend/plugins/` |
 | `frontend/src/` | `shell/`, `ui/`, `dock/`, `engine/` and `workspace/` (pattern-view, view3d, fabric, body, drape, trims, anim, output, viz, library, objects, snapshots, components) |
 | `python/` | the `formfabric` Python package (standard library only) |

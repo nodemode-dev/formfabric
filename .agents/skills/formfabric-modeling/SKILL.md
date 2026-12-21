@@ -72,7 +72,7 @@ Generated from the engine's command registry (formfabric 0.62.0) by `./formfabri
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
 - Export: `sim_export_packet`, `sim_import_packet`, `shape_export_csv`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
-- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_base`, `shape_tapes`, `shape_pin`, `shape_unpin`, `body_stance`, `body_hip_drag`, `body_plant`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
+- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_base`, `shape_tapes`, `shape_pin`, `shape_unpin`, `body_stance`, `body_hip_drag`, `body_plant`, `tissue_set`, `tissue_get`, `tissue_simulate`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
 
 ### system_info
@@ -1657,6 +1657,38 @@ Stand a posed body made from the pack on the floor with both feet: the legs are 
 - `id`: integer
 
 Note: safe to repeat.
+
+### tissue_set
+
+Give a body made from the pack soft tissue under the skin, through form3d's frg-tissue: two layers of tetrahedra in any of nine regions (breasts, glutes, belly, thighs, upper arms) whose depth fades to the region's border, carried by the posed body and settled under gravity in the body's pose. The settled skin replaces the body's surface for display, for the collider garments simulate against, for skin anchors and for measurements; the sag the tissue takes at the rest pose counts as zero. It settles again after every pose or shape change, in that change's undo step. One way: the tissue follows pose and gravity and garments collide against it, but a tight garment does not press it in, because frg-tissue takes no outside load yet. enabled false removes it. One undo step.
+
+- `enabled`: boolean; default true; false removes the tissue.
+- `gravity`: number; default 1; range 0 to 2; Gravity on the tissue as a share of the Earth's.
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `regions`: value; Regions that carry tissue: breast_l, breast_r, glute_l, glute_r, belly, thigh_l, thigh_r, upperarm_l, upperarm_r, or all. Default all, or the regions it has.
+- `settle`: number; default 0.5; range 0.1 to 3; Time the tissue settles in each pose.
+
+Note: safe to repeat.
+
+### tissue_get
+
+A body's soft tissue: its regions, gravity and settle time, how many skin vertices it moves, the largest offset from the skinned surface (mm), whether it was settled for the body's current pose, and the regions available.
+
+- `id`: integer
+
+Note: read-only.
+
+### tissue_simulate
+
+Run a body's soft tissue in time: starting settled in the current pose, the body moves to a stance over blend frames (or stays), the tissue follows it with its own inertia and gravity, and the garment simulates against the moving tissue surface frame by frame. The body ends in the stance with the tissue as the last frame left it. One way: the garment collides with the tissue but does not push it. The stance and the tissue are one undo step; the cloth result is the simulation's, as after sim.step.
+
+- `amount`: number; default 1; range 0 to 1.5
+- `blend`: integer; default 30; range 1 to 600; Frames over which the body moves from its pose to the stance.
+- `cloth`: boolean; default true; Step the garment with the moving surface. Off, or with no panels, only the tissue runs.
+- `frames`: integer; default 90; range 1 to 600; Frames to run, at the simulation's time step.
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `mirrored`: boolean; default false
+- `stance`: string; Stance to move to (the names of body.stance). Default: stay in the current pose.
 
 ### place_volume_set
 

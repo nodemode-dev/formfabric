@@ -9330,6 +9330,161 @@
   {
    "annotations": {
     "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Give a body made from the pack soft tissue under the skin, through form3d's frg-tissue: two layers of tetrahedra in any of nine regions (breasts, glutes, belly, thighs, upper arms) whose depth fades to the region's border, carried by the posed body and settled under gravity in the body's pose. The settled skin replaces the body's surface for display, for the collider garments simulate against, for skin anchors and for measurements; the sag the tissue takes at the rest pose counts as zero. It settles again after every pose or shape change, in that change's undo step. One way: the tissue follows pose and gravity and garments collide against it, but a tight garment does not press it in, because frg-tissue takes no outside load yet. enabled false removes it. One undo step.",
+   "group": "body",
+   "id": "tissue.set",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "default": true,
+      "description": "false removes the tissue.",
+      "type": "boolean"
+     },
+     "gravity": {
+      "default": 1,
+      "description": "Gravity on the tissue as a share of the Earth's.",
+      "maximum": 2,
+      "minimum": 0,
+      "type": "number"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "regions": {
+      "description": "Regions that carry tissue: breast_l, breast_r, glute_l, glute_r, belly, thigh_l, thigh_r, upperarm_l, upperarm_r, or all. Default all, or the regions it has.",
+      "oneOf": [
+       {
+        "items": {
+         "enum": [
+          "breast_l",
+          "breast_r",
+          "glute_l",
+          "glute_r",
+          "belly",
+          "thigh_l",
+          "thigh_r",
+          "upperarm_l",
+          "upperarm_r"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "enum": [
+         "all"
+        ],
+        "type": "string"
+       }
+      ]
+     },
+     "settle": {
+      "default": 0.5,
+      "description": "Time the tissue settles in each pose.",
+      "maximum": 3,
+      "minimum": 0.1,
+      "type": "number",
+      "unit": "s"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Soft Tissue",
+   "name": "tissue_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "A body's soft tissue: its regions, gravity and settle time, how many skin vertices it moves, the largest offset from the skinned surface (mm), whether it was settled for the body's current pose, and the regions available.",
+   "group": "body",
+   "id": "tissue.get",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Soft Tissue Report",
+   "name": "tissue_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Run a body's soft tissue in time: starting settled in the current pose, the body moves to a stance over blend frames (or stays), the tissue follows it with its own inertia and gravity, and the garment simulates against the moving tissue surface frame by frame. The body ends in the stance with the tissue as the last frame left it. One way: the garment collides with the tissue but does not push it. The stance and the tissue are one undo step; the cloth result is the simulation's, as after sim.step.",
+   "group": "body",
+   "id": "tissue.simulate",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "default": 1,
+      "maximum": 1.5,
+      "minimum": 0,
+      "type": "number"
+     },
+     "blend": {
+      "default": 30,
+      "description": "Frames over which the body moves from its pose to the stance.",
+      "maximum": 600,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "cloth": {
+      "default": true,
+      "description": "Step the garment with the moving surface. Off, or with no panels, only the tissue runs.",
+      "type": "boolean"
+     },
+     "frames": {
+      "default": 90,
+      "description": "Frames to run, at the simulation's time step.",
+      "maximum": 600,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "mirrored": {
+      "default": false,
+      "type": "boolean"
+     },
+     "stance": {
+      "description": "Stance to move to (the names of body.stance). Default: stay in the current pose.",
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Simulate Soft Tissue",
+   "name": "tissue_simulate"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
     "idempotentHint": false,
     "openWorldHint": false,
     "readOnlyHint": false

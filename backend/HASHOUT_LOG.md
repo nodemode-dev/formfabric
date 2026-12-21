@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.63.0 · 2026-12-21 · tissue commands
+
+- The snapshot has 308 commands (`tissue.set`, `tissue.get`, `tissue.simulate`); none takes a path and each change is one undo step, so no gate list changes. `tissue.simulate` steps the cloth inside the command (up to 600 frames), as `refit` does, so a long run holds the engine for its length.
+
 ## v0.62.0 · 2026-12-21 · tight commands
 
 - The snapshot has 305 commands (`tight.cut`, `tight.set`, `tight.list`, `tight.clear`); none takes a path and each change is one undo step, so no gate list changes.
