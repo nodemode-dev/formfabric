@@ -48,6 +48,8 @@ pub(super) fn summary(b: &Body) -> Value {
         "measurements": b.measurements,
         "shaped": b.shape.is_some(),
         "model": b.shape.as_ref().map(|s| s.model.clone()),
+        "stance": b.shape.as_ref().and_then(|s| s.stance.as_ref()).and_then(|v| v.get("stance")).filter(|v| !v.is_null()).map(|v| json!({"name": v.get("name"), "amount": v.get("amount")})),
+        "pose_offset": b.pose_offset,
     })
 }
 
@@ -283,8 +285,15 @@ fn pose_body(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         };
         mirrored = ik::mirror(&s.bodies[i], &mut next, from);
     }
+    let named = a.get("name").is_some();
     let changed = light_change(s, i, "Pose Body", |b| {
         b.pose = next;
+        if named {
+            b.pose_offset = [0.0; 3];
+        }
+        if let Some(sh) = b.shape.as_mut() {
+            sh.stance = None;
+        }
         b.measurements = measure::measure(b);
     });
     let b = &s.bodies[i];

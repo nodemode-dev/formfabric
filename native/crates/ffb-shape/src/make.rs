@@ -157,6 +157,15 @@ pub fn rebuild(body: &Body, shape: &BodyShape) -> Result<Body, String> {
     let mut next = build(shape, &body.name)?;
     next.id = body.id;
     next.pose = body.pose.clone();
+    next.pose_offset = body.pose_offset;
+    if shape.stance.is_some() {
+        let st = crate::posing::solve(shape, crate::posing::state_of(shape)?)?;
+        next.pose = st.pose;
+        next.pose_offset = st.offset;
+        if st.lowest {
+            crate::posing::ground(&mut next);
+        }
+    }
     next.skin_offset = body.skin_offset;
     next.friction = body.friction;
     next.visible = body.visible;

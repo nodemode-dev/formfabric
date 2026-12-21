@@ -85,7 +85,8 @@ pub fn bind_frames(body: &Body) -> Frames {
 }
 
 pub fn pose_is_rest(body: &Body) -> bool {
-    body.pose.values().all(|q| {
+    body.pose_offset == [0.0; 3]
+        && body.pose.values().all(|q| {
         let q = qnorm(*q);
         (q[3].abs() - 1.0).abs() < 1e-6
     })
@@ -110,7 +111,10 @@ pub fn posed_subset(body: &Body, pose: &BTreeMap<String, Q>, only: Option<&[u32]
         };
     }
     let bind = frames(&body.joints, None);
-    let posed = frames(&body.joints, Some(pose));
+    let mut posed = frames(&body.joints, Some(pose));
+    for p in posed.pos.iter_mut() {
+        *p = add(*p, body.pose_offset);
+    }
     let dual: Vec<(Q, Q)> = (0..body.joints.len())
         .map(|i| {
             let r = qnorm(qmul(posed.rot[i], qconj(qnorm(bind.rot[i]))));

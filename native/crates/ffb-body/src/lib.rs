@@ -33,6 +33,7 @@ pub struct Body {
     pub joints: Vec<Joint>,
     pub weights: Vec<[(u16, f32); 4]>,
     pub pose: BTreeMap<String, [f32; 4]>,
+    pub pose_offset: [f32; 3],
     pub measurements: BTreeMap<String, f64>,
     pub volumes: Vec<PlacementVolume>,
     pub points: Vec<PlacementPoint>,
@@ -51,6 +52,7 @@ pub struct BodyShape {
     pub model: String,
     pub sliders: BTreeMap<String, f32>,
     pub pins: BTreeMap<String, f64>,
+    pub stance: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]

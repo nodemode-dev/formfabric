@@ -245,6 +245,95 @@ fn export_csv(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     Ok(json!({"path": path, "tapes": report["tapes"].as_array().map_or(0, Vec::len), "sliders": shaped.table.sliders.len()}))
 }
 
+fn posed_change(s: &mut Session, i: usize, label: &str, edit: impl FnOnce(&mut Body)) {
+    let before = ffb_body::light_copy(&s.bodies[i]);
+    edit(&mut s.bodies[i]);
+    let b = &mut s.bodies[i];
+    b.measurements = ffb_body::measure::measure(b);
+    let after = ffb_body::light_copy(&s.bodies[i]);
+    if after != before {
+        let change = BodyChange { id: s.bodies[i].id, index: i, before: Some(Box::new(before)), after: Some(Box::new(after)), light: true };
+        s.record(Edit::Bodies { label: label.into(), changes: vec![change] });
+    }
+}
+
+fn pose_report(b: &Body, shape: &BodyShape) -> Value {
+    let stance = ffb_shape::posing::state_of(shape).ok().and_then(|p| p.stance).map(|r| json!({"name": r.name, "amount": r.amount, "mirrored": r.mirrored}));
+    json!({"id": b.id, "stance": stance, "offset_mm": b.pose_offset, "posed_joints": b.pose.len(), "measurements": b.measurements})
+}
+
+fn stance(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let i = pick(s, a)?;
+    let mut shape = shape_of(&s.bodies[i])?.clone();
+    let mut state = ffb_shape::posing::state_of(&shape).map_err(engine)?;
+    match a.get("name").and_then(Value::as_str) {
+        None | Some("none") => state.stance = None,
+        Some(name) => {
+            let amount = a.get("amount").and_then(Value::as_f64).unwrap_or(1.0) as f32;
+            if !(0.0..=1.5).contains(&amount) {
+                return Err(bad("amount must be from 0 to 1.5"));
+            }
+            state.stance = Some(ffb_shape::posing::stance(name, amount, a.get("mirrored").and_then(Value::as_bool).unwrap_or(false)).map_err(|e| CommandError::new("not_found", e))?);
+        }
+    }
+    if !a.get("keep_deltas").and_then(Value::as_bool).unwrap_or(false) {
+        state.deltas.clear();
+        state.offset = [0.0; 3];
+    }
+    let st = ffb_shape::posing::solve(&shape, state).map_err(engine)?;
+    shape.stance = if st.state.stance.is_none() && st.state.deltas.is_empty() && st.state.offset == [0.0; 3] { None } else { Some(json!(st.state)) };
+    posed_change(s, i, "Stance", |b| {
+        ffb_shape::posing::apply(b, &st);
+        b.shape = Some(shape.clone());
+    });
+    Ok(pose_report(&s.bodies[i], &shape))
+}
+
+fn state_with_pose(shape: &BodyShape, b: &Body) -> Result<ffb_shape::posing::PoseState, CommandError> {
+    let mut state = ffb_shape::posing::state_of(shape).map_err(engine)?;
+    if state.stance.is_none() && shape.stance.is_none() {
+        state.deltas = ffb_shape::posing::deltas_from(&b.pose);
+    }
+    Ok(state)
+}
+
+fn hip_drag(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let i = pick(s, a)?;
+    let mut shape = shape_of(&s.bodies[i])?.clone();
+    let by = a.get("by").and_then(Value::as_array).filter(|l| l.len() == 3).ok_or_else(|| bad("by must be [x, y, z] in millimetres"))?;
+    let mut d = [0.0f32; 3];
+    for (o, v) in d.iter_mut().zip(by) {
+        *o = v.as_f64().filter(|x| x.is_finite() && x.abs() <= 1000.0).ok_or_else(|| bad("by holds numbers up to 1000 mm"))? as f32;
+    }
+    let mut state = state_with_pose(&shape, &s.bodies[i])?;
+    if state.stance.is_none() {
+        state.stance = Some(ffb_shape::posing::stance("a_pose", 0.0, false).map_err(engine)?);
+    }
+    let st = ffb_shape::posing::hip_drag(&shape, state, d).map_err(engine)?;
+    shape.stance = Some(json!(st.state));
+    posed_change(s, i, "Hip Drag", |b| {
+        ffb_shape::posing::apply(b, &st);
+        b.shape = Some(shape.clone());
+    });
+    Ok(pose_report(&s.bodies[i], &shape))
+}
+
+fn plant(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let i = pick(s, a)?;
+    let mut shape = shape_of(&s.bodies[i])?.clone();
+    let mut state = state_with_pose(&shape, &s.bodies[i])?;
+    if state.stance.is_none() {
+        state.stance = Some(ffb_shape::posing::stance("a_pose", 0.0, false).map_err(engine)?);
+    }
+    let st = ffb_shape::posing::solve(&shape, state).map_err(engine)?;
+    shape.stance = Some(json!(st.state));
+    posed_change(s, i, "Plant Feet", |b| {
+        ffb_shape::posing::apply(b, &st);
+        b.shape = Some(shape.clone());
+    });
+    Ok(pose_report(&s.bodies[i], &shape))
+}
+
 fn tapes_schema() -> Value {
     json!({
         "type": "object",
@@ -349,6 +438,39 @@ pub(crate) fn commands() -> Vec<Command> {
             hints: FILE_OUT,
             schema: || json!({"type": "object", "properties": {"id": {"type": "integer"}, "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute path of the .csv file to write."}}, "required": ["path"], "additionalProperties": false}),
             run: export_csv,
+        },
+        Command {
+            id: "body.stance",
+            mcp: "body_stance",
+            group: Group::Body,
+            label: "Stance",
+            description: "Pose a body made from the pack in one of form3d's named stances (a_pose, t_pose, relaxed, attention, contrapposto, hands_on_hips, arms_crossed, hands_clasped_front, hands_behind_back, the walk keys walk_contact, walk_down, walk_passing and walk_up, stride, seated_chair, seated_floor, seated_cross_legged, kneeling, kneeling_one_knee, squat, reach_up, arms_up, wave, thinking), scaled by amount and optionally mirrored. Standing stances are planted on the floor with both feet by the two-leg solve, seated ones sit on their seat height, kneeling ones rest on their lowest point; arms and thighs open wider on fuller bodies. Joint limits hold. The stance is kept, so a slider change poses the new body the same way. none clears it. One undo step.",
+            keys: &[],
+            hints: SET,
+            schema: || json!({"type": "object", "properties": {"id": {"type": "integer"}, "name": {"type": "string", "description": "Stance name, or none."}, "amount": {"type": "number", "minimum": 0, "maximum": 1.5, "default": 1}, "mirrored": {"type": "boolean", "default": false}, "keep_deltas": {"type": "boolean", "default": false, "description": "Keep the per-joint changes and hip moves made on top of the stance."}}, "required": ["name"], "additionalProperties": false}),
+            run: stance,
+        },
+        Command {
+            id: "body.hip_drag",
+            mcp: "body_hip_drag",
+            group: Group::Body,
+            label: "Hip Drag",
+            description: "Move the hips of a body made from the pack by a world offset in millimetres while both feet stay where they are: the pelvis moves rigidly and each leg is solved back to its planted ankle with the foot held flat. Standing, the up and down part goes into the knees; seated or kneeling, it moves the body. One undo step; wrap a drag in pattern.begin_drag and pattern.end_drag.",
+            keys: &[],
+            hints: SET,
+            schema: || json!({"type": "object", "properties": {"id": {"type": "integer"}, "by": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3, "unit": "mm"}}, "required": ["by"], "additionalProperties": false}),
+            run: hip_drag,
+        },
+        Command {
+            id: "body.plant",
+            mcp: "body_plant",
+            group: Group::Body,
+            label: "Plant Feet",
+            description: "Stand a posed body made from the pack on the floor with both feet: the legs are solved so each ankle sits at its foot's height above the floor, at the pose's foot angle, and the body is lowered so neither foot floats or sinks. The joint rotations of the pose are kept. One undo step.",
+            keys: &[],
+            hints: SET,
+            schema: || json!({"type": "object", "properties": {"id": {"type": "integer"}}, "required": [], "additionalProperties": false}),
+            run: plant,
         },
     ]
 }
