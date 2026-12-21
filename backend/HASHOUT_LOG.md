@@ -2,6 +2,12 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.55.0 · 2026-12-21 · the form3d data packs
+
+- `services/packs.py` · modelled on `services/models.py`: a background thread downloads the archive the record names, stops past the record's size, checks the SHA-256, unpacks into a staging folder inside `packs/` (every member must sit under the one top folder, be a file or a folder, no `..`, `filter="data"`), swaps it in with `os.replace` and writes the `.form3d-sha256` stamp last, so the engine never sees a half-written pack. The record comes from the engine (`body.pack`), which embeds `native/form3d-bodies.json`, and from that file when no engine module is built (the CLI on a fresh clone). `FORM3D_BODIES_ARCHIVE` (or `--archive`) installs a local copy, still checked, as the pack's README asks.
+- `routers/packs.py` · `GET /api/packs`, `POST /api/packs/{name}/download` and `DELETE /api/packs/{name}`, the last two behind `require_window` like the model routes, so only the window starts a 137 MB download. `main.py` sets `FFB_PACKS_DIR` at start (`packs.ensure_env`), as `FFB_MODELS_DIR` is set for the model.
+- The snapshot gains `body.pack` (281 commands); it is read-only and takes no path.
+
 ## v0.54.0 · 2026-12-20 · placement and skin binding commands
 
 - The snapshot has 280 commands (`place.sections`, `place.section_preview`, `pin.anchor`, `sew.edge_attach_add`, `sew.edge_attach_remove`); the engine-absent tool counts are 280 plus the 6 assistant tools. `sew.edge_attach_remove` is destructive and touches only the project, so `test_agent_path_marks.py` lists it with `sew.delete`. No service code changed.

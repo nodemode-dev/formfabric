@@ -362,6 +362,7 @@ dependencies = [
  "ffb-neural",
  "ffb-pattern",
  "ffb-remesh",
+ "ffb-shape",
  "ffb-sim",
  "glam",
  "serde",
@@ -461,6 +462,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ffb-shape"
+version = "0.54.0"
+dependencies = [
+ "ffb-body",
+ "frg-body",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ffb-sim"
 version = "0.54.0"
 dependencies = [
@@ -513,6 +525,44 @@ name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+
+[[package]]
+name = "frg-anim"
+version = "0.17.1"
+dependencies = [
+ "frg-core",
+ "glam",
+]
+
+[[package]]
+name = "frg-body"
+version = "0.5.0"
+dependencies = [
+ "frg-core",
+ "frg-drive",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-core"
+version = "0.17.1"
+dependencies = [
+ "glam",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-drive"
+version = "0.17.1"
+dependencies = [
+ "frg-anim",
+ "frg-core",
+ "glam",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "futures-core"

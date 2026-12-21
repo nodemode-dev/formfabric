@@ -39,8 +39,17 @@ pub struct Body {
     pub skin_offset: f64,
     pub friction: f64,
     pub visible: bool,
+    pub shape: Option<BodyShape>,
     #[serde(skip)]
     pub colors: Vec<[u8; 3]>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct BodyShape {
+    pub pack: String,
+    pub model: String,
+    pub sliders: BTreeMap<String, f32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]

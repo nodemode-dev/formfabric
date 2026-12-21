@@ -6,7 +6,7 @@ One garment document lives in the Rust engine. The window, the MCP server, the P
 
 | Part | Source | Responsibility |
 | --- | --- | --- |
-| Engine crates | `native/crates/` | 15 crates: model (`ffb-core`, `ffb-pattern`, `ffb-fabric`, `ffb-mesh`), physics (`ffb-sim`, `ffb-neural`, `ffb-gpu`), bodies and animation (`ffb-body`, `ffb-anim`), files (`ffb-io`, `ffb-remesh`), streaming (`ffb-stream`), and the bindings `ffb-py` and `ffb-wasm` |
+| Engine crates | `native/crates/` | 16 crates: model (`ffb-core`, `ffb-pattern`, `ffb-fabric`, `ffb-mesh`), physics (`ffb-sim`, `ffb-neural`, `ffb-gpu`), bodies and animation (`ffb-body`, `ffb-shape` over form3d's `frg-body`, `ffb-anim`), files (`ffb-io`, `ffb-remesh`), streaming (`ffb-stream`), and the bindings `ffb-py` and `ffb-wasm` |
 | Command registry | `native/crates/ffb-commands/src/` | one module per command group; `hooks.rs` runs each group's after-change hook in a fixed order |
 | Service | `backend/app/` | FastAPI: `backend/app/routers/` (commands, engine, events, mcp, plugins, providers, recovery, library, models, assist, system, terminal socket), `backend/app/services/` (engine dispatch, autosave, recovery journal, scripting, agents, MCP tools, the dock's programs, providers), `backend/app/core/` (config, guards, keys, seal) |
 | Service entries | `backend/formfabric_engine.py`, `backend/app/mcp_stdio.py`, `backend/formfabric_android.py` | the frozen engine's entry; MCP on stdio; the Android entry |
