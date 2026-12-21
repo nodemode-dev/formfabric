@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.57.0 · 2026-12-21
+
+Tape measures that hold: pin a body's measurements and the shape fits them.
+
+### New
+
+- Body: `shape.tapes` reads fourteen tape measures on a body made from the body pack (height, shoulder width, inseam, shoulder height, the neck, chest, waist, hip, upper arm, thigh, calf, wrist and head girths, arm length). `shape.pin` pins any of them and the staged solver fits the body to them, frame first, then torso, limbs and extremities, with the height exact and the residuals reported; pins hold while sliders move. `shape.unpin` releases them, and `shape.export_csv` writes the tapes and sliders to a CSV file.
+- Body: `body_resize` on such a body pins its tapes instead of deforming the mesh.
+- Body drawer: a Tape measures section with targets and pins, and Show tapes draws them over the body in the 3D View.
+
 ## v0.56.0 · 2026-12-21
 
 Body sliders: the same 30 controls shape every body made from the form3d body pack.
