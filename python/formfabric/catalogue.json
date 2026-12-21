@@ -8240,7 +8240,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). One undo step.",
+   "description": "Add a library body by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). With the form3d body pack installed (body.pack) they are evaluated from its MPFB2 base and keep their shape values for the shape commands; without it they load from the bundled files under assets/bodies. One undo step.",
    "group": "body",
    "id": "body.load_default",
    "inputSchema": {
@@ -8597,6 +8597,26 @@
    "keys": [],
    "label": "Bodies",
    "name": "body_list"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The form3d body pack: whether it is installed, where, its version, archive, address, size and SHA-256, and the library bodies it evaluates. When it is installed, MPFB2 Female and MPFB2 Male are evaluated from its MPFB2 base and shape values instead of the bundled files. The pack is downloaded only when the user asks (the Body drawer's Library, or ./formfabric packs bodies).",
+   "group": "body",
+   "id": "body.pack",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Body Pack",
+   "name": "body_pack"
   },
   {
    "annotations": {

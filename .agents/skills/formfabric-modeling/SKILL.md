@@ -72,7 +72,7 @@ Generated from the engine's command registry (formfabric 0.54.0) by `./formfabri
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
 - Export: `sim_export_packet`, `sim_import_packet`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
-- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_measure`, `body_joints`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
+- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
 
 ### system_info
@@ -1376,7 +1376,7 @@ Read the positions of a cloth packet or solver result and set them as the simula
 
 ### body_load_default
 
-Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). One undo step.
+Add a library body by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). With the form3d body pack installed (body.pack) they are evaluated from its MPFB2 base and keep their shape values for the shape commands; without it they load from the bundled files under assets/bodies. One undo step.
 
 - `name`: string; Body name; default the first in the library (MPFB2 Female). body.list shows the library.
 
@@ -1459,6 +1459,14 @@ Note: read-only.
 ### body_list
 
 List the bodies in the project and the body library (the files under assets/bodies), and the named poses.
+
+- no parameters
+
+Note: read-only.
+
+### body_pack
+
+The form3d body pack: whether it is installed, where, its version, archive, address, size and SHA-256, and the library bodies it evaluates. When it is installed, MPFB2 Female and MPFB2 Male are evaluated from its MPFB2 base and shape values instead of the bundled files. The pack is downloaded only when the user asks (the Body drawer's Library, or ./formfabric packs bodies).
 
 - no parameters
 
