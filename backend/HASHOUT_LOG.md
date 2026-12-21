@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.61.0 · 2026-12-21 · shape.base
+
+- The snapshot has 301 commands (`shape.base`); it takes no path and is one undo step, so no gate list changes.
+
 ## v0.60.0 · 2026-12-21 · stance commands
 
 - The snapshot has 300 commands (`body.stance`, `body.hip_drag`, `body.plant`); none takes a path or is destructive (each is one undo step), so no gate list changes.
