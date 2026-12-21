@@ -1159,4 +1159,9 @@ export const nl: Record<string, string> = {
   "Opening": "Opening",
   "Detach": "Losmaken",
   "From body sections": "Vanuit lichaamsdoorsneden",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Het lichaamspakket ({size} MB) berekent de bibliotheeklichamen uit vormwaarden. Tot die tijd worden ze uit de meegeleverde bestanden geladen.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Lichaamspakket {version} geïnstalleerd: de bibliotheeklichamen worden ermee berekend.",
+  "Downloading the body pack: {pct}%": "Lichaamspakket downloaden: {pct}%",
+  "Download body pack": "Lichaamspakket downloaden",
+  "Remove body pack": "Lichaamspakket verwijderen",
 };

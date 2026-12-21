@@ -1159,4 +1159,9 @@ export const hu: Record<string, string> = {
   "Opening": "Nyitás",
   "Detach": "Leválasztás",
   "From body sections": "Testmetszetekből",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "A testcsomag ({size} MB) alakértékekből számítja a könyvtár testeit. Addig a mellékelt fájlokból töltődnek be.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "A(z) {version} testcsomag telepítve: a könyvtár testei ebből számítódnak.",
+  "Downloading the body pack: {pct}%": "A testcsomag letöltése: {pct}%",
+  "Download body pack": "Testcsomag letöltése",
+  "Remove body pack": "Testcsomag eltávolítása",
 };

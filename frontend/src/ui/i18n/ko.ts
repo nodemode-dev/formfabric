@@ -1159,4 +1159,9 @@ export const ko: Record<string, string> = {
   "Opening": "열림",
   "Detach": "분리",
   "From body sections": "신체 단면에서",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "바디 팩({size} MB)은 라이브러리 바디를 형태 값으로 계산합니다. 그 전까지는 함께 제공된 파일에서 불러옵니다.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "바디 팩 {version} 설치됨: 라이브러리 바디를 이 팩으로 계산합니다.",
+  "Downloading the body pack: {pct}%": "바디 팩 다운로드 중: {pct}%",
+  "Download body pack": "바디 팩 다운로드",
+  "Remove body pack": "바디 팩 제거",
 };

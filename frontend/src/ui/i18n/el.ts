@@ -1159,4 +1159,9 @@ export const el: Record<string, string> = {
   "Opening": "Άνοιγμα",
   "Detach": "Αποσύνδεση",
   "From body sections": "Από τομές σώματος",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Το πακέτο σωμάτων ({size} MB) υπολογίζει τα σώματα της βιβλιοθήκης από τιμές σχήματος. Μέχρι τότε φορτώνονται από τα συνοδευτικά αρχεία.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Το πακέτο σωμάτων {version} είναι εγκατεστημένο: τα σώματα της βιβλιοθήκης υπολογίζονται από αυτό.",
+  "Downloading the body pack: {pct}%": "Λήψη του πακέτου σωμάτων: {pct}%",
+  "Download body pack": "Λήψη πακέτου σωμάτων",
+  "Remove body pack": "Αφαίρεση πακέτου σωμάτων",
 };

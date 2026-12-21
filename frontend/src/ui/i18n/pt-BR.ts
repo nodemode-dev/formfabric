@@ -1159,4 +1159,9 @@ export const ptBR: Record<string, string> = {
   "Opening": "Abertura",
   "Detach": "Desvincular",
   "From body sections": "A partir de seções do corpo",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "O pacote de corpos ({size} MB) calcula os corpos da biblioteca a partir de valores de forma. Até lá eles são carregados dos arquivos incluídos.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Pacote de corpos {version} instalado: os corpos da biblioteca são calculados a partir dele.",
+  "Downloading the body pack: {pct}%": "Baixando o pacote de corpos: {pct}%",
+  "Download body pack": "Baixar pacote de corpos",
+  "Remove body pack": "Remover pacote de corpos",
 };

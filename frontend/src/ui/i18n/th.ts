@@ -1159,4 +1159,9 @@ export const th: Record<string, string> = {
   "Opening": "การเปิด",
   "Detach": "แยกออก",
   "From body sections": "จากภาคตัดของร่างกาย",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "แพ็กร่างกาย ({size} MB) คำนวณร่างกายในคลังจากค่ารูปทรง ก่อนหน้านั้นจะโหลดจากไฟล์ที่มาพร้อมแอป",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "ติดตั้งแพ็กร่างกาย {version} แล้ว: ร่างกายในคลังคำนวณจากแพ็กนี้",
+  "Downloading the body pack: {pct}%": "กำลังดาวน์โหลดแพ็กร่างกาย: {pct}%",
+  "Download body pack": "ดาวน์โหลดแพ็กร่างกาย",
+  "Remove body pack": "ลบแพ็กร่างกาย",
 };

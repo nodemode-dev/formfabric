@@ -1159,4 +1159,9 @@ export const de: Record<string, string> = {
   "Opening": "Öffnung",
   "Detach": "Lösen",
   "From body sections": "Aus Körperschnitten",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Das Körperpaket ({size} MB) berechnet die Bibliothekskörper aus Formwerten. Bis dahin werden sie aus den mitgelieferten Dateien geladen.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Körperpaket {version} installiert: Die Bibliothekskörper werden daraus berechnet.",
+  "Downloading the body pack: {pct}%": "Körperpaket wird geladen: {pct}%",
+  "Download body pack": "Körperpaket laden",
+  "Remove body pack": "Körperpaket entfernen",
 };

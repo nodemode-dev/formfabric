@@ -1159,4 +1159,9 @@ export const tr: Record<string, string> = {
   "Opening": "Açıklık",
   "Detach": "Ayır",
   "From body sections": "Vücut kesitlerinden",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Vücut paketi ({size} MB) kitaplık vücutlarını şekil değerlerinden hesaplar. O zamana kadar birlikte gelen dosyalardan yüklenirler.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Vücut paketi {version} kurulu: kitaplık vücutları bundan hesaplanır.",
+  "Downloading the body pack: {pct}%": "Vücut paketi indiriliyor: %{pct}",
+  "Download body pack": "Vücut paketini indir",
+  "Remove body pack": "Vücut paketini kaldır",
 };

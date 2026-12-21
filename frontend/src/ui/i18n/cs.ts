@@ -1159,4 +1159,9 @@ export const cs: Record<string, string> = {
   "Opening": "Rozevření",
   "Detach": "Odpojit",
   "From body sections": "Z řezů těla",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Balíček těl ({size} MB) počítá těla knihovny z hodnot tvaru. Do té doby se načítají z přibalených souborů.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Balíček těl {version} je nainstalován: těla knihovny se počítají z něj.",
+  "Downloading the body pack: {pct}%": "Stahování balíčku těl: {pct}%",
+  "Download body pack": "Stáhnout balíček těl",
+  "Remove body pack": "Odebrat balíček těl",
 };

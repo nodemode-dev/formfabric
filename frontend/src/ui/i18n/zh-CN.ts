@@ -1159,4 +1159,9 @@ export const zhCN: Record<string, string> = {
   "Opening": "展开度",
   "Detach": "分离",
   "From body sections": "按身体截面",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "人体包（{size} MB）根据形状值计算库中的人体。在此之前，它们从随附的文件加载。",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "人体包 {version} 已安装：库中的人体由它计算。",
+  "Downloading the body pack: {pct}%": "正在下载人体包：{pct}%",
+  "Download body pack": "下载人体包",
+  "Remove body pack": "移除人体包",
 };

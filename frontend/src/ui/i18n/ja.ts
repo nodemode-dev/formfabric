@@ -1159,4 +1159,9 @@ export const ja: Record<string, string> = {
   "Opening": "開き",
   "Detach": "切り離す",
   "From body sections": "体の断面から",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "ボディパック（{size} MB）はライブラリのボディを形状値から計算します。それまでは同梱のファイルから読み込みます。",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "ボディパック {version} をインストール済み: ライブラリのボディはこれから計算されます。",
+  "Downloading the body pack: {pct}%": "ボディパックをダウンロード中: {pct}%",
+  "Download body pack": "ボディパックをダウンロード",
+  "Remove body pack": "ボディパックを削除",
 };

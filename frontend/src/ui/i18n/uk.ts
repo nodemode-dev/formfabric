@@ -1159,4 +1159,9 @@ export const uk: Record<string, string> = {
   "Opening": "Розкриття",
   "Detach": "Від'єднати",
   "From body sections": "За перерізами тіла",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Пакет тіл ({size} МБ) обчислює тіла бібліотеки за значеннями форми. Доти вони завантажуються з доданих файлів.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Пакет тіл {version} встановлено: тіла бібліотеки обчислюються за ним.",
+  "Downloading the body pack: {pct}%": "Завантаження пакета тіл: {pct}%",
+  "Download body pack": "Завантажити пакет тіл",
+  "Remove body pack": "Видалити пакет тіл",
 };

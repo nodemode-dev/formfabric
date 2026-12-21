@@ -1159,4 +1159,9 @@ export const fi: Record<string, string> = {
   "Opening": "Avautuma",
   "Detach": "Irrota",
   "From body sections": "Vartalon poikkileikkauksista",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Vartalopaketti ({size} Mt) laskee kirjaston vartalot muotoarvoista. Siihen asti ne ladataan mukana tulevista tiedostoista.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Vartalopaketti {version} on asennettu: kirjaston vartalot lasketaan siitä.",
+  "Downloading the body pack: {pct}%": "Ladataan vartalopakettia: {pct}%",
+  "Download body pack": "Lataa vartalopaketti",
+  "Remove body pack": "Poista vartalopaketti",
 };

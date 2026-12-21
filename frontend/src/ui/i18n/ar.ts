@@ -1159,4 +1159,9 @@ export const ar: Record<string, string> = {
   "Opening": "الانفتاح",
   "Detach": "فصل",
   "From body sections": "من مقاطع الجسم",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "حزمة الأجسام ({size} ميغابايت) تحسب أجسام المكتبة من قيم الشكل. وحتى ذلك الحين تُحمَّل من الملفات المرفقة.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "حزمة الأجسام {version} مثبتة: تُحسب أجسام المكتبة منها.",
+  "Downloading the body pack: {pct}%": "جارٍ تنزيل حزمة الأجسام: {pct}%",
+  "Download body pack": "تنزيل حزمة الأجسام",
+  "Remove body pack": "إزالة حزمة الأجسام",
 };

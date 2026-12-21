@@ -1159,4 +1159,9 @@ export const zhTW: Record<string, string> = {
   "Opening": "展開度",
   "Detach": "分離",
   "From body sections": "依身體截面",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "人體包（{size} MB）依形狀值計算資料庫中的人體。在此之前，它們從隨附的檔案載入。",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "人體包 {version} 已安裝：資料庫中的人體由它計算。",
+  "Downloading the body pack: {pct}%": "正在下載人體包：{pct}%",
+  "Download body pack": "下載人體包",
+  "Remove body pack": "移除人體包",
 };

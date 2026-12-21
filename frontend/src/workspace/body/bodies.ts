@@ -1,5 +1,6 @@
+import { downloadPack, fetchPacks, removePack, type PackInfo } from '../../engine/packs';
 import { nativeDialogs } from '../../shell/file-dialog';
-import { el, q, setClass, setHidden, setText } from '../../ui/dom';
+import { el, q, setClass, setDisabled, setHidden, setText } from '../../ui/dom';
 import { t } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
 import { emptyLabel } from '../offline';
@@ -99,12 +100,56 @@ export class BodiesSection {
 
 export class LibrarySection {
   private readonly list: HTMLElement;
+  private readonly packNote: HTMLElement;
+  private readonly packButton: HTMLButtonElement;
+  private pack: PackInfo | null = null;
+  private poll = 0;
 
   constructor(host: HTMLElement, private readonly ctx: Ctx) {
-    host.innerHTML = '<div class="ff-bd-list ff-bd-list-s" data-k="list"></div><p class="ff-bd-note" data-k="note"></p>';
+    host.innerHTML = '<div class="ff-bd-list ff-bd-list-s" data-k="list"></div><p class="ff-bd-note" data-k="note"></p><p class="ff-bd-note ff-bd-pack" data-k="pack"></p><div class="ff-bd-actions"><button class="ff-btn" type="button" data-k="packgo"><span></span></button></div>';
     this.list = q(host, '[data-k="list"]');
+    this.packNote = q(host, '[data-k="pack"]');
+    this.packButton = q<HTMLButtonElement>(host, '[data-k="packgo"]');
     label(q(host, '[data-k="note"]'), ATTRIBUTION);
-    repaint(() => { for (const b of this.list.querySelectorAll<HTMLButtonElement>('.ff-bd-add')) this.titleAdd(b); });
+    label(q(this.packButton, 'span'), 'Download body pack');
+    this.packButton.addEventListener('click', (e) => { void this.togglePack(); if (e.detail > 0) this.packButton.blur(); });
+    repaint(() => { for (const b of this.list.querySelectorAll<HTMLButtonElement>('.ff-bd-add')) this.titleAdd(b); this.paintPack(); });
+    void this.refreshPack();
+  }
+
+  private paintPack(): void {
+    const p = this.pack;
+    if (!p) return;
+    const job = p.download;
+    const running = job.state === 'running';
+    let text: string;
+    if (p.present) text = t('Body pack {version} installed: the library bodies are evaluated from it.').replace('{version}', p.version);
+    else if (running) text = t('Downloading the body pack: {pct}%').replace('{pct}', String(Math.floor((100 * job.done) / Math.max(1, job.total))));
+    else if (job.state === 'failed' && job.error) text = job.error;
+    else text = t('The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.').replace('{size}', String(Math.round(p.bytes / 1048576)));
+    setText(this.packNote, text);
+    setText(q(this.packButton, 'span'), t(p.present ? 'Remove body pack' : 'Download body pack'));
+    setDisabled(this.packButton, running);
+  }
+
+  private async refreshPack(): Promise<void> {
+    const was = this.pack?.download.state;
+    try {
+      this.pack = (await fetchPacks()).packs.find((p) => p.id === 'bodies') ?? null;
+    } catch { this.pack = null; }
+    setDisabled(this.packButton, this.pack === null);
+    this.paintPack();
+    window.clearTimeout(this.poll);
+    if (this.pack?.download.state === 'running') this.poll = window.setTimeout(() => void this.refreshPack(), 700);
+    else if (was === 'running' || this.pack?.download.state === 'idle') void this.ctx.store.refresh();
+  }
+
+  private async togglePack(): Promise<void> {
+    try {
+      if (this.pack?.present) await removePack('bodies');
+      else await downloadPack('bodies');
+    } catch (err) { setText(this.packNote, err instanceof Error ? err.message : String(err)); }
+    await this.refreshPack();
   }
 
   private titleAdd(b: HTMLButtonElement): void {

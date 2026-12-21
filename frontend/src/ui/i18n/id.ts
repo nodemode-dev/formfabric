@@ -1159,4 +1159,9 @@ export const id: Record<string, string> = {
   "Opening": "Bukaan",
   "Detach": "Lepaskan",
   "From body sections": "Dari irisan tubuh",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Paket tubuh ({size} MB) menghitung tubuh pustaka dari nilai bentuk. Sampai saat itu tubuh dimuat dari berkas bawaan.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Paket tubuh {version} terpasang: tubuh pustaka dihitung darinya.",
+  "Downloading the body pack: {pct}%": "Mengunduh paket tubuh: {pct}%",
+  "Download body pack": "Unduh paket tubuh",
+  "Remove body pack": "Hapus paket tubuh",
 };

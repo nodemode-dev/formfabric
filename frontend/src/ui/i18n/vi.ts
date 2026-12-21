@@ -1159,4 +1159,9 @@ export const vi: Record<string, string> = {
   "Opening": "Độ mở",
   "Detach": "Tách",
   "From body sections": "Từ mặt cắt cơ thể",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Gói cơ thể ({size} MB) tính các cơ thể trong thư viện từ giá trị hình dạng. Trước đó chúng được tải từ các tệp đi kèm.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Đã cài gói cơ thể {version}: các cơ thể trong thư viện được tính từ gói này.",
+  "Downloading the body pack: {pct}%": "Đang tải gói cơ thể: {pct}%",
+  "Download body pack": "Tải gói cơ thể",
+  "Remove body pack": "Gỡ gói cơ thể",
 };

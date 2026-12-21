@@ -1159,4 +1159,9 @@ export const ru: Record<string, string> = {
   "Opening": "Раскрытие",
   "Detach": "Отсоединить",
   "From body sections": "По сечениям тела",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Пакет тел ({size} МБ) вычисляет тела библиотеки по значениям формы. До тех пор они загружаются из прилагаемых файлов.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Пакет тел {version} установлен: тела библиотеки вычисляются по нему.",
+  "Downloading the body pack: {pct}%": "Загрузка пакета тел: {pct}%",
+  "Download body pack": "Загрузить пакет тел",
+  "Remove body pack": "Удалить пакет тел",
 };

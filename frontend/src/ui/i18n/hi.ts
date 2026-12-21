@@ -1159,4 +1159,9 @@ export const hi: Record<string, string> = {
   "Opening": "खुलाव",
   "Detach": "अलग करें",
   "From body sections": "शरीर के खंडों से",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "बॉडी पैक ({size} MB) लाइब्रेरी के शरीरों को आकार मानों से बनाता है। तब तक वे साथ आई फ़ाइलों से लोड होते हैं।",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "बॉडी पैक {version} इंस्टॉल है: लाइब्रेरी के शरीर इससे बनाए जाते हैं।",
+  "Downloading the body pack: {pct}%": "बॉडी पैक डाउनलोड हो रहा है: {pct}%",
+  "Download body pack": "बॉडी पैक डाउनलोड करें",
+  "Remove body pack": "बॉडी पैक हटाएँ",
 };

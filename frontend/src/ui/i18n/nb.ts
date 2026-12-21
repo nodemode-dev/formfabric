@@ -1159,4 +1159,9 @@ export const nb: Record<string, string> = {
   "Opening": "Åpning",
   "Detach": "Koble fra",
   "From body sections": "Fra kroppssnitt",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Kroppspakken ({size} MB) beregner bibliotekets kropper fra formverdier. Inntil da lastes de fra de medfølgende filene.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Kroppspakke {version} er installert: bibliotekets kropper beregnes fra den.",
+  "Downloading the body pack: {pct}%": "Laster ned kroppspakken: {pct}%",
+  "Download body pack": "Last ned kroppspakke",
+  "Remove body pack": "Fjern kroppspakke",
 };

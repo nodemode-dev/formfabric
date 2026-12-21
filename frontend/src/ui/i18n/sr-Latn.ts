@@ -1159,4 +1159,9 @@ export const srLatn: Record<string, string> = {
   "Opening": "Otvaranje",
   "Detach": "Odvoji",
   "From body sections": "Iz preseka tela",
+  "The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.": "Paket tela ({size} MB) računa tela iz biblioteke iz vrednosti oblika. Do tada se učitavaju iz priloženih datoteka.",
+  "Body pack {version} installed: the library bodies are evaluated from it.": "Paket tela {version} je instaliran: tela iz biblioteke se računaju iz njega.",
+  "Downloading the body pack: {pct}%": "Preuzimanje paketa tela: {pct}%",
+  "Download body pack": "Preuzmi paket tela",
+  "Remove body pack": "Ukloni paket tela",
 };

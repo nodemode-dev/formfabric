@@ -2,6 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.55.0 · 2026-12-21 · the body pack in the Library
+
+- `workspace/body/bodies.ts` :: `LibrarySection.paintPack`, `refreshPack`, `togglePack` · under the attribution, a three-line note (fixed 46 px, so the drawer never moves) and one button that reads Download body pack or Remove body pack; the note shows the size, the download percentage (polled every 0.7 s while running), the error the service gives, or that the pack is installed. When a download finishes or the pack is removed the body store refreshes, so the library list knows which bodies the pack evaluates. `engine/packs.ts` is the client for `/api/packs`.
+- Strings: five new ones in all 27 tables.
+
 ## v0.54.0 · 2026-12-20 · placement from body sections
 
 - `workspace/body/place.ts` :: `fromSections` · a From body sections button beside Reset placement runs `place.sections` for the selected panels on the selected body with the engine's defaults (top at the waist, 10 mm ease, side kept); disabled without a body, a selection or the command. The string is in all 27 tables.
