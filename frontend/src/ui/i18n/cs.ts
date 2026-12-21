@@ -1245,4 +1245,11 @@ export const cs: Record<string, string> = {
   "Baked {n} panels.": "Zapečeno dílů: {n}.",
   "Conformed {n} panels.": "Přizpůsobeno dílů: {n}.",
   "Conform": "Přizpůsobit",
+  "Grading": "Stupňování",
+  "Fraction": "Podíl",
+  "Add rule from selected points": "Pravidlo z vybraných bodů",
+  "Rules on this panel": "Pravidla tohoto dílu",
+  "Remove rule": "Odebrat pravidlo",
+  "Grade to body": "Stupňovat podle těla",
+  "Regrade automatically": "Znovu stupňovat automaticky",
 };

@@ -1245,4 +1245,11 @@ export const srLatn: Record<string, string> = {
   "Baked {n} panels.": "Zapečeno delova: {n}.",
   "Conformed {n} panels.": "Prilagođeno delova: {n}.",
   "Conform": "Prilagodi",
+  "Grading": "Gradiranje",
+  "Fraction": "Udeo",
+  "Add rule from selected points": "Pravilo od izabranih tačaka",
+  "Rules on this panel": "Pravila ovog dela",
+  "Remove rule": "Ukloni pravilo",
+  "Grade to body": "Gradiraj prema telu",
+  "Regrade automatically": "Ponovo gradiraj automatski",
 };

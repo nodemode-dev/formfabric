@@ -1245,4 +1245,11 @@ export const zhTW: Record<string, string> = {
   "Baked {n} panels.": "已烘焙 {n} 個衣片。",
   "Conformed {n} panels.": "已貼合 {n} 個衣片。",
   "Conform": "貼合",
+  "Grading": "放碼",
+  "Fraction": "比例",
+  "Add rule from selected points": "以所選點新增規則",
+  "Rules on this panel": "此衣片的規則",
+  "Remove rule": "移除規則",
+  "Grade to body": "依身體放碼",
+  "Regrade automatically": "自動重新放碼",
 };

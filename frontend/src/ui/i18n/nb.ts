@@ -1245,4 +1245,11 @@ export const nb: Record<string, string> = {
   "Baked {n} panels.": "{n} deler låst.",
   "Conformed {n} panels.": "{n} deler tilpasset.",
   "Conform": "Tilpass",
+  "Grading": "Gradering",
+  "Fraction": "Andel",
+  "Add rule from selected points": "Regel fra valgte punkter",
+  "Rules on this panel": "Regler på denne delen",
+  "Remove rule": "Fjern regel",
+  "Grade to body": "Grader til kroppen",
+  "Regrade automatically": "Grader på nytt automatisk",
 };

@@ -1245,4 +1245,11 @@ export const ru: Record<string, string> = {
   "Baked {n} panels.": "Запечено деталей: {n}.",
   "Conformed {n} panels.": "Подогнано деталей: {n}.",
   "Conform": "Подогнать",
+  "Grading": "Градация",
+  "Fraction": "Доля",
+  "Add rule from selected points": "Правило из выбранных точек",
+  "Rules on this panel": "Правила этой детали",
+  "Remove rule": "Удалить правило",
+  "Grade to body": "Градировать по телу",
+  "Regrade automatically": "Градировать заново автоматически",
 };

@@ -1245,4 +1245,11 @@ export const th: Record<string, string> = {
   "Baked {n} panels.": "บันทึก {n} ชิ้นแล้ว",
   "Conformed {n} panels.": "ปรับ {n} ชิ้นแล้ว",
   "Conform": "ปรับให้เข้า",
+  "Grading": "การไล่ไซซ์",
+  "Fraction": "สัดส่วน",
+  "Add rule from selected points": "กฎจากจุดที่เลือก",
+  "Rules on this panel": "กฎของชิ้นนี้",
+  "Remove rule": "ลบกฎ",
+  "Grade to body": "ไล่ไซซ์ตามร่างกาย",
+  "Regrade automatically": "ไล่ไซซ์ใหม่อัตโนมัติ",
 };

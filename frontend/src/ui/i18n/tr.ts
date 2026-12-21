@@ -1245,4 +1245,11 @@ export const tr: Record<string, string> = {
   "Baked {n} panels.": "{n} parça sabitlendi.",
   "Conformed {n} panels.": "{n} parça uyduruldu.",
   "Conform": "Uydur",
+  "Grading": "Seri çıkarma",
+  "Fraction": "Pay",
+  "Add rule from selected points": "Seçili noktalardan kural",
+  "Rules on this panel": "Bu parçanın kuralları",
+  "Remove rule": "Kuralı kaldır",
+  "Grade to body": "Vücuda göre seri çıkar",
+  "Regrade automatically": "Otomatik yeniden seri çıkar",
 };

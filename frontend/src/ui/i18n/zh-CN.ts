@@ -1245,4 +1245,11 @@ export const zhCN: Record<string, string> = {
   "Baked {n} panels.": "已烘焙 {n} 个衣片。",
   "Conformed {n} panels.": "已贴合 {n} 个衣片。",
   "Conform": "贴合",
+  "Grading": "推档",
+  "Fraction": "比例",
+  "Add rule from selected points": "用所选点添加规则",
+  "Rules on this panel": "此衣片的规则",
+  "Remove rule": "移除规则",
+  "Grade to body": "按身体推档",
+  "Regrade automatically": "自动重新推档",
 };

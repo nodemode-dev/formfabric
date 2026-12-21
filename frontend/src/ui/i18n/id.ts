@@ -1245,4 +1245,11 @@ export const id: Record<string, string> = {
   "Baked {n} panels.": "{n} panel dikunci.",
   "Conformed {n} panels.": "{n} panel disesuaikan.",
   "Conform": "Sesuaikan",
+  "Grading": "Gradasi ukuran",
+  "Fraction": "Porsi",
+  "Add rule from selected points": "Aturan dari titik terpilih",
+  "Rules on this panel": "Aturan panel ini",
+  "Remove rule": "Hapus aturan",
+  "Grade to body": "Gradasikan ke tubuh",
+  "Regrade automatically": "Gradasikan ulang otomatis",
 };

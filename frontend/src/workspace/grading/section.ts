@@ -1,0 +1,87 @@
+import '../trims/trims.css';
+import { el } from '../../ui/dom';
+import { onLanguage, t } from '../../ui/i18n';
+import type { DocStore } from '../doc';
+import { label } from '../fabric/widgets';
+import type { Selection } from '../state';
+import { action, numRow, outRow, selRow, toggleRow } from '../trims/widgets';
+import type { GradeRule } from '../types';
+
+const MEASURES: Array<[string, string]> = [
+  ['waist', 'Waist girth'], ['hip', 'Hip girth'], ['chest', 'Chest girth'], ['thigh', 'Thigh girth'], ['neck', 'Neck girth'],
+  ['shoulder_width', 'Shoulder width'], ['arm_length', 'Arm length'], ['inseam', 'Inseam'], ['height', 'Height'],
+];
+
+export class GradeSection {
+  private readonly host = el<HTMLElement>('<div class="ff-tr-host"></div>');
+  private readonly head = el<HTMLElement>('<header class="ff-ins-sub"><span></span></header>');
+  private readonly body = el<HTMLElement>('<div class="ff-tr-col"></div>');
+  private readonly measure;
+  private readonly fraction;
+  private readonly add;
+  private readonly rules;
+  private readonly remove;
+  private readonly apply;
+  private readonly auto;
+  private shown = '';
+
+  constructor(root: HTMLElement, private readonly doc: DocStore, private readonly sel: Selection) {
+    label(this.head.firstElementChild as HTMLElement, 'Grading');
+    this.measure = selRow('Measurement', MEASURES, true, () => undefined);
+    this.fraction = numRow('Fraction', '', { min: -4, max: 4, step: 0.05 }, () => undefined);
+    this.add = action('Add rule from selected points', 'add', () => void this.addRule());
+    this.rules = outRow('Rules on this panel');
+    this.remove = action('Remove rule', 'delete', () => void this.removeRule());
+    this.apply = action('Grade to body', null, () => void this.doc.run('grade.apply', {}));
+    this.auto = toggleRow('Regrade automatically', (on) => void this.doc.run('grade.auto', { on }));
+    this.fraction.set(0.25);
+    this.body.append(this.measure.el, this.fraction.el, this.add.el, this.rules.el, this.remove.el, this.apply.el, this.auto.el);
+    this.host.append(this.head, this.body);
+    root.appendChild(this.host);
+    doc.onChange(() => this.update());
+    onLanguage(() => { this.shown = ''; this.update(); });
+    this.update();
+  }
+
+  private panel(): number | null {
+    if (this.sel.pts) return this.sel.pts.panel;
+    return this.sel.panels.size === 1 ? [...this.sel.panels][0] : null;
+  }
+
+  private async addRule(): Promise<void> {
+    const pts = this.sel.pts;
+    if (!pts || pts.idx.length === 0) return;
+    const fraction = Number(this.fraction.input.value);
+    await this.doc.run('grade.rule_add', { panel: pts.panel, points: pts.idx, measure: this.measure.select.value, fraction: Number.isFinite(fraction) ? fraction : 0.25 });
+  }
+
+  private async removeRule(): Promise<void> {
+    const mine = this.mine();
+    const last = mine[mine.length - 1];
+    if (last) await this.doc.run('grade.rule_remove', { id: last.id });
+  }
+
+  private mine(): GradeRule[] {
+    const id = this.panel();
+    return (this.doc.garment.grade?.rules ?? []).filter((r) => r.panel === id);
+  }
+
+  update(): void {
+    const grade = this.doc.garment.grade;
+    const id = this.panel();
+    const key = JSON.stringify([grade, id, this.sel.pts?.idx.length ?? 0]);
+    if (key === this.shown) return;
+    this.shown = key;
+    const mine = this.mine();
+    const name = (m: string): string => t(MEASURES.find(([k]) => k === m)?.[1] ?? m);
+    this.rules.set(mine.length ? mine.map((r) => `${name(r.measure)} ${r.axis} ${r.fraction.toFixed(2)} (${r.points.join(', ')})`).join('; ') : '-');
+    this.measure.disable(id === null);
+    this.fraction.disable(id === null);
+    this.add.set(!this.sel.pts || this.sel.pts.idx.length === 0);
+    this.remove.set(mine.length === 0);
+    const any = (grade?.rules.length ?? 0) > 0;
+    this.apply.set(!any);
+    this.auto.disable(!any);
+    this.auto.set(grade?.auto === true);
+  }
+}

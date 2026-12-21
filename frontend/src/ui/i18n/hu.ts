@@ -1245,4 +1245,11 @@ export const hu: Record<string, string> = {
   "Baked {n} panels.": "{n} szabásminta rögzítve.",
   "Conformed {n} panels.": "{n} szabásminta igazítva.",
   "Conform": "Igazítás",
+  "Grading": "Méretsorolás",
+  "Fraction": "Hányad",
+  "Add rule from selected points": "Szabály a kijelölt pontokból",
+  "Rules on this panel": "A szabásminta szabályai",
+  "Remove rule": "Szabály eltávolítása",
+  "Grade to body": "Sorolás a testhez",
+  "Regrade automatically": "Automatikus újrasorolás",
 };

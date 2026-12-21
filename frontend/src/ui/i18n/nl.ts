@@ -1245,4 +1245,11 @@ export const nl: Record<string, string> = {
   "Baked {n} panels.": "{n} patroondelen vastgelegd.",
   "Conformed {n} panels.": "{n} patroondelen aangepast.",
   "Conform": "Aanpassen",
+  "Grading": "Gradering",
+  "Fraction": "Aandeel",
+  "Add rule from selected points": "Regel uit gekozen punten",
+  "Rules on this panel": "Regels van dit patroondeel",
+  "Remove rule": "Regel verwijderen",
+  "Grade to body": "Graderen naar lichaam",
+  "Regrade automatically": "Automatisch opnieuw graderen",
 };

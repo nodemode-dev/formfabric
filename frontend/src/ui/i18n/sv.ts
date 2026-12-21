@@ -1245,4 +1245,11 @@ export const sv: Record<string, string> = {
   "Baked {n} panels.": "{n} delar låsta.",
   "Conformed {n} panels.": "{n} delar anpassade.",
   "Conform": "Anpassa",
+  "Grading": "Gradering",
+  "Fraction": "Andel",
+  "Add rule from selected points": "Regel från valda punkter",
+  "Rules on this panel": "Regler för den här delen",
+  "Remove rule": "Ta bort regel",
+  "Grade to body": "Gradera till kroppen",
+  "Regrade automatically": "Gradera om automatiskt",
 };

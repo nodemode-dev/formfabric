@@ -1245,4 +1245,11 @@ export const hi: Record<string, string> = {
   "Baked {n} panels.": "{n} पैनल बेक किए गए।",
   "Conformed {n} panels.": "{n} पैनल मिलाए गए।",
   "Conform": "मिलाएँ",
+  "Grading": "ग्रेडिंग",
+  "Fraction": "अंश",
+  "Add rule from selected points": "चुने गए बिंदुओं से नियम",
+  "Rules on this panel": "इस पैनल के नियम",
+  "Remove rule": "नियम हटाएँ",
+  "Grade to body": "शरीर के अनुसार ग्रेड करें",
+  "Regrade automatically": "अपने-आप फिर से ग्रेड करें",
 };

@@ -1245,4 +1245,11 @@ export const ja: Record<string, string> = {
   "Baked {n} panels.": "{n} 枚のパーツをベイクしました。",
   "Conformed {n} panels.": "{n} 枚のパーツを合わせました。",
   "Conform": "合わせる",
+  "Grading": "グレーディング",
+  "Fraction": "比率",
+  "Add rule from selected points": "選択した点からルール",
+  "Rules on this panel": "このパーツのルール",
+  "Remove rule": "ルールを削除",
+  "Grade to body": "体に合わせてグレーディング",
+  "Regrade automatically": "自動で再グレーディング",
 };

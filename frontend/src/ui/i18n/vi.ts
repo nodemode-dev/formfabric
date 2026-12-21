@@ -1245,4 +1245,11 @@ export const vi: Record<string, string> = {
   "Baked {n} panels.": "Đã ghi {n} mảnh.",
   "Conformed {n} panels.": "Đã khớp {n} mảnh.",
   "Conform": "Khớp",
+  "Grading": "Nhảy cỡ",
+  "Fraction": "Tỉ lệ",
+  "Add rule from selected points": "Quy tắc từ các điểm đã chọn",
+  "Rules on this panel": "Quy tắc của mảnh này",
+  "Remove rule": "Gỡ quy tắc",
+  "Grade to body": "Nhảy cỡ theo cơ thể",
+  "Regrade automatically": "Tự động nhảy cỡ lại",
 };

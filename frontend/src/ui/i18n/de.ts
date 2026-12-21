@@ -1245,4 +1245,11 @@ export const de: Record<string, string> = {
   "Baked {n} panels.": "{n} Teile eingebacken.",
   "Conformed {n} panels.": "{n} Teile angepasst.",
   "Conform": "Anpassen",
+  "Grading": "Gradierung",
+  "Fraction": "Anteil",
+  "Add rule from selected points": "Regel aus gewählten Punkten",
+  "Rules on this panel": "Regeln dieses Teils",
+  "Remove rule": "Regel entfernen",
+  "Grade to body": "Auf Körper gradieren",
+  "Regrade automatically": "Automatisch nachgradieren",
 };

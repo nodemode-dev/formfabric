@@ -2,6 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.59.0 · 2026-12-21 · the Grading section
+
+- `workspace/grading/section.ts` :: `GradeSection` · a standalone section in the Inspector built from the trims widgets like the style line section, always shown so the Inspector's height does not jump when a panel with rules is selected. It reads `garment.grade` from the document (no extra engine call) and repaints only when the rules, the selected panel or the point selection change (a JSON key). Add rule from selected points uses `Selection.pts`; Remove rule removes the panel's newest rule. The Inspector calls its `update` on selection changes.
+- Strings: 7 new ones in all 27 tables.
+
 ## v0.58.0 · 2026-12-21 · fit to body changes
 
 - `workspace/drape/simpanel.ts` :: `secConform`, `conformCmd` · a section in the simulation popover after Refit with a one-line how-to, Bake drape, Conform drape and Clear bake, and a status line reserved at 16 px so the popover does not grow when it fills. It shows and hides with Refit (the same capability). Refit's Method list gains Conform.

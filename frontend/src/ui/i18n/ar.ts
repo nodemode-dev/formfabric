@@ -1245,4 +1245,11 @@ export const ar: Record<string, string> = {
   "Baked {n} panels.": "تم تثبيت {n} قطعة.",
   "Conformed {n} panels.": "تمت مطابقة {n} قطعة.",
   "Conform": "مطابقة",
+  "Grading": "تدريج المقاسات",
+  "Fraction": "النسبة",
+  "Add rule from selected points": "قاعدة من النقاط المحددة",
+  "Rules on this panel": "قواعد هذه القطعة",
+  "Remove rule": "إزالة القاعدة",
+  "Grade to body": "تدريج حسب الجسم",
+  "Regrade automatically": "إعادة التدريج تلقائيًا",
 };

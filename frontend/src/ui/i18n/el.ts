@@ -1245,4 +1245,11 @@ export const el: Record<string, string> = {
   "Baked {n} panels.": "Κλειδώθηκαν {n} κομμάτια.",
   "Conformed {n} panels.": "Προσαρμόστηκαν {n} κομμάτια.",
   "Conform": "Προσαρμογή",
+  "Grading": "Διαβάθμιση",
+  "Fraction": "Ποσοστό",
+  "Add rule from selected points": "Κανόνας από τα επιλεγμένα σημεία",
+  "Rules on this panel": "Κανόνες αυτού του κομματιού",
+  "Remove rule": "Αφαίρεση κανόνα",
+  "Grade to body": "Διαβάθμιση στο σώμα",
+  "Regrade automatically": "Αυτόματη νέα διαβάθμιση",
 };

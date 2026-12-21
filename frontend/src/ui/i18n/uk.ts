@@ -1245,4 +1245,11 @@ export const uk: Record<string, string> = {
   "Baked {n} panels.": "Запечено деталей: {n}.",
   "Conformed {n} panels.": "Припасовано деталей: {n}.",
   "Conform": "Припасувати",
+  "Grading": "Градація",
+  "Fraction": "Частка",
+  "Add rule from selected points": "Правило з вибраних точок",
+  "Rules on this panel": "Правила цієї деталі",
+  "Remove rule": "Видалити правило",
+  "Grade to body": "Градувати за тілом",
+  "Regrade automatically": "Градувати знову автоматично",
 };

@@ -1245,4 +1245,11 @@ export const fi: Record<string, string> = {
   "Baked {n} panels.": "{n} kappaletta lukittu.",
   "Conformed {n} panels.": "{n} kappaletta sovitettu.",
   "Conform": "Sovita",
+  "Grading": "Kokosarjoitus",
+  "Fraction": "Osuus",
+  "Add rule from selected points": "Sääntö valituista pisteistä",
+  "Rules on this panel": "Tämän kappaleen säännöt",
+  "Remove rule": "Poista sääntö",
+  "Grade to body": "Sarjoita vartaloon",
+  "Regrade automatically": "Sarjoita uudelleen automaattisesti",
 };

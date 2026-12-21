@@ -1245,4 +1245,11 @@ export const it: Record<string, string> = {
   "Baked {n} panels.": "{n} pezzi fissati.",
   "Conformed {n} panels.": "{n} pezzi adattati.",
   "Conform": "Adatta",
+  "Grading": "Sviluppo taglie",
+  "Fraction": "Quota",
+  "Add rule from selected points": "Regola dai punti scelti",
+  "Rules on this panel": "Regole di questo pezzo",
+  "Remove rule": "Rimuovi regola",
+  "Grade to body": "Sviluppa sul corpo",
+  "Regrade automatically": "Risviluppa automaticamente",
 };

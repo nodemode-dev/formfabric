@@ -1245,4 +1245,11 @@ export const ptBR: Record<string, string> = {
   "Baked {n} panels.": "{n} peças fixadas.",
   "Conformed {n} panels.": "{n} peças ajustadas.",
   "Conform": "Ajustar",
+  "Grading": "Graduação",
+  "Fraction": "Fração",
+  "Add rule from selected points": "Regra dos pontos escolhidos",
+  "Rules on this panel": "Regras desta peça",
+  "Remove rule": "Remover regra",
+  "Grade to body": "Graduar no corpo",
+  "Regrade automatically": "Graduar de novo automaticamente",
 };

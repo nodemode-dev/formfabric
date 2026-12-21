@@ -1245,4 +1245,11 @@ export const ko: Record<string, string> = {
   "Baked {n} panels.": "패널 {n}개를 베이크했습니다.",
   "Conformed {n} panels.": "패널 {n}개를 맞췄습니다.",
   "Conform": "맞추기",
+  "Grading": "그레이딩",
+  "Fraction": "비율",
+  "Add rule from selected points": "선택한 점으로 규칙 추가",
+  "Rules on this panel": "이 패널의 규칙",
+  "Remove rule": "규칙 제거",
+  "Grade to body": "몸에 맞춰 그레이딩",
+  "Regrade automatically": "자동으로 다시 그레이딩",
 };
