@@ -10621,6 +10621,237 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
+   "description": "Cut a tight panel from a body's skin: a stocking or legging leg (leg_left, leg_right), a sleeve (arm_left, arm_right) or a bodysuit's torso (torso). The region is sliced into rings across its axis (every 20 mm, 48 points around), each ring the convex line a tape follows; the rings are offset by the fabric's clearance, bounded to half the gap where another body surface comes within about 2 mm (inner thighs, an arm against the torso), and unrolled into one panel whose top and bottom are whole rings and whose two long edges are sewn into one back seam (the underside on sleeves). Each ring's width is the bounded shell girth times 1 + ease; at a ring with bounded points the share of ease those points cannot take is carried to the next ring down. The panel is placed on the shell, ready to simulate, and its open ends become contact bands whose tensile compliance grows linearly with strain, so they hold without biting. The body must stand with straight knees and elbows (body.pose a). One undo step.",
+   "group": "pattern",
+   "id": "tight.cut",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "band": {
+      "description": "Width of the contact band at each open end. Default 25; 0 for none.",
+      "maximum": 150,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "body": {
+      "description": "Body id; default the first visible body.",
+      "type": "integer"
+     },
+     "clearance": {
+      "description": "Shell offset from the skin; default the fabric's thickness, else 0.3.",
+      "maximum": 5,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "drop": {
+      "description": "How far below the crotch or armpit the top ring sits. Default 20.",
+      "maximum": 150,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "ease": {
+      "description": "Girth ease as a fraction of the shell girth; negative is smaller than the body. Default -0.20 for legs and arms, -0.10 for the torso.",
+      "maximum": 0.1,
+      "minimum": -0.4,
+      "type": "number"
+     },
+     "fabric": {
+      "description": "Fabric id for the panel.",
+      "type": "integer"
+     },
+     "length": {
+      "description": "Tube length from the top ring; default to the ankle, the wrist or just above the crotch.",
+      "maximum": 2000,
+      "minimum": 50,
+      "type": [
+       "number",
+       "null"
+      ],
+      "unit": "mm"
+     },
+     "name": {
+      "type": "string"
+     },
+     "region": {
+      "description": "The body region to cut a tube from.",
+      "enum": [
+       "leg_left",
+       "leg_right",
+       "arm_left",
+       "arm_right",
+       "torso"
+      ],
+      "type": "string"
+     },
+     "rings": {
+      "description": "Include every ring in the reply. Default false.",
+      "type": "boolean"
+     },
+     "softening": {
+      "description": "How fast the bands' tensile compliance grows with strain (compliance times 1 + softening x strain, growing to at most 1.5 times). Default 2.",
+      "maximum": 20,
+      "minimum": 0,
+      "type": "number"
+     }
+    },
+    "required": [
+     "region"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Cut Tight Panel",
+   "name": "tight_cut"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Cut a tight panel again from its body as it is now (after shape changes, for instance), with any of its settings changed: ease, clearance, drop, length, band, softening. The panel keeps its id, name, fabric and place on the paper; its seam and 3D placement are made again and a drape bake on it is dropped. One undo step.",
+   "group": "pattern",
+   "id": "tight.set",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "band": {
+      "description": "Width of the contact band at each open end. Default 25; 0 for none.",
+      "maximum": 150,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "body": {
+      "description": "Body id; default the first visible body.",
+      "type": "integer"
+     },
+     "clearance": {
+      "description": "Shell offset from the skin; default the fabric's thickness, else 0.3.",
+      "maximum": 5,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "drop": {
+      "description": "How far below the crotch or armpit the top ring sits. Default 20.",
+      "maximum": 150,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "ease": {
+      "description": "Girth ease as a fraction of the shell girth; negative is smaller than the body. Default -0.20 for legs and arms, -0.10 for the torso.",
+      "maximum": 0.1,
+      "minimum": -0.4,
+      "type": "number"
+     },
+     "fabric": {
+      "description": "Fabric id for the panel.",
+      "type": "integer"
+     },
+     "length": {
+      "description": "Tube length from the top ring; default to the ankle, the wrist or just above the crotch.",
+      "maximum": 2000,
+      "minimum": 50,
+      "type": [
+       "number",
+       "null"
+      ],
+      "unit": "mm"
+     },
+     "name": {
+      "type": "string"
+     },
+     "panel": {
+      "description": "The tight panel to cut again.",
+      "type": "integer"
+     },
+     "rings": {
+      "description": "Include every ring in the reply. Default false.",
+      "type": "boolean"
+     },
+     "softening": {
+      "description": "How fast the bands' tensile compliance grows with strain (compliance times 1 + softening x strain, growing to at most 1.5 times). Default 2.",
+      "maximum": 20,
+      "minimum": 0,
+      "type": "number"
+     }
+    },
+    "required": [
+     "panel"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Recut Tight Panel",
+   "name": "tight_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The tight panels and the settings they were cut with: region, body, ease, clearance, drop, length, band and softening, the top and bottom skin girths, and how many rings and points were bounded by nearby surfaces; with rings, every ring's place, skin, shell and bounded girths, ease and panel width in millimetres.",
+   "group": "pattern",
+   "id": "tight.list",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "panel": {
+      "type": "integer"
+     },
+     "rings": {
+      "description": "Include every ring. Default false.",
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Tight Panels",
+   "name": "tight_list"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Forget that a panel was cut with tight.cut: the panel, its seam and its placement stay, its ends stop being contact bands and tight.set no longer applies to it. One undo step.",
+   "group": "pattern",
+   "id": "tight.clear",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "panel": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "panel"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Clear Tight Record",
+   "name": "tight_clear"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
    "description": "Copy a style (any kind, including an imported trim with its mesh) to a new style with its own id. One undo step.",
    "group": "pattern",
    "id": "style.copy",

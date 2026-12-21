@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.62.0 · 2026-12-21 · tight commands
+
+- The snapshot has 305 commands (`tight.cut`, `tight.set`, `tight.list`, `tight.clear`); none takes a path and each change is one undo step, so no gate list changes.
+
 ## v0.61.0 · 2026-12-21 · shape.base
 
 - The snapshot has 301 commands (`shape.base`); it takes no path and is one undo step, so no gate list changes.

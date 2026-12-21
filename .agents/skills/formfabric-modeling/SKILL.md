@@ -67,7 +67,7 @@ Generated from the engine's command registry (formfabric 0.61.0) by `./formfabri
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
 - History: `history_undo`, `history_redo`, `history_list`
 - Viewing: `view_units`, `mesh_get`, `mesh_stats`, `map_show`, `map_stats`, `compare_snapshot`, `compare_set`, `compare_clear`, `compare_get`, `measure3d_add`, `measure3d_remove`, `measure3d_list`, `viz_get`, `stage_set`, `light_add`, `light_set`, `light_remove`, `view_save`, `view_remove`, `fur_add`, `fur_set`, `fur_remove`, `scene_tree`
-- Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `generate_skirt`, `generate_list`, `generate_update`, `generate_detach`, `grade_rule_add`, `grade_rule_remove`, `grade_apply`, `grade_fit`, `grade_report`, `grade_auto`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
+- Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `generate_skirt`, `generate_list`, `generate_update`, `generate_detach`, `grade_rule_add`, `grade_rule_remove`, `grade_apply`, `grade_fit`, `grade_report`, `grade_auto`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `tight_cut`, `tight_set`, `tight_list`, `tight_clear`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
 - Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `drape_bake`, `drape_bake_clear`, `drape_conform`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
@@ -1902,6 +1902,57 @@ Report the fit shell of a body: offset, enabled, and the realised offset distanc
 - `mesh`: boolean; default false; Also return the shell vertex positions and triangles (world mm).
 
 Note: read-only.
+
+### tight_cut
+
+Cut a tight panel from a body's skin: a stocking or legging leg (leg_left, leg_right), a sleeve (arm_left, arm_right) or a bodysuit's torso (torso). The region is sliced into rings across its axis (every 20 mm, 48 points around), each ring the convex line a tape follows; the rings are offset by the fabric's clearance, bounded to half the gap where another body surface comes within about 2 mm (inner thighs, an arm against the torso), and unrolled into one panel whose top and bottom are whole rings and whose two long edges are sewn into one back seam (the underside on sleeves). Each ring's width is the bounded shell girth times 1 + ease; at a ring with bounded points the share of ease those points cannot take is carried to the next ring down. The panel is placed on the shell, ready to simulate, and its open ends become contact bands whose tensile compliance grows linearly with strain, so they hold without biting. The body must stand with straight knees and elbows (body.pose a). One undo step.
+
+- `band`: number; range 0 to 150; Width of the contact band at each open end. Default 25; 0 for none.
+- `body`: integer; Body id; default the first visible body.
+- `clearance`: number; range 0 to 5; Shell offset from the skin; default the fabric's thickness, else 0.3.
+- `drop`: number; range 0 to 150; How far below the crotch or armpit the top ring sits. Default 20.
+- `ease`: number; range -0.4 to 0.1; Girth ease as a fraction of the shell girth; negative is smaller than the body. Default -0.20 for legs and arms, -0.10 for the torso.
+- `fabric`: integer; Fabric id for the panel.
+- `length`: ['number', 'null']; range 50 to 2000; Tube length from the top ring; default to the ankle, the wrist or just above the crotch.
+- `name`: string
+- `region`: string (leg_left | leg_right | arm_left | arm_right | torso); required; The body region to cut a tube from.
+- `rings`: boolean; Include every ring in the reply. Default false.
+- `softening`: number; range 0 to 20; How fast the bands' tensile compliance grows with strain (compliance times 1 + softening x strain, growing to at most 1.5 times). Default 2.
+
+### tight_set
+
+Cut a tight panel again from its body as it is now (after shape changes, for instance), with any of its settings changed: ease, clearance, drop, length, band, softening. The panel keeps its id, name, fabric and place on the paper; its seam and 3D placement are made again and a drape bake on it is dropped. One undo step.
+
+- `band`: number; range 0 to 150; Width of the contact band at each open end. Default 25; 0 for none.
+- `body`: integer; Body id; default the first visible body.
+- `clearance`: number; range 0 to 5; Shell offset from the skin; default the fabric's thickness, else 0.3.
+- `drop`: number; range 0 to 150; How far below the crotch or armpit the top ring sits. Default 20.
+- `ease`: number; range -0.4 to 0.1; Girth ease as a fraction of the shell girth; negative is smaller than the body. Default -0.20 for legs and arms, -0.10 for the torso.
+- `fabric`: integer; Fabric id for the panel.
+- `length`: ['number', 'null']; range 50 to 2000; Tube length from the top ring; default to the ankle, the wrist or just above the crotch.
+- `name`: string
+- `panel`: integer; required; The tight panel to cut again.
+- `rings`: boolean; Include every ring in the reply. Default false.
+- `softening`: number; range 0 to 20; How fast the bands' tensile compliance grows with strain (compliance times 1 + softening x strain, growing to at most 1.5 times). Default 2.
+
+Note: safe to repeat.
+
+### tight_list
+
+The tight panels and the settings they were cut with: region, body, ease, clearance, drop, length, band and softening, the top and bottom skin girths, and how many rings and points were bounded by nearby surfaces; with rings, every ring's place, skin, shell and bounded girths, ease and panel width in millimetres.
+
+- `panel`: integer
+- `rings`: boolean; Include every ring. Default false.
+
+Note: read-only.
+
+### tight_clear
+
+Forget that a panel was cut with tight.cut: the panel, its seam and its placement stay, its ends stop being contact bands and tight.set no longer applies to it. One undo step.
+
+- `panel`: integer; required
+
+Note: safe to repeat.
 
 ### style_copy
 
