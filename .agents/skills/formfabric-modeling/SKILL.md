@@ -68,11 +68,11 @@ Generated from the engine's command registry (formfabric 0.63.0) by `./formfabri
 - History: `history_undo`, `history_redo`, `history_list`
 - Viewing: `view_units`, `mesh_get`, `mesh_stats`, `map_show`, `map_stats`, `compare_snapshot`, `compare_set`, `compare_clear`, `compare_get`, `measure3d_add`, `measure3d_remove`, `measure3d_list`, `viz_get`, `stage_set`, `light_add`, `light_set`, `light_remove`, `view_save`, `view_remove`, `fur_add`, `fur_set`, `fur_remove`, `scene_tree`
 - Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `generate_skirt`, `generate_list`, `generate_update`, `generate_detach`, `grade_rule_add`, `grade_rule_remove`, `grade_apply`, `grade_fit`, `grade_report`, `grade_auto`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `tight_cut`, `tight_set`, `tight_list`, `tight_clear`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
-- Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `drape_bake`, `drape_bake_clear`, `drape_conform`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
+- Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `drape_bake`, `drape_bake_clear`, `drape_conform`, `motion_check`, `hair_check`, `hair_clear`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
 - Export: `sim_export_packet`, `sim_import_packet`, `shape_export_csv`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
-- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_base`, `shape_tapes`, `shape_pin`, `shape_unpin`, `body_stance`, `body_hip_drag`, `body_plant`, `tissue_set`, `tissue_get`, `tissue_simulate`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
+- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_base`, `shape_tapes`, `shape_pin`, `shape_unpin`, `body_stance`, `body_hip_drag`, `body_plant`, `tissue_set`, `tissue_get`, `tissue_simulate`, `attach_add`, `attach_list`, `attach_set`, `attach_remove`, `motion_pack`, `motion_list`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
 
 ### system_info
@@ -1689,6 +1689,93 @@ Run a body's soft tissue in time: starting settled in the current pose, the body
 - `id`: integer; Body id. Defaults to the first body with shape values.
 - `mirrored`: boolean; default false
 - `stance`: string; Stance to move to (the names of body.stance). Default: stay in the current pose.
+
+### attach_add
+
+Put an accessory on a body made from the pack, fitted to it where it goes and bound through form3d's frg-attach so it follows every pose, stance and shape change: bracelet (round the wrist, bound to the forearm; side left or right), necklace (round the base of the neck), belt (a band round the waist, bound to the pelvis), hat (a crown and brim round the head above the brow) or glasses (two lenses, a bridge and temples, bound to the surface of the nose bridge). Each is sized from the body's girth at that place plus clearance. It is drawn with the body and, with collide on (the default), garments and hair collide with it. One undo step.
+
+- `clearance`: number; range 0 to 50; Gap to the skin. Default 3, the belt 4, glasses 0.
+- `collide`: boolean; default true
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `kind`: string (bracelet | necklace | belt | hat | glasses); required
+- `name`: string
+- `side`: string (left | right); default "left"
+
+### attach_list
+
+A body's accessories: id, name, kind, size in millimetres, whether it collides and shows, its frg-attach binding (a joint, or a triangle and barycentric point), and where its centre is on the body as posed now.
+
+- `id`: integer; Body id. Defaults to the first body with shape values.
+
+Note: read-only.
+
+### attach_set
+
+Change an accessory: its name, whether it collides with garments and hair, whether it shows, or its size by a scale factor. One undo step.
+
+- `accessory`: integer; required
+- `collide`: boolean
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `name`: string
+- `scale`: number; range 0.5 to 2
+- `visible`: boolean
+
+Note: safe to repeat.
+
+### attach_remove
+
+Take an accessory off its body. One undo step.
+
+- `accessory`: integer; required
+- `id`: integer; Body id. Defaults to the first body with shape values.
+
+### motion_pack
+
+The form3d motion pack (the Microsoft Rocketbox clips, MIT, converted for form3d's frg-motion): whether it is installed, where, its record (version, address, SHA-256, size) and how many clips it holds. It is downloaded only when asked, in the Body drawer or with ./formfabric packs motion.
+
+- no parameters
+
+Note: read-only.
+
+### motion_list
+
+The clips of the motion pack with their category (idle, walk, run, turn, sit, talk, gesture, react and others), root motion (in place, ground plane or full), length and frame rate, filtered by category or by part of the name.
+
+- `category`: string
+- `contains`: string
+- `limit`: integer; default 100; range 1 to 1000
+
+Note: read-only.
+
+### motion_check
+
+Check a garment in motion: a clip from the motion pack is retargeted by form3d's frg-motion onto the body (made from the body pack), the simulation first finishes its seam-closing phase if it is in one, the body moves from its pose into the clip over lead seconds and then plays it, and the garment simulates against the body frame by frame at the simulation's time step (with soft tissue, if the body has it, and colliding accessories). The reply gives the deepest penetration of the garment into the body and when, how many frames went deeper than 5 mm, how far the garment slid over the skin (mean, 95th percentile and largest distance from where it would be had it moved with the skin), the retarget's own report, a series of up to 120 samples and a verdict. The body ends in the clip's last pose (one undo step); the cloth is left as the run left it, as after sim.step.
+
+- `clip`: string; required; Clip name from motion.list (spaces or underscores).
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `in_place`: boolean; default true; Keep a walking or turning clip on the spot.
+- `lead`: number; default 0.5; range 0 to 3; Time to move from the body's pose into the clip's first pose.
+- `seconds`: number; default 3; range 0.1 to 20.0
+- `start`: number; default 0; range 0 to inf
+
+### hair_check
+
+Check hair against the garment: a plain test groom (even length, the given number of guides) is grown by form3d's frg-groom on the head of a body made from the pack and run by form3d's frg-hairsim for the given seconds while the head moves from rest into the body's pose (and, with shake, turns side to side), colliding with the head and with one signed distance field made from the posed body, the garment as the simulation has it now and the colliding accessories (8 mm cells). The reply gives how many guide stations end inside the body, garment or accessories, the deepest penetration during the run and a verdict; with show (the default) the strands are drawn with the body until hair.clear or the next check. One way: the hair collides with the garment, the garment does not feel the hair. The garment is treated as a surface whose outside is the side its triangles face. Not an undo step: it changes nothing but the drawing.
+
+- `guides`: integer; default 160; range 16 to 480
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `length`: number; default 350; range 50 to 900
+- `seconds`: number; default 1.5; range 0.2 to 5
+- `shake`: boolean; default false; Turn the head side to side after it reaches the pose.
+- `show`: boolean; default true
+
+### hair_clear
+
+Stop drawing the strands of the last hair check on a body.
+
+- `id`: integer
+
+Note: safe to repeat.
 
 ### place_volume_set
 

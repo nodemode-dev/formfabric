@@ -9489,6 +9489,352 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
+   "description": "Put an accessory on a body made from the pack, fitted to it where it goes and bound through form3d's frg-attach so it follows every pose, stance and shape change: bracelet (round the wrist, bound to the forearm; side left or right), necklace (round the base of the neck), belt (a band round the waist, bound to the pelvis), hat (a crown and brim round the head above the brow) or glasses (two lenses, a bridge and temples, bound to the surface of the nose bridge). Each is sized from the body's girth at that place plus clearance. It is drawn with the body and, with collide on (the default), garments and hair collide with it. One undo step.",
+   "group": "body",
+   "id": "attach.add",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "clearance": {
+      "description": "Gap to the skin. Default 3, the belt 4, glasses 0.",
+      "maximum": 50,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "collide": {
+      "default": true,
+      "type": "boolean"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "kind": {
+      "enum": [
+       "bracelet",
+       "necklace",
+       "belt",
+       "hat",
+       "glasses"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "side": {
+      "default": "left",
+      "enum": [
+       "left",
+       "right"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Add Accessory",
+   "name": "attach_add"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "A body's accessories: id, name, kind, size in millimetres, whether it collides and shows, its frg-attach binding (a joint, or a triangle and barycentric point), and where its centre is on the body as posed now.",
+   "group": "body",
+   "id": "attach.list",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Accessories",
+   "name": "attach_list"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Change an accessory: its name, whether it collides with garments and hair, whether it shows, or its size by a scale factor. One undo step.",
+   "group": "body",
+   "id": "attach.set",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "accessory": {
+      "type": "integer"
+     },
+     "collide": {
+      "type": "boolean"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "scale": {
+      "maximum": 2,
+      "minimum": 0.5,
+      "type": "number"
+     },
+     "visible": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "accessory"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Accessory",
+   "name": "attach_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Take an accessory off its body. One undo step.",
+   "group": "body",
+   "id": "attach.remove",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "accessory": {
+      "type": "integer"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "accessory"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Remove Accessory",
+   "name": "attach_remove"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The form3d motion pack (the Microsoft Rocketbox clips, MIT, converted for form3d's frg-motion): whether it is installed, where, its record (version, address, SHA-256, size) and how many clips it holds. It is downloaded only when asked, in the Body drawer or with ./formfabric packs motion.",
+   "group": "body",
+   "id": "motion.pack",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Motion Pack",
+   "name": "motion_pack"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The clips of the motion pack with their category (idle, walk, run, turn, sit, talk, gesture, react and others), root motion (in place, ground plane or full), length and frame rate, filtered by category or by part of the name.",
+   "group": "body",
+   "id": "motion.list",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "category": {
+      "type": "string"
+     },
+     "contains": {
+      "type": "string"
+     },
+     "limit": {
+      "default": 100,
+      "maximum": 1000,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Motion Clips",
+   "name": "motion_list"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Check a garment in motion: a clip from the motion pack is retargeted by form3d's frg-motion onto the body (made from the body pack), the simulation first finishes its seam-closing phase if it is in one, the body moves from its pose into the clip over lead seconds and then plays it, and the garment simulates against the body frame by frame at the simulation's time step (with soft tissue, if the body has it, and colliding accessories). The reply gives the deepest penetration of the garment into the body and when, how many frames went deeper than 5 mm, how far the garment slid over the skin (mean, 95th percentile and largest distance from where it would be had it moved with the skin), the retarget's own report, a series of up to 120 samples and a verdict. The body ends in the clip's last pose (one undo step); the cloth is left as the run left it, as after sim.step.",
+   "group": "sim",
+   "id": "motion.check",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "clip": {
+      "description": "Clip name from motion.list (spaces or underscores).",
+      "type": "string"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "in_place": {
+      "default": true,
+      "description": "Keep a walking or turning clip on the spot.",
+      "type": "boolean"
+     },
+     "lead": {
+      "default": 0.5,
+      "description": "Time to move from the body's pose into the clip's first pose.",
+      "maximum": 3,
+      "minimum": 0,
+      "type": "number",
+      "unit": "s"
+     },
+     "seconds": {
+      "default": 3,
+      "maximum": 20.0,
+      "minimum": 0.1,
+      "type": "number",
+      "unit": "s"
+     },
+     "start": {
+      "default": 0,
+      "minimum": 0,
+      "type": "number",
+      "unit": "s"
+     }
+    },
+    "required": [
+     "clip"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Motion Check",
+   "name": "motion_check"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Check hair against the garment: a plain test groom (even length, the given number of guides) is grown by form3d's frg-groom on the head of a body made from the pack and run by form3d's frg-hairsim for the given seconds while the head moves from rest into the body's pose (and, with shake, turns side to side), colliding with the head and with one signed distance field made from the posed body, the garment as the simulation has it now and the colliding accessories (8 mm cells). The reply gives how many guide stations end inside the body, garment or accessories, the deepest penetration during the run and a verdict; with show (the default) the strands are drawn with the body until hair.clear or the next check. One way: the hair collides with the garment, the garment does not feel the hair. The garment is treated as a surface whose outside is the side its triangles face. Not an undo step: it changes nothing but the drawing.",
+   "group": "sim",
+   "id": "hair.check",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "guides": {
+      "default": 160,
+      "maximum": 480,
+      "minimum": 16,
+      "type": "integer"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "length": {
+      "default": 350,
+      "maximum": 900,
+      "minimum": 50,
+      "type": "number",
+      "unit": "mm"
+     },
+     "seconds": {
+      "default": 1.5,
+      "maximum": 5,
+      "minimum": 0.2,
+      "type": "number",
+      "unit": "s"
+     },
+     "shake": {
+      "default": false,
+      "description": "Turn the head side to side after it reaches the pose.",
+      "type": "boolean"
+     },
+     "show": {
+      "default": true,
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Hair Check",
+   "name": "hair_check"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Stop drawing the strands of the last hair check on a body.",
+   "group": "sim",
+   "id": "hair.clear",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Clear Hair Check",
+   "name": "hair_clear"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
    "description": "Create, edit or remove a Placement Volume of a body: a cylinder stretched between two joints with a sideways and a front to back radius. Volumes are authored data: a body without any gets the default set from its joints the first time you edit one. Radius, height, scale and kind follow to the mirrored side (_L and _R names) unless mirror is false. One undo step.",
    "group": "body",
    "id": "place.volume_set",
