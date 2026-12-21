@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.55.0 · 2026-12-21
+
+FormFabric builds on form3d, the family's shared 3D engine, and its bodies can come from the form3d body pack.
+
+### New
+
+- Engine: form3d 0.9.0 is pinned by its record (`native/form3d.json`); `setup/form3d.py` downloads it, checks its SHA-256 and unpacks it into `vendor/` before every engine build. `FORM3D_ARCHIVE` takes a local copy.
+- Body: the form3d body pack (MPFB2 and the Momentum Human Rig, about 137 MB) is downloaded only when you ask, from the Library in the Body drawer or with `./formfabric packs bodies`, and checked against its record. With it, MPFB2 Female and MPFB2 Male are evaluated from the pack's MPFB2 base from shape values instead of fixed files; without it they load from the bundled files as before. `body.pack` reports the pack.
+
 ## v0.54.0 · 2026-12-20
 
 Panels placed from the body's own shape, and pins that stay on the skin.
