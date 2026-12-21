@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.58.0 · 2026-12-21
+
+The drape keeps its fit when the body changes.
+
+### New
+
+- Drape: `drape.bake` stores the draped garment relative to the body's skin, without touching the pattern, pins or placement. After a body slider, a pinned tape or a resize, the drape is rebuilt on the new shape in the same undo step; `drape.conform` also pushes it out of the body and settles it, and remembers each result for the session so going back to an earlier shape is instant. `drape.bake_clear` removes bakes.
+- Drape: `refit` gains the `conform` method, chosen by `auto` when both bodies share a mesh and the garment has a bake.
+- Simulation popover: Fit to body changes with Bake drape, Conform drape and Clear bake.
+
 ## v0.57.0 · 2026-12-21
 
 Tape measures that hold: pin a body's measurements and the shape fits them.
