@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.56.0 · 2026-12-21
+
+Body sliders: the same 30 controls shape every body made from the form3d body pack.
+
+### New
+
+- Body: `shape.get`, `shape.set` and `shape.reset` read and set the 30 body sliders (Body, Torso, Legs, Arms, Head and neck) on a library body made from the body pack: height in centimetres pinned exactly, age from 18 to 90 years, the rest from -100 to 100, and one side alone where a slider has sides. The Body drawer's Body shape section has a slider per row with its hint. A skirt that follows its body redrafts after each change.
+
 ## v0.55.0 · 2026-12-21
 
 FormFabric builds on form3d, the family's shared 3D engine, and its bodies can come from the form3d body pack.
