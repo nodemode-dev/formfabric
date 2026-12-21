@@ -7956,9 +7956,10 @@
      },
      "method": {
       "default": "auto",
-      "description": "blend: bodies of identical topology, per-vertex linear blend from A to B. sweep: other bodies, body A is stepped through a measurement sweep to B's measurements, then the garment settles on B. redrape: no morph, the garment returns to its placed layout and drapes on B. auto picks blend when the topology matches, else sweep.",
+      "description": "conform: bodies of the same mesh with a drape bake (drape.bake) on the first, the drape is rebuilt on the second from the bake and settled (drape.conform). blend: bodies of identical topology, per-vertex linear blend from A to B. sweep: other bodies, body A is stepped through a measurement sweep to B's measurements, then the garment settles on B. redrape: no morph, the garment returns to its placed layout and drapes on B. auto picks conform when the topology matches and the garment has a bake on the first body, blend when the topology matches, else sweep.",
       "enum": [
        "auto",
+       "conform",
        "blend",
        "sweep",
        "redrape"
@@ -8232,6 +8233,102 @@
    "keys": [],
    "label": "Import Cloth Packet",
    "name": "sim_import_packet"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Store the draped garment relative to the body's skin: every cloth vertex keeps its nearest skin triangle, its place on it and its offset in that triangle's frame, so the drape can be rebuilt on the same body after its shape changes. The pattern, pins and placement are untouched. One undo step.",
+   "group": "sim",
+   "id": "drape.bake",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body the garment is draped on. Defaults to the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "panels": {
+      "description": "Panels to bake; default every enabled panel.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Bake Drape",
+   "name": "drape_bake"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Remove the drape bakes of the given panels, or all of them. One undo step.",
+   "group": "sim",
+   "id": "drape.bake_clear",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "panels": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Clear Drape Bakes",
+   "name": "drape_bake_clear"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Rebuild the baked drape on the body as it is now (after a slider, a pinned tape or a resize): each cloth vertex goes back to its place on its skin triangle, the cloth is pushed out of the body and, with settle (default true), settled with sim.settle's quiet-motion rule. Results are kept for the session by the exact input, so going back to an earlier shape is instant. Works across bodies of the same mesh; bakes from a body with another mesh are skipped and listed. One undo step.",
+   "group": "sim",
+   "id": "drape.conform",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "minimum": 1,
+      "type": "integer"
+     },
+     "max_seconds": {
+      "default": 2.0,
+      "maximum": 30.0,
+      "minimum": 0.1,
+      "type": "number",
+      "unit": "s"
+     },
+     "settle": {
+      "default": true,
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Conform Drape",
+   "name": "drape_conform"
   },
   {
    "annotations": {

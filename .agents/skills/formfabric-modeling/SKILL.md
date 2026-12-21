@@ -68,7 +68,7 @@ Generated from the engine's command registry (formfabric 0.57.0) by `./formfabri
 - History: `history_undo`, `history_redo`, `history_list`
 - Viewing: `view_units`, `mesh_get`, `mesh_stats`, `map_show`, `map_stats`, `compare_snapshot`, `compare_set`, `compare_clear`, `compare_get`, `measure3d_add`, `measure3d_remove`, `measure3d_list`, `viz_get`, `stage_set`, `light_add`, `light_set`, `light_remove`, `view_save`, `view_remove`, `fur_add`, `fur_set`, `fur_remove`, `scene_tree`
 - Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `generate_skirt`, `generate_list`, `generate_update`, `generate_detach`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
-- Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
+- Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `drape_bake`, `drape_bake_clear`, `drape_conform`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
 - Export: `sim_export_packet`, `sim_import_packet`, `shape_export_csv`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
@@ -1321,7 +1321,7 @@ Move the draped garment from body A to body B without opening a seam. The body i
 - `frames`: integer; default 4; range 1 to 30; Solver frames run at each increment.
 - `from`: integer; range 1 to inf; Body id the garment is draped on. Defaults to the first visible body.
 - `maintain`: object; What stays as it was. Refit never edits the pattern, so every option keeps its maintaining value: curvature_pct 100 (the pattern outline curvature is untouched), graphic_size true (prints keep their size in the panel), texture_size true (texture coordinates are untouched), topology true (the cloth mesh is not remeshed). Lower values would need pattern updates and are refused.; fields curvature_pct, graphic_size, texture_size, topology
-- `method`: string (auto | blend | sweep | redrape); default "auto"; blend: bodies of identical topology, per-vertex linear blend from A to B. sweep: other bodies, body A is stepped through a measurement sweep to B's measurements, then the garment settles on B. redrape: no morph, the garment returns to its placed layout and drapes on B. auto picks blend when the topology matches, else sweep.
+- `method`: string (auto | conform | blend | sweep | redrape); default "auto"; conform: bodies of the same mesh with a drape bake (drape.bake) on the first, the drape is rebuilt on the second from the bake and settled (drape.conform). blend: bodies of identical topology, per-vertex linear blend from A to B. sweep: other bodies, body A is stepped through a measurement sweep to B's measurements, then the garment settles on B. redrape: no morph, the garment returns to its placed layout and drapes on B. auto picks conform when the topology matches and the garment has a bake on the first body, blend when the topology matches, else sweep.
 - `settle`: integer; default 40; range 0 to 600; Frames run on the target body at the end.
 - `steps`: integer; default 20; range 1 to 400; Increments along the body morph path.
 - `to`: integer; required; range 1 to inf; Body id to move the garment to.
@@ -1373,6 +1373,27 @@ Note: removes or replaces (undoable).
 Read the positions of a cloth packet or solver result and set them as the simulation's current state, velocities zero, so a drape solved elsewhere can be inspected, settled further or applied with sim.apply. The count must match the current simulation's cloth vertices in sim.export_packet order.
 
 - `path`: string; required; Absolute path of a .json packet or result to read. Its positions (lists, a flat list, or base64 float32) must have one entry per cloth vertex of the current simulation.
+
+### drape_bake
+
+Store the draped garment relative to the body's skin: every cloth vertex keeps its nearest skin triangle, its place on it and its offset in that triangle's frame, so the drape can be rebuilt on the same body after its shape changes. The pattern, pins and placement are untouched. One undo step.
+
+- `body`: integer; range 1 to inf; Body the garment is draped on. Defaults to the first visible body.
+- `panels`: array of integer; Panels to bake; default every enabled panel.
+
+### drape_bake_clear
+
+Remove the drape bakes of the given panels, or all of them. One undo step.
+
+- `panels`: array of integer
+
+### drape_conform
+
+Rebuild the baked drape on the body as it is now (after a slider, a pinned tape or a resize): each cloth vertex goes back to its place on its skin triangle, the cloth is pushed out of the body and, with settle (default true), settled with sim.settle's quiet-motion rule. Results are kept for the session by the exact input, so going back to an earlier shape is instant. Works across bodies of the same mesh; bakes from a body with another mesh are skipped and listed. One undo step.
+
+- `body`: integer; range 1 to inf
+- `max_seconds`: number; default 2.0; range 0.1 to 30.0
+- `settle`: boolean; default true
 
 ### body_load_default
 
