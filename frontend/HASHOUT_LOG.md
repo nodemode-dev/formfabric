@@ -2,7 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
-## v0.55.0 · 2026-12-21 · the body pack in the Library
+## v0.56.0 · 2026-12-21 · the Body shape section
+
+- `workspace/body/shape.ts` :: `ShapeSection`, `SHAPE_GROUPS` · the 30 rows are built once at mount from a fixed list (id, name, hint, shown range), in the pack's five groups, so the section has its full height before any reply arrives and never re-renders; values come from `shape.get` and are patched row by row (`SlideRow.set`), a ticket dropping stale replies. A row commits on release (`change`), one `shape.set` and one undo step; the hint is the row's title. Without a body made from the pack every row is disabled and a one-line note says why. Reset sliders keeps height, body form and age, which define the library body. Names and hints are English keys translated through `label` and `t`, the same strings as the pack's table, so the pack's ids stay the only link.
+- `BodyInfo` gains `shaped` and `model` from `body.list`.
+- Strings: 62 new ones (the section, the group names, 25 slider names and 30 hints, Reset sliders) in all 27 tables.
 
 - `workspace/body/bodies.ts` :: `LibrarySection.paintPack`, `refreshPack`, `togglePack` · under the attribution, a three-line note (fixed 46 px, so the drawer never moves) and one button that reads Download body pack or Remove body pack; the note shows the size, the download percentage (polled every 0.7 s while running), the error the service gives, or that the pack is installed. When a download finishes or the pack is removed the body store refreshes, so the library list knows which bodies the pack evaluates. `engine/packs.ts` is the client for `/api/packs`.
 - Strings: five new ones in all 27 tables.

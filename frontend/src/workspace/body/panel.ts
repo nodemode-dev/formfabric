@@ -9,6 +9,7 @@ import type { Ctx } from './ctx';
 import { EditorSection } from './editor';
 import { PlaceSection } from './place';
 import { PoseSection } from './pose';
+import { ShapeSection } from './shape';
 import { BodyStore } from './store';
 import type { BodyInfo } from './types';
 import { label, repaint, titled } from './widgets';
@@ -20,6 +21,7 @@ const SECTIONS: Array<[string, string, string]> = [
   ['library', 'Add from library', 'folder'],
   ['import', 'Import Body', 'fileIn'],
   ['editor', 'Body Editor', 'ruler'],
+  ['shape', 'Body shape', 'body'],
   ['pose', 'Poses', 'pose'],
   ['collision', 'Collision', 'layers'],
   ['place', 'Placement', 'bodyPin'],
@@ -38,6 +40,7 @@ export class BodyPanel implements Ctx {
   private readonly bodies: BodiesSection;
   private readonly library: LibrarySection;
   private readonly editor: EditorSection;
+  private readonly shape: ShapeSection;
   private readonly pose: PoseSection;
   private readonly collision: CollisionSection;
   private readonly place: PlaceSection;
@@ -73,6 +76,7 @@ export class BodyPanel implements Ctx {
     this.library = new LibrarySection(part('library'), this);
     new ImportSection(part('import'), this);
     this.editor = new EditorSection(part('editor'), this);
+    this.shape = new ShapeSection(part('shape'), this);
     this.pose = new PoseSection(part('pose'), this);
     this.collision = new CollisionSection(part('collision'), this);
     this.place = new PlaceSection(part('place'), this);
@@ -138,6 +142,7 @@ export class BodyPanel implements Ctx {
     this.bodies.update();
     this.library.update();
     this.editor.update();
+    this.shape.update();
     this.pose.update();
     this.collision.update();
     setHidden(this.placeSec, !this.place.available());

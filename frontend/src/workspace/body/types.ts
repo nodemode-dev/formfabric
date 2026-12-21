@@ -12,6 +12,8 @@ export interface BodyInfo {
   friction: number;
   posed_joints: string[];
   measurements: Record<string, number>;
+  shaped?: boolean;
+  model?: string | null;
 }
 
 export interface LibraryEntry {
