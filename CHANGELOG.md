@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.61.0 · 2026-12-21
+
+MHR as a second body base.
+
+### New
+
+- Body: with the body pack installed, the library adds MHR Female and MHR Male (the Momentum Human Rig, Apache-2.0), driven by the same sliders, tapes, pins and stances as the MPFB2 bodies. `shape.base` moves a body between MPFB2, MHR and MHR's fine mesh, keeping its sliders, pins and stance; drapes baked on the old mesh are listed for baking again.
+- Body: skins from the pack keep four influences per vertex by form3d's exact reduction instead of dropping the smallest weights (MPFB2 and MHR's fine mesh).
+- Body drawer: a Base selector in the Shape section.
+
+### Notes
+
+- At the same slider values MHR measures fuller than MPFB2 (female preset waist 855 against 678 mm); pin tapes to match measurements across bases.
+
 ## v0.60.0 · 2026-12-21
 
 Bodies made from the pack take stances.
