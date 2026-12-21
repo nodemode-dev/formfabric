@@ -109,7 +109,7 @@ Note: removes or replaces (undoable); in the window: Mod+S.
 
 ### file_open
 
-Replace the current garment with the one in a .ffbrc project file and clear the history. Unsaved work is lost.
+Replace the current garment with the one in a .ffbrc project file and clear the history. Unsaved work is lost. With the form3d body pack installed, a library body the project carries as its bundled file (MPFB2 Female or Male, not made from the pack) is replaced by the pack's body of the same name, so the shape, stance, tissue and accessory commands work on it; bodies_from_pack lists their ids.
 
 - `path`: string; required; File path of the .ffbrc project.
 
@@ -1518,7 +1518,7 @@ Note: safe to repeat.
 
 ### body_colors
 
-The body's own surface colour per vertex, as imported from its file's materials and base colour textures: base64 of 3 bytes (sRGB red, green, blue) per vertex in the stream's vertex order, or null when the file had none.
+The body's own surface colour per vertex, as imported from its file's materials and base colour textures: base64 of 3 bytes (sRGB red, green, blue) per vertex in the stream's vertex order, or null when the file had none. When the body wears accessories or shows a hair check, the stream carries their vertices after the skin's, and the colours cover them too (each accessory and the hair in its own colour, the skin in its own or a plain skin colour), with vertex_count the whole stream's.
 
 - `id`: integer; Body id. Defaults to the first body.
 
@@ -1692,9 +1692,9 @@ Run a body's soft tissue in time: starting settled in the current pose, the body
 
 ### attach_add
 
-Put an accessory on a body made from the pack, fitted to it where it goes and bound through form3d's frg-attach so it follows every pose, stance and shape change: bracelet (round the wrist, bound to the forearm; side left or right), necklace (round the base of the neck), belt (a band round the waist, bound to the pelvis), hat (a crown and brim round the head above the brow) or glasses (two lenses, a bridge and temples, bound to the surface of the nose bridge). Each is sized from the body's girth at that place plus clearance. It is drawn with the body and, with collide on (the default), garments and hair collide with it. One undo step.
+Put an accessory on a body made from the pack, fitted to it where it goes and bound through form3d's frg-attach so it follows every pose, stance and shape change: bracelet (round the wrist, bound to the forearm; side left or right), necklace (round the base of the neck), belt (a band round the waist, bound to the pelvis), hat (a crown and brim round the head above the brow) or glasses (two lenses, a bridge and temples, bound to the surface of the nose bridge). Each is sized from the body where it goes plus clearance: bracelet, necklace and belt follow the outline of the wrist, neck base or waist (the nearest surface in each direction, so hanging arms are not counted), the hat the head's girth. It is drawn with the body and, with collide on (the default), garments and hair collide with it. One undo step.
 
-- `clearance`: number; range 0 to 50; Gap to the skin. Default 3, the belt 4, glasses 0.
+- `clearance`: number; range 0 to 50; Gap to the skin. Default 3, the belt 12 (room for a fitted garment under it), glasses 0.
 - `collide`: boolean; default true
 - `id`: integer; Body id. Defaults to the first body with shape values.
 - `kind`: string (bracelet | necklace | belt | hat | glasses); required

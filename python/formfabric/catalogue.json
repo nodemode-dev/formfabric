@@ -99,7 +99,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Replace the current garment with the one in a .ffbrc project file and clear the history. Unsaved work is lost.",
+   "description": "Replace the current garment with the one in a .ffbrc project file and clear the history. Unsaved work is lost. With the form3d body pack installed, a library body the project carries as its bundled file (MPFB2 Female or Male, not made from the pack) is replaced by the pack's body of the same name, so the shape, stance, tissue and accessory commands work on it; bodies_from_pack lists their ids.",
    "group": "file",
    "id": "file.open",
    "inputSchema": {
@@ -8860,7 +8860,7 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
-   "description": "The body's own surface colour per vertex, as imported from its file's materials and base colour textures: base64 of 3 bytes (sRGB red, green, blue) per vertex in the stream's vertex order, or null when the file had none.",
+   "description": "The body's own surface colour per vertex, as imported from its file's materials and base colour textures: base64 of 3 bytes (sRGB red, green, blue) per vertex in the stream's vertex order, or null when the file had none. When the body wears accessories or shows a hair check, the stream carries their vertices after the skin's, and the colours cover them too (each accessory and the hair in its own colour, the skin in its own or a plain skin colour), with vertex_count the whole stream's.",
    "group": "body",
    "id": "body.colors",
    "inputSchema": {
@@ -9489,14 +9489,14 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Put an accessory on a body made from the pack, fitted to it where it goes and bound through form3d's frg-attach so it follows every pose, stance and shape change: bracelet (round the wrist, bound to the forearm; side left or right), necklace (round the base of the neck), belt (a band round the waist, bound to the pelvis), hat (a crown and brim round the head above the brow) or glasses (two lenses, a bridge and temples, bound to the surface of the nose bridge). Each is sized from the body's girth at that place plus clearance. It is drawn with the body and, with collide on (the default), garments and hair collide with it. One undo step.",
+   "description": "Put an accessory on a body made from the pack, fitted to it where it goes and bound through form3d's frg-attach so it follows every pose, stance and shape change: bracelet (round the wrist, bound to the forearm; side left or right), necklace (round the base of the neck), belt (a band round the waist, bound to the pelvis), hat (a crown and brim round the head above the brow) or glasses (two lenses, a bridge and temples, bound to the surface of the nose bridge). Each is sized from the body where it goes plus clearance: bracelet, necklace and belt follow the outline of the wrist, neck base or waist (the nearest surface in each direction, so hanging arms are not counted), the hat the head's girth. It is drawn with the body and, with collide on (the default), garments and hair collide with it. One undo step.",
    "group": "body",
    "id": "attach.add",
    "inputSchema": {
     "additionalProperties": false,
     "properties": {
      "clearance": {
-      "description": "Gap to the skin. Default 3, the belt 4, glasses 0.",
+      "description": "Gap to the skin. Default 3, the belt 12 (room for a fitted garment under it), glasses 0.",
       "maximum": 50,
       "minimum": 0,
       "type": "number",
