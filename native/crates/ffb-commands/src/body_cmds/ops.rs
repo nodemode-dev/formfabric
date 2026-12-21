@@ -215,6 +215,13 @@ fn resize_body(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     if !targets.any() {
         return Err(bad("give at least one target: height, inseam, chest, waist, hip, shoulder_width or arm_length"));
     }
+    if s.bodies[i].shape.is_some() {
+        let pairs = [("height", targets.height), ("inseam", targets.inseam), ("chest", targets.chest), ("waist", targets.waist), ("hip", targets.hip), ("shoulder_width", targets.shoulder_width), ("arm_length", targets.arm_length)];
+        let pins: std::collections::BTreeMap<String, f64> = pairs.iter().filter_map(|(k, v)| v.map(|x| ((*k).to_string(), x))).collect();
+        let before = s.bodies[i].measurements.clone();
+        let report = crate::shape_cmds::pin_tapes(s, i, "Resize Body", &pins)?;
+        return Ok(json!({"id": s.bodies[i].id, "through": "tapes", "before": before, "after": s.bodies[i].measurements, "tapes": report["tapes"]}));
+    }
     let before = s.bodies[i].clone();
     let report = resize::resize(&mut s.bodies[i], &targets).map_err(|e| CommandError::new("invalid_geometry", e))?;
     let after = s.bodies[i].clone();
@@ -388,7 +395,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "body_resize",
             group: Group::Body,
             label: "Body Editor",
-            description: "Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. One undo step.",
+            description: "Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. On a body made from the body pack the targets pin its tapes instead (shape.pin) and the staged solver refits its shape, so the pins hold while sliders move; the reply lists the tapes with their residuals. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: || {

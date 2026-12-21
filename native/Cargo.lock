@@ -467,6 +467,7 @@ version = "0.56.0"
 dependencies = [
  "ffb-body",
  "frg-body",
+ "frg-measure",
  "glam",
  "serde",
  "serde_json",
@@ -559,6 +560,16 @@ version = "0.17.1"
 dependencies = [
  "frg-anim",
  "frg-core",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-measure"
+version = "0.5.0"
+dependencies = [
+ "frg-body",
  "glam",
  "serde",
  "serde_json",

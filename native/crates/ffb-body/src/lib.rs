@@ -50,6 +50,7 @@ pub struct BodyShape {
     pub pack: String,
     pub model: String,
     pub sliders: BTreeMap<String, f32>,
+    pub pins: BTreeMap<String, f64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]

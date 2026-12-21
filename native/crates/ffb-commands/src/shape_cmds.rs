@@ -4,7 +4,7 @@ use ffb_body::{Body, BodyChange, BodyShape};
 use ffb_shape::make::Shaped;
 use serde_json::{json, Value};
 
-use crate::{Command, CommandError, Edit, Group, Session, READ, SET};
+use crate::{Command, CommandError, Edit, Group, Session, FILE_OUT, READ, SET};
 
 fn bad(message: impl Into<String>) -> CommandError {
     CommandError::new("bad_args", message)
@@ -68,6 +68,7 @@ pub(crate) fn describe(b: &Body, shape: &BodyShape, s: &Shaped) -> Value {
         "age_years": s.body.age_years,
         "abduction_deg": {"arms": s.body.abduction.arms_deg, "legs": s.body.abduction.legs_deg},
         "measurements": b.measurements,
+        "pins": shape.pins,
     })
 }
 
@@ -128,6 +129,128 @@ fn reset(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     apply(s, i, "Reset Body Shape", shape)
 }
 
+fn tape_report(b: &Body, shape: &BodyShape, s: &Shaped, lines: bool) -> Result<Value, CommandError> {
+    let t = ffb_shape::tapes(s).map_err(engine)?;
+    let fitted: BTreeMap<&str, (f32, f32)> = s.fit.as_ref().map(|f| f.pins.iter().map(|(n, _, reached, residual)| (n.as_str(), (*reached, *residual))).collect()).unwrap_or_default();
+    let list: Vec<Value> = t
+        .readings
+        .iter()
+        .map(|r| {
+            let mut out = json!({"name": r.name, "label": r.label, "group": r.group.name(), "value": f64::from(r.cm) * 10.0});
+            if let Some(target) = shape.pins.get(&r.name) {
+                out["pinned"] = json!(target);
+                if let Some((_, residual)) = fitted.get(r.name.as_str()) {
+                    out["residual"] = json!(f64::from(*residual) * 10.0);
+                }
+            }
+            if lines {
+                out["points"] = json!(t.lines.iter().find(|(n, _)| *n == r.name).map(|(_, p)| p.clone()).unwrap_or_default());
+            }
+            out
+        })
+        .collect();
+    let stages: Vec<Value> = s.fit.as_ref().map(|f| f.stages.iter().map(|st| json!({"group": st.group.name(), "pins": st.pins, "variables": st.variables, "worst_mm": f64::from(st.worst_cm) * 10.0})).collect()).unwrap_or_default();
+    Ok(json!({"id": b.id, "name": b.name, "model": shape.model, "unit": "mm", "posed": !b.pose.is_empty(), "tapes": list, "stages": stages}))
+}
+
+fn tapes(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let i = pick(s, a)?;
+    let shape = shape_of(&s.bodies[i])?.clone();
+    let shaped = ffb_shape::shaped(&shape).map_err(engine)?;
+    tape_report(&s.bodies[i], &shape, &shaped, a.get("lines").and_then(Value::as_bool).unwrap_or(true))
+}
+
+pub(crate) fn pin_tapes(s: &mut Session, i: usize, label: &str, targets: &BTreeMap<String, f64>) -> Result<Value, CommandError> {
+    let mut shape = shape_of(&s.bodies[i])?.clone();
+    let names = ffb_shape::tape_names();
+    for (name, mm) in targets {
+        if !names.iter().any(|n| n == name) {
+            return Err(CommandError::new("not_found", format!("there is no tape {name}; the tapes are {}", names.join(", "))));
+        }
+        if !mm.is_finite() || !(50.0..=5000.0).contains(mm) {
+            return Err(bad(format!("{name} must be from 50 to 5000 mm")));
+        }
+        shape.pins.insert(name.clone(), *mm);
+    }
+    apply(s, i, label, shape)?;
+    let shape = shape_of(&s.bodies[i])?.clone();
+    let shaped = ffb_shape::shaped(&shape).map_err(engine)?;
+    tape_report(&s.bodies[i], &shape, &shaped, false)
+}
+
+fn pin(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let i = pick(s, a)?;
+    let given = a.get("tapes").and_then(Value::as_object).ok_or_else(|| bad("tapes must be an object of tape name to millimetres, such as {\"waist\": 700}"))?;
+    let mut targets = BTreeMap::new();
+    for (k, v) in given {
+        targets.insert(k.clone(), v.as_f64().ok_or_else(|| bad(format!("{k} must be a number of millimetres")))?);
+    }
+    if targets.is_empty() {
+        return Err(bad("give at least one tape to pin"));
+    }
+    pin_tapes(s, i, "Pin Tapes", &targets)
+}
+
+fn unpin(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let i = pick(s, a)?;
+    let mut shape = shape_of(&s.bodies[i])?.clone();
+    match a.get("tapes").and_then(Value::as_array) {
+        Some(list) if !list.is_empty() => {
+            for v in list {
+                let name = v.as_str().ok_or_else(|| bad("tapes must be tape names"))?;
+                if shape.pins.remove(name).is_none() {
+                    return Err(CommandError::new("not_found", format!("{name} is not pinned")));
+                }
+            }
+        }
+        _ => shape.pins.clear(),
+    }
+    apply(s, i, "Unpin Tapes", shape)?;
+    let shape = shape_of(&s.bodies[i])?.clone();
+    let shaped = ffb_shape::shaped(&shape).map_err(engine)?;
+    tape_report(&s.bodies[i], &shape, &shaped, false)
+}
+
+fn csv_field(x: &str) -> String {
+    if x.contains([',', '"', '\n']) {
+        format!("\"{}\"", x.replace('"', "\"\""))
+    } else {
+        x.to_string()
+    }
+}
+
+fn export_csv(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let path = crate::args::file_path(a, "path", Some("csv"))?;
+    let i = pick(s, a)?;
+    let shape = shape_of(&s.bodies[i])?.clone();
+    let shaped = ffb_shape::shaped(&shape).map_err(engine)?;
+    let report = tape_report(&s.bodies[i], &shape, &shaped, false)?;
+    let mut out = String::from("kind,name,label,value,unit,pinned,residual\n");
+    for t in report["tapes"].as_array().into_iter().flatten() {
+        let num = |k: &str| t.get(k).and_then(Value::as_f64).map(|x| format!("{x:.1}")).unwrap_or_default();
+        out.push_str(&format!("tape,{},{},{},mm,{},{}\n", csv_field(t["name"].as_str().unwrap_or("")), csv_field(t["label"].as_str().unwrap_or("")), num("value"), num("pinned"), num("residual")));
+    }
+    for d in &shaped.table.sliders {
+        let v = shape.sliders.get(&d.id).copied().unwrap_or(d.default);
+        let unit = if d.unit.is_empty() { "" } else { d.unit.as_str() };
+        out.push_str(&format!("slider,{},{},{},{},,\n", csv_field(&d.id), csv_field(&d.name), d.to_display(v), unit));
+    }
+    crate::args::write_atomic(&path, out.as_bytes())?;
+    Ok(json!({"path": path, "tapes": report["tapes"].as_array().map_or(0, Vec::len), "sliders": shaped.table.sliders.len()}))
+}
+
+fn tapes_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "id": {"type": "integer", "description": "Body id. Defaults to the first body with shape values."},
+            "tapes": {"type": "object", "description": "Tape name to target in millimetres: height, shoulder_width, inseam, shoulder_height, neck, chest, waist, hip, arm_length, upper_arm, thigh, calf, wrist, head."}
+        },
+        "required": ["tapes"],
+        "additionalProperties": false
+    })
+}
+
 fn slider_schema() -> Value {
     json!({
         "type": "object",
@@ -176,6 +299,50 @@ pub(crate) fn commands() -> Vec<Command> {
             hints: SET,
             schema: || json!({"type": "object", "properties": {"id": {"type": "integer"}, "keep": {"type": "array", "items": {"type": "string"}, "description": "Slider ids to keep, such as [\"height\", \"form\"]."}}, "required": [], "additionalProperties": false}),
             run: reset,
+        },
+        Command {
+            id: "shape.tapes",
+            mcp: "shape_tapes",
+            group: Group::Body,
+            label: "Body Tapes",
+            description: "The tape measures of a body made from the body pack, in millimetres on the standing body: height, shoulder width, inseam, shoulder height, and the neck, chest, waist, hip, upper arm, thigh, calf, wrist and head girths and the arm length, each with its group (frame, torso, limbs, extremities), its pinned target and residual when pinned, and with lines its points for drawing. stages reports the last solve's largest residual after each stage.",
+            keys: &[],
+            hints: READ,
+            schema: || json!({"type": "object", "properties": {"id": {"type": "integer"}, "lines": {"type": "boolean", "description": "Include each tape's points in millimetres. Default true."}}, "required": [], "additionalProperties": false}),
+            run: tapes,
+        },
+        Command {
+            id: "shape.pin",
+            mcp: "shape_pin",
+            group: Group::Body,
+            label: "Pin Tapes",
+            description: "Pin tape measures to targets in millimetres and fit the body to them with the staged solver: the frame first (height, shoulders, inseam), then the torso girths, then the limbs, then the wrist and head, each stage holding the pins before it, from the shape the sliders give. Height is pinned exactly; the other pins are met as closely as the body's shape allows and the reply gives each residual. Pins stay while sliders move, so a pinned waist holds when body fat changes. One undo step.",
+            keys: &[],
+            hints: SET,
+            schema: tapes_schema,
+            run: pin,
+        },
+        Command {
+            id: "shape.unpin",
+            mcp: "shape_unpin",
+            group: Group::Body,
+            label: "Unpin Tapes",
+            description: "Release pinned tapes (all of them when tapes is left out); the body relaxes back toward the shape its sliders give. One undo step.",
+            keys: &[],
+            hints: SET,
+            schema: || json!({"type": "object", "properties": {"id": {"type": "integer"}, "tapes": {"type": "array", "items": {"type": "string"}, "description": "Tape names to release; default all."}}, "required": [], "additionalProperties": false}),
+            run: unpin,
+        },
+        Command {
+            id: "shape.export_csv",
+            mcp: "shape_export_csv",
+            group: Group::Export,
+            label: "Export Body Measurements",
+            description: "Write a body's tape measures (value, pinned target and residual in millimetres) and its slider values to a CSV file.",
+            keys: &[],
+            hints: FILE_OUT,
+            schema: || json!({"type": "object", "properties": {"id": {"type": "integer"}, "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute path of the .csv file to write."}}, "required": ["path"], "additionalProperties": false}),
+            run: export_csv,
         },
     ]
 }

@@ -2,6 +2,13 @@
 
 Living context for the Rust engine. What would be comments in the crates lives here, newest first. Read before editing anything under `native/`.
 
+## v0.57.0 · 2026-12-21 · tapes and the staged solver
+
+- `frg-measure` 0.5.0 joins the workspace (`ffb-shape` only). `BodyShape.pins` holds tape targets in millimetres; `ffb_shape::shaped` runs `Measurer::solve` after the sliders whenever there is a pin, with the slider shape as the prior, so pins are applied on every evaluation and win over sliders by construction (a pinned waist stays when `fullness` moves: measured 720.0 mm before and after `fullness` 60, while the chest went from 865 to 913). The slider height is passed as a pin when height itself is not pinned, so the solve never lets the stature drift. Tapes are resolved on the prior shape (`Measurer::new(model, prior)`), so their surface samples follow the sliders and stay fixed through the solve.
+- `shape_cmds.rs` :: `shape.tapes`, `shape.pin`, `shape.unpin`, `shape.export_csv` · millimetres in and out (the crate works in centimetres); a target outside 50 to 5000 mm or an unknown tape is refused before anything moves. The reply carries each pin's residual and each stage's worst residual from the last solve. CSV rows are `tape` and `slider` lines with the shown values; the file goes through `write_atomic` and the service's write gate (`agent_paths.WRITES`).
+- `body_cmds/ops.rs` :: `resize_body` · on a body with a shape record, the seven resize targets become tape pins (`chest` and `bust` both pin `chest`) through `shape_cmds::pin_tapes`, so the old radial deform is never applied to a pack body and the result keeps its sliders; imported bodies keep the deform. Measured on MPFB2 Female (dev build, two busy cores): pinning waist 720 and hip 1000 solved in 0.8 s with residuals under 0.11 mm after the torso stage and 0.003 mm at the end; a later slider change re-solves in 0.5 s; `body_resize` chest 900 then held all three.
+- `generate_cmds::FOLLOWS` gains `shape.pin` and `shape.unpin`.
+
 ## v0.56.0 · 2026-12-21 · the body sliders
 
 - `ffb-commands/src/shape_cmds.rs` · a new command module, `shape.get`, `shape.set`, `shape.reset`, in the Body group. No hook group of its own: a shape change rebuilds the body inside the command (`ffb_shape::rebuild`, which keeps id, pose, skin offset, friction, visibility and origin) and records one full `BodyChange`, so undo restores the exact mesh, and the existing hooks run after it as for `body.resize` (the body stream republishes, placement follows). `generate_cmds::FOLLOWS` gains `shape.set` and `shape.reset`, so a skirt that follows its body redrafts after a slider (checked: an A-line on MPFB2 Female redrafted to the new hip after `hips` 80).

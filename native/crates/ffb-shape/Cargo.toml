@@ -10,6 +10,7 @@ publish.workspace = true
 [dependencies]
 ffb-body.workspace = true
 frg-body.workspace = true
+frg-measure.workspace = true
 glam.workspace = true
 serde.workspace = true
 serde_json.workspace = true

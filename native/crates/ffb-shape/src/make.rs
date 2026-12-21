@@ -25,7 +25,7 @@ pub fn preset(name: &str) -> Option<&'static Preset> {
 
 impl Preset {
     pub fn shape(&self) -> BodyShape {
-        BodyShape { pack: pack::record().version.clone(), model: self.model.into(), sliders: self.sliders.iter().map(|(k, v)| ((*k).to_string(), *v)).collect() }
+        BodyShape { pack: pack::record().version.clone(), model: self.model.into(), sliders: self.sliders.iter().map(|(k, v)| ((*k).to_string(), *v)).collect(), ..Default::default() }
     }
 }
 
@@ -41,6 +41,8 @@ pub struct Shaped {
     pub model: Arc<BodyModel>,
     pub table: Arc<SliderTable>,
     pub body: SliderBody,
+    pub prior: frg_body::Shape,
+    pub fit: Option<frg_measure::Solved>,
 }
 
 pub fn check_sliders(table: &SliderTable, sliders: &BTreeMap<String, f32>) -> Result<(), String> {
@@ -70,8 +72,37 @@ pub fn shaped(shape: &BodyShape) -> Result<Shaped, String> {
     for (k, v) in &shape.sliders {
         values.set(k, *v);
     }
-    let body = table.apply(&model, &values)?;
-    Ok(Shaped { model, table, body })
+    let mut body = table.apply(&model, &values)?;
+    let prior = body.shape.clone();
+    let mut fit = None;
+    if !shape.pins.is_empty() {
+        let measurer = frg_measure::Measurer::new(&model, &prior)?;
+        let mut pins: BTreeMap<String, f32> = shape.pins.iter().map(|(k, v)| (k.clone(), (*v / 10.0) as f32)).collect();
+        pins.entry("height".into()).or_insert(body.height_m * 100.0);
+        let solved = measurer.solve(&prior, &pins, &frg_measure::SolveOptions::default())?;
+        body.shape = solved.shape.clone();
+        if let Some(h) = solved.height_m {
+            body.height_m = h;
+        }
+        fit = Some(solved);
+    }
+    Ok(Shaped { model, table, body, prior, fit })
+}
+
+pub struct Tapes {
+    pub readings: Vec<frg_measure::Reading>,
+    pub lines: Vec<(String, Vec<[f32; 3]>)>,
+}
+
+pub fn tapes(s: &Shaped) -> Result<Tapes, String> {
+    let measurer = frg_measure::Measurer::new(&s.model, &s.prior)?;
+    let readings = measurer.measure(&s.body.shape, Some(s.body.height_m))?;
+    let lines = measurer.polylines(&s.body.shape, Some(s.body.height_m))?.into_iter().map(|(n, pts)| (n, pts.into_iter().map(|p| (p * 1000.0).to_array()).collect())).collect();
+    Ok(Tapes { readings, lines })
+}
+
+pub fn tape_names() -> Vec<String> {
+    frg_measure::default_names()
 }
 
 pub fn evaluate(s: &Shaped, pose: &Pose) -> Result<Evaluated, String> {
