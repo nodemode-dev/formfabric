@@ -2,6 +2,12 @@
 
 Living context for the Rust engine. What would be comments in the crates lives here, newest first. Read before editing anything under `native/`.
 
+## v0.59.0 · 2026-12-21 · grading
+
+- `ffb-pattern/src/grade.rs` · rules move outline points only (`Point.p`), so curve handles, which are offsets from their point, keep their shape, and seams, which address segments by index and parameter, stay valid with no remap. `apply` works on clones of the touched panels and validates every outline with `dart::validate_outline` before writing any back, so a bad grade changes nothing. Bases advance to the new value after each apply, so applying twice is the same as once.
+- `fit` · the garment girth is read from the paper: the width of each ruled panel's flattened outline at the mean height of its rule points (the crossing of that horizontal line with the outline), once per panel, twice for a linked panel. The shortfall to body plus ease is split evenly over the rules, each moving its points away from (or toward) the panel's centre line, and each rule's fraction becomes its sign over the rule count (over two for linked panels), so a later body change of d changes the girth by d. That is the least-squares answer with one free number per rule and the girth as the only equation: the even split is the minimum-norm solution.
+- `grade_cmds.rs` · measurements are `body.measurements` overlaid with the pack tapes on a pack body (the pinned ones are the tapes), in millimetres. The hook sits after `body` and before `place` in `hooks.rs`, as the plan's order asks; it prunes rules whose panel is gone and, with `auto` on, regrades after the body-changing commands, amending the command's undo step as the generator hook does. Checked on the sample skirt from the pack: the regrade after a slider took 0.18 s with the shape change, and one undo restored both.
+
 ## v0.58.0 · 2026-12-21 · conforming drape
 
 - `ffb-pattern` :: `Garment.drapes`, `DrapeBake` · bakes live in the garment (serde default, left out when empty), not in `Place3D`, so the ten places that build a `Place3D` stay as they are and a bake survives every placement edit; undo takes them with the garment. Per cloth vertex: the skin triangle index, two barycentric weights (the third is implied) and the offset in that triangle's frame (first edge, in-plane normal to it, face normal). The full frame offset, not just a normal distance, so a vertex whose closest point is on an edge or corner comes back exactly on an unchanged body. `topology` is `section_place::topology_hash` of the body's triangles.

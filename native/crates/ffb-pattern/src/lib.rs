@@ -9,6 +9,7 @@ pub mod edit;
 pub mod garment;
 pub mod generate;
 pub mod geom;
+pub mod grade;
 pub mod grain;
 pub mod link;
 pub mod measure2;
@@ -65,6 +66,8 @@ pub struct Garment {
     pub edge_attach: Vec<EdgeAttach>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub drapes: Vec<DrapeBake>,
+    #[serde(skip_serializing_if = "grade::Grade::is_empty")]
+    pub grade: grade::Grade,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -303,6 +306,7 @@ impl Default for Garment {
             generators: Vec::new(),
             edge_attach: Vec::new(),
             drapes: Vec::new(),
+            grade: grade::Grade::default(),
         }
     }
 }

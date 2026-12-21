@@ -16,6 +16,7 @@ mod history;
 mod history_cmds;
 mod formshot_cmds;
 mod generate_cmds;
+mod grade_cmds;
 mod hooks;
 mod link_cmds;
 mod body_cmds;
@@ -228,6 +229,7 @@ static COMMANDS: LazyLock<Vec<Command>> = LazyLock::new(|| {
     all.extend(pattern_cmds::commands());
     all.extend(pattern_tools_cmds::commands());
     all.extend(generate_cmds::commands());
+    all.extend(grade_cmds::commands());
     all.extend(exchange_cmds::commands());
     all.extend(mesh_cmds::commands());
     all.extend(fabric_cmds::commands());
