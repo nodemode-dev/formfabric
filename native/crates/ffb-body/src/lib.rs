@@ -62,6 +62,7 @@ pub struct Accessory {
     pub name: String,
     pub kind: String,
     pub size: [f32; 3],
+    pub profile: Vec<f32>,
     pub attachment: serde_json::Value,
     pub collide: bool,
     pub visible: bool,

@@ -66,6 +66,35 @@ pub(crate) fn extras(body: &Body) -> Mesh {
     out
 }
 
+pub(crate) const SKIN_RGB: [u8; 3] = [222, 179, 153];
+const HAIR_RGB: [u8; 3] = [66, 44, 30];
+
+fn accessory_rgb(kind: &str) -> [u8; 3] {
+    match kind {
+        "bracelet" | "necklace" => [201, 162, 74],
+        "belt" => [92, 58, 38],
+        "hat" => [58, 52, 48],
+        _ => [28, 28, 30],
+    }
+}
+
+/// One colour per vertex of `extras`, in its order: each accessory in its own material colour, the hair check's
+/// strands in a hair colour, so neither reads as skin.
+pub(crate) fn extra_colors(body: &Body) -> Vec<[u8; 3]> {
+    let mut out = Vec::new();
+    if !body.accessories.is_empty() {
+        let p = Posed::of(body);
+        for a in body.accessories.iter().filter(|a| a.visible) {
+            if let Ok((pos, _)) = attach::place(&p, a) {
+                out.extend(std::iter::repeat_n(accessory_rgb(&a.kind), pos.len()));
+            }
+        }
+    }
+    let strands: usize = body.hair.iter().filter(|s| s.len() >= 2).map(|s| 2 * s.len()).sum();
+    out.extend(std::iter::repeat_n(HAIR_RGB, strands));
+    out
+}
+
 fn record(s: &mut Session, i: usize, label: &str, before: Body) {
     let after = light_copy(&s.bodies[i]);
     if after != before {
@@ -107,12 +136,12 @@ fn add(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         Some(x) if (0.0..=50.0).contains(&x) => x as f32,
         Some(_) => return Err(bad("clearance must be from 0 to 50 mm")),
         None => match kind {
-            "belt" => 4.0,
+            "belt" => 12.0,
             "glasses" => 0.0,
             _ => 3.0,
         },
     };
-    let (att, size) = attach::fit(&s.bodies[i], kind, side, clearance).map_err(engine)?;
+    let (att, size, profile) = attach::fit(&s.bodies[i], kind, side, clearance).map_err(engine)?;
     let before = light_copy(&s.bodies[i]);
     let b = &mut s.bodies[i];
     let id = b.accessories.iter().map(|x| x.id).max().unwrap_or(0) + 1;
@@ -122,6 +151,7 @@ fn add(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         name,
         kind: kind.into(),
         size,
+        profile,
         attachment: serde_json::to_value(&att).map_err(|e| engine(e.to_string()))?,
         collide: a.get("collide").and_then(Value::as_bool).unwrap_or(true),
         visible: true,
@@ -159,6 +189,7 @@ fn set(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         }
         if let Some(v) = a.get("scale").and_then(Value::as_f64) {
             x.size = x.size.map(|c| c * v as f32);
+            x.profile.iter_mut().for_each(|r| *r *= v as f32);
         }
     }
     record(s, i, "Accessory", before);
@@ -186,10 +217,10 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "attach_add",
             group: Group::Body,
             label: "Add Accessory",
-            description: "Put an accessory on a body made from the pack, fitted to it where it goes and bound through form3d's frg-attach so it follows every pose, stance and shape change: bracelet (round the wrist, bound to the forearm; side left or right), necklace (round the base of the neck), belt (a band round the waist, bound to the pelvis), hat (a crown and brim round the head above the brow) or glasses (two lenses, a bridge and temples, bound to the surface of the nose bridge). Each is sized from the body's girth at that place plus clearance. It is drawn with the body and, with collide on (the default), garments and hair collide with it. One undo step.",
+            description: "Put an accessory on a body made from the pack, fitted to it where it goes and bound through form3d's frg-attach so it follows every pose, stance and shape change: bracelet (round the wrist, bound to the forearm; side left or right), necklace (round the base of the neck), belt (a band round the waist, bound to the pelvis), hat (a crown and brim round the head above the brow) or glasses (two lenses, a bridge and temples, bound to the surface of the nose bridge). Each is sized from the body where it goes plus clearance: bracelet, necklace and belt follow the outline of the wrist, neck base or waist (the nearest surface in each direction, so hanging arms are not counted), the hat the head's girth. It is drawn with the body and, with collide on (the default), garments and hair collide with it. One undo step.",
             keys: &[],
             hints: WRITE,
-            schema: || json!({"type": "object", "properties": {"id": id_prop(), "kind": {"type": "string", "enum": KINDS}, "side": {"type": "string", "enum": ["left", "right"], "default": "left"}, "name": {"type": "string"}, "clearance": {"type": "number", "minimum": 0, "maximum": 50, "unit": "mm", "description": "Gap to the skin. Default 3, the belt 4, glasses 0."}, "collide": {"type": "boolean", "default": true}}, "required": ["kind"], "additionalProperties": false}),
+            schema: || json!({"type": "object", "properties": {"id": id_prop(), "kind": {"type": "string", "enum": KINDS}, "side": {"type": "string", "enum": ["left", "right"], "default": "left"}, "name": {"type": "string"}, "clearance": {"type": "number", "minimum": 0, "maximum": 50, "unit": "mm", "description": "Gap to the skin. Default 3, the belt 12 (room for a fitted garment under it), glasses 0."}, "collide": {"type": "boolean", "default": true}}, "required": ["kind"], "additionalProperties": false}),
             run: add,
         },
         Command {

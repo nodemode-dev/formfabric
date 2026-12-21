@@ -56,8 +56,15 @@ fn colors(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let i = pick(s, a)?;
     let body = &s.bodies[i];
     let n = body.positions.len();
-    let rgb = (body.colors.len() == n && n > 0).then(|| crate::b64::encode(&body.colors.iter().flatten().copied().collect::<Vec<u8>>()));
-    Ok(json!({"id": body.id, "vertex_count": n, "colors": rgb}))
+    let own = body.colors.len() == n && n > 0;
+    let extra = crate::attach_cmds::extra_colors(body);
+    if extra.is_empty() {
+        let rgb = own.then(|| crate::b64::encode(&body.colors.iter().flatten().copied().collect::<Vec<u8>>()));
+        return Ok(json!({"id": body.id, "vertex_count": n, "colors": rgb}));
+    }
+    let skin: Vec<[u8; 3]> = if own { body.colors.clone() } else { vec![crate::attach_cmds::SKIN_RGB; n] };
+    let all: Vec<u8> = skin.iter().chain(&extra).flatten().copied().collect();
+    Ok(json!({"id": body.id, "vertex_count": n + extra.len(), "colors": crate::b64::encode(&all)}))
 }
 
 pub(super) fn commands() -> Vec<Command> {
@@ -67,7 +74,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "body_colors",
             group: Group::Body,
             label: "Body Colours",
-            description: "The body's own surface colour per vertex, as imported from its file's materials and base colour textures: base64 of 3 bytes (sRGB red, green, blue) per vertex in the stream's vertex order, or null when the file had none.",
+            description: "The body's own surface colour per vertex, as imported from its file's materials and base colour textures: base64 of 3 bytes (sRGB red, green, blue) per vertex in the stream's vertex order, or null when the file had none. When the body wears accessories or shows a hair check, the stream carries their vertices after the skin's, and the colours cover them too (each accessory and the hair in its own colour, the skin in its own or a plain skin colour), with vertex_count the whole stream's.",
             keys: &[],
             hints: READ,
             schema: id_schema,
