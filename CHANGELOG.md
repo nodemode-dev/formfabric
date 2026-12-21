@@ -1,5 +1,124 @@
 # Changelog
 
+## v0.64.0 · 2026-12-21
+
+Accessories, the garment motion check and hair against garments.
+
+### New
+
+- Body: `attach.add` puts a bracelet, necklace, belt, hat or glasses on a body made from the body pack, sized from the body where it goes and bound through form3d's `frg-attach` (to a joint, or to the surface of the nose bridge for glasses), so it follows every pose, stance and shape change. Accessories are drawn with the body and, unless `collide` is off, garments and hair collide with them. `attach.list`, `attach.set` and `attach.remove`.
+- Simulation: `motion.check` plays a clip from the form3d motion pack on the body while the garment simulates: the clip is retargeted onto the body by form3d's `frg-motion`, and the reply gives the garment's deepest penetration, how far it slid over the skin and a verdict. `motion.list` lists the 471 clips and `motion.pack` reports the pack. The motion pack (the Microsoft Rocketbox clips, MIT, about 81 MB) is downloaded only when asked: `./formfabric packs motion`, or the Body drawer.
+- Simulation: `hair.check` grows a plain test groom on the body's head with form3d's `frg-groom` and runs it with `frg-hairsim` against the body, the simulated garment and colliding accessories, reports how much hair ends up inside them and draws the strands; `hair.clear` removes them.
+- Body drawer: an Accessories section (Kind, Side, Add accessory, Remove accessory) and a Garment checks section (Clip, Motion check, Hair check, Clear hair, Download motion pack).
+
+### Notes
+
+- Both checks are one way: the garment does not feel the hair, and the body does not feel the garment. The hair treats the garment as a surface whose outside is the side its triangles face.
+- A motion check runs a full cloth step per frame and holds the engine for its length; a few seconds of clip can take minutes. Tight panels on the `normal` preset slide off the leg in a walk, which the check reports.
+- Glasses are bound to a surface point, so they are lost when the body changes base (`shape.base`); add them again.
+
+## v0.63.0 · 2026-12-21
+
+Soft tissue under tight garments.
+
+### New
+
+- Engine: form3d 0.14.0 is pinned (`native/form3d.json`). The form3d crates the engine already linked are unchanged in it.
+- Body: `tissue.set` gives a body made from the body pack soft tissue under the skin through form3d's `frg-tissue`, in any of nine regions (breasts, glutes, belly, thighs, upper arms). The tissue is carried by the posed body and settles under gravity; the settled skin is then the body's surface in the 3D View and the collider garments simulate against. It settles again after every stance, pose, slider or pinned tape change, in that change's undo step. `tissue.simulate` moves the body to a stance over a number of frames while the tissue follows with its own inertia and the garment simulates against the moving tissue surface. `tissue.get` reports it.
+- Body drawer: a Soft tissue section (Region, Gravity, Add tissue, Remove tissue).
+
+### Fixed
+
+- Body drawer: the buttons of the Stances and Tight panels sections show their icons and labels side by side again.
+
+### Notes
+
+- The coupling is one way: the tissue follows the pose and gravity and garments collide against it, but a tight garment does not press the tissue in, because form3d's tissue step takes no outside load yet. A tight garment therefore rests on uncompressed tissue, and its strain reads higher than it would on a real body.
+- The sag the tissue takes at the rest pose counts as zero. In poses that tip a region far from upright (seated, kneeling, squatting) that zero is applied in the standing direction, an error of at most the rest sag (a few millimetres).
+
+## v0.62.0 · 2026-12-21
+
+Tight garments.
+
+### New
+
+- Pattern: `tight.cut` cuts a stocking or legging leg, a sleeve or a bodysuit's torso from the body's skin: rings across the region, offset by the fabric's clearance and bounded where another body surface is near, unrolled into one panel sewn into a tube and placed on the body, with the ease a contact ring cannot take carried to the next ring. `tight.set` cuts it again from the body as it is now, `tight.list` reports the rings, `tight.clear` forgets the record.
+- Solver: the open ends of tight panels are contact bands whose tensile compliance grows with strain (up to 1.5 times), so they hold without biting.
+- Body drawer: a Tight panels section (region, ease, Cut tight panel).
+
+### Notes
+
+- Simulate tight panels with the `final` or `quality` preset and a knit fabric; on `fast` and `normal` an undersized tube can push through the leg. Band softening is not applied on the GPU solver.
+
+## v0.61.0 · 2026-12-21
+
+MHR as a second body base.
+
+### New
+
+- Body: with the body pack installed, the library adds MHR Female and MHR Male (the Momentum Human Rig, Apache-2.0), driven by the same sliders, tapes, pins and stances as the MPFB2 bodies. `shape.base` moves a body between MPFB2, MHR and MHR's fine mesh, keeping its sliders, pins and stance; drapes baked on the old mesh are listed for baking again.
+- Body: skins from the pack keep four influences per vertex by form3d's exact reduction instead of dropping the smallest weights (MPFB2 and MHR's fine mesh).
+- Body drawer: a Base selector in the Shape section.
+
+### Notes
+
+- At the same slider values MHR measures fuller than MPFB2 (female preset waist 855 against 678 mm); pin tapes to match measurements across bases.
+
+## v0.60.0 · 2026-12-21
+
+Bodies made from the pack take stances.
+
+### New
+
+- Body: `body.stance` poses a body made from the pack in one of form3d's 24 stances (standing, walking, seated, kneeling, squatting, reaching), with an amount and a mirror, planted on the floor through form3d's `frg-pose`; the stance is kept when a slider or a pinned tape changes the body. `body.hip_drag` moves the hips with both feet held, and `body.plant` stands any pose on the floor with both feet.
+- Body drawer: a Stances section with the stance list, Amount, Plant feet, Lower hips and Raise hips.
+
+## v0.59.0 · 2026-12-21
+
+Hand-drafted patterns that grade to the body.
+
+### New
+
+- Pattern: `grade.rule_add` binds outline points to a body measurement with a fraction; `grade.apply` regrades every bound panel to the body's measurements and refuses a grade that would break an outline; `grade.fit` fits the paper's girths to the body plus ease without a simulation and sets the rules so the garment then follows the body; `grade.report` and `grade.rule_remove`. With `grade.auto` on, a body slider, pinned tape or resize regrades the pattern in the same undo step.
+- Inspector: a Grading section adds rules from the selected points and grades to the body.
+
+## v0.58.0 · 2026-12-21
+
+The drape keeps its fit when the body changes.
+
+### New
+
+- Drape: `drape.bake` stores the draped garment relative to the body's skin, without touching the pattern, pins or placement. After a body slider, a pinned tape or a resize, the drape is rebuilt on the new shape in the same undo step; `drape.conform` also pushes it out of the body and settles it, and remembers each result for the session so going back to an earlier shape is instant. `drape.bake_clear` removes bakes.
+- Drape: `refit` gains the `conform` method, chosen by `auto` when both bodies share a mesh and the garment has a bake.
+- Simulation popover: Fit to body changes with Bake drape, Conform drape and Clear bake.
+
+## v0.57.0 · 2026-12-21
+
+Tape measures that hold: pin a body's measurements and the shape fits them.
+
+### New
+
+- Body: `shape.tapes` reads fourteen tape measures on a body made from the body pack (height, shoulder width, inseam, shoulder height, the neck, chest, waist, hip, upper arm, thigh, calf, wrist and head girths, arm length). `shape.pin` pins any of them and the staged solver fits the body to them, frame first, then torso, limbs and extremities, with the height exact and the residuals reported; pins hold while sliders move. `shape.unpin` releases them, and `shape.export_csv` writes the tapes and sliders to a CSV file.
+- Body: `body_resize` on such a body pins its tapes instead of deforming the mesh.
+- Body drawer: a Tape measures section with targets and pins, and Show tapes draws them over the body in the 3D View.
+
+## v0.56.0 · 2026-12-21
+
+Body sliders: the same 30 controls shape every body made from the form3d body pack.
+
+### New
+
+- Body: `shape.get`, `shape.set` and `shape.reset` read and set the 30 body sliders (Body, Torso, Legs, Arms, Head and neck) on a library body made from the body pack: height in centimetres pinned exactly, age from 18 to 90 years, the rest from -100 to 100, and one side alone where a slider has sides. The Body drawer's Body shape section has a slider per row with its hint. A skirt that follows its body redrafts after each change.
+
+## v0.55.0 · 2026-12-21
+
+FormFabric builds on form3d, the family's shared 3D engine, and its bodies can come from the form3d body pack.
+
+### New
+
+- Engine: form3d 0.9.0 is pinned by its record (`native/form3d.json`); `setup/form3d.py` downloads it, checks its SHA-256 and unpacks it into `vendor/` before every engine build. `FORM3D_ARCHIVE` takes a local copy.
+- Body: the form3d body pack (MPFB2 and the Momentum Human Rig, about 137 MB) is downloaded only when you ask, from the Library in the Body drawer or with `./formfabric packs bodies`, and checked against its record. With it, MPFB2 Female and MPFB2 Male are evaluated from the pack's MPFB2 base from shape values instead of fixed files; without it they load from the bundled files as before. `body.pack` reports the pack.
+
 ## v0.54.0 · 2026-12-20
 
 Panels placed from the body's own shape, and pins that stay on the skin.

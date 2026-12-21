@@ -27,6 +27,9 @@
 .ff-bd-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: var(--space-1); }
 .ff-bd-tag { flex: 0 1 auto; max-width: 132px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--fs-10); }
 .ff-bd-note { flex: none; height: 32px; margin: 0; overflow: hidden; color: var(--text-muted); font-size: var(--fs-11); line-height: 1.35; }
+.ff-bd-note.ff-bd-pack { height: 46px; }
+.ff-bd-pin { width: 22px; height: 22px; }
+.ff-bd-pin.is-on { color: var(--accent-color); }
 
 .ff-bd-pathrow { display: flex; align-items: center; gap: var(--space-1); }
 .ff-bd-path { flex: 1 1 auto; min-width: 0; box-sizing: border-box; }

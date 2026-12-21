@@ -118,6 +118,7 @@ impl Model {
                 kv: m.stretch_warp as f64,
                 ks: m.shear as f64,
                 kd: m.kd(),
+                soften: m.band_softening.max(0.0) as f64,
             };
             tri_of_tri[ti] = Some(model.tris.len() as u32);
             model.tris.push(elem);

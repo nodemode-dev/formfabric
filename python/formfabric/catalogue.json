@@ -3694,6 +3694,209 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
+   "description": "Bind outline points of a panel to a body measurement: when the measurement changes by d millimetres, grade.apply moves the points by fraction times d along x or y on the paper (handles keep their shape). The measurement's value now is stored as the rule's base. Measurement names are those of body.measure and, on a body made from the pack, its tapes (waist, hip, chest, thigh and the rest). One undo step.",
+   "group": "pattern",
+   "id": "grade.rule_add",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "axis": {
+      "default": "x",
+      "enum": [
+       "x",
+       "y"
+      ],
+      "type": "string"
+     },
+     "body": {
+      "description": "Body to measure. Defaults to the grading body, else the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "fraction": {
+      "default": 0.25,
+      "description": "Share of the measurement change the points move; negative moves the other way. A girth split over four side seams is 0.25 each side.",
+      "maximum": 4,
+      "minimum": -4,
+      "type": "number"
+     },
+     "measure": {
+      "type": "string"
+     },
+     "panel": {
+      "minimum": 1,
+      "type": "integer"
+     },
+     "points": {
+      "description": "Outline point indices.",
+      "items": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [
+     "panel",
+     "points",
+     "measure"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Add Grade Rule",
+   "name": "grade_rule_add"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Remove a grade rule. One undo step.",
+   "group": "pattern",
+   "id": "grade.rule_remove",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Remove Grade Rule",
+   "name": "grade_rule_remove"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Regrade every bound panel to the body's measurements now: each rule moves its points by fraction times the change since its base, then takes the new value as its base. A grade that would make an outline cross itself is refused and nothing moves. One undo step.",
+   "group": "pattern",
+   "id": "grade.apply",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body to measure. Defaults to the grading body, else the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Grade to Body",
+   "name": "grade_apply"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Fit the pattern's girths to the body plus ease, from the paper, without a simulation: for each measurement, the garment girth is the width of the panels its x rules sit on, at the height of their points (a mirrored or linked panel counts twice), and the rules' points move out or in so that girth equals the body's plus the ease. The rules' fractions are then set so the garment girth follows the body one to one. One undo step.",
+   "group": "pattern",
+   "id": "grade.fit",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body to measure. Defaults to the grading body, else the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "targets": {
+      "description": "Measurement to ease in millimetres, such as {\"waist\": 20, \"hip\": 40}.",
+      "type": "object"
+     }
+    },
+    "required": [
+     "targets"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Fit Pattern to Body",
+   "name": "grade_fit"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The grade rules with their bases, what each would move now on the body, and per measurement the garment girth from the paper against the body's.",
+   "group": "pattern",
+   "id": "grade.report",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body to measure. Defaults to the grading body, else the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Grading",
+   "name": "grade_report"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Regrade automatically after every change to the grading body (a slider, a pinned tape, a resize), inside the same undo step. Off by default, so nothing on the paper moves without asking.",
+   "group": "pattern",
+   "id": "grade.auto",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body to measure. Defaults to the grading body, else the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "on": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "on"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Grade Automatically",
+   "name": "grade_auto"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
    "description": "Read a DXF pattern file and create panels from it as one undo step. AAMA files (ASTM D6673 layers) give panels with name, outline (curve points on layer 3 become smooth Bezier handles), notches (layers 4, 80 to 83), grain line (7), internal lines (8, role reference) and, when a sew line (14) lies inside the cut line (1), the sew line as outline with the gap as seam allowance. Plain DXF gives a panel per closed outline from lines, polylines, arcs, circles, splines and inserted blocks, with open lines inside it as internal lines. Reports what was skipped.",
    "group": "file",
    "id": "exchange.import_dxf",
@@ -7956,9 +8159,10 @@
      },
      "method": {
       "default": "auto",
-      "description": "blend: bodies of identical topology, per-vertex linear blend from A to B. sweep: other bodies, body A is stepped through a measurement sweep to B's measurements, then the garment settles on B. redrape: no morph, the garment returns to its placed layout and drapes on B. auto picks blend when the topology matches, else sweep.",
+      "description": "conform: bodies of the same mesh with a drape bake (drape.bake) on the first, the drape is rebuilt on the second from the bake and settled (drape.conform). blend: bodies of identical topology, per-vertex linear blend from A to B. sweep: other bodies, body A is stepped through a measurement sweep to B's measurements, then the garment settles on B. redrape: no morph, the garment returns to its placed layout and drapes on B. auto picks conform when the topology matches and the garment has a bake on the first body, blend when the topology matches, else sweep.",
       "enum": [
        "auto",
+       "conform",
        "blend",
        "sweep",
        "redrape"
@@ -8240,7 +8444,103 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). One undo step.",
+   "description": "Store the draped garment relative to the body's skin: every cloth vertex keeps its nearest skin triangle, its place on it and its offset in that triangle's frame, so the drape can be rebuilt on the same body after its shape changes. The pattern, pins and placement are untouched. One undo step.",
+   "group": "sim",
+   "id": "drape.bake",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body the garment is draped on. Defaults to the first visible body.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "panels": {
+      "description": "Panels to bake; default every enabled panel.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Bake Drape",
+   "name": "drape_bake"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Remove the drape bakes of the given panels, or all of them. One undo step.",
+   "group": "sim",
+   "id": "drape.bake_clear",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "panels": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Clear Drape Bakes",
+   "name": "drape_bake_clear"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Rebuild the baked drape on the body as it is now (after a slider, a pinned tape or a resize): each cloth vertex goes back to its place on its skin triangle, the cloth is pushed out of the body and, with settle (default true), settled with sim.settle's quiet-motion rule. Results are kept for the session by the exact input, so going back to an earlier shape is instant. Works across bodies of the same mesh; bakes from a body with another mesh are skipped and listed. One undo step.",
+   "group": "sim",
+   "id": "drape.conform",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "minimum": 1,
+      "type": "integer"
+     },
+     "max_seconds": {
+      "default": 2.0,
+      "maximum": 30.0,
+      "minimum": 0.1,
+      "type": "number",
+      "unit": "s"
+     },
+     "settle": {
+      "default": true,
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Conform Drape",
+   "name": "drape_conform"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Add a library body by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). With the form3d body pack installed (body.pack) they are evaluated from its MPFB2 base and keep their shape values for the shape commands; without it they load from the bundled files under assets/bodies. MHR Female and MHR Male (Apache-2.0) come only from the pack, evaluated on its Momentum Human Rig base. One undo step.",
    "group": "body",
    "id": "body.load_default",
    "inputSchema": {
@@ -8432,7 +8732,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. One undo step.",
+   "description": "Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. On a body made from the body pack the targets pin its tapes instead (shape.pin) and the staged solver refits its shape, so the pins hold while sliders move; the reply lists the tapes with their residuals. One undo step.",
    "group": "body",
    "id": "body.resize",
    "inputSchema": {
@@ -8605,6 +8905,26 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
+   "description": "The form3d body pack: whether it is installed, where, its version, archive, address, size and SHA-256, and the library bodies it evaluates. When it is installed, MPFB2 Female and MPFB2 Male are evaluated from its MPFB2 base and shape values instead of the bundled files, and MHR Female and MHR Male join the library on its MHR base. The pack is downloaded only when the user asks (the Body drawer's Library, or ./formfabric packs bodies).",
+   "group": "body",
+   "id": "body.pack",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Body Pack",
+   "name": "body_pack"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
    "description": "Standard measurements in millimetres computed from the posed mesh: height, chest (also bust), waist, hip (widest girth below the waist), inseam, shoulder width and arm length. Girths are convex hull perimeters of horizontal slices.",
    "group": "body",
    "id": "body.measure",
@@ -8647,6 +8967,866 @@
    "keys": [],
    "label": "Skeleton",
    "name": "body_joints"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The body sliders of a body made from the form3d body pack: the 30 sliders in five groups (Body, Torso, Legs, Arms, Head and neck) with names, hints, ranges, defaults and values as shown, sides where set, the slider a limit held and where, the pinned height in millimetres, the adult age, the stance abduction the body asks for, and the body's measurements.",
+   "group": "body",
+   "id": "shape.get",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Body Shape",
+   "name": "shape_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Set body sliders and evaluate the body again from the pack, on its base (MPFB2 or MHR; one slider table drives both). Most sliders run from -100 to 100 with 0 the average; height is centimetres and pins the height exactly; age is years and never below 18. The pose, collision settings and visibility stay; a skirt generator that follows the body redrafts. One undo step; wrap a slider drag in pattern.begin_drag and pattern.end_drag.",
+   "group": "body",
+   "id": "shape.set",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "replace": {
+      "description": "Start from every slider at its default instead of the current values.",
+      "type": "boolean"
+     },
+     "sliders": {
+      "description": "Slider id to value, as shape.get shows them: most from -100 to 100 with 0 the average, height in centimetres (145 to 210), age in years (18 to 90). <id>.left or <id>.right sets one side of a slider with sides. null puts a slider back to its default.",
+      "type": "object"
+     },
+     "units": {
+      "description": "display (default) as shown, or stored (-1 to 1 for the -100 to 100 sliders).",
+      "enum": [
+       "display",
+       "stored"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "sliders"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Set Body Shape",
+   "name": "shape_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Put every body slider back to its default (the average adult at 173 cm and 30 years), except the slider ids listed in keep. One undo step.",
+   "group": "body",
+   "id": "shape.reset",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "keep": {
+      "description": "Slider ids to keep, such as [\"height\", \"form\"].",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Reset Body Shape",
+   "name": "shape_reset"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Evaluate a body made from the pack on another base, keeping its sliders, pinned tapes, stance, collision settings and visibility: mpfb2 (MPFB2, CC0), mhr-lod1 (the Momentum Human Rig, Apache-2.0) or mhr-lod0 (MHR's fine mesh). One slider table drives every base, but the bases do not measure alike at the same values (MHR is fuller at the presets); pin tapes with shape.pin to keep measurements across a change. Joint rotations set without a stance are kept only for joints of the same name. Drapes baked on the old mesh are not carried over (the reply lists them); bake again on the new base. One undo step.",
+   "group": "body",
+   "id": "shape.base",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "model": {
+      "description": "The base to evaluate on.",
+      "enum": [
+       "mpfb2",
+       "mhr-lod1",
+       "mhr-lod0"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "model"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Body Base",
+   "name": "shape_base"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The tape measures of a body made from the body pack, in millimetres on the standing body: height, shoulder width, inseam, shoulder height, and the neck, chest, waist, hip, upper arm, thigh, calf, wrist and head girths and the arm length, each with its group (frame, torso, limbs, extremities), its pinned target and residual when pinned, and with lines its points for drawing. stages reports the last solve's largest residual after each stage.",
+   "group": "body",
+   "id": "shape.tapes",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "lines": {
+      "description": "Include each tape's points in millimetres. Default true.",
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Body Tapes",
+   "name": "shape_tapes"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Pin tape measures to targets in millimetres and fit the body to them with the staged solver: the frame first (height, shoulders, inseam), then the torso girths, then the limbs, then the wrist and head, each stage holding the pins before it, from the shape the sliders give. Height is pinned exactly; the other pins are met as closely as the body's shape allows and the reply gives each residual. Pins stay while sliders move, so a pinned waist holds when body fat changes. One undo step.",
+   "group": "body",
+   "id": "shape.pin",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "tapes": {
+      "description": "Tape name to target in millimetres: height, shoulder_width, inseam, shoulder_height, neck, chest, waist, hip, arm_length, upper_arm, thigh, calf, wrist, head.",
+      "type": "object"
+     }
+    },
+    "required": [
+     "tapes"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Pin Tapes",
+   "name": "shape_pin"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Release pinned tapes (all of them when tapes is left out); the body relaxes back toward the shape its sliders give. One undo step.",
+   "group": "body",
+   "id": "shape.unpin",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "tapes": {
+      "description": "Tape names to release; default all.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Unpin Tapes",
+   "name": "shape_unpin"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Write a body's tape measures (value, pinned target and residual in millimetres) and its slider values to a CSV file.",
+   "group": "export",
+   "id": "shape.export_csv",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "path": {
+      "description": "Absolute path of the .csv file to write.",
+      "type": "string",
+      "x-ffb-path": "file"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Export Body Measurements",
+   "name": "shape_export_csv"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Pose a body made from the pack in one of form3d's named stances (a_pose, t_pose, relaxed, attention, contrapposto, hands_on_hips, arms_crossed, hands_clasped_front, hands_behind_back, the walk keys walk_contact, walk_down, walk_passing and walk_up, stride, seated_chair, seated_floor, seated_cross_legged, kneeling, kneeling_one_knee, squat, reach_up, arms_up, wave, thinking), scaled by amount and optionally mirrored. Standing stances are planted on the floor with both feet by the two-leg solve, seated ones sit on their seat height, kneeling ones rest on their lowest point; arms and thighs open wider on fuller bodies. Joint limits hold. The stance is kept, so a slider change poses the new body the same way. none clears it. One undo step.",
+   "group": "body",
+   "id": "body.stance",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "default": 1,
+      "maximum": 1.5,
+      "minimum": 0,
+      "type": "number"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "keep_deltas": {
+      "default": false,
+      "description": "Keep the per-joint changes and hip moves made on top of the stance.",
+      "type": "boolean"
+     },
+     "mirrored": {
+      "default": false,
+      "type": "boolean"
+     },
+     "name": {
+      "description": "Stance name, or none.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Stance",
+   "name": "body_stance"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Move the hips of a body made from the pack by a world offset in millimetres while both feet stay where they are: the pelvis moves rigidly and each leg is solved back to its planted ankle with the foot held flat. Standing, the up and down part goes into the knees; seated or kneeling, it moves the body. One undo step; wrap a drag in pattern.begin_drag and pattern.end_drag.",
+   "group": "body",
+   "id": "body.hip_drag",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "by": {
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array",
+      "unit": "mm"
+     },
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "by"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Hip Drag",
+   "name": "body_hip_drag"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Stand a posed body made from the pack on the floor with both feet: the legs are solved so each ankle sits at its foot's height above the floor, at the pose's foot angle, and the body is lowered so neither foot floats or sinks. The joint rotations of the pose are kept. One undo step.",
+   "group": "body",
+   "id": "body.plant",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Plant Feet",
+   "name": "body_plant"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Give a body made from the pack soft tissue under the skin, through form3d's frg-tissue: two layers of tetrahedra in any of nine regions (breasts, glutes, belly, thighs, upper arms) whose depth fades to the region's border, carried by the posed body and settled under gravity in the body's pose. The settled skin replaces the body's surface for display, for the collider garments simulate against, for skin anchors and for measurements; the sag the tissue takes at the rest pose counts as zero. It settles again after every pose or shape change, in that change's undo step. One way: the tissue follows pose and gravity and garments collide against it, but a tight garment does not press it in, because frg-tissue takes no outside load yet. enabled false removes it. One undo step.",
+   "group": "body",
+   "id": "tissue.set",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "default": true,
+      "description": "false removes the tissue.",
+      "type": "boolean"
+     },
+     "gravity": {
+      "default": 1,
+      "description": "Gravity on the tissue as a share of the Earth's.",
+      "maximum": 2,
+      "minimum": 0,
+      "type": "number"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "regions": {
+      "description": "Regions that carry tissue: breast_l, breast_r, glute_l, glute_r, belly, thigh_l, thigh_r, upperarm_l, upperarm_r, or all. Default all, or the regions it has.",
+      "oneOf": [
+       {
+        "items": {
+         "enum": [
+          "breast_l",
+          "breast_r",
+          "glute_l",
+          "glute_r",
+          "belly",
+          "thigh_l",
+          "thigh_r",
+          "upperarm_l",
+          "upperarm_r"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "enum": [
+         "all"
+        ],
+        "type": "string"
+       }
+      ]
+     },
+     "settle": {
+      "default": 0.5,
+      "description": "Time the tissue settles in each pose.",
+      "maximum": 3,
+      "minimum": 0.1,
+      "type": "number",
+      "unit": "s"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Soft Tissue",
+   "name": "tissue_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "A body's soft tissue: its regions, gravity and settle time, how many skin vertices it moves, the largest offset from the skinned surface (mm), whether it was settled for the body's current pose, and the regions available.",
+   "group": "body",
+   "id": "tissue.get",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Soft Tissue Report",
+   "name": "tissue_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Run a body's soft tissue in time: starting settled in the current pose, the body moves to a stance over blend frames (or stays), the tissue follows it with its own inertia and gravity, and the garment simulates against the moving tissue surface frame by frame. The body ends in the stance with the tissue as the last frame left it. One way: the garment collides with the tissue but does not push it. The stance and the tissue are one undo step; the cloth result is the simulation's, as after sim.step.",
+   "group": "body",
+   "id": "tissue.simulate",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "default": 1,
+      "maximum": 1.5,
+      "minimum": 0,
+      "type": "number"
+     },
+     "blend": {
+      "default": 30,
+      "description": "Frames over which the body moves from its pose to the stance.",
+      "maximum": 600,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "cloth": {
+      "default": true,
+      "description": "Step the garment with the moving surface. Off, or with no panels, only the tissue runs.",
+      "type": "boolean"
+     },
+     "frames": {
+      "default": 90,
+      "description": "Frames to run, at the simulation's time step.",
+      "maximum": 600,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "mirrored": {
+      "default": false,
+      "type": "boolean"
+     },
+     "stance": {
+      "description": "Stance to move to (the names of body.stance). Default: stay in the current pose.",
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Simulate Soft Tissue",
+   "name": "tissue_simulate"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Put an accessory on a body made from the pack, fitted to it where it goes and bound through form3d's frg-attach so it follows every pose, stance and shape change: bracelet (round the wrist, bound to the forearm; side left or right), necklace (round the base of the neck), belt (a band round the waist, bound to the pelvis), hat (a crown and brim round the head above the brow) or glasses (two lenses, a bridge and temples, bound to the surface of the nose bridge). Each is sized from the body's girth at that place plus clearance. It is drawn with the body and, with collide on (the default), garments and hair collide with it. One undo step.",
+   "group": "body",
+   "id": "attach.add",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "clearance": {
+      "description": "Gap to the skin. Default 3, the belt 4, glasses 0.",
+      "maximum": 50,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "collide": {
+      "default": true,
+      "type": "boolean"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "kind": {
+      "enum": [
+       "bracelet",
+       "necklace",
+       "belt",
+       "hat",
+       "glasses"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "side": {
+      "default": "left",
+      "enum": [
+       "left",
+       "right"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Add Accessory",
+   "name": "attach_add"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "A body's accessories: id, name, kind, size in millimetres, whether it collides and shows, its frg-attach binding (a joint, or a triangle and barycentric point), and where its centre is on the body as posed now.",
+   "group": "body",
+   "id": "attach.list",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Accessories",
+   "name": "attach_list"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Change an accessory: its name, whether it collides with garments and hair, whether it shows, or its size by a scale factor. One undo step.",
+   "group": "body",
+   "id": "attach.set",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "accessory": {
+      "type": "integer"
+     },
+     "collide": {
+      "type": "boolean"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "scale": {
+      "maximum": 2,
+      "minimum": 0.5,
+      "type": "number"
+     },
+     "visible": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "accessory"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Accessory",
+   "name": "attach_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Take an accessory off its body. One undo step.",
+   "group": "body",
+   "id": "attach.remove",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "accessory": {
+      "type": "integer"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "accessory"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Remove Accessory",
+   "name": "attach_remove"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The form3d motion pack (the Microsoft Rocketbox clips, MIT, converted for form3d's frg-motion): whether it is installed, where, its record (version, address, SHA-256, size) and how many clips it holds. It is downloaded only when asked, in the Body drawer or with ./formfabric packs motion.",
+   "group": "body",
+   "id": "motion.pack",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Motion Pack",
+   "name": "motion_pack"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The clips of the motion pack with their category (idle, walk, run, turn, sit, talk, gesture, react and others), root motion (in place, ground plane or full), length and frame rate, filtered by category or by part of the name.",
+   "group": "body",
+   "id": "motion.list",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "category": {
+      "type": "string"
+     },
+     "contains": {
+      "type": "string"
+     },
+     "limit": {
+      "default": 100,
+      "maximum": 1000,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Motion Clips",
+   "name": "motion_list"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Check a garment in motion: a clip from the motion pack is retargeted by form3d's frg-motion onto the body (made from the body pack), the simulation first finishes its seam-closing phase if it is in one, the body moves from its pose into the clip over lead seconds and then plays it, and the garment simulates against the body frame by frame at the simulation's time step (with soft tissue, if the body has it, and colliding accessories). The reply gives the deepest penetration of the garment into the body and when, how many frames went deeper than 5 mm, how far the garment slid over the skin (mean, 95th percentile and largest distance from where it would be had it moved with the skin), the retarget's own report, a series of up to 120 samples and a verdict. The body ends in the clip's last pose (one undo step); the cloth is left as the run left it, as after sim.step.",
+   "group": "sim",
+   "id": "motion.check",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "clip": {
+      "description": "Clip name from motion.list (spaces or underscores).",
+      "type": "string"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "in_place": {
+      "default": true,
+      "description": "Keep a walking or turning clip on the spot.",
+      "type": "boolean"
+     },
+     "lead": {
+      "default": 0.5,
+      "description": "Time to move from the body's pose into the clip's first pose.",
+      "maximum": 3,
+      "minimum": 0,
+      "type": "number",
+      "unit": "s"
+     },
+     "seconds": {
+      "default": 3,
+      "maximum": 20.0,
+      "minimum": 0.1,
+      "type": "number",
+      "unit": "s"
+     },
+     "start": {
+      "default": 0,
+      "minimum": 0,
+      "type": "number",
+      "unit": "s"
+     }
+    },
+    "required": [
+     "clip"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Motion Check",
+   "name": "motion_check"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Check hair against the garment: a plain test groom (even length, the given number of guides) is grown by form3d's frg-groom on the head of a body made from the pack and run by form3d's frg-hairsim for the given seconds while the head moves from rest into the body's pose (and, with shake, turns side to side), colliding with the head and with one signed distance field made from the posed body, the garment as the simulation has it now and the colliding accessories (8 mm cells). The reply gives how many guide stations end inside the body, garment or accessories, the deepest penetration during the run and a verdict; with show (the default) the strands are drawn with the body until hair.clear or the next check. One way: the hair collides with the garment, the garment does not feel the hair. The garment is treated as a surface whose outside is the side its triangles face. Not an undo step: it changes nothing but the drawing.",
+   "group": "sim",
+   "id": "hair.check",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "guides": {
+      "default": 160,
+      "maximum": 480,
+      "minimum": 16,
+      "type": "integer"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first body with shape values.",
+      "type": "integer"
+     },
+     "length": {
+      "default": 350,
+      "maximum": 900,
+      "minimum": 50,
+      "type": "number",
+      "unit": "mm"
+     },
+     "seconds": {
+      "default": 1.5,
+      "maximum": 5,
+      "minimum": 0.2,
+      "type": "number",
+      "unit": "s"
+     },
+     "shake": {
+      "default": false,
+      "description": "Turn the head side to side after it reaches the pose.",
+      "type": "boolean"
+     },
+     "show": {
+      "default": true,
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Hair Check",
+   "name": "hair_check"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Stop drawing the strands of the last hair check on a body.",
+   "group": "sim",
+   "id": "hair.clear",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Clear Hair Check",
+   "name": "hair_clear"
   },
   {
    "annotations": {
@@ -9934,6 +11114,237 @@
    "keys": [],
    "label": "Fit shell state",
    "name": "fitshell_get"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Cut a tight panel from a body's skin: a stocking or legging leg (leg_left, leg_right), a sleeve (arm_left, arm_right) or a bodysuit's torso (torso). The region is sliced into rings across its axis (every 20 mm, 48 points around), each ring the convex line a tape follows; the rings are offset by the fabric's clearance, bounded to half the gap where another body surface comes within about 2 mm (inner thighs, an arm against the torso), and unrolled into one panel whose top and bottom are whole rings and whose two long edges are sewn into one back seam (the underside on sleeves). Each ring's width is the bounded shell girth times 1 + ease; at a ring with bounded points the share of ease those points cannot take is carried to the next ring down. The panel is placed on the shell, ready to simulate, and its open ends become contact bands whose tensile compliance grows linearly with strain, so they hold without biting. The body must stand with straight knees and elbows (body.pose a). One undo step.",
+   "group": "pattern",
+   "id": "tight.cut",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "band": {
+      "description": "Width of the contact band at each open end. Default 25; 0 for none.",
+      "maximum": 150,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "body": {
+      "description": "Body id; default the first visible body.",
+      "type": "integer"
+     },
+     "clearance": {
+      "description": "Shell offset from the skin; default the fabric's thickness, else 0.3.",
+      "maximum": 5,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "drop": {
+      "description": "How far below the crotch or armpit the top ring sits. Default 20.",
+      "maximum": 150,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "ease": {
+      "description": "Girth ease as a fraction of the shell girth; negative is smaller than the body. Default -0.20 for legs and arms, -0.10 for the torso.",
+      "maximum": 0.1,
+      "minimum": -0.4,
+      "type": "number"
+     },
+     "fabric": {
+      "description": "Fabric id for the panel.",
+      "type": "integer"
+     },
+     "length": {
+      "description": "Tube length from the top ring; default to the ankle, the wrist or just above the crotch.",
+      "maximum": 2000,
+      "minimum": 50,
+      "type": [
+       "number",
+       "null"
+      ],
+      "unit": "mm"
+     },
+     "name": {
+      "type": "string"
+     },
+     "region": {
+      "description": "The body region to cut a tube from.",
+      "enum": [
+       "leg_left",
+       "leg_right",
+       "arm_left",
+       "arm_right",
+       "torso"
+      ],
+      "type": "string"
+     },
+     "rings": {
+      "description": "Include every ring in the reply. Default false.",
+      "type": "boolean"
+     },
+     "softening": {
+      "description": "How fast the bands' tensile compliance grows with strain (compliance times 1 + softening x strain, growing to at most 1.5 times). Default 2.",
+      "maximum": 20,
+      "minimum": 0,
+      "type": "number"
+     }
+    },
+    "required": [
+     "region"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Cut Tight Panel",
+   "name": "tight_cut"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Cut a tight panel again from its body as it is now (after shape changes, for instance), with any of its settings changed: ease, clearance, drop, length, band, softening. The panel keeps its id, name, fabric and place on the paper; its seam and 3D placement are made again and a drape bake on it is dropped. One undo step.",
+   "group": "pattern",
+   "id": "tight.set",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "band": {
+      "description": "Width of the contact band at each open end. Default 25; 0 for none.",
+      "maximum": 150,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "body": {
+      "description": "Body id; default the first visible body.",
+      "type": "integer"
+     },
+     "clearance": {
+      "description": "Shell offset from the skin; default the fabric's thickness, else 0.3.",
+      "maximum": 5,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "drop": {
+      "description": "How far below the crotch or armpit the top ring sits. Default 20.",
+      "maximum": 150,
+      "minimum": 0,
+      "type": "number",
+      "unit": "mm"
+     },
+     "ease": {
+      "description": "Girth ease as a fraction of the shell girth; negative is smaller than the body. Default -0.20 for legs and arms, -0.10 for the torso.",
+      "maximum": 0.1,
+      "minimum": -0.4,
+      "type": "number"
+     },
+     "fabric": {
+      "description": "Fabric id for the panel.",
+      "type": "integer"
+     },
+     "length": {
+      "description": "Tube length from the top ring; default to the ankle, the wrist or just above the crotch.",
+      "maximum": 2000,
+      "minimum": 50,
+      "type": [
+       "number",
+       "null"
+      ],
+      "unit": "mm"
+     },
+     "name": {
+      "type": "string"
+     },
+     "panel": {
+      "description": "The tight panel to cut again.",
+      "type": "integer"
+     },
+     "rings": {
+      "description": "Include every ring in the reply. Default false.",
+      "type": "boolean"
+     },
+     "softening": {
+      "description": "How fast the bands' tensile compliance grows with strain (compliance times 1 + softening x strain, growing to at most 1.5 times). Default 2.",
+      "maximum": 20,
+      "minimum": 0,
+      "type": "number"
+     }
+    },
+    "required": [
+     "panel"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Recut Tight Panel",
+   "name": "tight_set"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The tight panels and the settings they were cut with: region, body, ease, clearance, drop, length, band and softening, the top and bottom skin girths, and how many rings and points were bounded by nearby surfaces; with rings, every ring's place, skin, shell and bounded girths, ease and panel width in millimetres.",
+   "group": "pattern",
+   "id": "tight.list",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "panel": {
+      "type": "integer"
+     },
+     "rings": {
+      "description": "Include every ring. Default false.",
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Tight Panels",
+   "name": "tight_list"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Forget that a panel was cut with tight.cut: the panel, its seam and its placement stay, its ends stop being contact bands and tight.set no longer applies to it. One undo step.",
+   "group": "pattern",
+   "id": "tight.clear",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "panel": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "panel"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Clear Tight Record",
+   "name": "tight_clear"
   },
   {
    "annotations": {
@@ -15283,5 +16694,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.54.0"
+ "version": "0.64.0"
 }

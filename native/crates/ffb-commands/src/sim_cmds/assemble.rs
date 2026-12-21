@@ -214,7 +214,24 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
             cloth.triangle_material[from + k] = made;
         }
     }
-    let vertex_at = |end: &ffb_pattern::TackEnd| -> Option<usize> {
+    let mut bands: Vec<(u16, u32, u16)> = Vec::new();
+    for (id, marks, softening) in crate::tight_cmds::band_triangles(garment, &meshes) {
+        let Some(&(from, count)) = tri_ranges.get(&id) else { continue };
+        for (k, _) in marks.iter().enumerate().take(count).filter(|(_, m)| **m) {
+            let base = cloth.triangle_material[from + k];
+            let made = match bands.iter().find(|(b, g, _)| *b == base && *g == softening.to_bits()) {
+                Some((_, _, m)) => *m,
+                None => {
+                    cloth.materials.push(adapter::banded(&cloth.materials[base as usize], softening));
+                    let m = (cloth.materials.len() - 1) as u16;
+                    bands.push((base, softening.to_bits(), m));
+                    m
+                }
+            };
+            cloth.triangle_material[from + k] = made;
+        }
+    }
+    let vertex_at =|end: &ffb_pattern::TackEnd| -> Option<usize> {
         let id = end.panel?;
         let local = nearest_vertex(meshes.get(&id)?, end.point)?;
         Some(start_of(id)? + local)

@@ -4,6 +4,7 @@ import { q, setDisabled, setText, setValue } from '../../ui/dom';
 import type { DocStore } from '../doc';
 import { mmText } from '../pattern-view/render-sew';
 import { decimals, fmtArea, fmtLen, fromUnit, toUnit, type Selection } from '../state';
+import { GradeSection } from '../grading/section';
 import { StyleLineSection } from '../styleline/section';
 import { TrimSection } from '../trims/section';
 import type { GeneratorRecord, Panel } from '../types';
@@ -89,6 +90,7 @@ export class Inspector {
   private readonly choice = new Map<string, HTMLSelectElement>();
   private notchId = 0;
   private readonly trims: TrimSection;
+  private grading: GradeSection | null = null;
 
   constructor(private readonly root: HTMLElement, private readonly doc: DocStore, private readonly sel: Selection, private readonly unit: () => string, private readonly onInner: () => void = () => undefined) {
     root.innerHTML = HTML;
@@ -97,6 +99,7 @@ export class Inspector {
     root.appendChild(host);
     this.trims = new TrimSection(host, doc, sel, unit, onInner);
     new StyleLineSection(root, doc);
+    this.grading = new GradeSection(root, doc, sel);
     for (const el of root.querySelectorAll<HTMLInputElement>('input[data-k]')) this.input.set(el.dataset.k ?? '', el);
     for (const el of root.querySelectorAll<HTMLSelectElement>('select[data-k]')) this.choice.set(el.dataset.k ?? '', el);
     const paint = (): void => {
@@ -412,6 +415,7 @@ export class Inspector {
   }
 
   update(): void {
+    this.grading?.update();
     const ids = this.ids();
     const first = ids.length ? this.doc.panel(ids[0]) : undefined;
     const u = this.unit();

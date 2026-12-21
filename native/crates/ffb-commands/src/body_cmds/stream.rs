@@ -32,6 +32,13 @@ fn signatures(body: &Body) -> (u64, u64) {
         }
         math::hash_f32s(&mut p, q);
     }
+    if let Some(tissue) = &body.tissue {
+        p ^= tissue.key;
+        p = p.wrapping_mul(0x0000_0100_0000_01b3);
+        for d in &tissue.offsets {
+            math::hash_f32s(&mut p, d);
+        }
+    }
     (t.max(2), p)
 }
 
@@ -54,15 +61,25 @@ fn sync(bodies: &[Body], state: &mut StreamState, sink: &dyn FrameSink, full: bo
             state.sent.insert(body.id, (HIDDEN, 0));
             continue;
         }
-        let (topology, positions) = signatures(body);
+        let (mut topology, positions) = signatures(body);
+        let (extra, extra_tri) = crate::attach_cmds::extras(body);
+        topology ^= (extra.len() as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ (extra_tri.len() as u64).rotate_left(29);
+        let mut moved = math::FNV_START ^ positions;
+        for v in &extra {
+            math::hash_f32s(&mut moved, v);
+        }
         let new_topology = full || previous.map(|s| s.0) != Some(topology);
         if new_topology {
-            let indices: Vec<u32> = body.triangles.iter().flat_map(|t| t.iter().copied()).collect();
-            sink.topology(OBJECT_BASE + body.id, &indices, &vec![0u16; body.triangles.len()]);
+            let base = body.positions.len() as u32;
+            let indices: Vec<u32> = body.triangles.iter().flat_map(|t| t.iter().copied()).chain(extra_tri.iter().flat_map(|t| t.iter().map(|i| i + base))).collect();
+            sink.topology(OBJECT_BASE + body.id, &indices, &vec![0u16; body.triangles.len() + extra_tri.len()]);
         }
-        if new_topology || previous.map(|s| s.1) != Some(positions) {
-            sink.positions(OBJECT_BASE + body.id, &flat(&skin::posed_positions(body)));
+        if new_topology || previous.map(|s| s.1) != Some(moved) {
+            let mut all = skin::posed_positions(body);
+            all.extend(extra);
+            sink.positions(OBJECT_BASE + body.id, &flat(&all));
         }
+        let positions = moved;
         state.sent.insert(body.id, (topology, positions));
     }
 }

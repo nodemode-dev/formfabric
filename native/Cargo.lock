@@ -323,7 +323,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-anim"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "ffb-body",
  "ffb-core",
@@ -337,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-body"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "ffb-core",
  "ffb-sim",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-commands"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "ffb-anim",
  "ffb-body",
@@ -362,6 +362,7 @@ dependencies = [
  "ffb-neural",
  "ffb-pattern",
  "ffb-remesh",
+ "ffb-shape",
  "ffb-sim",
  "glam",
  "serde",
@@ -371,7 +372,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-core"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "glam",
  "serde",
@@ -379,7 +380,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-fabric"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -388,7 +389,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-gpu"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "bytemuck",
  "ffb-fabric",
@@ -401,7 +402,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-io"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "ffb-body",
  "ffb-pattern",
@@ -412,7 +413,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-mesh"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "ffb-pattern",
  "serde",
@@ -422,7 +423,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-neural"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "rayon",
  "zip",
@@ -430,7 +431,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-pattern"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "ffb-core",
  "ffb-fabric",
@@ -440,7 +441,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-py"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "ffb-commands",
  "ffb-core",
@@ -451,7 +452,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-remesh"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "ffb-core",
  "ffb-mesh",
@@ -461,8 +462,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "ffb-shape"
+version = "0.64.0"
+dependencies = [
+ "ffb-body",
+ "frg-attach",
+ "frg-body",
+ "frg-groom",
+ "frg-hairsim",
+ "frg-measure",
+ "frg-motion",
+ "frg-pose",
+ "frg-tissue",
+ "frg-weights",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ffb-sim"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "ffb-body",
  "ffb-core",
@@ -476,7 +496,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-stream"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "getrandom",
  "tungstenite",
@@ -484,7 +504,7 @@ dependencies = [
 
 [[package]]
 name = "ffb-wasm"
-version = "0.54.0"
+version = "0.64.0"
 dependencies = [
  "ffb-commands",
  "ffb-pattern",
@@ -513,6 +533,163 @@ name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+
+[[package]]
+name = "frg-analyze"
+version = "0.17.1"
+dependencies = [
+ "frg-core",
+ "glam",
+]
+
+[[package]]
+name = "frg-anim"
+version = "0.17.1"
+dependencies = [
+ "frg-core",
+ "glam",
+]
+
+[[package]]
+name = "frg-attach"
+version = "0.7.0"
+dependencies = [
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-body"
+version = "0.5.0"
+dependencies = [
+ "frg-core",
+ "frg-drive",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-core"
+version = "0.17.1"
+dependencies = [
+ "glam",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-drive"
+version = "0.17.1"
+dependencies = [
+ "frg-anim",
+ "frg-core",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-face"
+version = "0.17.1"
+dependencies = [
+ "frg-core",
+ "frg-drive",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-facesolve"
+version = "0.8.0"
+dependencies = [
+ "frg-body",
+ "frg-core",
+ "frg-face",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-groom"
+version = "0.10.0"
+dependencies = [
+ "frg-body",
+ "frg-facesolve",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-hairsim"
+version = "0.10.0"
+dependencies = [
+ "frg-groom",
+ "glam",
+ "serde",
+]
+
+[[package]]
+name = "frg-measure"
+version = "0.5.0"
+dependencies = [
+ "frg-body",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-motion"
+version = "0.13.0"
+dependencies = [
+ "frg-pose",
+ "glam",
+]
+
+[[package]]
+name = "frg-pose"
+version = "0.7.0"
+dependencies = [
+ "frg-body",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-skin"
+version = "0.17.1"
+dependencies = [
+ "frg-analyze",
+ "frg-core",
+ "glam",
+]
+
+[[package]]
+name = "frg-tissue"
+version = "0.12.0"
+dependencies = [
+ "frg-body",
+ "frg-facesolve",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-weights"
+version = "0.17.1"
+dependencies = [
+ "frg-core",
+ "frg-drive",
+ "frg-skin",
+ "glam",
+ "serde_json",
+]
 
 [[package]]
 name = "futures-core"

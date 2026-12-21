@@ -61,18 +61,18 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.54.0) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.64.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
 - History: `history_undo`, `history_redo`, `history_list`
 - Viewing: `view_units`, `mesh_get`, `mesh_stats`, `map_show`, `map_stats`, `compare_snapshot`, `compare_set`, `compare_clear`, `compare_get`, `measure3d_add`, `measure3d_remove`, `measure3d_list`, `viz_get`, `stage_set`, `light_add`, `light_set`, `light_remove`, `view_save`, `view_remove`, `fur_add`, `fur_set`, `fur_remove`, `scene_tree`
-- Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `generate_skirt`, `generate_list`, `generate_update`, `generate_detach`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
-- Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
+- Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `generate_skirt`, `generate_list`, `generate_update`, `generate_detach`, `grade_rule_add`, `grade_rule_remove`, `grade_apply`, `grade_fit`, `grade_report`, `grade_auto`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `tight_cut`, `tight_set`, `tight_list`, `tight_clear`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
+- Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `drape_bake`, `drape_bake_clear`, `drape_conform`, `motion_check`, `hair_check`, `hair_clear`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
-- Export: `sim_export_packet`, `sim_import_packet`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
-- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_measure`, `body_joints`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
+- Export: `sim_export_packet`, `sim_import_packet`, `shape_export_csv`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
+- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_base`, `shape_tapes`, `shape_pin`, `shape_unpin`, `body_stance`, `body_hip_drag`, `body_plant`, `tissue_set`, `tissue_get`, `tissue_simulate`, `attach_add`, `attach_list`, `attach_set`, `attach_remove`, `motion_pack`, `motion_list`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
 
 ### system_info
@@ -717,6 +717,53 @@ Forget a generator; its panels, seams and pleat stitches stay as ordinary patter
 
 Note: safe to repeat.
 
+### grade_rule_add
+
+Bind outline points of a panel to a body measurement: when the measurement changes by d millimetres, grade.apply moves the points by fraction times d along x or y on the paper (handles keep their shape). The measurement's value now is stored as the rule's base. Measurement names are those of body.measure and, on a body made from the pack, its tapes (waist, hip, chest, thigh and the rest). One undo step.
+
+- `axis`: string (x | y); default "x"
+- `body`: integer; range 1 to inf; Body to measure. Defaults to the grading body, else the first visible body.
+- `fraction`: number; default 0.25; range -4 to 4; Share of the measurement change the points move; negative moves the other way. A girth split over four side seams is 0.25 each side.
+- `measure`: string; required
+- `panel`: integer; required; range 1 to inf
+- `points`: array of integer; required; Outline point indices.
+
+### grade_rule_remove
+
+Remove a grade rule. One undo step.
+
+- `id`: integer; required; range 1 to inf
+
+### grade_apply
+
+Regrade every bound panel to the body's measurements now: each rule moves its points by fraction times the change since its base, then takes the new value as its base. A grade that would make an outline cross itself is refused and nothing moves. One undo step.
+
+- `body`: integer; range 1 to inf; Body to measure. Defaults to the grading body, else the first visible body.
+
+### grade_fit
+
+Fit the pattern's girths to the body plus ease, from the paper, without a simulation: for each measurement, the garment girth is the width of the panels its x rules sit on, at the height of their points (a mirrored or linked panel counts twice), and the rules' points move out or in so that girth equals the body's plus the ease. The rules' fractions are then set so the garment girth follows the body one to one. One undo step.
+
+- `body`: integer; range 1 to inf; Body to measure. Defaults to the grading body, else the first visible body.
+- `targets`: object; required; Measurement to ease in millimetres, such as {"waist": 20, "hip": 40}.
+
+### grade_report
+
+The grade rules with their bases, what each would move now on the body, and per measurement the garment girth from the paper against the body's.
+
+- `body`: integer; range 1 to inf; Body to measure. Defaults to the grading body, else the first visible body.
+
+Note: read-only.
+
+### grade_auto
+
+Regrade automatically after every change to the grading body (a slider, a pinned tape, a resize), inside the same undo step. Off by default, so nothing on the paper moves without asking.
+
+- `body`: integer; range 1 to inf; Body to measure. Defaults to the grading body, else the first visible body.
+- `on`: boolean; required
+
+Note: safe to repeat.
+
 ### exchange_import_dxf
 
 Read a DXF pattern file and create panels from it as one undo step. AAMA files (ASTM D6673 layers) give panels with name, outline (curve points on layer 3 become smooth Bezier handles), notches (layers 4, 80 to 83), grain line (7), internal lines (8, role reference) and, when a sew line (14) lies inside the cut line (1), the sew line as outline with the gap as seam allowance. Plain DXF gives a panel per closed outline from lines, polylines, arcs, circles, splines and inserted blocks, with open lines inside it as internal lines. Reports what was skipped.
@@ -1321,7 +1368,7 @@ Move the draped garment from body A to body B without opening a seam. The body i
 - `frames`: integer; default 4; range 1 to 30; Solver frames run at each increment.
 - `from`: integer; range 1 to inf; Body id the garment is draped on. Defaults to the first visible body.
 - `maintain`: object; What stays as it was. Refit never edits the pattern, so every option keeps its maintaining value: curvature_pct 100 (the pattern outline curvature is untouched), graphic_size true (prints keep their size in the panel), texture_size true (texture coordinates are untouched), topology true (the cloth mesh is not remeshed). Lower values would need pattern updates and are refused.; fields curvature_pct, graphic_size, texture_size, topology
-- `method`: string (auto | blend | sweep | redrape); default "auto"; blend: bodies of identical topology, per-vertex linear blend from A to B. sweep: other bodies, body A is stepped through a measurement sweep to B's measurements, then the garment settles on B. redrape: no morph, the garment returns to its placed layout and drapes on B. auto picks blend when the topology matches, else sweep.
+- `method`: string (auto | conform | blend | sweep | redrape); default "auto"; conform: bodies of the same mesh with a drape bake (drape.bake) on the first, the drape is rebuilt on the second from the bake and settled (drape.conform). blend: bodies of identical topology, per-vertex linear blend from A to B. sweep: other bodies, body A is stepped through a measurement sweep to B's measurements, then the garment settles on B. redrape: no morph, the garment returns to its placed layout and drapes on B. auto picks conform when the topology matches and the garment has a bake on the first body, blend when the topology matches, else sweep.
 - `settle`: integer; default 40; range 0 to 600; Frames run on the target body at the end.
 - `steps`: integer; default 20; range 1 to 400; Increments along the body morph path.
 - `to`: integer; required; range 1 to inf; Body id to move the garment to.
@@ -1374,9 +1421,30 @@ Read the positions of a cloth packet or solver result and set them as the simula
 
 - `path`: string; required; Absolute path of a .json packet or result to read. Its positions (lists, a flat list, or base64 float32) must have one entry per cloth vertex of the current simulation.
 
+### drape_bake
+
+Store the draped garment relative to the body's skin: every cloth vertex keeps its nearest skin triangle, its place on it and its offset in that triangle's frame, so the drape can be rebuilt on the same body after its shape changes. The pattern, pins and placement are untouched. One undo step.
+
+- `body`: integer; range 1 to inf; Body the garment is draped on. Defaults to the first visible body.
+- `panels`: array of integer; Panels to bake; default every enabled panel.
+
+### drape_bake_clear
+
+Remove the drape bakes of the given panels, or all of them. One undo step.
+
+- `panels`: array of integer
+
+### drape_conform
+
+Rebuild the baked drape on the body as it is now (after a slider, a pinned tape or a resize): each cloth vertex goes back to its place on its skin triangle, the cloth is pushed out of the body and, with settle (default true), settled with sim.settle's quiet-motion rule. Results are kept for the session by the exact input, so going back to an earlier shape is instant. Works across bodies of the same mesh; bakes from a body with another mesh are skipped and listed. One undo step.
+
+- `body`: integer; range 1 to inf
+- `max_seconds`: number; default 2.0; range 0.1 to 30.0
+- `settle`: boolean; default true
+
 ### body_load_default
 
-Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). One undo step.
+Add a library body by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). With the form3d body pack installed (body.pack) they are evaluated from its MPFB2 base and keep their shape values for the shape commands; without it they load from the bundled files under assets/bodies. MHR Female and MHR Male (Apache-2.0) come only from the pack, evaluated on its Momentum Human Rig base. One undo step.
 
 - `name`: string; Body name; default the first in the library (MPFB2 Female). body.list shows the library.
 
@@ -1423,7 +1491,7 @@ Note: safe to repeat.
 
 ### body_resize
 
-Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. One undo step.
+Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. On a body made from the body pack the targets pin its tapes instead (shape.pin) and the staged solver refits its shape, so the pins hold while sliders move; the reply lists the tapes with their residuals. One undo step.
 
 - `arm_length`: number
 - `bust`: number; Same as chest.
@@ -1464,6 +1532,14 @@ List the bodies in the project and the body library (the files under assets/bodi
 
 Note: read-only.
 
+### body_pack
+
+The form3d body pack: whether it is installed, where, its version, archive, address, size and SHA-256, and the library bodies it evaluates. When it is installed, MPFB2 Female and MPFB2 Male are evaluated from its MPFB2 base and shape values instead of the bundled files, and MHR Female and MHR Male join the library on its MHR base. The pack is downloaded only when the user asks (the Body drawer's Library, or ./formfabric packs bodies).
+
+- no parameters
+
+Note: read-only.
+
 ### body_measure
 
 Standard measurements in millimetres computed from the posed mesh: height, chest (also bust), waist, hip (widest girth below the waist), inseam, shoulder width and arm length. Girths are convex hull perimeters of horizontal slices.
@@ -1479,6 +1555,227 @@ The skeleton of a body: each joint with parent, local rest offset, rest and pose
 - `id`: integer; Body id. Defaults to the first body.
 
 Note: read-only.
+
+### shape_get
+
+The body sliders of a body made from the form3d body pack: the 30 sliders in five groups (Body, Torso, Legs, Arms, Head and neck) with names, hints, ranges, defaults and values as shown, sides where set, the slider a limit held and where, the pinned height in millimetres, the adult age, the stance abduction the body asks for, and the body's measurements.
+
+- `id`: integer; Body id. Defaults to the first body with shape values.
+
+Note: read-only.
+
+### shape_set
+
+Set body sliders and evaluate the body again from the pack, on its base (MPFB2 or MHR; one slider table drives both). Most sliders run from -100 to 100 with 0 the average; height is centimetres and pins the height exactly; age is years and never below 18. The pose, collision settings and visibility stay; a skirt generator that follows the body redrafts. One undo step; wrap a slider drag in pattern.begin_drag and pattern.end_drag.
+
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `replace`: boolean; Start from every slider at its default instead of the current values.
+- `sliders`: object; required; Slider id to value, as shape.get shows them: most from -100 to 100 with 0 the average, height in centimetres (145 to 210), age in years (18 to 90). <id>.left or <id>.right sets one side of a slider with sides. null puts a slider back to its default.
+- `units`: string (display | stored); display (default) as shown, or stored (-1 to 1 for the -100 to 100 sliders).
+
+Note: safe to repeat.
+
+### shape_reset
+
+Put every body slider back to its default (the average adult at 173 cm and 30 years), except the slider ids listed in keep. One undo step.
+
+- `id`: integer
+- `keep`: array of string; Slider ids to keep, such as ["height", "form"].
+
+Note: safe to repeat.
+
+### shape_base
+
+Evaluate a body made from the pack on another base, keeping its sliders, pinned tapes, stance, collision settings and visibility: mpfb2 (MPFB2, CC0), mhr-lod1 (the Momentum Human Rig, Apache-2.0) or mhr-lod0 (MHR's fine mesh). One slider table drives every base, but the bases do not measure alike at the same values (MHR is fuller at the presets); pin tapes with shape.pin to keep measurements across a change. Joint rotations set without a stance are kept only for joints of the same name. Drapes baked on the old mesh are not carried over (the reply lists them); bake again on the new base. One undo step.
+
+- `id`: integer
+- `model`: string (mpfb2 | mhr-lod1 | mhr-lod0); required; The base to evaluate on.
+
+Note: safe to repeat.
+
+### shape_tapes
+
+The tape measures of a body made from the body pack, in millimetres on the standing body: height, shoulder width, inseam, shoulder height, and the neck, chest, waist, hip, upper arm, thigh, calf, wrist and head girths and the arm length, each with its group (frame, torso, limbs, extremities), its pinned target and residual when pinned, and with lines its points for drawing. stages reports the last solve's largest residual after each stage.
+
+- `id`: integer
+- `lines`: boolean; Include each tape's points in millimetres. Default true.
+
+Note: read-only.
+
+### shape_pin
+
+Pin tape measures to targets in millimetres and fit the body to them with the staged solver: the frame first (height, shoulders, inseam), then the torso girths, then the limbs, then the wrist and head, each stage holding the pins before it, from the shape the sliders give. Height is pinned exactly; the other pins are met as closely as the body's shape allows and the reply gives each residual. Pins stay while sliders move, so a pinned waist holds when body fat changes. One undo step.
+
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `tapes`: object; required; Tape name to target in millimetres: height, shoulder_width, inseam, shoulder_height, neck, chest, waist, hip, arm_length, upper_arm, thigh, calf, wrist, head.
+
+Note: safe to repeat.
+
+### shape_unpin
+
+Release pinned tapes (all of them when tapes is left out); the body relaxes back toward the shape its sliders give. One undo step.
+
+- `id`: integer
+- `tapes`: array of string; Tape names to release; default all.
+
+Note: safe to repeat.
+
+### shape_export_csv
+
+Write a body's tape measures (value, pinned target and residual in millimetres) and its slider values to a CSV file.
+
+- `id`: integer
+- `path`: string; required; Absolute path of the .csv file to write.
+
+Note: removes or replaces (undoable).
+
+### body_stance
+
+Pose a body made from the pack in one of form3d's named stances (a_pose, t_pose, relaxed, attention, contrapposto, hands_on_hips, arms_crossed, hands_clasped_front, hands_behind_back, the walk keys walk_contact, walk_down, walk_passing and walk_up, stride, seated_chair, seated_floor, seated_cross_legged, kneeling, kneeling_one_knee, squat, reach_up, arms_up, wave, thinking), scaled by amount and optionally mirrored. Standing stances are planted on the floor with both feet by the two-leg solve, seated ones sit on their seat height, kneeling ones rest on their lowest point; arms and thighs open wider on fuller bodies. Joint limits hold. The stance is kept, so a slider change poses the new body the same way. none clears it. One undo step.
+
+- `amount`: number; default 1; range 0 to 1.5
+- `id`: integer
+- `keep_deltas`: boolean; default false; Keep the per-joint changes and hip moves made on top of the stance.
+- `mirrored`: boolean; default false
+- `name`: string; required; Stance name, or none.
+
+Note: safe to repeat.
+
+### body_hip_drag
+
+Move the hips of a body made from the pack by a world offset in millimetres while both feet stay where they are: the pelvis moves rigidly and each leg is solved back to its planted ankle with the foot held flat. Standing, the up and down part goes into the knees; seated or kneeling, it moves the body. One undo step; wrap a drag in pattern.begin_drag and pattern.end_drag.
+
+- `by`: array of number; required
+- `id`: integer
+
+Note: safe to repeat.
+
+### body_plant
+
+Stand a posed body made from the pack on the floor with both feet: the legs are solved so each ankle sits at its foot's height above the floor, at the pose's foot angle, and the body is lowered so neither foot floats or sinks. The joint rotations of the pose are kept. One undo step.
+
+- `id`: integer
+
+Note: safe to repeat.
+
+### tissue_set
+
+Give a body made from the pack soft tissue under the skin, through form3d's frg-tissue: two layers of tetrahedra in any of nine regions (breasts, glutes, belly, thighs, upper arms) whose depth fades to the region's border, carried by the posed body and settled under gravity in the body's pose. The settled skin replaces the body's surface for display, for the collider garments simulate against, for skin anchors and for measurements; the sag the tissue takes at the rest pose counts as zero. It settles again after every pose or shape change, in that change's undo step. One way: the tissue follows pose and gravity and garments collide against it, but a tight garment does not press it in, because frg-tissue takes no outside load yet. enabled false removes it. One undo step.
+
+- `enabled`: boolean; default true; false removes the tissue.
+- `gravity`: number; default 1; range 0 to 2; Gravity on the tissue as a share of the Earth's.
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `regions`: value; Regions that carry tissue: breast_l, breast_r, glute_l, glute_r, belly, thigh_l, thigh_r, upperarm_l, upperarm_r, or all. Default all, or the regions it has.
+- `settle`: number; default 0.5; range 0.1 to 3; Time the tissue settles in each pose.
+
+Note: safe to repeat.
+
+### tissue_get
+
+A body's soft tissue: its regions, gravity and settle time, how many skin vertices it moves, the largest offset from the skinned surface (mm), whether it was settled for the body's current pose, and the regions available.
+
+- `id`: integer
+
+Note: read-only.
+
+### tissue_simulate
+
+Run a body's soft tissue in time: starting settled in the current pose, the body moves to a stance over blend frames (or stays), the tissue follows it with its own inertia and gravity, and the garment simulates against the moving tissue surface frame by frame. The body ends in the stance with the tissue as the last frame left it. One way: the garment collides with the tissue but does not push it. The stance and the tissue are one undo step; the cloth result is the simulation's, as after sim.step.
+
+- `amount`: number; default 1; range 0 to 1.5
+- `blend`: integer; default 30; range 1 to 600; Frames over which the body moves from its pose to the stance.
+- `cloth`: boolean; default true; Step the garment with the moving surface. Off, or with no panels, only the tissue runs.
+- `frames`: integer; default 90; range 1 to 600; Frames to run, at the simulation's time step.
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `mirrored`: boolean; default false
+- `stance`: string; Stance to move to (the names of body.stance). Default: stay in the current pose.
+
+### attach_add
+
+Put an accessory on a body made from the pack, fitted to it where it goes and bound through form3d's frg-attach so it follows every pose, stance and shape change: bracelet (round the wrist, bound to the forearm; side left or right), necklace (round the base of the neck), belt (a band round the waist, bound to the pelvis), hat (a crown and brim round the head above the brow) or glasses (two lenses, a bridge and temples, bound to the surface of the nose bridge). Each is sized from the body's girth at that place plus clearance. It is drawn with the body and, with collide on (the default), garments and hair collide with it. One undo step.
+
+- `clearance`: number; range 0 to 50; Gap to the skin. Default 3, the belt 4, glasses 0.
+- `collide`: boolean; default true
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `kind`: string (bracelet | necklace | belt | hat | glasses); required
+- `name`: string
+- `side`: string (left | right); default "left"
+
+### attach_list
+
+A body's accessories: id, name, kind, size in millimetres, whether it collides and shows, its frg-attach binding (a joint, or a triangle and barycentric point), and where its centre is on the body as posed now.
+
+- `id`: integer; Body id. Defaults to the first body with shape values.
+
+Note: read-only.
+
+### attach_set
+
+Change an accessory: its name, whether it collides with garments and hair, whether it shows, or its size by a scale factor. One undo step.
+
+- `accessory`: integer; required
+- `collide`: boolean
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `name`: string
+- `scale`: number; range 0.5 to 2
+- `visible`: boolean
+
+Note: safe to repeat.
+
+### attach_remove
+
+Take an accessory off its body. One undo step.
+
+- `accessory`: integer; required
+- `id`: integer; Body id. Defaults to the first body with shape values.
+
+### motion_pack
+
+The form3d motion pack (the Microsoft Rocketbox clips, MIT, converted for form3d's frg-motion): whether it is installed, where, its record (version, address, SHA-256, size) and how many clips it holds. It is downloaded only when asked, in the Body drawer or with ./formfabric packs motion.
+
+- no parameters
+
+Note: read-only.
+
+### motion_list
+
+The clips of the motion pack with their category (idle, walk, run, turn, sit, talk, gesture, react and others), root motion (in place, ground plane or full), length and frame rate, filtered by category or by part of the name.
+
+- `category`: string
+- `contains`: string
+- `limit`: integer; default 100; range 1 to 1000
+
+Note: read-only.
+
+### motion_check
+
+Check a garment in motion: a clip from the motion pack is retargeted by form3d's frg-motion onto the body (made from the body pack), the simulation first finishes its seam-closing phase if it is in one, the body moves from its pose into the clip over lead seconds and then plays it, and the garment simulates against the body frame by frame at the simulation's time step (with soft tissue, if the body has it, and colliding accessories). The reply gives the deepest penetration of the garment into the body and when, how many frames went deeper than 5 mm, how far the garment slid over the skin (mean, 95th percentile and largest distance from where it would be had it moved with the skin), the retarget's own report, a series of up to 120 samples and a verdict. The body ends in the clip's last pose (one undo step); the cloth is left as the run left it, as after sim.step.
+
+- `clip`: string; required; Clip name from motion.list (spaces or underscores).
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `in_place`: boolean; default true; Keep a walking or turning clip on the spot.
+- `lead`: number; default 0.5; range 0 to 3; Time to move from the body's pose into the clip's first pose.
+- `seconds`: number; default 3; range 0.1 to 20.0
+- `start`: number; default 0; range 0 to inf
+
+### hair_check
+
+Check hair against the garment: a plain test groom (even length, the given number of guides) is grown by form3d's frg-groom on the head of a body made from the pack and run by form3d's frg-hairsim for the given seconds while the head moves from rest into the body's pose (and, with shake, turns side to side), colliding with the head and with one signed distance field made from the posed body, the garment as the simulation has it now and the colliding accessories (8 mm cells). The reply gives how many guide stations end inside the body, garment or accessories, the deepest penetration during the run and a verdict; with show (the default) the strands are drawn with the body until hair.clear or the next check. One way: the hair collides with the garment, the garment does not feel the hair. The garment is treated as a surface whose outside is the side its triangles face. Not an undo step: it changes nothing but the drawing.
+
+- `guides`: integer; default 160; range 16 to 480
+- `id`: integer; Body id. Defaults to the first body with shape values.
+- `length`: number; default 350; range 50 to 900
+- `seconds`: number; default 1.5; range 0.2 to 5
+- `shake`: boolean; default false; Turn the head side to side after it reaches the pose.
+- `show`: boolean; default true
+
+### hair_clear
+
+Stop drawing the strands of the last hair check on a body.
+
+- `id`: integer
+
+Note: safe to repeat.
 
 ### place_volume_set
 
@@ -1724,6 +2021,57 @@ Report the fit shell of a body: offset, enabled, and the realised offset distanc
 - `mesh`: boolean; default false; Also return the shell vertex positions and triangles (world mm).
 
 Note: read-only.
+
+### tight_cut
+
+Cut a tight panel from a body's skin: a stocking or legging leg (leg_left, leg_right), a sleeve (arm_left, arm_right) or a bodysuit's torso (torso). The region is sliced into rings across its axis (every 20 mm, 48 points around), each ring the convex line a tape follows; the rings are offset by the fabric's clearance, bounded to half the gap where another body surface comes within about 2 mm (inner thighs, an arm against the torso), and unrolled into one panel whose top and bottom are whole rings and whose two long edges are sewn into one back seam (the underside on sleeves). Each ring's width is the bounded shell girth times 1 + ease; at a ring with bounded points the share of ease those points cannot take is carried to the next ring down. The panel is placed on the shell, ready to simulate, and its open ends become contact bands whose tensile compliance grows linearly with strain, so they hold without biting. The body must stand with straight knees and elbows (body.pose a). One undo step.
+
+- `band`: number; range 0 to 150; Width of the contact band at each open end. Default 25; 0 for none.
+- `body`: integer; Body id; default the first visible body.
+- `clearance`: number; range 0 to 5; Shell offset from the skin; default the fabric's thickness, else 0.3.
+- `drop`: number; range 0 to 150; How far below the crotch or armpit the top ring sits. Default 20.
+- `ease`: number; range -0.4 to 0.1; Girth ease as a fraction of the shell girth; negative is smaller than the body. Default -0.20 for legs and arms, -0.10 for the torso.
+- `fabric`: integer; Fabric id for the panel.
+- `length`: ['number', 'null']; range 50 to 2000; Tube length from the top ring; default to the ankle, the wrist or just above the crotch.
+- `name`: string
+- `region`: string (leg_left | leg_right | arm_left | arm_right | torso); required; The body region to cut a tube from.
+- `rings`: boolean; Include every ring in the reply. Default false.
+- `softening`: number; range 0 to 20; How fast the bands' tensile compliance grows with strain (compliance times 1 + softening x strain, growing to at most 1.5 times). Default 2.
+
+### tight_set
+
+Cut a tight panel again from its body as it is now (after shape changes, for instance), with any of its settings changed: ease, clearance, drop, length, band, softening. The panel keeps its id, name, fabric and place on the paper; its seam and 3D placement are made again and a drape bake on it is dropped. One undo step.
+
+- `band`: number; range 0 to 150; Width of the contact band at each open end. Default 25; 0 for none.
+- `body`: integer; Body id; default the first visible body.
+- `clearance`: number; range 0 to 5; Shell offset from the skin; default the fabric's thickness, else 0.3.
+- `drop`: number; range 0 to 150; How far below the crotch or armpit the top ring sits. Default 20.
+- `ease`: number; range -0.4 to 0.1; Girth ease as a fraction of the shell girth; negative is smaller than the body. Default -0.20 for legs and arms, -0.10 for the torso.
+- `fabric`: integer; Fabric id for the panel.
+- `length`: ['number', 'null']; range 50 to 2000; Tube length from the top ring; default to the ankle, the wrist or just above the crotch.
+- `name`: string
+- `panel`: integer; required; The tight panel to cut again.
+- `rings`: boolean; Include every ring in the reply. Default false.
+- `softening`: number; range 0 to 20; How fast the bands' tensile compliance grows with strain (compliance times 1 + softening x strain, growing to at most 1.5 times). Default 2.
+
+Note: safe to repeat.
+
+### tight_list
+
+The tight panels and the settings they were cut with: region, body, ease, clearance, drop, length, band and softening, the top and bottom skin girths, and how many rings and points were bounded by nearby surfaces; with rings, every ring's place, skin, shell and bounded girths, ease and panel width in millimetres.
+
+- `panel`: integer
+- `rings`: boolean; Include every ring. Default false.
+
+Note: read-only.
+
+### tight_clear
+
+Forget that a panel was cut with tight.cut: the panel, its seam and its placement stay, its ends stop being contact bands and tight.set no longer applies to it. One undo step.
+
+- `panel`: integer; required
+
+Note: safe to repeat.
 
 ### style_copy
 

@@ -29,6 +29,38 @@ The DXF-AAMA reader and writer follow the public ASTM D6673 conventions as descr
 
 ## Referenced, not included
 
+form3d (Apache-2.0, Copyright 2026 NodeAgentc, Inc., `github.com/nodemode-dev/formai-binaries`, folder `form3d`): the Form family's shared 3D engine. The engine builds against the release archive named in `native/form3d.json` (version, address and SHA-256), which `setup/form3d.py` downloads, checks and unpacks into `vendor/` (ignored by git); its `frg-*` crates are compiled into the engine and are not copied into this repository. form3d's own `NOTICE.md` and `THIRD-PARTY-NOTICES.txt` travel inside that archive. Since 0.60.0 the engine links form3d's `frg-pose`, whose `data/mhr.json` (joint limits and twist shares derived from the Momentum Human Rig v1.2.2 `rig.npz`, Apache-2.0, Copyright (c) Meta Platforms, Inc. and affiliates, `github.com/facebookresearch/MHR`; converted to joint channels by formai-binaries) is compiled into every engine build; the MHR notice and change list are in form3d's `THIRD-PARTY-NOTICES.txt` and `NOTICE.md`. Since 0.61.0 it also links form3d's `frg-weights` (form3d's own code, no third-party data) for the four-influence skin reduction. Since 0.63.0 it links form3d's `frg-tissue` with `frg-facesolve` and `frg-face` (form3d's own code; the body soft tissue formfabric uses reads no third-party data) for soft tissue.
+
+The form3d body pack (`form3d-bodies`, named with its SHA-256 in `native/form3d-bodies.json`) is not in this repository and does not ship with the app. On request, formfabric downloads it from formai-binaries' releases into the data folder. It holds the MPFB2 base mesh, rig, weights and shape targets (MakeHuman community assets, CC0 1.0, `github.com/makehumancommunity/mpfb2`; no MPFB code) and the Momentum Human Rig v1.2.2 (Apache-2.0, Copyright (c) Meta Platforms, Inc. and affiliates, `github.com/facebookresearch/MHR`), converted by formai-binaries; its `NOTICE.md` carries the MHR notice and change list and the MPFB2 credit, and installing it gives the user those files under those licences.
+
+The form3d motion pack (`form3d-motion`, named with its SHA-256 in `native/form3d-motion.json`) is not in this repository and does not ship with the app either. On request (`./formfabric packs motion`, or the Body drawer's Motion check), formfabric downloads it from formai-binaries' releases into the data folder for the garment motion check. Its clips, name map and index are derived from the Microsoft Rocketbox Avatar library's animation clips (`github.com/microsoft/Microsoft-Rocketbox`), converted by formai-binaries, under the MIT License:
+
+```
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+The pack's own `NOTICE.md` lists every change made to the clips; its text files are Apache-2.0. Since 0.64.0 the engine also links form3d's `frg-motion` (retargeting, form3d's own code), `frg-attach` (accessory bindings) and `frg-groom` with `frg-hairsim` (the hair check's test groom and its dynamics), all form3d's own code with no third-party data.
+
 The neural solver's weights are not in this repository and do not ship with the app. On request, formfabric downloads upstream's own `checkpoints/2026-12-08.pt` from `github.com/zhojyu/nedo` (Apache-2.0), pinned by commit `50b39c715a5ccbe2599a58eaea6a425e58de780c` and SHA-256 `5df65e05d5b5f9247aa3b35abc78bd22505d395375afcaa14f8263476f85762a`. Upstream trained it on garments from HOOD and ContourCraft, motions from the VTO dataset and the SMPL body model; the SMPL model licence restricts commercial use of networks trained with it, and the download dialog says so before anything is fetched.
 
 formfabric's research notes (kept with its planning documents, not in this repository) describe Marvelous Designer (CLO Virtual Fashion Inc.) from public sources, paraphrased and linked. No code, artwork, avatars, presets or manual text from it are included. Marvelous Designer and CLO are trademarks of CLO Virtual Fashion Inc.

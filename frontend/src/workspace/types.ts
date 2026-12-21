@@ -39,7 +39,8 @@ export interface Panel {
 }
 
 export interface GeneratorRecord { id: number; kind: string; params: Record<string, unknown>; panels: number[]; seams: number[]; stitches: number[]; body: number | null; follow_body: boolean; place: boolean }
-export interface Garment { units: string; panels: Panel[]; selection?: unknown; generators?: GeneratorRecord[] }
+export interface GradeRule { id: number; panel: number; points: number[]; measure: string; axis: 'x' | 'y'; fraction: number; base: number }
+export interface Garment { units: string; panels: Panel[]; selection?: unknown; generators?: GeneratorRecord[]; grade?: { auto: boolean; body: number | null; rules: GradeRule[] } }
 
 export interface PanelMeasure {
   panel: number;

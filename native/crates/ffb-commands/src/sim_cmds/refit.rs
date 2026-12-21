@@ -42,9 +42,9 @@ fn schema() -> Value {
             },
             "method": {
                 "type": "string",
-                "enum": ["auto", "blend", "sweep", "redrape"],
+                "enum": ["auto", "conform", "blend", "sweep", "redrape"],
                 "default": "auto",
-                "description": "blend: bodies of identical topology, per-vertex linear blend from A to B. sweep: other bodies, body A is stepped through a measurement sweep to B's measurements, then the garment settles on B. redrape: no morph, the garment returns to its placed layout and drapes on B. auto picks blend when the topology matches, else sweep."
+                "description": "conform: bodies of the same mesh with a drape bake (drape.bake) on the first, the drape is rebuilt on the second from the bake and settled (drape.conform). blend: bodies of identical topology, per-vertex linear blend from A to B. sweep: other bodies, body A is stepped through a measurement sweep to B's measurements, then the garment settles on B. redrape: no morph, the garment returns to its placed layout and drapes on B. auto picks conform when the topology matches and the garment has a bake on the first body, blend when the topology matches, else sweep."
             }
         },
         "required": ["to"],
@@ -173,7 +173,7 @@ fn flat(points: &[[f32; 3]]) -> Vec<f32> {
     points.iter().flat_map(|p| p.iter().copied()).collect()
 }
 
-fn scene(s: &Session, skip: &[u32], moving: Collider) -> Vec<Collider> {
+pub(super) fn scene(s: &Session, skip: &[u32], moving: Collider) -> Vec<Collider> {
     let others: Vec<Body> = s.bodies.iter().filter(|b| !skip.contains(&b.id)).cloned().collect();
     let mut all = adapter::body_colliders(&s.garment, &others);
     all.push(moving);
@@ -229,13 +229,37 @@ fn refit(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         return Err(bad("both bodies need a mesh"));
     }
     let wanted = a.get("method").and_then(Value::as_str).unwrap_or("auto");
+    let baked = s.garment.drapes.iter().any(|d| d.body == body_a.id);
+    if wanted == "conform" || (wanted == "auto" && baked && same_topology(&body_a, &body_b)) {
+        if !same_topology(&body_a, &body_b) {
+            return Err(bad("conform needs two bodies of the same mesh; use sweep or redrape"));
+        }
+        let mut changes = Vec::new();
+        for (index, visible) in [(ia, false), (ib, true)] {
+            let old = light_copy(&s.bodies[index]);
+            s.bodies[index].visible = visible;
+            if old.visible != visible {
+                let after = light_copy(&s.bodies[index]);
+                changes.push(BodyChange { id: s.bodies[index].id, index, before: Some(Box::new(old)), after: Some(Box::new(after)), light: true });
+            }
+        }
+        if !changes.is_empty() {
+            s.record(Edit::Bodies { label: "Refit".into(), changes });
+        }
+        let mut out = super::conform_to(s, ib, Some(json!({"max_seconds": (settle as f64 / 30.0).clamp(0.5, 20.0)})), "Refit")?;
+        out["method"] = json!("conform");
+        out["from"] = json!(from_id);
+        out["to"] = json!(to_id);
+        out["maintain"] = maintain;
+        return Ok(out);
+    }
     let method = match wanted {
         "auto" if same_topology(&body_a, &body_b) => "blend",
         "auto" => "sweep",
         "blend" if same_topology(&body_a, &body_b) => "blend",
         "blend" => return Err(bad("blend needs two bodies of identical topology; use sweep or redrape")),
         "sweep" | "redrape" => wanted,
-        _ => return Err(bad("method must be auto, blend, sweep or redrape")),
+        _ => return Err(bad("method must be auto, conform, blend, sweep or redrape")),
     };
     ensure(s)?;
     s.sim.running.store(false, Ordering::Release);

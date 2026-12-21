@@ -6,6 +6,7 @@ set -e
 source "$(dirname "$0")/lib.sh"
 ffb_rust_env
 command -v cargo >/dev/null 2>&1 || ffb_die "cargo not found; install Rust from https://rustup.rs"
+"$(ffb_python)" "$FFB_ROOT/setup/form3d.py" || ffb_die "the form3d pack is missing; see the line above"
 cd "$FFB_ROOT/native"
 target=wasm32-unknown-unknown
 sysroot="$(rustc --print sysroot)"

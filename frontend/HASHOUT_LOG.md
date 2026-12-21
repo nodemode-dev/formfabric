@@ -2,6 +2,52 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.64.0 · 2026-12-21 · the Accessories and Garment checks sections
+
+- `workspace/body/accessories.ts` :: `AccessorySection` · Kind (bracelet, necklace, belt, hat, glasses), Side (used by the bracelet), Add accessory (`attach.add`) and Remove accessory, which reads `attach.list` and removes the last one added; the list itself is not drawn, so the section never changes height. Accessories and the hair check's strands arrive with the body's own stream object (the engine appends them to the skin mesh), so `view3d` needed no change.
+- `workspace/body/checks.ts` :: `ChecksSection` · Clip (four clips of the motion pack by file name, not translated: a neutral walk, a run, a crouch and a breathing idle), Motion check, Hair check, Clear hair and Download motion pack (`downloadPack('motion')`, kept disabled rather than hidden once the pack is there, so nothing moves). The note below the buttons is reserved from the first paint with the pack hint and then shows the engine's verdict of the last check; engine text is English, as the engine's error toasts are.
+
+## v0.63.0 · 2026-12-21 · the Soft tissue section
+
+- `workspace/body/tissue.ts` :: `TissueSection` · Region (all, or a pair: breasts, glutes, thighs, upper arms, or the belly), Gravity (0 to 2, default 1), Add tissue (one `tissue.set` with those regions) and Remove tissue (`tissue.set` with `enabled: false`). Enabled only on a body made from the pack, like Stances. The tissue's surface reaches the 3D View through the body stream, which republishes when the offsets change, so the section draws nothing of its own. `tissue.simulate` is left to the command line and agents: it moves the body to a stance, which the Stances section already owns.
+- `stance.ts`, `tight.ts`, `tissue.ts` · the button label goes into `span:not(.icon)`. `icon()` wraps its SVG in a `span.icon`, so `q(button, 'span')` found the icon and the label replaced the SVG inside a 14 px box: the Stances buttons (0.60.0) and Cut tight panel (0.62.0) rendered as overlapping text with no icon. Seen in a window screenshot under Xvfb.
+
+## v0.62.0 · 2026-12-21 · the Tight panels section
+
+- `workspace/body/tight.ts` :: `TightSection` · region select (left and right leg and arm, torso), Ease in percent (-40 to 10; -20, or -10 for the torso when the region changes), and Cut tight panel, which runs one `tight.cut` on the selected body. Settings beyond ease (clearance, drop, length, band, softening) are agent and Python only for now. Strings: 7 new in all 27 tables.
+
+## v0.61.0 · 2026-12-21 · the Base selector
+
+- `workspace/body/shape.ts` :: `BASES`, `ShapeSection.setBase` · a Base select (MPFB2, MHR, MHR fine mesh) at the top of the Shape section; it follows the selected body's `model` from `body.list` and commits one `shape.base` when changed. MHR Female and MHR Male appear in the Library list from `body.list` with no window change. Strings: 2 new ones (Base, MHR fine mesh) in all 27 tables; MPFB2 and MHR are names and stay untranslated.
+
+## v0.60.0 · 2026-12-21 · the Stances section
+
+- `workspace/body/stance.ts` :: `StanceSection` · the 24 stances and None in a select (labels translated), Amount from 0 to 1.5, and Plant feet, Lower hips, Raise hips (20 mm hip drags). Built at mount, disabled until a body made from the pack is selected; the select follows `stance` from `body.list`. A change commits one `body.stance`.
+- Strings: 28 new ones in all 27 tables.
+
+## v0.59.0 · 2026-12-21 · the Grading section
+
+- `workspace/grading/section.ts` :: `GradeSection` · a standalone section in the Inspector built from the trims widgets like the style line section, always shown so the Inspector's height does not jump when a panel with rules is selected. It reads `garment.grade` from the document (no extra engine call) and repaints only when the rules, the selected panel or the point selection change (a JSON key). Add rule from selected points uses `Selection.pts`; Remove rule removes the panel's newest rule. The Inspector calls its `update` on selection changes.
+- Strings: 7 new ones in all 27 tables.
+
+## v0.58.0 · 2026-12-21 · fit to body changes
+
+- `workspace/drape/simpanel.ts` :: `secConform`, `conformCmd` · a section in the simulation popover after Refit with a one-line how-to, Bake drape, Conform drape and Clear bake, and a status line reserved at 16 px so the popover does not grow when it fills. It shows and hides with Refit (the same capability). Refit's Method list gains Conform.
+- Strings: 8 new ones in all 27 tables.
+
+## v0.57.0 · 2026-12-21 · tape measures and their overlay
+
+- `workspace/body/tapes.ts` :: `TapesSection` · fourteen fixed rows (name, current, target, pin) in the existing measurement table layout, built at mount; values come from one `shape.tapes` call per store change with a ticket. A target typed and committed pins that tape; the pin button pins at the current value or releases it; its title gives the residual. Unpin all releases every pin.
+- `workspace/body/tapemarks.ts`, `view3d/annot.ts` :: `drawBodyTapes` · the tape lines live in a small shared module like `posemode.ts`, and the 3D View draws them on its 2D overlay canvas after the cloth tapes: pinned tapes solid and thicker, the rest dashed, each labelled at its right-most point with its name and length in the garment's unit. No WebGL pass and no new stream payload: fourteen polylines of at most a few dozen points project in well under a millisecond. Closing the drawer clears them.
+- Strings: 11 new ones in all 27 tables.
+
+- `workspace/body/shape.ts` :: `ShapeSection`, `SHAPE_GROUPS` · the 30 rows are built once at mount from a fixed list (id, name, hint, shown range), in the pack's five groups, so the section has its full height before any reply arrives and never re-renders; values come from `shape.get` and are patched row by row (`SlideRow.set`), a ticket dropping stale replies. A row commits on release (`change`), one `shape.set` and one undo step; the hint is the row's title. Without a body made from the pack every row is disabled and a one-line note says why. Reset sliders keeps height, body form and age, which define the library body. Names and hints are English keys translated through `label` and `t`, the same strings as the pack's table, so the pack's ids stay the only link.
+- `BodyInfo` gains `shaped` and `model` from `body.list`.
+- Strings: 62 new ones (the section, the group names, 25 slider names and 30 hints, Reset sliders) in all 27 tables.
+
+- `workspace/body/bodies.ts` :: `LibrarySection.paintPack`, `refreshPack`, `togglePack` · under the attribution, a three-line note (fixed 46 px, so the drawer never moves) and one button that reads Download body pack or Remove body pack; the note shows the size, the download percentage (polled every 0.7 s while running), the error the service gives, or that the pack is installed. When a download finishes or the pack is removed the body store refreshes, so the library list knows which bodies the pack evaluates. `engine/packs.ts` is the client for `/api/packs`.
+- Strings: five new ones in all 27 tables.
+
 ## v0.54.0 · 2026-12-20 · placement from body sections
 
 - `workspace/body/place.ts` :: `fromSections` · a From body sections button beside Reset placement runs `place.sections` for the selected panels on the selected body with the engine's defaults (top at the waist, 10 mm ease, side kept); disabled without a body, a selection or the command. The string is in all 27 tables.

@@ -2,6 +2,49 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.64.0 · 2026-12-21 · the motion pack
+
+- `services/packs.py` :: `PACKS` · `motion` joins `bodies` with its record (`native/form3d-motion.json`), its engine command (`motion.pack`) and its archive override (`FORM3D_MOTION_ARCHIVE`); the router, the installer and `setup/form3d_packs.py` were already generic over the names, so `/api/packs/motion/download` and `./formfabric packs motion` work with no other change.
+- The snapshot has 317 commands (`attach.add`, `attach.list`, `attach.set`, `attach.remove`, `motion.pack`, `motion.list`, `motion.check`, `hair.check`, `hair.clear`); none takes a path. `motion.check` and `hair.check` run inside the command, as `refit` does, so a long check holds the engine for its length.
+
+## v0.63.0 · 2026-12-21 · tissue commands
+
+- The snapshot has 308 commands (`tissue.set`, `tissue.get`, `tissue.simulate`); none takes a path and each change is one undo step, so no gate list changes. `tissue.simulate` steps the cloth inside the command (up to 600 frames), as `refit` does, so a long run holds the engine for its length.
+
+## v0.62.0 · 2026-12-21 · tight commands
+
+- The snapshot has 305 commands (`tight.cut`, `tight.set`, `tight.list`, `tight.clear`); none takes a path and each change is one undo step, so no gate list changes.
+
+## v0.61.0 · 2026-12-21 · shape.base
+
+- The snapshot has 301 commands (`shape.base`); it takes no path and is one undo step, so no gate list changes.
+
+## v0.60.0 · 2026-12-21 · stance commands
+
+- The snapshot has 300 commands (`body.stance`, `body.hip_drag`, `body.plant`); none takes a path or is destructive (each is one undo step), so no gate list changes.
+
+## v0.59.0 · 2026-12-21 · grade commands
+
+- The snapshot has 297 commands (`grade.rule_add`, `grade.rule_remove`, `grade.apply`, `grade.fit`, `grade.report`, `grade.auto`); none takes a path or is destructive, so no gate list changes.
+
+## v0.58.0 · 2026-12-21 · drape commands
+
+- The snapshot has 291 commands (`drape.bake`, `drape.bake_clear`, `drape.conform`); none takes a path, and the destructive hint stays off (each is one undo step), so no gate list changes.
+
+## v0.57.0 · 2026-12-21 · tape commands and the CSV write gate
+
+- The snapshot has 288 commands (`shape.tapes`, `shape.pin`, `shape.unpin`, `shape.export_csv`). `services/agent_paths.py` :: `WRITES` gains `shape.export_csv`, whose `path` is marked `x-ffb-path: file`, so an agent's export is checked against its folders like every other file write.
+
+## v0.56.0 · 2026-12-21 · shape commands
+
+- The snapshot has 284 commands (`shape.get`, `shape.set`, `shape.reset`); none takes a path or destroys anything, so no gate list changes. No service code changed.
+
+## v0.55.0 · 2026-12-21 · the form3d data packs
+
+- `services/packs.py` · modelled on `services/models.py`: a background thread downloads the archive the record names, stops past the record's size, checks the SHA-256, unpacks into a staging folder inside `packs/` (every member must sit under the one top folder, be a file or a folder, no `..`, `filter="data"`), swaps it in with `os.replace` and writes the `.form3d-sha256` stamp last, so the engine never sees a half-written pack. The record comes from the engine (`body.pack`), which embeds `native/form3d-bodies.json`, and from that file when no engine module is built (the CLI on a fresh clone). `FORM3D_BODIES_ARCHIVE` (or `--archive`) installs a local copy, still checked, as the pack's README asks.
+- `routers/packs.py` · `GET /api/packs`, `POST /api/packs/{name}/download` and `DELETE /api/packs/{name}`, the last two behind `require_window` like the model routes, so only the window starts a 137 MB download. `main.py` sets `FFB_PACKS_DIR` at start (`packs.ensure_env`), as `FFB_MODELS_DIR` is set for the model.
+- The snapshot gains `body.pack` (281 commands); it is read-only and takes no path.
+
 ## v0.54.0 · 2026-12-20 · placement and skin binding commands
 
 - The snapshot has 280 commands (`place.sections`, `place.section_preview`, `pin.anchor`, `sew.edge_attach_add`, `sew.edge_attach_remove`); the engine-absent tool counts are 280 plus the 6 assistant tools. `sew.edge_attach_remove` is destructive and touches only the project, so `test_agent_path_marks.py` lists it with `sew.delete`. No service code changed.

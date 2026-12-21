@@ -22,3 +22,20 @@ Upstream trained this model on garments from HOOD and ContourCraft, motions from
 | `DELETE /api/models/nedo` | removes the file |
 
 The engine finds the folder through `FFB_MODELS_DIR`, which the service sets at start. The checkpoint is read by formfabric's own reader (`ffb-neural`), which understands only the plain data PyTorch writes for weights and never runs code from the file.
+
+## Data packs
+
+Body data comes the same way: nothing is fetched until you ask. The form3d data packs are tar archives published by formai-binaries, each checked against the SHA-256 in the record formfabric carries before it is unpacked into `packs/` in the data folder; an archive with a path outside its one top folder, a link or a device entry is refused.
+
+| Pack | Record | Used by | Size | Licence |
+| --- | --- | --- | --- | --- |
+| `form3d-bodies` 0.3.0 | `native/form3d-bodies.json` | the library bodies, evaluated from shape values ([[Bodies-and-Placement]]) | 143,667,200 bytes | MPFB2 assets CC0-1.0, Momentum Human Rig Apache-2.0 (the pack's `NOTICE.md`) |
+| `form3d-motion` 0.1.0 | `native/form3d-motion.json` | the garment motion check's clips, retargeted by form3d's `frg-motion` ([[Bodies-and-Placement]]); `./formfabric packs motion` or the Body drawer's Garment checks | 85,340,160 bytes | Microsoft Rocketbox clips MIT (the pack's `NOTICE.md`, and `NOTICE.md` here) |
+
+| Route | Does |
+| --- | --- |
+| `GET /api/packs` | each pack: version, size, SHA-256, whether it is installed, its folder and download progress |
+| `POST /api/packs/{name}/download` | downloads, checks and unpacks the pack (the window only) |
+| `DELETE /api/packs/{name}` | removes the unpacked pack |
+
+`./formfabric packs bodies` does the same from a terminal (`--archive PATH`, or `FORM3D_BODIES_ARCHIVE`, takes a local copy, still checked). The engine finds the folder through `FFB_PACKS_DIR`, which the service sets at start, else `packs/` under `FORMFABRIC_DATA_DIR` or `~/Formfabric`, and only uses a pack whose stamp matches its record.

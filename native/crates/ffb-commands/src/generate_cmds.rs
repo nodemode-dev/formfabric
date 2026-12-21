@@ -8,7 +8,7 @@ use build::{bad, body_index, install, place, report, spec_for, OVERRIDES};
 use crate::{Command, CommandError, Edit, Group, Session, READ, SET, WRITE};
 
 const KIND: &str = "skirt";
-const FOLLOWS: [&str; 3] = ["body.resize", "body.load_default", "body.import"];
+const FOLLOWS: [&str; 7] = ["body.resize", "body.load_default", "body.import", "shape.set", "shape.reset", "shape.pin", "shape.unpin"];
 
 fn fields(props: &mut Value) {
     let num = |d: &str, lo: f64, hi: f64, unit: Option<&str>| {

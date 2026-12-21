@@ -7,7 +7,8 @@ import { hasCommand, quiet } from '../viz/api';
 import { VizUi } from '../viz';
 import type { WorldHit } from '../viz/host';
 import { vizOf, type VizJson } from '../viz/types';
-import { drawTapes, drawWind } from './annot';
+import { onTapeMarks, tapeMarks } from '../body/tapemarks';
+import { drawBodyTapes, drawTapes, drawWind } from './annot';
 import { OrbitCamera } from './camera';
 import { Extras } from './extras';
 import { newFx } from './fx';
@@ -212,6 +213,7 @@ export class View3D {
     this.probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none';
     pane.appendChild(this.probe);
     new MutationObserver(() => this.redraw()).observe(pane, { attributes: true, attributeFilter: ['class'] });
+    onTapeMarks(() => this.redraw());
     const sw = document.createElement('canvas');
     sw.width = 1;
     sw.height = 1;
@@ -1133,6 +1135,7 @@ export class View3D {
     const wind = this.drape.wind;
     if (wind?.enabled) drawWind(ctx, this.frame, this.dpr, wind, this.camera.worldPerPixel(this.h), this.accentCss);
     drawTapes(ctx, this.frame, this.scene, this.drape.tapes, this.dpr, this.accentCss, this.ringCss, (mm) => fmtLen(mm, this.doc.garment.units));
+    drawBodyTapes(ctx, this.frame, tapeMarks.lines, this.dpr, this.accentCss, this.ringCss, (mm) => fmtLen(mm, this.doc.garment.units));
     this.viz?.draw(ctx, this.frame, this.scene, this.dpr, this.accentCss, this.ringCss);
     this.poser.draw(ctx, this.frame, this.dpr, this.accentCss, this.ringCss);
     const target = this.gizmoTarget();

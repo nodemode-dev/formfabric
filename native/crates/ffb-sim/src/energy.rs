@@ -18,6 +18,8 @@ pub struct TriElem {
     pub kv: f64,
     pub ks: f64,
     pub kd: f64,
+    /// Strain growth of the tensile compliance (contact bands); 0 for ordinary cloth.
+    pub soften: f64,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -59,7 +61,42 @@ pub struct TriEval {
     fv: DVec3,
 }
 
-fn stretch_terms(f: DVec3, k: f64, area: f64, nl: NonLinear) -> (f64, DVec3, (f64, f64)) {
+/// The most a contact band's compliance may grow: once 1 + soften * eps reaches it the band is linear again
+/// with the stiffness it reached (k / SOFTEN_MAX^2), so its pull keeps rising and a band cannot run away.
+pub const SOFTEN_MAX: f64 = 1.5;
+
+fn soften_cap(soften: f64) -> f64 {
+    (SOFTEN_MAX - 1.0) / soften
+}
+
+/// A contact band's force and stiffness at strain `eps` > 0: up to the cap the tensile compliance is
+/// (1 + soften * eps) / k, so the force is k * eps / (1 + soften * eps) and its derivative k / (1 + soften *
+/// eps)^2; past the cap the force continues along that last tangent.
+fn softened(k: f64, eps: f64, soften: f64) -> (f64, f64) {
+    let cap = soften_cap(soften);
+    if eps <= cap {
+        let c = 1.0 + soften * eps;
+        return (k * eps / c, k / (c * c));
+    }
+    let slope = k / (SOFTEN_MAX * SOFTEN_MAX);
+    (k * cap / SOFTEN_MAX + slope * (eps - cap), slope)
+}
+
+/// The energy of `softened`, divided by k / 2 (the `q` of `TriElem::energy`).
+fn softened_q(eps: f64, soften: f64) -> f64 {
+    let cap = soften_cap(soften);
+    let e = eps.min(cap);
+    let mut q = 2.0 * (e - (soften * e).ln_1p() / soften) / soften;
+    if eps > cap {
+        let d = eps - cap;
+        q += 2.0 * (cap / SOFTEN_MAX) * d + d * d / (SOFTEN_MAX * SOFTEN_MAX);
+    }
+    q
+}
+
+/// One axis's stretch: the force and the two curvatures of the spring along f. With `soften` > 0 (a contact
+/// band) the tension follows `softened`.
+fn stretch_terms(f: DVec3, k: f64, area: f64, nl: NonLinear, soften: f64) -> (f64, DVec3, (f64, f64)) {
     let len = f.length();
     if len < 1.0e-12 {
         return (0.0, DVec3::X, (k * area, k * area));
@@ -67,7 +104,9 @@ fn stretch_terms(f: DVec3, k: f64, area: f64, nl: NonLinear) -> (f64, DVec3, (f6
     let inv = 1.0 / len;
     let n = f * inv;
     let eps = len - 1.0;
-    let (kg, kh) = if nl.on && eps > 0.0 {
+    let (kg, kh) = if soften > 0.0 && eps > 0.0 {
+        softened(k, eps, soften)
+    } else if nl.on && eps > 0.0 {
         (k * (eps + nl.gain * eps * eps * eps), k * (1.0 + 3.0 * nl.gain * eps * eps))
     } else if eps < 0.0 {
         (k * COMPRESSION * eps, k * COMPRESSION)
@@ -94,8 +133,8 @@ impl TriElem {
     }
 
     pub fn eval_f(&self, fu: DVec3, fv: DVec3, nl: NonLinear) -> TriEval {
-        let (ru, nu, mu) = stretch_terms(fu, self.ku, self.area, nl);
-        let (rv, nv, mv) = stretch_terms(fv, self.kv, self.area, nl);
+        let (ru, nu, mu) = stretch_terms(fu, self.ku, self.area, nl, self.soften);
+        let (rv, nv, mv) = stretch_terms(fv, self.kv, self.area, nl, self.soften);
         TriEval { alpha: self.alpha, beta: self.beta, ru, rv, nu, nv, mu, mv, shear_g: fu.dot(fv), shear_k: self.ks * self.area, fu, fv }
     }
 
@@ -104,7 +143,10 @@ impl TriElem {
         let fv = p[0] * self.beta[0] + p[1] * self.beta[1] + p[2] * self.beta[2];
         let one = |f: DVec3, k: f64| {
             let e = f.length() - 1.0;
-            let q = if nl.on && e > 0.0 {
+            let s = self.soften;
+            let q = if s > 0.0 && e > 0.0 {
+                softened_q(e, s)
+            } else if nl.on && e > 0.0 {
                 e * e * (1.0 + 0.5 * nl.gain * e * e)
             } else if e < 0.0 {
                 COMPRESSION * e * e
@@ -341,8 +383,8 @@ impl TriElem {
     #[allow(clippy::too_many_arguments)]
     pub fn accumulate(&self, fu: DVec3, fv: DVec3, du: DVec3, dv: DVec3, slot: usize, nl: NonLinear, r: f64, acc: &mut Acc) {
         let (a, b) = (self.alpha[slot], self.beta[slot]);
-        let (ru, nu, mu) = stretch_terms(fu, self.ku, self.area, nl);
-        let (rv, nv, mv) = stretch_terms(fv, self.kv, self.area, nl);
+        let (ru, nu, mu) = stretch_terms(fu, self.ku, self.area, nl, self.soften);
+        let (rv, nv, mv) = stretch_terms(fv, self.kv, self.area, nl, self.soften);
         let s1 = 1.0 + r;
         let sk = self.ks * self.area;
         let j = fv * a + fu * b;
@@ -380,8 +422,8 @@ impl TriElem {
     pub fn assemble(&self, p: [DVec3; 3], d: [DVec3; 3], r: f64, nl: NonLinear, hess: bool) -> TriAsm {
         let fu = p[0] * self.alpha[0] + p[1] * self.alpha[1] + p[2] * self.alpha[2];
         let fv = p[0] * self.beta[0] + p[1] * self.beta[1] + p[2] * self.beta[2];
-        let (ru, nu, mu) = stretch_terms(fu, self.ku, self.area, nl);
-        let (rv, nv, mv) = stretch_terms(fv, self.kv, self.area, nl);
+        let (ru, nu, mu) = stretch_terms(fu, self.ku, self.area, nl, self.soften);
+        let (rv, nv, mv) = stretch_terms(fv, self.kv, self.area, nl, self.soften);
         let sk = self.ks * self.area;
         let sg = sk * fu.dot(fv);
         let (cu, cv) = (mu.0 - mu.1, mv.0 - mv.1);

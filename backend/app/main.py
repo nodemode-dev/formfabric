@@ -11,8 +11,8 @@ from app.core import agent_key, config, quiet_log, window_guard
 from app.core.isolation import CrossOriginIsolation
 from app.core.local_guard import LocalGuard
 from app.core.window_guard import WindowKeyGuard
-from app.routers import assist, commands, engine, events, library, mcp, models as models_router, plugins, providers, recovery as recovery_router, system, terminal_socket
-from app.services import autosave, claude_code, cmd_chat, cmd_terminal, models, recovery, terminal, window_link
+from app.routers import assist, commands, engine, events, library, mcp, models as models_router, packs as packs_router, plugins, providers, recovery as recovery_router, system, terminal_socket
+from app.services import autosave, claude_code, cmd_chat, cmd_terminal, models, packs, recovery, terminal, window_link
 from app.services import providers as provider_keys
 from app.services import events as bus
 
@@ -30,6 +30,7 @@ async def lifespan(_: FastAPI):
     if not config.is_android():
         provider_keys.start_keys()
     models.ensure_env()
+    packs.ensure_env()
     window_guard.announce()
     window_guard.restore(config.data_dir())
     window_guard.announce_claim(config.window_url())
@@ -75,6 +76,7 @@ app.include_router(recovery_router.router, prefix="/api")
 app.include_router(library.router, prefix="/api")
 app.include_router(assist.router, prefix="/api")
 app.include_router(models_router.router, prefix="/api")
+app.include_router(packs_router.router, prefix="/api")
 app.include_router(providers.router, prefix="/api")
 app.include_router(terminal_socket.router)
 

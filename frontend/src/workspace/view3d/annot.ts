@@ -1,3 +1,4 @@
+import type { TapeLine } from '../body/tapemarks';
 import type { TapeMark, WindJson } from '../drape/types';
 import type { Frame } from './frame';
 import type { Scene } from './scene';
@@ -82,6 +83,45 @@ export function drawTapes(ctx: CanvasRenderingContext2D, f: Frame, scene: Scene,
     ctx.fillStyle = ink;
     ctx.fillText(text, mx - wd / 2, my);
     ctx.setLineDash([5 * dpr, 3 * dpr]);
+  }
+  ctx.setLineDash([]);
+}
+
+export function drawBodyTapes(ctx: CanvasRenderingContext2D, f: Frame, lines: TapeLine[], dpr: number, color: string, ink: string, format: (mm: number) => string): void {
+  if (lines.length === 0) return;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.font = `${Math.round(10 * dpr)}px ui-monospace, monospace`;
+  ctx.textBaseline = 'middle';
+  for (const line of lines) {
+    const pts = line.points;
+    if (pts.length < 2) continue;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = (line.pinned ? 2.5 : 1.25) * dpr;
+    ctx.setLineDash(line.pinned ? [] : [4 * dpr, 3 * dpr]);
+    ctx.beginPath();
+    let open = false;
+    let lx = 0;
+    let ly = 0;
+    for (const p of pts) {
+      if (!f.project(p[0], p[1], p[2], a)) { open = false; continue; }
+      const x = a[0] * dpr;
+      const y = a[1] * dpr;
+      if (open) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      open = true;
+      if (x > lx) { lx = x; ly = y; }
+    }
+    ctx.stroke();
+    if (lx === 0) continue;
+    ctx.setLineDash([]);
+    const text = `${line.label} ${format(line.value)}`;
+    const wd = ctx.measureText(text).width;
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = color;
+    ctx.fillRect(lx + 6 * dpr, ly - 7 * dpr, wd + 8 * dpr, 14 * dpr);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = ink;
+    ctx.fillText(text, lx + 10 * dpr, ly);
   }
   ctx.setLineDash([]);
 }

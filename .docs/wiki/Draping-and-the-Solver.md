@@ -87,6 +87,7 @@ The `ffb-sim` feature `rayon` is on by default for non-wasm builds; `RAYON_NUM_T
 - GPU: wind direction, layered contact, self contact and real-hardware speed were open; no GPU was available for the 30 fps and 3 mm checks.
 - Untangle is an opt-in pass: `sim_settings` with `untangle` `normal` or `flipped` (default `off`) separates intersecting pairs that began intersecting this frame along the triangle normal, by at most 2 mm per vertex per frame, never moving seam-near or pinned vertices; pairs of different layers are always handled, with the higher layer outside for `normal` and inside for `flipped`. It did not reliably cut the pairs on a T-shirt walk (84 to 37 on a hard walk, 23 to 65 on a gentler one), so it stays off by default and zero pairs is not reached.
 - Refit ended 0.0 mm inside the target body on the drafted T-shirt at v0.22.0; see [[3D-Editing]].
+- Contact bands of tight panels ([[Pattern-Drafting]]) soften on the CPU solvers only; the GPU path reads the band material as ordinary cloth. Tight tubes need the `final` or `quality` preset: on `fast` and `normal` a tube under tension pushed through the leg in about a second. A settled stocking still showed one local strain peak of several hundred percent (mean about 43).
 
 ## Contract for new solver work
 

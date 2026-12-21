@@ -46,6 +46,10 @@ pub(super) fn summary(b: &Body) -> Value {
         "friction": b.friction,
         "posed_joints": posed,
         "measurements": b.measurements,
+        "shaped": b.shape.is_some(),
+        "model": b.shape.as_ref().map(|s| s.model.clone()),
+        "stance": b.shape.as_ref().and_then(|s| s.stance.as_ref()).and_then(|v| v.get("stance")).filter(|v| !v.is_null()).map(|v| json!({"name": v.get("name"), "amount": v.get("amount")})),
+        "pose_offset": b.pose_offset,
     })
 }
 
@@ -67,10 +71,21 @@ fn add(s: &mut Session, label: &str, mut body: Body) -> Value {
 }
 
 fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    if let Some(preset) = a.get("name").and_then(Value::as_str).and_then(ffb_shape::preset).filter(|p| p.model != "mpfb2") {
+        if !ffb_shape::pack::installed() {
+            return Err(CommandError::new("not_found", format!("{} comes from the form3d body pack, which is not installed; body.pack says how to get it", preset.name)));
+        }
+        let body = ffb_shape::build(&preset.shape(), preset.name).map_err(|e| CommandError::new("import_failed", e))?;
+        return Ok(add(s, "Load Body", body));
+    }
     let entry = match a.get("name").and_then(Value::as_str) {
         Some(name) => super::library::find(name).ok_or_else(|| CommandError::new("not_found", format!("no default body named {name}; body.list shows the library")))?,
         None => super::library::entries().into_iter().next().ok_or_else(|| CommandError::new("not_found", "the body library is empty; import a body with body.import"))?,
     };
+    if let Some(preset) = ffb_shape::preset(&entry.name).filter(|_| ffb_shape::pack::installed()) {
+        let body = ffb_shape::build(&preset.shape(), &entry.name).map_err(|e| CommandError::new("import_failed", e))?;
+        return Ok(add(s, "Load Body", body));
+    }
     let options = Options { units: Units::Auto, up: math::IDENTITY, ground: true, name: Some(entry.name.clone()), leave_out: Vec::new() };
     let mut body = import::read(&entry.path.to_string_lossy(), &options).map_err(|e| CommandError::new("import_failed", e))?;
     body.license = entry.license.clone();
@@ -209,6 +224,13 @@ fn resize_body(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     if !targets.any() {
         return Err(bad("give at least one target: height, inseam, chest, waist, hip, shoulder_width or arm_length"));
     }
+    if s.bodies[i].shape.is_some() {
+        let pairs = [("height", targets.height), ("inseam", targets.inseam), ("chest", targets.chest), ("waist", targets.waist), ("hip", targets.hip), ("shoulder_width", targets.shoulder_width), ("arm_length", targets.arm_length)];
+        let pins: std::collections::BTreeMap<String, f64> = pairs.iter().filter_map(|(k, v)| v.map(|x| ((*k).to_string(), x))).collect();
+        let before = s.bodies[i].measurements.clone();
+        let report = crate::shape_cmds::pin_tapes(s, i, "Resize Body", &pins)?;
+        return Ok(json!({"id": s.bodies[i].id, "through": "tapes", "before": before, "after": s.bodies[i].measurements, "tapes": report["tapes"]}));
+    }
     let before = s.bodies[i].clone();
     let report = resize::resize(&mut s.bodies[i], &targets).map_err(|e| CommandError::new("invalid_geometry", e))?;
     let after = s.bodies[i].clone();
@@ -270,8 +292,15 @@ fn pose_body(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         };
         mirrored = ik::mirror(&s.bodies[i], &mut next, from);
     }
+    let named = a.get("name").is_some();
     let changed = light_change(s, i, "Pose Body", |b| {
         b.pose = next;
+        if named {
+            b.pose_offset = [0.0; 3];
+        }
+        if let Some(sh) = b.shape.as_mut() {
+            sh.stance = None;
+        }
         b.measurements = measure::measure(b);
     });
     let b = &s.bodies[i];
@@ -305,7 +334,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "body_load_default",
             group: Group::Body,
             label: "Add Body",
-            description: "Add a library body from assets/bodies by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). One undo step.",
+            description: "Add a library body by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). With the form3d body pack installed (body.pack) they are evaluated from its MPFB2 base and keep their shape values for the shape commands; without it they load from the bundled files under assets/bodies. MHR Female and MHR Male (Apache-2.0) come only from the pack, evaluated on its Momentum Human Rig base. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: || json!({"type": "object", "properties": {"name": {"type": "string", "description": "Body name; default the first in the library (MPFB2 Female). body.list shows the library."}}, "required": [], "additionalProperties": false}),
@@ -382,7 +411,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "body_resize",
             group: Group::Body,
             label: "Body Editor",
-            description: "Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. One undo step.",
+            description: "Deform a body to target measurements in millimetres: height and inseam (vertical scale), chest (or bust), waist and hip (cross-sections scaled around the vertical axis with smooth falloff), shoulder width and arm length. The skeleton moves with its region. Targets are met within 1 mm. On a body made from the body pack the targets pin its tapes instead (shape.pin) and the staged solver refits its shape, so the pins hold while sliders move; the reply lists the tapes with their residuals. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: || {

@@ -48,7 +48,7 @@ fn percentile95(mut v: Vec<f32>) -> f32 {
     *at
 }
 
-fn settle(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+pub(crate) fn settle(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let max_seconds = arg(a, "max_seconds", 2.0, 0.1, 30.0)?;
     let quiet_mm = arg(a, "quiet_mm", 3.0, 0.01, 100.0)? as f32;
     let window_ms = arg(a, "window_ms", 100.0, 10.0, 2000.0)?;

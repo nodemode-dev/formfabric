@@ -85,17 +85,58 @@ pub fn bind_frames(body: &Body) -> Frames {
 }
 
 pub fn pose_is_rest(body: &Body) -> bool {
-    body.pose.values().all(|q| {
+    body.pose_offset == [0.0; 3]
+        && body.pose.values().all(|q| {
         let q = qnorm(*q);
         (q[3].abs() - 1.0).abs() < 1e-6
     })
 }
 
+/// The skinned surface in the body's pose, with its soft tissue where the tissue was computed for this pose
+/// and shape.
 pub fn posed_positions(body: &Body) -> Vec<V3> {
+    let mut out = posed_bare(body);
+    if let Some(t) = body.tissue.as_ref().filter(|t| t.key == tissue_key(body)) {
+        for (v, d) in t.vertices.iter().zip(&t.offsets) {
+            if let Some(p) = out.get_mut(*v as usize) {
+                *p = add(*p, *d);
+            }
+        }
+    }
+    out
+}
+
+/// The skinned surface in the body's pose, without soft tissue.
+pub fn posed_bare(body: &Body) -> Vec<V3> {
     if pose_is_rest(body) {
         return body.positions.clone();
     }
     posed_with(body, &body.pose)
+}
+
+/// What soft-tissue offsets depend on: the pose, the whole-body offset, the shape record, the mesh and the
+/// tissue's own settings.
+pub fn tissue_key(body: &Body) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    for (name, q) in &body.pose {
+        name.hash(&mut h);
+        q.iter().for_each(|x| x.to_bits().hash(&mut h));
+    }
+    body.pose_offset.iter().for_each(|x| x.to_bits().hash(&mut h));
+    serde_json::to_string(&body.shape).unwrap_or_default().hash(&mut h);
+    body.positions.len().hash(&mut h);
+    for i in [0, body.positions.len() / 2, body.positions.len().saturating_sub(1)] {
+        if let Some(p) = body.positions.get(i) {
+            p.iter().for_each(|x| x.to_bits().hash(&mut h));
+        }
+    }
+    if let Some(t) = &body.tissue {
+        t.regions.hash(&mut h);
+        t.gravity.to_bits().hash(&mut h);
+        t.settle.to_bits().hash(&mut h);
+    }
+    h.finish()
 }
 
 pub fn posed_with(body: &Body, pose: &BTreeMap<String, Q>) -> Vec<V3> {
@@ -110,7 +151,10 @@ pub fn posed_subset(body: &Body, pose: &BTreeMap<String, Q>, only: Option<&[u32]
         };
     }
     let bind = frames(&body.joints, None);
-    let posed = frames(&body.joints, Some(pose));
+    let mut posed = frames(&body.joints, Some(pose));
+    for p in posed.pos.iter_mut() {
+        *p = add(*p, body.pose_offset);
+    }
     let dual: Vec<(Q, Q)> = (0..body.joints.len())
         .map(|i| {
             let r = qnorm(qmul(posed.rot[i], qconj(qnorm(bind.rot[i]))));

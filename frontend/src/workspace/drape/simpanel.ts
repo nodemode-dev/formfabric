@@ -1,6 +1,6 @@
 import { downloadModel, fetchModels } from '../../engine/models';
 import { call, onEngineChanged } from '../../engine/service';
-import { patchList, setDisabled, setHidden, setStyleVar, setText } from '../../ui/dom';
+import { patchList, reserve, setDisabled, setHidden, setStyleVar, setText } from '../../ui/dom';
 import { onLanguage, t } from '../../ui/i18n';
 import { toast } from '../../ui/toast';
 import type { WindJson } from './types';
@@ -19,7 +19,7 @@ interface SettingsReply {
 }
 
 const KINDS: Array<[string, string]> = [['directional', 'Directional'], ['radial', 'Radial']];
-const METHODS: Array<[string, string]> = [['auto', 'Auto'], ['blend', 'Blend'], ['sweep', 'Sweep'], ['redrape', 'Redrape']];
+const METHODS: Array<[string, string]> = [['auto', 'Auto'], ['conform', 'Conform'], ['blend', 'Blend'], ['sweep', 'Sweep'], ['redrape', 'Redrape']];
 const SOLVERS: Array<[string, string]> = [['vbd', 'VBD'], ['implicit', 'Implicit'], ['neural', 'Neural (NeDO)']];
 const DEVICES: Array<[string, string]> = [['cpu', 'CPU'], ['gpu', 'GPU']];
 const UNTANGLES: Array<[string, string]> = [['off', 'Off'], ['normal', 'Normal'], ['flipped', 'Flipped normal']];
@@ -34,6 +34,8 @@ export class SimPanel {
   readonly root: HTMLElement;
   private readonly secWind: HTMLElement;
   private readonly secRefit: HTMLElement;
+  private readonly secConform: HTMLElement;
+  private readonly conformNote: HTMLElement;
   private readonly secSolver: HTMLElement;
   private readonly secShell: HTMLElement;
   private readonly shellBody: ReturnType<typeof selectField>;
@@ -106,6 +108,22 @@ export class SimPanel {
     this.status = document.createElement('div');
     rbody.append(this.target.root, this.method.root, this.run, this.meter, this.status);
 
+    this.secConform = this.section('Fit to body changes');
+    const cbody = this.secConform.querySelector('.ffd-sec') as HTMLElement;
+    const howto = document.createElement('div');
+    howto.className = 'ffd-note';
+    labelled(howto, 'Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.');
+    this.conformNote = document.createElement('div');
+    this.conformNote.className = 'ffd-note';
+    reserve(this.conformNote, { minHeight: 16 });
+    cbody.append(
+      howto,
+      button('Bake drape', () => void this.conformCmd('drape.bake')),
+      button('Conform drape', () => void this.conformCmd('drape.conform')),
+      button('Clear bake', () => void this.conformCmd('drape.bake_clear')),
+      this.conformNote,
+    );
+
     this.secSolver = this.section('Solver');
     const sbody = this.secSolver.querySelector('.ffd-sec') as HTMLElement;
     this.solver = selectField('Method', SOLVERS, 'implicit', (v) => {
@@ -132,11 +150,27 @@ export class SimPanel {
     this.shellOffset = sliderField({ english: 'Offset', min: 0, max: 100, step: 0.5, value: 10, fmt: (v) => `${v.toFixed(1)} mm`, commit: (v) => this.sendShell({ offset: v }), row: true });
     hbody.append(this.shellBody.root, this.shellOn.root, this.shellOffset.root);
 
-    root.append(this.secWind, this.secRefit, this.secShell, this.secSolver);
+    root.append(this.secWind, this.secRefit, this.secConform, this.secShell, this.secSolver);
     pane.appendChild(root);
     this.paintDevice();
     onLanguage(() => this.paintDevice());
     onEngineChanged((e) => { if (!this.root.hidden && /^(body|file|history|fitshell|sample)\./.test(e.name)) void this.refreshBodies(); });
+  }
+
+  private async conformCmd(name: string): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      const r = await call<{ panels?: unknown[] }>(name, {});
+      const n = Array.isArray(r.panels) ? r.panels.length : 0;
+      const text = name === 'drape.bake' ? t('Baked {n} panels.') : name === 'drape.conform' ? t('Conformed {n} panels.') : '';
+      setText(this.conformNote, text.replace('{n}', String(n)));
+    } catch (err) {
+      setText(this.conformNote, '');
+      fail(err);
+    } finally {
+      this.busy = false;
+    }
   }
 
   private section(english: string): HTMLElement {
@@ -156,6 +190,7 @@ export class SimPanel {
     setHidden(this.secShell, !caps.shell);
     setHidden(this.secWind, !caps.wind);
     setHidden(this.secRefit, !caps.refit);
+    setHidden(this.secConform, !caps.refit);
     setHidden(this.secSolver, !caps.settings);
   }
 

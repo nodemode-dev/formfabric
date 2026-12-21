@@ -6,8 +6,25 @@ use crate::{Command, CommandError, Group, Session, READ};
 
 fn list(s: &mut Session, _: &Value) -> Result<Value, CommandError> {
     let bodies: Vec<Value> = s.bodies.iter().map(summary).collect();
-    let library: Vec<Value> = super::library::entries().into_iter().map(|e| json!({"name": e.name, "license": e.license, "path": e.path.to_string_lossy(), "built_in": false})).collect();
-    Ok(json!({"bodies": bodies, "library": library, "poses": ffb_body::pose::NAMES}))
+    let shaped = ffb_shape::pack::installed();
+    let mut library: Vec<Value> = super::library::entries()
+        .into_iter()
+        .map(|e| {
+            let from_pack = shaped && ffb_shape::preset(&e.name).is_some();
+            json!({"name": e.name, "license": e.license, "path": e.path.to_string_lossy(), "built_in": false, "source": if from_pack { "pack" } else { "file" }})
+        })
+        .collect();
+    if shaped {
+        library.extend(ffb_shape::pack_only().map(|p| json!({"name": p.name, "license": ffb_shape::make::licence(p.model), "built_in": false, "source": "pack", "model": p.model})));
+    }
+    Ok(json!({"bodies": bodies, "library": library, "poses": ffb_body::pose::NAMES, "pack": ffb_shape::pack::state()}))
+}
+
+fn pack(_: &mut Session, _: &Value) -> Result<Value, CommandError> {
+    let mut out = ffb_shape::pack::state();
+    out["library"] = json!(ffb_shape::LIBRARY.iter().map(|p| json!({"name": p.name, "model": p.model, "sliders": p.sliders.iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<serde_json::Map<String, Value>>()})).collect::<Vec<Value>>());
+    out["how"] = json!("The pack is downloaded only when the user asks, from the Body drawer's Library in the window or with ./formfabric packs bodies, and checked against the SHA-256 in the record; until then the library bodies load from their bundled files.");
+    Ok(out)
 }
 
 fn measure_cmd(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
@@ -66,6 +83,17 @@ pub(super) fn commands() -> Vec<Command> {
             hints: READ,
             schema: crate::no_args,
             run: list,
+        },
+        Command {
+            id: "body.pack",
+            mcp: "body_pack",
+            group: Group::Body,
+            label: "Body Pack",
+            description: "The form3d body pack: whether it is installed, where, its version, archive, address, size and SHA-256, and the library bodies it evaluates. When it is installed, MPFB2 Female and MPFB2 Male are evaluated from its MPFB2 base and shape values instead of the bundled files, and MHR Female and MHR Male join the library on its MHR base. The pack is downloaded only when the user asks (the Body drawer's Library, or ./formfabric packs bodies).",
+            keys: &[],
+            hints: READ,
+            schema: crate::no_args,
+            run: pack,
         },
         Command {
             id: "body.measure",
