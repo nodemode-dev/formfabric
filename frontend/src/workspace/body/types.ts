@@ -14,6 +14,8 @@ export interface BodyInfo {
   measurements: Record<string, number>;
   shaped?: boolean;
   model?: string | null;
+  stance?: { name: string; amount: number } | null;
+  pose_offset?: [number, number, number];
 }
 
 export interface LibraryEntry {

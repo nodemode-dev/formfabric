@@ -2,6 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.60.0 · 2026-12-21 · the Stances section
+
+- `workspace/body/stance.ts` :: `StanceSection` · the 24 stances and None in a select (labels translated), Amount from 0 to 1.5, and Plant feet, Lower hips, Raise hips (20 mm hip drags). Built at mount, disabled until a body made from the pack is selected; the select follows `stance` from `body.list`. A change commits one `body.stance`.
+- Strings: 28 new ones in all 27 tables.
+
 ## v0.59.0 · 2026-12-21 · the Grading section
 
 - `workspace/grading/section.ts` :: `GradeSection` · a standalone section in the Inspector built from the trims widgets like the style line section, always shown so the Inspector's height does not jump when a panel with rules is selected. It reads `garment.grade` from the document (no extra engine call) and repaints only when the rules, the selected panel or the point selection change (a JSON key). Add rule from selected points uses `Selection.pts`; Remove rule removes the panel's newest rule. The Inspector calls its `update` on selection changes.
