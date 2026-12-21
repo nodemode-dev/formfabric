@@ -1282,4 +1282,11 @@ export const es: Record<string, string> = {
   "Thinking": "Pensativo",
   "Base": "Base",
   "MHR, fine mesh": "MHR, malla fina",
+  "Tight panels": "Piezas ajustadas",
+  "Region": "Zona",
+  "Left leg": "Pierna izquierda",
+  "Right leg": "Pierna derecha",
+  "Left arm": "Brazo izquierdo",
+  "Right arm": "Brazo derecho",
+  "Cut tight panel": "Cortar pieza ajustada",
 };

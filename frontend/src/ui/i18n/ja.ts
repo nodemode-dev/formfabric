@@ -1282,4 +1282,11 @@ export const ja: Record<string, string> = {
   "Thinking": "考える",
   "Base": "ベース",
   "MHR, fine mesh": "MHR、高密度メッシュ",
+  "Tight panels": "タイトパーツ",
+  "Region": "部位",
+  "Left leg": "左脚",
+  "Right leg": "右脚",
+  "Left arm": "左腕",
+  "Right arm": "右腕",
+  "Cut tight panel": "タイトパーツを裁断",
 };

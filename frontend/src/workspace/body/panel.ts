@@ -13,6 +13,7 @@ import { ShapeSection } from './shape';
 import { StanceSection } from './stance';
 import { setTapeMarks } from './tapemarks';
 import { TapesSection } from './tapes';
+import { TightSection } from './tight';
 import { BodyStore } from './store';
 import type { BodyInfo } from './types';
 import { label, repaint, titled } from './widgets';
@@ -28,6 +29,7 @@ const SECTIONS: Array<[string, string, string]> = [
   ['tapes', 'Tape measures', 'ruler'],
   ['pose', 'Poses', 'pose'],
   ['stance', 'Stances', 'pose'],
+  ['tight', 'Tight panels', 'split'],
   ['collision', 'Collision', 'layers'],
   ['place', 'Placement', 'bodyPin'],
 ];
@@ -49,6 +51,7 @@ export class BodyPanel implements Ctx {
   private readonly tapes: TapesSection;
   private readonly pose: PoseSection;
   private readonly stance: StanceSection;
+  private readonly tight: TightSection;
   private readonly collision: CollisionSection;
   private readonly place: PlaceSection;
   private readonly placeSec: HTMLElement;
@@ -87,6 +90,7 @@ export class BodyPanel implements Ctx {
     this.tapes = new TapesSection(part('tapes'), this);
     this.pose = new PoseSection(part('pose'), this);
     this.stance = new StanceSection(part('stance'), this);
+    this.tight = new TightSection(part('tight'), this);
     this.collision = new CollisionSection(part('collision'), this);
     this.place = new PlaceSection(part('place'), this);
     this.placeSec = q(this.drawer, '[data-s="place"]');
@@ -155,6 +159,7 @@ export class BodyPanel implements Ctx {
     this.tapes.update();
     this.pose.update();
     this.stance.update();
+    this.tight.update();
     this.collision.update();
     setHidden(this.placeSec, !this.place.available());
     this.place.update();

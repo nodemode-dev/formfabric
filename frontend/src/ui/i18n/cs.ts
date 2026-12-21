@@ -1282,4 +1282,11 @@ export const cs: Record<string, string> = {
   "Thinking": "Přemýšlí",
   "Base": "Základ",
   "MHR, fine mesh": "MHR, jemná síť",
+  "Tight panels": "Přiléhavé díly",
+  "Region": "Oblast",
+  "Left leg": "Levá noha",
+  "Right leg": "Pravá noha",
+  "Left arm": "Levá paže",
+  "Right arm": "Pravá paže",
+  "Cut tight panel": "Vystřihnout přiléhavý díl",
 };

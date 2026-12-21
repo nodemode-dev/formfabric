@@ -1282,4 +1282,11 @@ export const vi: Record<string, string> = {
   "Thinking": "Suy nghĩ",
   "Base": "Nền",
   "MHR, fine mesh": "MHR, lưới mịn",
+  "Tight panels": "Mảnh bó sát",
+  "Region": "Vùng",
+  "Left leg": "Chân trái",
+  "Right leg": "Chân phải",
+  "Left arm": "Tay trái",
+  "Right arm": "Tay phải",
+  "Cut tight panel": "Cắt mảnh bó sát",
 };

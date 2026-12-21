@@ -1282,4 +1282,11 @@ export const sv: Record<string, string> = {
   "Thinking": "Fundersam",
   "Base": "Bas",
   "MHR, fine mesh": "MHR, fint nät",
+  "Tight panels": "Tajta delar",
+  "Region": "Område",
+  "Left leg": "Vänster ben",
+  "Right leg": "Höger ben",
+  "Left arm": "Vänster arm",
+  "Right arm": "Höger arm",
+  "Cut tight panel": "Klipp tajt del",
 };

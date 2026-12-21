@@ -1282,4 +1282,11 @@ export const fi: Record<string, string> = {
   "Thinking": "Mietteliäs",
   "Base": "Pohja",
   "MHR, fine mesh": "MHR, tiheä verkko",
+  "Tight panels": "Tyköistuvat kappaleet",
+  "Region": "Alue",
+  "Left leg": "Vasen jalka",
+  "Right leg": "Oikea jalka",
+  "Left arm": "Vasen käsivarsi",
+  "Right arm": "Oikea käsivarsi",
+  "Cut tight panel": "Leikkaa tyköistuva kappale",
 };

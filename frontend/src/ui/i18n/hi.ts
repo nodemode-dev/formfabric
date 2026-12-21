@@ -1282,4 +1282,11 @@ export const hi: Record<string, string> = {
   "Thinking": "सोचते हुए",
   "Base": "आधार",
   "MHR, fine mesh": "MHR, बारीक मेश",
+  "Tight panels": "चुस्त पैनल",
+  "Region": "क्षेत्र",
+  "Left leg": "बायाँ पैर",
+  "Right leg": "दायाँ पैर",
+  "Left arm": "बायाँ हाथ",
+  "Right arm": "दायाँ हाथ",
+  "Cut tight panel": "चुस्त पैनल काटें",
 };

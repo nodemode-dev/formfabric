@@ -1282,4 +1282,11 @@ export const hu: Record<string, string> = {
   "Thinking": "Gondolkodva",
   "Base": "Alap",
   "MHR, fine mesh": "MHR, finom háló",
+  "Tight panels": "Testhez simuló darabok",
+  "Region": "Terület",
+  "Left leg": "Bal láb",
+  "Right leg": "Jobb láb",
+  "Left arm": "Bal kar",
+  "Right arm": "Jobb kar",
+  "Cut tight panel": "Simuló darab kivágása",
 };

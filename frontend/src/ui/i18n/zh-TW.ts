@@ -1282,4 +1282,11 @@ export const zhTW: Record<string, string> = {
   "Thinking": "思考",
   "Base": "基礎模型",
   "MHR, fine mesh": "MHR,精細網格",
+  "Tight panels": "緊身裁片",
+  "Region": "部位",
+  "Left leg": "左腿",
+  "Right leg": "右腿",
+  "Left arm": "左臂",
+  "Right arm": "右臂",
+  "Cut tight panel": "裁剪緊身裁片",
 };

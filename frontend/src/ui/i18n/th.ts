@@ -1282,4 +1282,11 @@ export const th: Record<string, string> = {
   "Thinking": "ครุ่นคิด",
   "Base": "ฐาน",
   "MHR, fine mesh": "MHR, เมชละเอียด",
+  "Tight panels": "ชิ้นแนบตัว",
+  "Region": "บริเวณ",
+  "Left leg": "ขาซ้าย",
+  "Right leg": "ขาขวา",
+  "Left arm": "แขนซ้าย",
+  "Right arm": "แขนขวา",
+  "Cut tight panel": "ตัดชิ้นแนบตัว",
 };

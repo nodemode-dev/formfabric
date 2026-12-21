@@ -1282,4 +1282,11 @@ export const nl: Record<string, string> = {
   "Thinking": "Nadenkend",
   "Base": "Basis",
   "MHR, fine mesh": "MHR, fijn net",
+  "Tight panels": "Strakke delen",
+  "Region": "Gebied",
+  "Left leg": "Linkerbeen",
+  "Right leg": "Rechterbeen",
+  "Left arm": "Linkerarm",
+  "Right arm": "Rechterarm",
+  "Cut tight panel": "Strak deel knippen",
 };

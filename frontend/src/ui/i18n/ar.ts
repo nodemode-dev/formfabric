@@ -1282,4 +1282,11 @@ export const ar: Record<string, string> = {
   "Thinking": "متأمل",
   "Base": "القاعدة",
   "MHR, fine mesh": "MHR، شبكة دقيقة",
+  "Tight panels": "قطع ضيقة",
+  "Region": "المنطقة",
+  "Left leg": "الساق اليسرى",
+  "Right leg": "الساق اليمنى",
+  "Left arm": "الذراع اليسرى",
+  "Right arm": "الذراع اليمنى",
+  "Cut tight panel": "قص قطعة ضيقة",
 };

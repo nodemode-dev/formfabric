@@ -1282,4 +1282,11 @@ export const el: Record<string, string> = {
   "Thinking": "Σκεπτική",
   "Base": "Βάση",
   "MHR, fine mesh": "MHR, λεπτό πλέγμα",
+  "Tight panels": "Εφαρμοστά κομμάτια",
+  "Region": "Περιοχή",
+  "Left leg": "Αριστερό πόδι",
+  "Right leg": "Δεξί πόδι",
+  "Left arm": "Αριστερό χέρι",
+  "Right arm": "Δεξί χέρι",
+  "Cut tight panel": "Κοπή εφαρμοστού κομματιού",
 };

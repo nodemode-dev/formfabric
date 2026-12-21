@@ -2,6 +2,10 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.62.0 · 2026-12-21 · the Tight panels section
+
+- `workspace/body/tight.ts` :: `TightSection` · region select (left and right leg and arm, torso), Ease in percent (-40 to 10; -20, or -10 for the torso when the region changes), and Cut tight panel, which runs one `tight.cut` on the selected body. Settings beyond ease (clearance, drop, length, band, softening) are agent and Python only for now. Strings: 7 new in all 27 tables.
+
 ## v0.61.0 · 2026-12-21 · the Base selector
 
 - `workspace/body/shape.ts` :: `BASES`, `ShapeSection.setBase` · a Base select (MPFB2, MHR, MHR fine mesh) at the top of the Shape section; it follows the selected body's `model` from `body.list` and commits one `shape.base` when changed. MHR Female and MHR Male appear in the Library list from `body.list` with no window change. Strings: 2 new ones (Base, MHR fine mesh) in all 27 tables; MPFB2 and MHR are names and stay untranslated.

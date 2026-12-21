@@ -1282,4 +1282,11 @@ export const ko: Record<string, string> = {
   "Thinking": "생각하기",
   "Base": "베이스",
   "MHR, fine mesh": "MHR, 고밀도 메시",
+  "Tight panels": "밀착 패널",
+  "Region": "부위",
+  "Left leg": "왼쪽 다리",
+  "Right leg": "오른쪽 다리",
+  "Left arm": "왼쪽 팔",
+  "Right arm": "오른쪽 팔",
+  "Cut tight panel": "밀착 패널 재단",
 };

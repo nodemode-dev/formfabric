@@ -1282,4 +1282,11 @@ export const da: Record<string, string> = {
   "Thinking": "Tænkende",
   "Base": "Basis",
   "MHR, fine mesh": "MHR, fint net",
+  "Tight panels": "Tætsiddende dele",
+  "Region": "Område",
+  "Left leg": "Venstre ben",
+  "Right leg": "Højre ben",
+  "Left arm": "Venstre arm",
+  "Right arm": "Højre arm",
+  "Cut tight panel": "Klip tætsiddende del",
 };

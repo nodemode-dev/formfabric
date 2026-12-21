@@ -1282,4 +1282,11 @@ export const id: Record<string, string> = {
   "Thinking": "Berpikir",
   "Base": "Dasar",
   "MHR, fine mesh": "MHR, mesh halus",
+  "Tight panels": "Panel ketat",
+  "Region": "Area",
+  "Left leg": "Kaki kiri",
+  "Right leg": "Kaki kanan",
+  "Left arm": "Lengan kiri",
+  "Right arm": "Lengan kanan",
+  "Cut tight panel": "Potong panel ketat",
 };

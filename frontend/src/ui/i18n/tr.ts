@@ -1282,4 +1282,11 @@ export const tr: Record<string, string> = {
   "Thinking": "Düşünceli",
   "Base": "Taban",
   "MHR, fine mesh": "MHR, ince ağ",
+  "Tight panels": "Dar parçalar",
+  "Region": "Bölge",
+  "Left leg": "Sol bacak",
+  "Right leg": "Sağ bacak",
+  "Left arm": "Sol kol",
+  "Right arm": "Sağ kol",
+  "Cut tight panel": "Dar parça kes",
 };

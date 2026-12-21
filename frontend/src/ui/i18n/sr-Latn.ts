@@ -1282,4 +1282,11 @@ export const srLatn: Record<string, string> = {
   "Thinking": "Zamišljen",
   "Base": "Osnova",
   "MHR, fine mesh": "MHR, fina mreža",
+  "Tight panels": "Pripijeni delovi",
+  "Region": "Oblast",
+  "Left leg": "Leva noga",
+  "Right leg": "Desna noga",
+  "Left arm": "Leva ruka",
+  "Right arm": "Desna ruka",
+  "Cut tight panel": "Iseci pripijeni deo",
 };

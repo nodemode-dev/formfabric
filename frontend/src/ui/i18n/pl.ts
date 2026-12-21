@@ -1282,4 +1282,11 @@ export const pl: Record<string, string> = {
   "Thinking": "Zamyślony",
   "Base": "Baza",
   "MHR, fine mesh": "MHR, gęsta siatka",
+  "Tight panels": "Przylegające elementy",
+  "Region": "Obszar",
+  "Left leg": "Lewa noga",
+  "Right leg": "Prawa noga",
+  "Left arm": "Lewe ramię",
+  "Right arm": "Prawe ramię",
+  "Cut tight panel": "Wytnij przylegający element",
 };

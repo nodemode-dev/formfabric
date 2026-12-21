@@ -1282,4 +1282,11 @@ export const zhCN: Record<string, string> = {
   "Thinking": "思考",
   "Base": "基础模型",
   "MHR, fine mesh": "MHR,精细网格",
+  "Tight panels": "紧身裁片",
+  "Region": "部位",
+  "Left leg": "左腿",
+  "Right leg": "右腿",
+  "Left arm": "左臂",
+  "Right arm": "右臂",
+  "Cut tight panel": "裁剪紧身裁片",
 };

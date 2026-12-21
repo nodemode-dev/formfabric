@@ -1282,4 +1282,11 @@ export const ptBR: Record<string, string> = {
   "Thinking": "Pensativo",
   "Base": "Base",
   "MHR, fine mesh": "MHR, malha fina",
+  "Tight panels": "Peças justas",
+  "Region": "Região",
+  "Left leg": "Perna esquerda",
+  "Right leg": "Perna direita",
+  "Left arm": "Braço esquerdo",
+  "Right arm": "Braço direito",
+  "Cut tight panel": "Cortar peça justa",
 };

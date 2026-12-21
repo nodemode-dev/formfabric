@@ -1282,4 +1282,11 @@ export const ru: Record<string, string> = {
   "Thinking": "Задумчиво",
   "Base": "Основа",
   "MHR, fine mesh": "MHR, плотная сетка",
+  "Tight panels": "Облегающие детали",
+  "Region": "Область",
+  "Left leg": "Левая нога",
+  "Right leg": "Правая нога",
+  "Left arm": "Левая рука",
+  "Right arm": "Правая рука",
+  "Cut tight panel": "Выкроить облегающую деталь",
 };

@@ -1282,4 +1282,11 @@ export const nb: Record<string, string> = {
   "Thinking": "Tenkende",
   "Base": "Basis",
   "MHR, fine mesh": "MHR, fint nett",
+  "Tight panels": "Tettsittende deler",
+  "Region": "Område",
+  "Left leg": "Venstre ben",
+  "Right leg": "Høyre ben",
+  "Left arm": "Venstre arm",
+  "Right arm": "Høyre arm",
+  "Cut tight panel": "Klipp tettsittende del",
 };

@@ -1282,4 +1282,11 @@ export const it: Record<string, string> = {
   "Thinking": "Pensieroso",
   "Base": "Base",
   "MHR, fine mesh": "MHR, mesh fine",
+  "Tight panels": "Pezzi aderenti",
+  "Region": "Zona",
+  "Left leg": "Gamba sinistra",
+  "Right leg": "Gamba destra",
+  "Left arm": "Braccio sinistro",
+  "Right arm": "Braccio destro",
+  "Cut tight panel": "Taglia pezzo aderente",
 };

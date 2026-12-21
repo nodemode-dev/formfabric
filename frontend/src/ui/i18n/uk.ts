@@ -1282,4 +1282,11 @@ export const uk: Record<string, string> = {
   "Thinking": "Замислено",
   "Base": "Основа",
   "MHR, fine mesh": "MHR, щільна сітка",
+  "Tight panels": "Облягаючі деталі",
+  "Region": "Ділянка",
+  "Left leg": "Ліва нога",
+  "Right leg": "Права нога",
+  "Left arm": "Ліва рука",
+  "Right arm": "Права рука",
+  "Cut tight panel": "Викроїти облягаючу деталь",
 };
