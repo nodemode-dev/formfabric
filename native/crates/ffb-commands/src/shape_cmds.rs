@@ -81,8 +81,23 @@ fn get(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
 }
 
 pub(crate) fn apply(s: &mut Session, i: usize, label: &str, shape: BodyShape) -> Result<Value, CommandError> {
+    apply_named(s, i, label, shape, None)
+}
+
+/// The library name a body made from `model` takes when its base changes: the same preset's name on the other
+/// base (MHR Female becomes MPFB2 Female); None for a name the user gave.
+fn renamed(name: &str, model: &str) -> Option<String> {
+    let rest = name.strip_prefix("MPFB2 ").or_else(|| name.strip_prefix("MHR "))?;
+    let next = format!("{} {rest}", if model == "mpfb2" { "MPFB2" } else { "MHR" });
+    (ffb_shape::preset(name).is_some() && ffb_shape::preset(&next).is_some() && next != name).then_some(next)
+}
+
+fn apply_named(s: &mut Session, i: usize, label: &str, shape: BodyShape, name: Option<String>) -> Result<Value, CommandError> {
     let before = s.bodies[i].clone();
-    let next = ffb_shape::rebuild(&before, &shape).map_err(engine)?;
+    let mut next = ffb_shape::rebuild(&before, &shape).map_err(engine)?;
+    if let Some(n) = name {
+        next.name = n;
+    }
     let shaped = ffb_shape::shaped(&shape).map_err(engine)?;
     let mut out = describe(&next, &shape, &shaped);
     s.bodies[i] = next.clone();
@@ -158,7 +173,8 @@ fn base(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     }
     let from = std::mem::replace(&mut shape.model, model.to_string());
     let had_pose = s.bodies[i].pose.len();
-    let mut out = apply(s, i, "Body Base", shape.clone())?;
+    let name = renamed(&s.bodies[i].name, model);
+    let mut out = apply_named(s, i, "Body Base", shape.clone(), name)?;
     let kept = s.bodies[i].pose.len();
     out["from"] = json!(from);
     if shape.stance.is_none() && had_pose > kept {
@@ -289,7 +305,13 @@ fn posed_change(s: &mut Session, i: usize, label: &str, edit: impl FnOnce(&mut B
     let after = ffb_body::light_copy(&s.bodies[i]);
     if after != before {
         let change = BodyChange { id: s.bodies[i].id, index: i, before: Some(Box::new(before)), after: Some(Box::new(after)), light: true };
-        s.record(Edit::Bodies { label: label.into(), changes: vec![change] });
+        let mut edits = vec![Edit::Bodies { label: label.into(), changes: vec![change] }];
+        let body = s.bodies[i].clone();
+        if s.garment.drapes.iter().any(|d| d.body == body.id) {
+            let rebuilt = crate::sim_cmds::reconstruct(s, &body);
+            edits.extend(crate::sim_cmds::write_poses(s, &rebuilt.poses, label));
+        }
+        s.record(if edits.len() == 1 { edits.remove(0) } else { Edit::Many { label: label.into(), edits } });
     }
 }
 
