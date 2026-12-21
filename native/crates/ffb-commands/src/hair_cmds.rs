@@ -31,12 +31,14 @@ fn check(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let extra: Vec<_> = crate::attach_cmds::worn(&body, true).into_iter().map(|(_, m)| m).collect();
     let c = ffb_shape::hair::check(&body, garment.as_ref(), &extra, length, guides, seconds, shake).map_err(|e| CommandError::new("invalid_geometry", e))?;
     let share = if c.stations == 0 { 0.0 } else { c.inside as f32 / c.stations as f32 };
+    let (lo, hi) = c.strands.iter().flatten().fold(([f32::MAX; 3], [f32::MIN; 3]), |(l, h), p| ([l[0].min(p[0]), l[1].min(p[1]), l[2].min(p[2])], [h[0].max(p[0]), h[1].max(p[1]), h[2].max(p[2])]));
     if a.get("show").and_then(Value::as_bool).unwrap_or(true) {
         s.bodies[i].hair = c.strands;
+        crate::body_cmds::publish_all(s);
     }
     Ok(json!({
         "body": body.id, "length_mm": length, "guides": c.guides, "seconds": seconds, "steps": c.steps, "shake": shake,
-        "garment": garment.is_some(), "accessories": extra.len(),
+        "garment": garment.is_some(), "accessories": extra.len(), "bounds_mm": {"min": lo, "max": hi},
         "stations": c.stations, "inside": c.inside, "inside_share": (share * 1000.0).round() / 1000.0,
         "worst_penetration_mm": (c.worst_penetration_mm * 10.0).round() / 10.0, "largest_stretch": c.stretch, "tip_offset_mm": (c.tip_offset_mm * 10.0).round() / 10.0,
         "coupling": "one way: the hair collides with the garment, the garment does not feel the hair",
@@ -48,6 +50,7 @@ fn clear(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let i = pick(s, a)?;
     let had = s.bodies[i].hair.len();
     s.bodies[i].hair.clear();
+    crate::body_cmds::publish_all(s);
     Ok(json!({"body": s.bodies[i].id, "cleared": had}))
 }
 

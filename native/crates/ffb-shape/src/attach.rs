@@ -78,6 +78,14 @@ fn girth(p: &Posed, centre: Vec3, axis: Vec3, slab: f32, reach: f32) -> Option<f
     Some(r[(r.len() * 19) / 20])
 }
 
+/// How far a joint is turned from its bind in the body's pose (world rotation).
+fn turned(body: &Body, joint: &str) -> Quat {
+    let Some(j) = body.joints.iter().position(|x| x.name == joint) else { return Quat::IDENTITY };
+    let bind = skin::frames(&body.joints, None);
+    let posed = skin::frames(&body.joints, Some(&body.pose));
+    (Quat::from_array(posed.rot[j]).normalize() * Quat::from_array(bind.rot[j]).normalize().inverse()).normalize()
+}
+
 fn side_role(role: &str, side: &str) -> String {
     format!("{role}_{}", if side == "right" { "r" } else { "l" })
 }
@@ -109,16 +117,16 @@ pub fn fit(body: &Body, kind: &str, side: &str, clearance: f32) -> Result<(Attac
         "belt" => {
             let (pelvis, spine) = (role_joint(body, "pelvis", false)?, role_joint(body, "spine", false)?);
             let (a, b) = (p.joint(&pelvis)?, p.joint(&spine)?);
-            let axis = (b - a).normalize_or(Vec3::Y);
+            let axis = turned(body, &pelvis) * Vec3::Y;
             let centre = a + (b - a) * 0.9;
             let r = girth(&p, centre, axis, 15.0, 300.0).ok_or("the waist could not be measured")? + clearance;
             let object = Mat4::from_rotation_translation(frame(axis, forward), centre);
             Ok((Attachment::to_joint(&ctx, kind, &pelvis, object, true)?, [r, 4.0, 38.0]))
         }
         "hat" => {
-            let (neck, head) = (role_joint(body, "neck", false)?, role_joint(body, "head", false)?);
-            let (n, h) = (p.joint(&neck)?, p.joint(&head)?);
-            let axis = (h - n).normalize_or(Vec3::Y);
+            let head = role_joint(body, "head", false)?;
+            let h = p.joint(&head)?;
+            let axis = turned(body, &head) * Vec3::Y;
             let top = p.positions.iter().map(|q| Vec3::from(*q) - h).filter(|d| (*d - axis * d.dot(axis)).length() < 150.0).map(|d| d.dot(axis)).fold(0.0f32, f32::max);
             if top <= 0.0 {
                 return Err("the head could not be measured".into());
@@ -129,9 +137,10 @@ pub fn fit(body: &Body, kind: &str, side: &str, clearance: f32) -> Result<(Attac
             Ok((Attachment::to_joint(&ctx, kind, &head, object, true)?, [r, 0.45 * top + 30.0, 55.0]))
         }
         "glasses" => {
-            let (neck, head) = (role_joint(body, "neck", false)?, role_joint(body, "head", false)?);
-            let (n, h) = (p.joint(&neck)?, p.joint(&head)?);
-            let axis = (h - n).normalize_or(Vec3::Y);
+            let head = role_joint(body, "head", false)?;
+            let h = p.joint(&head)?;
+            let forward = turned(body, &head) * Vec3::Z;
+            let axis = turned(body, &head) * Vec3::Y;
             let tip = p
                 .positions
                 .iter()

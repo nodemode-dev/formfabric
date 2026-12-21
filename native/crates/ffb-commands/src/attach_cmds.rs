@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use crate::shape_cmds::{pick, shape_of};
 use crate::{Command, CommandError, Edit, Group, Session, READ, SET, WRITE};
 
-const HAIR_WIDTH: f32 = 1.2;
+const HAIR_WIDTH: f32 = 2.5;
 
 fn bad(message: impl Into<String>) -> CommandError {
     CommandError::new("bad_args", message)
@@ -47,6 +47,8 @@ fn ribbons(strands: &[Vec<[f32; 3]>], out: &mut Mesh) {
             let (a, b, c, d) = (base + 2 * i, base + 2 * i + 1, base + 2 * i + 3, base + 2 * i + 2);
             out.1.push([a, b, c]);
             out.1.push([a, c, d]);
+            out.1.push([a, c, b]);
+            out.1.push([a, d, c]);
         }
     }
 }
