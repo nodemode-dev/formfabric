@@ -223,7 +223,7 @@ export function assemble(host: HTMLElement, deps: ShellDeps): void {
     const fresh = name === 'file.new' || name === 'file.open' || name === 'sample.load' || name === 'exchange.import_dxf';
     if (fresh) { view.tool.cancel(); sel.clear(); }
     await doc.refresh();
-    if (fresh) view.frame();
+    if (fresh || name === 'tight.cut') view.frame();
   };
   deps.engine.onEngineChanged((e) => { if (e.name !== 'view.units') void refreshed(e.name); });
   onEngineLink((state) => { if (state === 'up') void doc.refresh().then(() => view.fitUnlessMoved()); });

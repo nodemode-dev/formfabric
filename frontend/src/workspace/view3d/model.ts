@@ -31,6 +31,7 @@ export interface Place3D {
   origin: V3;
   rotation: Quat;
   bend?: number;
+  pose?: V3[] | null;
 }
 
 export interface PanelFull extends Panel {

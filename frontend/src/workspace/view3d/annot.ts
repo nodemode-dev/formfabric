@@ -93,6 +93,7 @@ export function drawBodyTapes(ctx: CanvasRenderingContext2D, f: Frame, lines: Ta
   ctx.lineJoin = 'round';
   ctx.font = `${Math.round(10 * dpr)}px ui-monospace, monospace`;
   ctx.textBaseline = 'middle';
+  const tags: Array<{ x: number; y: number; text: string; w: number }> = [];
   for (const line of lines) {
     const pts = line.points;
     if (pts.length < 2) continue;
@@ -113,15 +114,33 @@ export function drawBodyTapes(ctx: CanvasRenderingContext2D, f: Frame, lines: Ta
     }
     ctx.stroke();
     if (lx === 0) continue;
-    ctx.setLineDash([]);
     const text = `${line.label} ${format(line.value)}`;
-    const wd = ctx.measureText(text).width;
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = color;
-    ctx.fillRect(lx + 6 * dpr, ly - 7 * dpr, wd + 8 * dpr, 14 * dpr);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = ink;
-    ctx.fillText(text, lx + 10 * dpr, ly);
+    tags.push({ x: lx, y: ly, text, w: ctx.measureText(text).width + 8 * dpr });
   }
   ctx.setLineDash([]);
+  const h = 14 * dpr;
+  const gap = 2 * dpr;
+  const placed: Array<[number, number, number, number]> = [];
+  const hits = (x: number, y: number, w: number): boolean => placed.some(([px, py, pw]) => x < px + pw && px < x + w && Math.abs(y - py) < h + gap);
+  tags.sort((p, q) => p.y - q.y);
+  for (const g of tags) {
+    const x = g.x + 6 * dpr;
+    let y = g.y;
+    for (let k = 1; hits(x, y, g.w) && k < 64; k++) y = g.y + Math.ceil(k / 2) * (h + gap) * (k % 2 ? 1 : -1);
+    placed.push([x, y, g.w, h]);
+    if (Math.abs(y - g.y) > 0.5) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = dpr;
+      ctx.beginPath();
+      ctx.moveTo(g.x, g.y);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y - h / 2, g.w, h);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = ink;
+    ctx.fillText(g.text, x + 4 * dpr, y);
+  }
 }

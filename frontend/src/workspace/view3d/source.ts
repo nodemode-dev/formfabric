@@ -3,7 +3,7 @@ import { connectStream, subscribe, type ScalarsFrame, type StreamFrame } from '.
 import { linear, lookOf } from './look';
 import { installScalarDecoder } from './scalars';
 import type { GarmentFull, MeshData, PanelFull } from './model';
-import { placeLocal } from './place';
+import { placeLocal, posedFits } from './place';
 import type { PanelBuf, Scene } from './scene';
 import { outlineMesh } from './triangulate';
 
@@ -295,6 +295,7 @@ export class MeshFeed {
     this.scene.setUv(b, m.local);
     placeLocal(p, m.local, b.pos);
     this.scene.afterPositions(b);
+    if (!posedFits(p, m.local)) b.ready = false;
     b.source = source;
   }
 
@@ -302,6 +303,7 @@ export class MeshFeed {
     if (!b.local) return;
     placeLocal(p, b.local, b.pos);
     this.scene.afterPositions(b);
+    if (!posedFits(p, b.local)) b.ready = false;
   }
 
   private schedule(): void {

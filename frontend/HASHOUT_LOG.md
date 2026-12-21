@@ -11,6 +11,9 @@ Living context for the window. What would be comments in `frontend/` lives here,
 - `workspace/body/bodies.ts`, `body.css`; S-formfabric-018 · the library list is 116 px, room for the four library bodies; the pack button carries a download or a delete icon (both inline, one hidden) beside its label.
 - `workspace/grading/section.ts`, `trims/trims.css`; S-formfabric-019 · "Rules on this panel" stacks its label over the rule list so neither is cut; a rule reads "Hip girth, across, 0.25 (0)" with the axis named (across for x, lengthwise for y) and the fraction formatted for the language.
 - i18n: 24 strings in every table, among them "MHR Female" and "MHR Male" (S-formfabric-016), which the page translator now finds the way it found the MPFB2 names.
+- `workspace/view3d/place.ts` :: `placeLocal`, `posedFits`; `source.ts` :: `apply`, `replace`; S-formfabric-006 · root cause: a panel whose `place3d` carries a pose (tight panels, samples) was drawn from `origin` and `rotation` only, flat at the origin, until a simulation stream took it over; the engine's overlay frames for the new panel arrived before `pattern.get` had made its buffer and were dropped. The pose is now used when its length matches the mesh; while only the window's own outline triangulation is there (a different vertex count), a posed panel is kept hidden until `mesh.get` brings the engine mesh, so it never flashes flat.
+- `workspace/layout.ts`; S-formfabric-007 · the pattern view frames after `tight.cut`, as after a new document.
+- `workspace/view3d/annot.ts` :: `drawBodyTapes`; S-formfabric-009 · labels are placed after all tape lines are drawn, sorted by height; a label that would overlap one already placed moves down or up by one label height at a time (alternating, up to 63 steps) and is joined to its tape's end by a thin leader line.
 
 ## v0.64.0 · 2026-12-21 · the Accessories and Garment checks sections
 
