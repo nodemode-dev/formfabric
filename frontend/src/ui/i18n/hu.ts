@@ -1237,4 +1237,12 @@ export const hu: Record<string, string> = {
   "Upper arm girth": "Felkarbőség",
   "Wrist girth": "Csuklóbőség",
   "Head girth": "Fejkörfogat",
+  "Fit to body changes": "Testváltozások követése",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Rögzítse a ruha esését, majd változtassa meg a testet: az esés követi az új formát, és az Esés igazítása elrendezi.",
+  "Bake drape": "Esés rögzítése",
+  "Conform drape": "Esés igazítása",
+  "Clear bake": "Rögzített esés törlése",
+  "Baked {n} panels.": "{n} szabásminta rögzítve.",
+  "Conformed {n} panels.": "{n} szabásminta igazítva.",
+  "Conform": "Igazítás",
 };

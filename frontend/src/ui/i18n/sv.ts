@@ -1237,4 +1237,12 @@ export const sv: Record<string, string> = {
   "Upper arm girth": "Överarmsomfång",
   "Wrist girth": "Handledsomfång",
   "Head girth": "Huvudomfång",
+  "Fit to body changes": "Följ kroppsändringar",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Lås plaggets fall och ändra sedan kroppen: fallet följer den nya formen, och Anpassa fall låter det sätta sig.",
+  "Bake drape": "Lås fall",
+  "Conform drape": "Anpassa fall",
+  "Clear bake": "Rensa låst fall",
+  "Baked {n} panels.": "{n} delar låsta.",
+  "Conformed {n} panels.": "{n} delar anpassade.",
+  "Conform": "Anpassa",
 };

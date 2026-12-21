@@ -1237,4 +1237,12 @@ export const uk: Record<string, string> = {
   "Upper arm girth": "Обхват руки",
   "Wrist girth": "Обхват зап'ястя",
   "Head girth": "Обхват голови",
+  "Fit to body changes": "Стежити за змінами тіла",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Запечіть драпірування одягу, потім змініть тіло: драпірування йде за новою формою, а «Припасувати драпірування» його осаджує.",
+  "Bake drape": "Запекти драпірування",
+  "Conform drape": "Припасувати драпірування",
+  "Clear bake": "Видалити запечене драпірування",
+  "Baked {n} panels.": "Запечено деталей: {n}.",
+  "Conformed {n} panels.": "Припасовано деталей: {n}.",
+  "Conform": "Припасувати",
 };

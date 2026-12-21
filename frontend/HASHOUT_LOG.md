@@ -2,6 +2,11 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.58.0 · 2026-12-21 · fit to body changes
+
+- `workspace/drape/simpanel.ts` :: `secConform`, `conformCmd` · a section in the simulation popover after Refit with a one-line how-to, Bake drape, Conform drape and Clear bake, and a status line reserved at 16 px so the popover does not grow when it fills. It shows and hides with Refit (the same capability). Refit's Method list gains Conform.
+- Strings: 8 new ones in all 27 tables.
+
 ## v0.57.0 · 2026-12-21 · tape measures and their overlay
 
 - `workspace/body/tapes.ts` :: `TapesSection` · fourteen fixed rows (name, current, target, pin) in the existing measurement table layout, built at mount; values come from one `shape.tapes` call per store change with a ticket. A target typed and committed pins that tape; the pin button pins at the current value or releases it; its title gives the residual. Unpin all releases every pin.

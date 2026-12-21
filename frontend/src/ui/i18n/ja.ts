@@ -1237,4 +1237,12 @@ export const ja: Record<string, string> = {
   "Upper arm girth": "上腕周り",
   "Wrist girth": "手首周り",
   "Head girth": "頭囲",
+  "Fit to body changes": "体の変更に追従",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "着せた衣服のドレープをベイクしてから体を変えると、ドレープが新しい形に追従します。ドレープを合わせるで落ち着かせます。",
+  "Bake drape": "ドレープをベイク",
+  "Conform drape": "ドレープを合わせる",
+  "Clear bake": "ベイクを消去",
+  "Baked {n} panels.": "{n} 枚のパーツをベイクしました。",
+  "Conformed {n} panels.": "{n} 枚のパーツを合わせました。",
+  "Conform": "合わせる",
 };

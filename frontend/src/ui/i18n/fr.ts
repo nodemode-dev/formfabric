@@ -1237,4 +1237,12 @@ export const fr: Record<string, string> = {
   "Upper arm girth": "Tour de bras",
   "Wrist girth": "Tour de poignet",
   "Head girth": "Tour de tête",
+  "Fit to body changes": "Suivre les changements du corps",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Figez le drapé du vêtement, puis changez le corps : le drapé suit la nouvelle forme, et Ajuster le drapé le laisse se poser.",
+  "Bake drape": "Figer le drapé",
+  "Conform drape": "Ajuster le drapé",
+  "Clear bake": "Effacer le drapé figé",
+  "Baked {n} panels.": "{n} pièces figées.",
+  "Conformed {n} panels.": "{n} pièces ajustées.",
+  "Conform": "Ajuster",
 };

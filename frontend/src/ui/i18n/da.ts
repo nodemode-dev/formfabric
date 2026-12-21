@@ -1237,4 +1237,12 @@ export const da: Record<string, string> = {
   "Upper arm girth": "Overarmsomkreds",
   "Wrist girth": "Håndledsomkreds",
   "Head girth": "Hovedomkreds",
+  "Fit to body changes": "Følg kropsændringer",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Fastlås beklædningens fald, og ændr så kroppen: faldet følger den nye form, og Tilpas fald lader det falde på plads.",
+  "Bake drape": "Fastlås fald",
+  "Conform drape": "Tilpas fald",
+  "Clear bake": "Ryd fastlåst fald",
+  "Baked {n} panels.": "{n} dele fastlåst.",
+  "Conformed {n} panels.": "{n} dele tilpasset.",
+  "Conform": "Tilpas",
 };

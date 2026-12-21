@@ -1237,4 +1237,12 @@ export const nl: Record<string, string> = {
   "Upper arm girth": "Bovenarmomtrek",
   "Wrist girth": "Polsomtrek",
   "Head girth": "Hoofdomtrek",
+  "Fit to body changes": "Lichaamswijzigingen volgen",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Leg de val van het kledingstuk vast en wijzig dan het lichaam: de val volgt de nieuwe vorm, en Val aanpassen laat hem zakken.",
+  "Bake drape": "Val vastleggen",
+  "Conform drape": "Val aanpassen",
+  "Clear bake": "Vastgelegde val wissen",
+  "Baked {n} panels.": "{n} patroondelen vastgelegd.",
+  "Conformed {n} panels.": "{n} patroondelen aangepast.",
+  "Conform": "Aanpassen",
 };

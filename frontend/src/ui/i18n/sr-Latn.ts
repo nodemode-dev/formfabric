@@ -1237,4 +1237,12 @@ export const srLatn: Record<string, string> = {
   "Upper arm girth": "Obim nadlaktice",
   "Wrist girth": "Obim ručnog zgloba",
   "Head girth": "Obim glave",
+  "Fit to body changes": "Prati promene tela",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Zapeci pad odevnog predmeta, pa promeni telo: pad prati novi oblik, a Prilagodi pad ga sleže.",
+  "Bake drape": "Zapeci pad",
+  "Conform drape": "Prilagodi pad",
+  "Clear bake": "Obriši zapečeni pad",
+  "Baked {n} panels.": "Zapečeno delova: {n}.",
+  "Conformed {n} panels.": "Prilagođeno delova: {n}.",
+  "Conform": "Prilagodi",
 };

@@ -1237,4 +1237,12 @@ export const cs: Record<string, string> = {
   "Upper arm girth": "Obvod paže",
   "Wrist girth": "Obvod zápěstí",
   "Head girth": "Obvod hlavy",
+  "Fit to body changes": "Sledovat změny těla",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Zapečte splývání oděvu a pak změňte tělo: splývání sleduje nový tvar a Přizpůsobit splývání ho usadí.",
+  "Bake drape": "Zapéct splývání",
+  "Conform drape": "Přizpůsobit splývání",
+  "Clear bake": "Smazat zapečené splývání",
+  "Baked {n} panels.": "Zapečeno dílů: {n}.",
+  "Conformed {n} panels.": "Přizpůsobeno dílů: {n}.",
+  "Conform": "Přizpůsobit",
 };

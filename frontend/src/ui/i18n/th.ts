@@ -1237,4 +1237,12 @@ export const th: Record<string, string> = {
   "Upper arm girth": "รอบต้นแขน",
   "Wrist girth": "รอบข้อมือ",
   "Head girth": "รอบศีรษะ",
+  "Fit to body changes": "ตามการเปลี่ยนแปลงของร่างกาย",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "บันทึกการทิ้งตัวของเสื้อผ้า แล้วเปลี่ยนร่างกาย การทิ้งตัวจะตามรูปทรงใหม่ และปรับการทิ้งตัวจะทำให้ผ้าเข้าที่",
+  "Bake drape": "บันทึกการทิ้งตัว",
+  "Conform drape": "ปรับการทิ้งตัว",
+  "Clear bake": "ล้างการทิ้งตัวที่บันทึก",
+  "Baked {n} panels.": "บันทึก {n} ชิ้นแล้ว",
+  "Conformed {n} panels.": "ปรับ {n} ชิ้นแล้ว",
+  "Conform": "ปรับให้เข้า",
 };

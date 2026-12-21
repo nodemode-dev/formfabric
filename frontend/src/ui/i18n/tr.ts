@@ -1237,4 +1237,12 @@ export const tr: Record<string, string> = {
   "Upper arm girth": "Kol çevresi",
   "Wrist girth": "Bilek çevresi",
   "Head girth": "Baş çevresi",
+  "Fit to body changes": "Vücut değişikliklerini izle",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Giysinin dökümünü sabitleyin, sonra vücudu değiştirin: döküm yeni şekli izler ve Dökümü uydur onu oturtur.",
+  "Bake drape": "Dökümü sabitle",
+  "Conform drape": "Dökümü uydur",
+  "Clear bake": "Sabitlenen dökümü sil",
+  "Baked {n} panels.": "{n} parça sabitlendi.",
+  "Conformed {n} panels.": "{n} parça uyduruldu.",
+  "Conform": "Uydur",
 };

@@ -1237,4 +1237,12 @@ export const ko: Record<string, string> = {
   "Upper arm girth": "위팔 둘레",
   "Wrist girth": "손목 둘레",
   "Head girth": "머리둘레",
+  "Fit to body changes": "몸 변경 따라가기",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "입힌 옷의 드레이프를 베이크한 뒤 몸을 바꾸면 드레이프가 새 형태를 따라가고, 드레이프 맞추기로 자리 잡습니다.",
+  "Bake drape": "드레이프 베이크",
+  "Conform drape": "드레이프 맞추기",
+  "Clear bake": "베이크 지우기",
+  "Baked {n} panels.": "패널 {n}개를 베이크했습니다.",
+  "Conformed {n} panels.": "패널 {n}개를 맞췄습니다.",
+  "Conform": "맞추기",
 };

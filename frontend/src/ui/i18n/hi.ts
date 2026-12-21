@@ -1237,4 +1237,12 @@ export const hi: Record<string, string> = {
   "Upper arm girth": "बाँह की गोलाई",
   "Wrist girth": "कलाई की गोलाई",
   "Head girth": "सिर की गोलाई",
+  "Fit to body changes": "शरीर के बदलाव के साथ चलें",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "परिधान की ड्रेप को बेक करें, फिर शरीर बदलें: ड्रेप नए आकार के साथ चलती है, और ड्रेप मिलाएँ उसे बैठा देता है।",
+  "Bake drape": "ड्रेप बेक करें",
+  "Conform drape": "ड्रेप मिलाएँ",
+  "Clear bake": "बेक हटाएँ",
+  "Baked {n} panels.": "{n} पैनल बेक किए गए।",
+  "Conformed {n} panels.": "{n} पैनल मिलाए गए।",
+  "Conform": "मिलाएँ",
 };

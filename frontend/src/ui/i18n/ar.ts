@@ -1237,4 +1237,12 @@ export const ar: Record<string, string> = {
   "Upper arm girth": "محيط الذراع",
   "Wrist girth": "محيط الرسغ",
   "Head girth": "محيط الرأس",
+  "Fit to body changes": "متابعة تغييرات الجسم",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "ثبّت انسدال القطعة ثم غيّر الجسم: يتبع الانسدال الشكل الجديد، و«مطابقة الانسدال» يجعله يستقر.",
+  "Bake drape": "تثبيت الانسدال",
+  "Conform drape": "مطابقة الانسدال",
+  "Clear bake": "مسح الانسدال المثبت",
+  "Baked {n} panels.": "تم تثبيت {n} قطعة.",
+  "Conformed {n} panels.": "تمت مطابقة {n} قطعة.",
+  "Conform": "مطابقة",
 };

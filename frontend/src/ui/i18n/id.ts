@@ -1237,4 +1237,12 @@ export const id: Record<string, string> = {
   "Upper arm girth": "Lingkar lengan",
   "Wrist girth": "Lingkar pergelangan tangan",
   "Head girth": "Lingkar kepala",
+  "Fit to body changes": "Ikuti perubahan tubuh",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Kunci jatuhan pakaian, lalu ubah tubuh: jatuhan mengikuti bentuk baru, dan Sesuaikan jatuhan mengendapkannya.",
+  "Bake drape": "Kunci jatuhan",
+  "Conform drape": "Sesuaikan jatuhan",
+  "Clear bake": "Hapus jatuhan terkunci",
+  "Baked {n} panels.": "{n} panel dikunci.",
+  "Conformed {n} panels.": "{n} panel disesuaikan.",
+  "Conform": "Sesuaikan",
 };

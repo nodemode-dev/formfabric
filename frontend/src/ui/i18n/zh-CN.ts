@@ -1237,4 +1237,12 @@ export const zhCN: Record<string, string> = {
   "Upper arm girth": "上臂围",
   "Wrist girth": "腕围",
   "Head girth": "头围",
+  "Fit to body changes": "随身体变化",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "先烘焙服装的垂坠，再改变身体：垂坠会随新形状变化，“贴合垂坠”让它重新落定。",
+  "Bake drape": "烘焙垂坠",
+  "Conform drape": "贴合垂坠",
+  "Clear bake": "清除烘焙",
+  "Baked {n} panels.": "已烘焙 {n} 个衣片。",
+  "Conformed {n} panels.": "已贴合 {n} 个衣片。",
+  "Conform": "贴合",
 };

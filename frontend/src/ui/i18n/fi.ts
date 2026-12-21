@@ -1237,4 +1237,12 @@ export const fi: Record<string, string> = {
   "Upper arm girth": "Olkavarren ympärys",
   "Wrist girth": "Ranteen ympärys",
   "Head girth": "Pään ympärys",
+  "Fit to body changes": "Seuraa vartalon muutoksia",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Lukitse vaatteen laskeuma ja muuta sitten vartaloa: laskeuma seuraa uutta muotoa, ja Sovita laskeuma asettaa sen.",
+  "Bake drape": "Lukitse laskeuma",
+  "Conform drape": "Sovita laskeuma",
+  "Clear bake": "Poista lukittu laskeuma",
+  "Baked {n} panels.": "{n} kappaletta lukittu.",
+  "Conformed {n} panels.": "{n} kappaletta sovitettu.",
+  "Conform": "Sovita",
 };

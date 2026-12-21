@@ -1237,4 +1237,12 @@ export const ptBR: Record<string, string> = {
   "Upper arm girth": "Circunferência do braço",
   "Wrist girth": "Circunferência do punho",
   "Head girth": "Circunferência da cabeça",
+  "Fit to body changes": "Acompanhar mudanças do corpo",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Fixe o caimento da peça e depois mude o corpo: o caimento segue a nova forma, e Ajustar caimento o assenta.",
+  "Bake drape": "Fixar caimento",
+  "Conform drape": "Ajustar caimento",
+  "Clear bake": "Limpar caimento fixado",
+  "Baked {n} panels.": "{n} peças fixadas.",
+  "Conformed {n} panels.": "{n} peças ajustadas.",
+  "Conform": "Ajustar",
 };

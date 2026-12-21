@@ -1237,4 +1237,12 @@ export const de: Record<string, string> = {
   "Upper arm girth": "Oberarmumfang",
   "Wrist girth": "Handgelenkumfang",
   "Head girth": "Kopfumfang",
+  "Fit to body changes": "An Körperänderungen anpassen",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Den drapierten Schnitt einbacken, dann den Körper ändern: Der Fall folgt der neuen Form, und Fall anpassen lässt ihn sich setzen.",
+  "Bake drape": "Fall einbacken",
+  "Conform drape": "Fall anpassen",
+  "Clear bake": "Einbackung löschen",
+  "Baked {n} panels.": "{n} Teile eingebacken.",
+  "Conformed {n} panels.": "{n} Teile angepasst.",
+  "Conform": "Anpassen",
 };

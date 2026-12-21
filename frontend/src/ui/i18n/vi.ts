@@ -1237,4 +1237,12 @@ export const vi: Record<string, string> = {
   "Upper arm girth": "Vòng bắp tay",
   "Wrist girth": "Vòng cổ tay",
   "Head girth": "Vòng đầu",
+  "Fit to body changes": "Theo thay đổi cơ thể",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Ghi lại độ rủ của trang phục rồi thay đổi cơ thể: độ rủ theo hình dạng mới, và Khớp độ rủ làm nó ổn định.",
+  "Bake drape": "Ghi độ rủ",
+  "Conform drape": "Khớp độ rủ",
+  "Clear bake": "Xóa độ rủ đã ghi",
+  "Baked {n} panels.": "Đã ghi {n} mảnh.",
+  "Conformed {n} panels.": "Đã khớp {n} mảnh.",
+  "Conform": "Khớp",
 };

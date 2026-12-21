@@ -1237,4 +1237,12 @@ export const el: Record<string, string> = {
   "Upper arm girth": "Περίμετρος βραχίονα",
   "Wrist girth": "Περίμετρος καρπού",
   "Head girth": "Περίμετρος κεφαλιού",
+  "Fit to body changes": "Παρακολούθηση αλλαγών σώματος",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Κλειδώστε την πτώση του ενδύματος και μετά αλλάξτε το σώμα: η πτώση ακολουθεί το νέο σχήμα και η Προσαρμογή πτώσης την κάθεται.",
+  "Bake drape": "Κλείδωμα πτώσης",
+  "Conform drape": "Προσαρμογή πτώσης",
+  "Clear bake": "Διαγραφή κλειδωμένης πτώσης",
+  "Baked {n} panels.": "Κλειδώθηκαν {n} κομμάτια.",
+  "Conformed {n} panels.": "Προσαρμόστηκαν {n} κομμάτια.",
+  "Conform": "Προσαρμογή",
 };

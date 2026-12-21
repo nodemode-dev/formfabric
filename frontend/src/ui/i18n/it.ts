@@ -1237,4 +1237,12 @@ export const it: Record<string, string> = {
   "Upper arm girth": "Circonferenza braccio",
   "Wrist girth": "Circonferenza polso",
   "Head girth": "Circonferenza testa",
+  "Fit to body changes": "Segui i cambi del corpo",
+  "Bake the draped garment, then change the body: the drape follows the new shape, and Conform drape settles it.": "Fissa il drappeggio del capo, poi cambia il corpo: il drappeggio segue la nuova forma, e Adatta drappeggio lo assesta.",
+  "Bake drape": "Fissa drappeggio",
+  "Conform drape": "Adatta drappeggio",
+  "Clear bake": "Cancella drappeggio fissato",
+  "Baked {n} panels.": "{n} pezzi fissati.",
+  "Conformed {n} panels.": "{n} pezzi adattati.",
+  "Conform": "Adatta",
 };
