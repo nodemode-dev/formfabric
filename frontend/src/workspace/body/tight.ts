@@ -19,7 +19,7 @@ export class TightSection {
     host.append(this.region.el, this.ease.el);
     const actions = el('<div class="ff-bd-actions"></div>');
     this.go = el<HTMLButtonElement>(`<button class="ff-btn" type="button" disabled>${icon('split', 14)}<span></span></button>`);
-    label(q(this.go, 'span'), 'Cut tight panel');
+    label(q(this.go, 'span:not(.icon)'), 'Cut tight panel');
     this.go.addEventListener('click', (e) => { void this.cut(); if (e.detail > 0) this.go.blur(); });
     actions.appendChild(this.go);
     host.appendChild(actions);

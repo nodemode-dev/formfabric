@@ -26,7 +26,7 @@ export class StanceSection {
     const actions = el('<div class="ff-bd-actions"></div>');
     const make = (key: string, ico: string, run: () => void): void => {
       const b = el<HTMLButtonElement>(`<button class="ff-btn" type="button" disabled>${icon(ico, 14)}<span></span></button>`);
-      label(q(b, 'span'), key);
+      label(q(b, 'span:not(.icon)'), key);
       b.addEventListener('click', (e) => { run(); if (e.detail > 0) b.blur(); });
       actions.appendChild(b);
       this.buttons.push(b);

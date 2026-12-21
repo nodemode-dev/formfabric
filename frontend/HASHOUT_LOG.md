@@ -5,6 +5,7 @@ Living context for the window. What would be comments in `frontend/` lives here,
 ## v0.63.0 · 2026-12-21 · the Soft tissue section
 
 - `workspace/body/tissue.ts` :: `TissueSection` · Region (all, or a pair: breasts, glutes, thighs, upper arms, or the belly), Gravity (0 to 2, default 1), Add tissue (one `tissue.set` with those regions) and Remove tissue (`tissue.set` with `enabled: false`). Enabled only on a body made from the pack, like Stances. The tissue's surface reaches the 3D View through the body stream, which republishes when the offsets change, so the section draws nothing of its own. `tissue.simulate` is left to the command line and agents: it moves the body to a stance, which the Stances section already owns.
+- `stance.ts`, `tight.ts`, `tissue.ts` · the button label goes into `span:not(.icon)`. `icon()` wraps its SVG in a `span.icon`, so `q(button, 'span')` found the icon and the label replaced the SVG inside a 14 px box: the Stances buttons (0.60.0) and Cut tight panel (0.62.0) rendered as overlapping text with no icon. Seen in a window screenshot under Xvfb.
 
 ## v0.62.0 · 2026-12-21 · the Tight panels section
 
