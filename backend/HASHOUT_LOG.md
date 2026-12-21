@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.60.0 · 2026-12-21 · stance commands
+
+- The snapshot has 300 commands (`body.stance`, `body.hip_drag`, `body.plant`); none takes a path or is destructive (each is one undo step), so no gate list changes.
+
 ## v0.59.0 · 2026-12-21 · grade commands
 
 - The snapshot has 297 commands (`grade.rule_add`, `grade.rule_remove`, `grade.apply`, `grade.fit`, `grade.report`, `grade.auto`); none takes a path or is destructive, so no gate list changes.

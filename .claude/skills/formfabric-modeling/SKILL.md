@@ -72,7 +72,7 @@ Generated from the engine's command registry (formfabric 0.59.0) by `./formfabri
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
 - Export: `sim_export_packet`, `sim_import_packet`, `shape_export_csv`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
-- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_tapes`, `shape_pin`, `shape_unpin`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
+- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_tapes`, `shape_pin`, `shape_unpin`, `body_stance`, `body_hip_drag`, `body_plant`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
 
 ### system_info
@@ -1619,6 +1619,35 @@ Write a body's tape measures (value, pinned target and residual in millimetres) 
 - `path`: string; required; Absolute path of the .csv file to write.
 
 Note: removes or replaces (undoable).
+
+### body_stance
+
+Pose a body made from the pack in one of form3d's named stances (a_pose, t_pose, relaxed, attention, contrapposto, hands_on_hips, arms_crossed, hands_clasped_front, hands_behind_back, the walk keys walk_contact, walk_down, walk_passing and walk_up, stride, seated_chair, seated_floor, seated_cross_legged, kneeling, kneeling_one_knee, squat, reach_up, arms_up, wave, thinking), scaled by amount and optionally mirrored. Standing stances are planted on the floor with both feet by the two-leg solve, seated ones sit on their seat height, kneeling ones rest on their lowest point; arms and thighs open wider on fuller bodies. Joint limits hold. The stance is kept, so a slider change poses the new body the same way. none clears it. One undo step.
+
+- `amount`: number; default 1; range 0 to 1.5
+- `id`: integer
+- `keep_deltas`: boolean; default false; Keep the per-joint changes and hip moves made on top of the stance.
+- `mirrored`: boolean; default false
+- `name`: string; required; Stance name, or none.
+
+Note: safe to repeat.
+
+### body_hip_drag
+
+Move the hips of a body made from the pack by a world offset in millimetres while both feet stay where they are: the pelvis moves rigidly and each leg is solved back to its planted ankle with the foot held flat. Standing, the up and down part goes into the knees; seated or kneeling, it moves the body. One undo step; wrap a drag in pattern.begin_drag and pattern.end_drag.
+
+- `by`: array of number; required
+- `id`: integer
+
+Note: safe to repeat.
+
+### body_plant
+
+Stand a posed body made from the pack on the floor with both feet: the legs are solved so each ankle sits at its foot's height above the floor, at the pose's foot angle, and the body is lowered so neither foot floats or sinks. The joint rotations of the pose are kept. One undo step.
+
+- `id`: integer
+
+Note: safe to repeat.
 
 ### place_volume_set
 

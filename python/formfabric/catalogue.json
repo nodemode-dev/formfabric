@@ -9191,6 +9191,110 @@
   {
    "annotations": {
     "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Pose a body made from the pack in one of form3d's named stances (a_pose, t_pose, relaxed, attention, contrapposto, hands_on_hips, arms_crossed, hands_clasped_front, hands_behind_back, the walk keys walk_contact, walk_down, walk_passing and walk_up, stride, seated_chair, seated_floor, seated_cross_legged, kneeling, kneeling_one_knee, squat, reach_up, arms_up, wave, thinking), scaled by amount and optionally mirrored. Standing stances are planted on the floor with both feet by the two-leg solve, seated ones sit on their seat height, kneeling ones rest on their lowest point; arms and thighs open wider on fuller bodies. Joint limits hold. The stance is kept, so a slider change poses the new body the same way. none clears it. One undo step.",
+   "group": "body",
+   "id": "body.stance",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "default": 1,
+      "maximum": 1.5,
+      "minimum": 0,
+      "type": "number"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "keep_deltas": {
+      "default": false,
+      "description": "Keep the per-joint changes and hip moves made on top of the stance.",
+      "type": "boolean"
+     },
+     "mirrored": {
+      "default": false,
+      "type": "boolean"
+     },
+     "name": {
+      "description": "Stance name, or none.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Stance",
+   "name": "body_stance"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Move the hips of a body made from the pack by a world offset in millimetres while both feet stay where they are: the pelvis moves rigidly and each leg is solved back to its planted ankle with the foot held flat. Standing, the up and down part goes into the knees; seated or kneeling, it moves the body. One undo step; wrap a drag in pattern.begin_drag and pattern.end_drag.",
+   "group": "body",
+   "id": "body.hip_drag",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "by": {
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array",
+      "unit": "mm"
+     },
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "by"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Hip Drag",
+   "name": "body_hip_drag"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Stand a posed body made from the pack on the floor with both feet: the legs are solved so each ankle sits at its foot's height above the floor, at the pose's foot angle, and the body is lowered so neither foot floats or sinks. The joint rotations of the pose are kept. One undo step.",
+   "group": "body",
+   "id": "body.plant",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Plant Feet",
+   "name": "body_plant"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
     "idempotentHint": false,
     "openWorldHint": false,
     "readOnlyHint": false
