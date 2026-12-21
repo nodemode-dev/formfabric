@@ -42,7 +42,8 @@ fn check(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         "stations": c.stations, "inside": c.inside, "inside_share": (share * 1000.0).round() / 1000.0,
         "worst_penetration_mm": (c.worst_penetration_mm * 10.0).round() / 10.0, "largest_stretch": c.stretch, "tip_offset_mm": (c.tip_offset_mm * 10.0).round() / 10.0,
         "coupling": "one way: the hair collides with the garment, the garment does not feel the hair",
-        "verdict": if share > 0.02 { "some hair ends up inside the garment or the body; the garment's collar or the hair length may need a change" } else { "the hair stays outside the garment and the body" },
+        "verdict": if share > 0.02 { "Some hair ends up inside the garment or the body; the garment's collar or the hair length may need a change." } else { "The hair stays outside the garment and the body." },
+        "verdict_code": if share > 0.02 { "hair_inside" } else { "hair_clear" },
     }))
 }
 

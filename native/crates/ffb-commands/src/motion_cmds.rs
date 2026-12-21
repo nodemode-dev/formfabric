@@ -165,7 +165,8 @@ fn check(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         "slip": slip.as_ref().map(|_| json!({"mean_mm": round(slip_worst[0]), "p95_mm": round(slip_worst[1]), "max_mm": round(slip_worst[2])})),
         "tissue": s.bodies[i].tissue.is_some(),
         "series": series,
-        "verdict": if worst > DEEP_MM { "the garment passes into the body during the clip; try a finer simulation preset, more ease or a lower skin offset" } else if slip_worst[1] > 40.0 { "the garment stays outside the body but slides more than 40 mm over the skin (95th percentile); it rides up or twists in this motion" } else { "the garment stays outside the body and on its place through the clip" },
+        "verdict": if worst > DEEP_MM { "The garment passes into the body during the clip; try a finer simulation preset, more ease or a lower skin offset." } else if slip_worst[1] > 40.0 { "The garment stays outside the body but slides more than 40 mm over the skin (95th percentile); it rides up or twists in this motion." } else { "The garment stays outside the body and on its place through the clip." },
+        "verdict_code": if worst > DEEP_MM { "motion_through" } else if slip_worst[1] > 40.0 { "motion_slides" } else { "motion_holds" },
     }))
 }
 
