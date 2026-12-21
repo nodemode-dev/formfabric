@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.65.0 · 2026-12-21
+
+Fixes from the round 4 screenshot review of 0.55.0 to 0.64.0.
+
+### Fixed
+
+- Accessories: a colliding bracelet or necklace no longer throws the garment off the body. The two rings were wound inside out, so the solver read every cloth vertex near them as inside; a settle or motion check with all five accessories now matches one without them (S-formfabric-001).
+- Accessories: the bracelet, necklace and belt follow the outline of the wrist, neck base and waist instead of a circle sized by the farthest points, so the belt no longer stands out like a hoop past the hanging arms and the necklace lies on the neck base. The belt sits 12 mm out by default, over a fitted garment (S-formfabric-002, S-formfabric-003).
+- Accessories and the hair check's strands draw in their own colours instead of the skin's (S-formfabric-017).
+- Templates: opening a template or project that carries the bundled MPFB2 body uses the body pack's body of the same name when the pack is installed, so the shape, stance, tissue, accessory and check sections work on it (S-formfabric-004).
+- Tight panels: a cut panel shows on the body at once instead of flat under the feet, lands clear of the other panels on the paper, and the pattern view frames it; a new, opened or sample document drops the previous simulation and its readout (S-formfabric-006, S-formfabric-007).
+- Bodies: a library body that changes base takes the new base's name (S-formfabric-008); stances, hip drags and planting rebuild a baked drape on the posed body (S-formfabric-012).
+- Tape measures: labels keep apart, with leader lines where they had to move (S-formfabric-009).
+- Garment checks: verdicts are full sentences and translated; clips come from the whole motion pack under a category, with readable names (S-formfabric-010, S-formfabric-011); the header icon no longer looks like a disclosure arrow (S-formfabric-015).
+- Body drawer: Stances, Soft tissue, Accessories and Garment checks say they need a body from the pack when they are off (S-formfabric-013); Soft tissue shows its regions and Accessories lists what is worn, each with its own remove button (S-formfabric-014); MHR Female and MHR Male are translated (S-formfabric-016); the library list shows all four bodies and the pack button has its icon (S-formfabric-018).
+- Grading: the rule row shows its whole label and reads "Hip girth, across, 0.25" with the fraction in the language's number format (S-formfabric-019).
+
+### Notes
+
+- A tight leg on Final with negative ease still slides into a band at the knee (S-formfabric-005); the cause is in the solver and is recorded in native/HASHOUT_LOG.md for a decision.
+
 ## v0.64.0 · 2026-12-21
 
 Accessories, the garment motion check and hair against garments.
