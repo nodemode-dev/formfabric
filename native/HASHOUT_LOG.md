@@ -11,6 +11,8 @@ Living context for the Rust engine. What would be comments in the crates lives h
 - `body_cmds/ops.rs` :: `summary` · `body.list` carries each body's tissue regions and accessories (id, name, kind, collide, visible), so the drawer lists them without a read per section (S-formfabric-014).
 - `shape_cmds.rs` :: `renamed`, `apply_named`; S-formfabric-008 · `shape.base` renames a body whose name is a library preset to the same preset on the new base (MHR Female to MPFB2 Female and back) inside the same undo step; a name the user gave is kept.
 - `shape_cmds.rs` :: `posed_change`; S-formfabric-012 · stances, hip drags and planting changed the body without touching drape bakes, while slider changes (`apply`) rebuilt them since 0.58.0. `posed_change` now runs the same `reconstruct` and `write_poses` when the body has bakes and records the body and panel changes as one step. A drape that was settled but not baked still needs a settle after a stance; that is the sim's state, not a bake.
+- `tight_cmds.rs` :: `paper_spot`; S-formfabric-007 · the cut is centred on x = 0 and hangs down from y = 0, but its spot was the right edge of the other panels plus 60 mm, so its left half lay over them. The spot now adds the cut's half width and sets the top level with the highest panel.
+- `sim_cmds.rs` :: `after_change`; S-formfabric-006 · `file.new`, `file.open` and `sample.load` stop the run and drop the stepper, its vertex count and its last stats, so the 3D readout and anything that reads the cloth no longer report the previous document. The flat panel under the feet itself was the window's: see frontend/HASHOUT_LOG.md.
 
 ## v0.64.0 · 2026-12-21 · accessories, the garment motion check, hair against garments
 
