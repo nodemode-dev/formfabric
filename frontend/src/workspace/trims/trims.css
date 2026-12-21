@@ -51,6 +51,8 @@
 .ff-tr-row.ff-tr-pair { grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr) 30px; }
 .ff-tr-row.ff-tr-wide { grid-template-columns: 96px minmax(0, 1fr); }
 .ff-tr-row.ff-tr-sw { grid-template-columns: minmax(0, 1fr) auto; }
+.ff-tr-row.ff-tr-stack { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+.ff-tr-row.ff-tr-stack .ff-tr-out { height: auto; min-height: 22px; line-height: 18px; white-space: normal; overflow-wrap: anywhere; }
 .ff-tr-row[hidden] { display: none; }
 .ff-tr-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
 .ff-tr-row .cv-input { width: 100%; min-width: 0; box-sizing: border-box; font-variant-numeric: tabular-nums; }

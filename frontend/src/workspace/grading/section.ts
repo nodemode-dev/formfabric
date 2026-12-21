@@ -1,6 +1,6 @@
 import '../trims/trims.css';
 import { el } from '../../ui/dom';
-import { onLanguage, t } from '../../ui/i18n';
+import { language, onLanguage, t } from '../../ui/i18n';
 import type { DocStore } from '../doc';
 import { label } from '../fabric/widgets';
 import type { Selection } from '../state';
@@ -31,6 +31,7 @@ export class GradeSection {
     this.fraction = numRow('Fraction', '', { min: -4, max: 4, step: 0.05 }, () => undefined);
     this.add = action('Add rule from selected points', 'add', () => void this.addRule());
     this.rules = outRow('Rules on this panel');
+    this.rules.el.classList.add('ff-tr-stack');
     this.remove = action('Remove rule', 'delete', () => void this.removeRule());
     this.apply = action('Grade to body', null, () => void this.doc.run('grade.apply', {}));
     this.auto = toggleRow('Regrade automatically', (on) => void this.doc.run('grade.auto', { on }));
@@ -74,7 +75,10 @@ export class GradeSection {
     this.shown = key;
     const mine = this.mine();
     const name = (m: string): string => t(MEASURES.find(([k]) => k === m)?.[1] ?? m);
-    this.rules.set(mine.length ? mine.map((r) => `${name(r.measure)} ${r.axis} ${r.fraction.toFixed(2)} (${r.points.join(', ')})`).join('; ') : '-');
+    const lang = language();
+    const num = (v: number): string => { try { return new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); } catch { return v.toFixed(2); } };
+    const axis = (a: string): string => t(a === 'y' ? 'lengthwise' : 'across');
+    this.rules.set(mine.length ? mine.map((r) => `${name(r.measure)}, ${axis(r.axis)}, ${num(r.fraction)} (${r.points.join(', ')})`).join('; ') : '-');
     this.measure.disable(id === null);
     this.fraction.disable(id === null);
     this.add.set(!this.sel.pts || this.sel.pts.idx.length === 0);

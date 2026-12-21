@@ -1,14 +1,14 @@
-import { el, q, setDisabled } from '../../ui/dom';
+import { el, q, setDisabled, setHidden, setText } from '../../ui/dom';
+import { t } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
 import type { Ctx } from './ctx';
-import { label, selectRow, type SelectRow } from './widgets';
+import type { AccessoryInfo } from './types';
+import { label, packNote, patchKeyed, selectRow, titled, type SelectRow } from './widgets';
 
 const KINDS: ReadonlyArray<readonly [string, string]> = [
   ['bracelet', 'Bracelet'], ['necklace', 'Necklace'], ['belt', 'Belt'], ['hat', 'Hat'], ['glasses', 'Glasses'],
 ];
 const SIDES: ReadonlyArray<readonly [string, string]> = [['left', 'Left'], ['right', 'Right']];
-
-type Listed = { accessories?: Array<{ accessory: number }> };
 
 export class AccessorySection {
   private readonly kind: SelectRow;
@@ -28,8 +28,38 @@ export class AccessorySection {
       this.buttons.push(b);
     };
     make('Add accessory', 'bodyPin', () => void this.add());
-    make('Remove accessory', 'close', () => void this.removeLast());
     host.appendChild(actions);
+    this.list = el('<div class="ff-bd-list ff-bd-list-s" data-k="worn"><p class="ff-bd-empty" data-k="empty"></p></div>');
+    this.empty = q(this.list, '[data-k="empty"]');
+    label(this.empty, 'No accessories.');
+    host.appendChild(this.list);
+    this.note = packNote(host);
+  }
+
+  private readonly list: HTMLElement;
+  private readonly empty: HTMLElement;
+  private readonly note: HTMLElement;
+
+  private row(): HTMLElement {
+    const node = el('<div class="ff-bd-item"><span class="ff-bd-name"></span><span class="ff-bd-tag"></span></div>');
+    const del = el<HTMLButtonElement>(`<button class="cv-icon-btn ff-bd-del" type="button">${icon('delete', 16)}</button>`);
+    titled(del, 'Remove');
+    node.appendChild(del);
+    del.addEventListener('click', (e) => {
+      const id = this.shaped();
+      if (id !== null) void this.ctx.store.run('attach.remove', { id, accessory: Number(node.dataset.key) });
+      if (e.detail > 0) del.blur();
+    });
+    return node;
+  }
+
+  private paint(node: HTMLElement, a: AccessoryInfo): void {
+    const kind = KINDS.find(([k]) => k === a.kind)?.[1];
+    const side = /\((left|right)\)$/.exec(a.name)?.[1];
+    const plain = kind && (a.name === a.kind || (side && a.name === `${a.kind} (${side})`));
+    const text = plain ? (side ? `${t(kind)} (${t(side === 'left' ? 'Left' : 'Right')})` : t(kind)) : a.name;
+    setText(q(node, '.ff-bd-name'), text);
+    setText(q(node, '.ff-bd-tag'), a.collide ? t('Collides') : '');
   }
 
   private shaped(): number | null {
@@ -42,18 +72,15 @@ export class AccessorySection {
     if (id !== null) await this.ctx.store.run('attach.add', { id, kind: this.kind.select.value, side: this.side.select.value });
   }
 
-  private async removeLast(): Promise<void> {
-    const id = this.shaped();
-    if (id === null) return;
-    const list = await this.ctx.store.read<Listed>('attach.list', { id });
-    const last = list?.accessories?.at(-1);
-    if (last) await this.ctx.store.run('attach.remove', { id, accessory: last.accessory });
-  }
-
   update(): void {
     const off = this.shaped() === null;
     this.kind.disable(off);
     this.side.disable(off);
     for (const b of this.buttons) setDisabled(b, off);
+    setHidden(this.note, !off);
+    setHidden(this.list, off);
+    const worn = off ? [] : this.ctx.selected()?.accessories ?? [];
+    patchKeyed<AccessoryInfo>(this.list, worn, { key: (a) => String(a.accessory), create: () => this.row(), update: (n, a) => this.paint(n, a) });
+    setHidden(this.empty, worn.length > 0);
   }
 }

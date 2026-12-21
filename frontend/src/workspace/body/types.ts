@@ -16,6 +16,16 @@ export interface BodyInfo {
   model?: string | null;
   stance?: { name: string; amount: number } | null;
   pose_offset?: [number, number, number];
+  tissue?: string[] | null;
+  accessories?: AccessoryInfo[];
+}
+
+export interface AccessoryInfo {
+  accessory: number;
+  name: string;
+  kind: string;
+  collide: boolean;
+  visible: boolean;
 }
 
 export interface LibraryEntry {

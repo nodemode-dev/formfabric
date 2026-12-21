@@ -2,6 +2,16 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.65.0 · 2026-12-21 · round 4 screenshot fixes
+
+- `workspace/body/widgets.ts` :: `PACK_BODY_NOTE`, `packNote`; S-formfabric-013 · Stances, Soft tissue, Accessories and Garment checks each carry one shared note, "Needs a library body made from the body pack.", shown only while the section is disabled for that reason (the checks section puts it in its own note line). Space is reserved by the section's own controls, so showing it does not move anything above it. `slideRow.set(null)` also centres the knob (S-formfabric-004's knobs left where the last shaped body had them).
+- `workspace/body/tissue.ts`, `accessories.ts`; S-formfabric-014 · Soft tissue shows "Soft tissue on: Breasts, Glutes" or "No soft tissue." from `body.list`'s `tissue`; Accessories lists every accessory (translated kind and side when the name is the default one, the user's name otherwise, "Collides" when it does) with its own remove button, patched by key; the old Remove accessory button, which removed the last one only, is gone.
+- `workspace/body/checks.ts`; S-formfabric-010, S-formfabric-011 · the note shows the translated sentence for the reply's `verdict_code`, falling back to the engine's sentence. Clips come from `motion.list` (limit 1000, read once the motion pack is present) under a Category select (walking, running, idle, sitting, standing, turning, gestures, talking, reactions, picking up, other; translated); each clip shows a readable form of its name (prefix dropped, words spaced, first letter capital), defaulting to the category's neutral clip. Clip names are the pack's own names and are not translated.
+- `workspace/body/panel.ts`; S-formfabric-015 · the Garment checks header uses the seam check icon instead of the solid play triangle that read as a closed disclosure arrow.
+- `workspace/body/bodies.ts`, `body.css`; S-formfabric-018 · the library list is 116 px, room for the four library bodies; the pack button carries a download or a delete icon (both inline, one hidden) beside its label.
+- `workspace/grading/section.ts`, `trims/trims.css`; S-formfabric-019 · "Rules on this panel" stacks its label over the rule list so neither is cut; a rule reads "Hip girth, across, 0.25 (0)" with the axis named (across for x, lengthwise for y) and the fraction formatted for the language.
+- i18n: 24 strings in every table, among them "MHR Female" and "MHR Male" (S-formfabric-016), which the page translator now finds the way it found the MPFB2 names.
+
 ## v0.64.0 · 2026-12-21 · the Accessories and Garment checks sections
 
 - `workspace/body/accessories.ts` :: `AccessorySection` · Kind (bracelet, necklace, belt, hat, glasses), Side (used by the bracelet), Add accessory (`attach.add`) and Remove accessory, which reads `attach.list` and removes the last one added; the list itself is not drawn, so the section never changes height. Accessories and the hair check's strands arrive with the body's own stream object (the engine appends them to the skin mesh), so `view3d` needed no change.

@@ -35,7 +35,7 @@ const SECTIONS: Array<[string, string, string]> = [
   ['tight', 'Tight panels', 'split'],
   ['tissue', 'Soft tissue', 'layers'],
   ['accessories', 'Accessories', 'bodyPin'],
-  ['checks', 'Garment checks', 'simPlay'],
+  ['checks', 'Garment checks', 'seamCheck'],
   ['collision', 'Collision', 'layers'],
   ['place', 'Placement', 'bodyPin'],
 ];
