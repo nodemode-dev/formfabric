@@ -2,7 +2,9 @@ import { el, q, setDisabled, setHidden, setTitle } from '../../ui/dom';
 import { t } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
 import type { Ctx } from './ctx';
-import { label, repaint, slideRow, type SlideRow } from './widgets';
+import { label, repaint, selectRow, slideRow, type SelectRow, type SlideRow } from './widgets';
+
+export const BASES: ReadonlyArray<readonly [string, string]> = [['mpfb2', 'MPFB2'], ['mhr-lod1', 'MHR'], ['mhr-lod0', 'MHR, fine mesh']];
 
 interface SliderView {
   id: string;
@@ -64,6 +66,7 @@ export class ShapeSection {
   private readonly rows = new Map<string, { row: SlideRow; hint: string }>();
   private readonly note: HTMLElement;
   private readonly reset: HTMLButtonElement;
+  private readonly base: SelectRow;
   private bodyId: number | null = null;
   private ticket = 0;
 
@@ -71,6 +74,9 @@ export class ShapeSection {
     host.innerHTML = '<p class="ff-bd-note" data-k="note"></p>';
     this.note = q(host, '[data-k="note"]');
     label(this.note, 'Shape sliders work on library bodies made from the body pack.');
+    this.base = selectRow('Base', BASES, true, (v) => void this.setBase(v));
+    this.base.disable(true);
+    host.appendChild(this.base.el);
     for (const [group, rows] of SHAPE_GROUPS) {
       const box = el('<div class="ff-bd-group"><p class="ff-bd-sub"></p></div>');
       label(q(box, '.ff-bd-sub'), group);
@@ -96,6 +102,11 @@ export class ShapeSection {
     if (body?.shaped) await this.ctx.store.run('shape.set', { id: body.id, sliders });
   }
 
+  private async setBase(model: string): Promise<void> {
+    const body = this.ctx.selected();
+    if (body?.shaped && body.model !== model) await this.ctx.store.run('shape.base', { id: body.id, model });
+  }
+
   private async resetAll(): Promise<void> {
     const body = this.ctx.selected();
     if (body?.shaped) await this.ctx.store.run('shape.reset', { id: body.id, keep: ['height', 'form', 'age'] });
@@ -106,6 +117,8 @@ export class ShapeSection {
     const shaped = !!body?.shaped && this.ctx.store.has('shape.get');
     setHidden(this.note, shaped);
     setDisabled(this.reset, !shaped);
+    this.base.disable(!shaped || !this.ctx.store.has('shape.base'));
+    this.base.set(body?.model ?? 'mpfb2');
     for (const { row } of this.rows.values()) row.disable(!shaped);
     if (!shaped || !body) {
       this.bodyId = null;

@@ -1280,4 +1280,6 @@ export const it: Record<string, string> = {
   "Arms raised": "Braccia alzate",
   "Waving": "Saluto con la mano",
   "Thinking": "Pensieroso",
+  "Base": "Base",
+  "MHR, fine mesh": "MHR, mesh fine",
 };

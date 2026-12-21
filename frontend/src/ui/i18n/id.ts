@@ -1280,4 +1280,6 @@ export const id: Record<string, string> = {
   "Arms raised": "Lengan terangkat",
   "Waving": "Melambai",
   "Thinking": "Berpikir",
+  "Base": "Dasar",
+  "MHR, fine mesh": "MHR, mesh halus",
 };

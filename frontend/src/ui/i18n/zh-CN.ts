@@ -1280,4 +1280,6 @@ export const zhCN: Record<string, string> = {
   "Arms raised": "举起双臂",
   "Waving": "挥手",
   "Thinking": "思考",
+  "Base": "基础模型",
+  "MHR, fine mesh": "MHR,精细网格",
 };

@@ -1280,4 +1280,6 @@ export const tr: Record<string, string> = {
   "Arms raised": "Kollar havada",
   "Waving": "El sallayan",
   "Thinking": "Düşünceli",
+  "Base": "Taban",
+  "MHR, fine mesh": "MHR, ince ağ",
 };

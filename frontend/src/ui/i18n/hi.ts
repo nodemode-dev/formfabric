@@ -1280,4 +1280,6 @@ export const hi: Record<string, string> = {
   "Arms raised": "बाँहें उठाए",
   "Waving": "हाथ हिलाते",
   "Thinking": "सोचते हुए",
+  "Base": "आधार",
+  "MHR, fine mesh": "MHR, बारीक मेश",
 };

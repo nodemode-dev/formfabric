@@ -1280,4 +1280,6 @@ export const srLatn: Record<string, string> = {
   "Arms raised": "Podignute ruke",
   "Waving": "Maše",
   "Thinking": "Zamišljen",
+  "Base": "Osnova",
+  "MHR, fine mesh": "MHR, fina mreža",
 };

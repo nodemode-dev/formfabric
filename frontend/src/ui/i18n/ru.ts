@@ -1280,4 +1280,6 @@ export const ru: Record<string, string> = {
   "Arms raised": "Руки подняты",
   "Waving": "Машет рукой",
   "Thinking": "Задумчиво",
+  "Base": "Основа",
+  "MHR, fine mesh": "MHR, плотная сетка",
 };

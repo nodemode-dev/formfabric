@@ -1280,4 +1280,6 @@ export const uk: Record<string, string> = {
   "Arms raised": "Руки підняті",
   "Waving": "Махає рукою",
   "Thinking": "Замислено",
+  "Base": "Основа",
+  "MHR, fine mesh": "MHR, щільна сітка",
 };

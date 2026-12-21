@@ -1280,4 +1280,6 @@ export const ptBR: Record<string, string> = {
   "Arms raised": "Braços erguidos",
   "Waving": "Acenando",
   "Thinking": "Pensativo",
+  "Base": "Base",
+  "MHR, fine mesh": "MHR, malha fina",
 };

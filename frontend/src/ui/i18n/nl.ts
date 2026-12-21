@@ -1280,4 +1280,6 @@ export const nl: Record<string, string> = {
   "Arms raised": "Armen omhoog",
   "Waving": "Zwaaiend",
   "Thinking": "Nadenkend",
+  "Base": "Basis",
+  "MHR, fine mesh": "MHR, fijn net",
 };

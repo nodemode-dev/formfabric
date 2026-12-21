@@ -1280,4 +1280,6 @@ export const ja: Record<string, string> = {
   "Arms raised": "両腕を上げる",
   "Waving": "手を振る",
   "Thinking": "考える",
+  "Base": "ベース",
+  "MHR, fine mesh": "MHR、高密度メッシュ",
 };

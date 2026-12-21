@@ -1280,4 +1280,6 @@ export const vi: Record<string, string> = {
   "Arms raised": "Giơ tay",
   "Waving": "Vẫy tay",
   "Thinking": "Suy nghĩ",
+  "Base": "Nền",
+  "MHR, fine mesh": "MHR, lưới mịn",
 };

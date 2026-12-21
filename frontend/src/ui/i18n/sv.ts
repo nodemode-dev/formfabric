@@ -1280,4 +1280,6 @@ export const sv: Record<string, string> = {
   "Arms raised": "Armarna lyfta",
   "Waving": "Vinkande",
   "Thinking": "Fundersam",
+  "Base": "Bas",
+  "MHR, fine mesh": "MHR, fint nät",
 };

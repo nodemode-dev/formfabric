@@ -1280,4 +1280,6 @@ export const ko: Record<string, string> = {
   "Arms raised": "팔 들기",
   "Waving": "손 흔들기",
   "Thinking": "생각하기",
+  "Base": "베이스",
+  "MHR, fine mesh": "MHR, 고밀도 메시",
 };

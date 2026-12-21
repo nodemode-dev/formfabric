@@ -1280,4 +1280,6 @@ export const th: Record<string, string> = {
   "Arms raised": "ยกแขน",
   "Waving": "โบกมือ",
   "Thinking": "ครุ่นคิด",
+  "Base": "ฐาน",
+  "MHR, fine mesh": "MHR, เมชละเอียด",
 };

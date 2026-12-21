@@ -1280,4 +1280,6 @@ export const nb: Record<string, string> = {
   "Arms raised": "Armene løftet",
   "Waving": "Vinkende",
   "Thinking": "Tenkende",
+  "Base": "Basis",
+  "MHR, fine mesh": "MHR, fint nett",
 };

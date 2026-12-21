@@ -2,6 +2,10 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.61.0 · 2026-12-21 · the Base selector
+
+- `workspace/body/shape.ts` :: `BASES`, `ShapeSection.setBase` · a Base select (MPFB2, MHR, MHR fine mesh) at the top of the Shape section; it follows the selected body's `model` from `body.list` and commits one `shape.base` when changed. MHR Female and MHR Male appear in the Library list from `body.list` with no window change. Strings: 2 new ones (Base, MHR fine mesh) in all 27 tables; MPFB2 and MHR are names and stay untranslated.
+
 ## v0.60.0 · 2026-12-21 · the Stances section
 
 - `workspace/body/stance.ts` :: `StanceSection` · the 24 stances and None in a select (labels translated), Amount from 0 to 1.5, and Plant feet, Lower hips, Raise hips (20 mm hip drags). Built at mount, disabled until a body made from the pack is selected; the select follows `stance` from `body.list`. A change commits one `body.stance`.

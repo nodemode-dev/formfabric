@@ -1280,4 +1280,6 @@ export const da: Record<string, string> = {
   "Arms raised": "Armene løftet",
   "Waving": "Vinkende",
   "Thinking": "Tænkende",
+  "Base": "Basis",
+  "MHR, fine mesh": "MHR, fint net",
 };

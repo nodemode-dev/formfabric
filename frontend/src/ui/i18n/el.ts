@@ -1280,4 +1280,6 @@ export const el: Record<string, string> = {
   "Arms raised": "Σηκωμένα χέρια",
   "Waving": "Χαιρετισμός",
   "Thinking": "Σκεπτική",
+  "Base": "Βάση",
+  "MHR, fine mesh": "MHR, λεπτό πλέγμα",
 };

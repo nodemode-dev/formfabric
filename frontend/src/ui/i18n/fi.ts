@@ -1280,4 +1280,6 @@ export const fi: Record<string, string> = {
   "Arms raised": "Kädet ylhäällä",
   "Waving": "Vilkuttaa",
   "Thinking": "Mietteliäs",
+  "Base": "Pohja",
+  "MHR, fine mesh": "MHR, tiheä verkko",
 };

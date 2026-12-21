@@ -1280,4 +1280,6 @@ export const cs: Record<string, string> = {
   "Arms raised": "Zvednuté paže",
   "Waving": "Mává",
   "Thinking": "Přemýšlí",
+  "Base": "Základ",
+  "MHR, fine mesh": "MHR, jemná síť",
 };

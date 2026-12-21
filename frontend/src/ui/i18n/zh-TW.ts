@@ -1280,4 +1280,6 @@ export const zhTW: Record<string, string> = {
   "Arms raised": "舉起雙臂",
   "Waving": "揮手",
   "Thinking": "思考",
+  "Base": "基礎模型",
+  "MHR, fine mesh": "MHR,精細網格",
 };

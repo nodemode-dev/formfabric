@@ -1280,4 +1280,6 @@ export const ar: Record<string, string> = {
   "Arms raised": "الذراعان مرفوعتان",
   "Waving": "يلوّح",
   "Thinking": "متأمل",
+  "Base": "القاعدة",
+  "MHR, fine mesh": "MHR، شبكة دقيقة",
 };

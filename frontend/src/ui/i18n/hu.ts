@@ -1280,4 +1280,6 @@ export const hu: Record<string, string> = {
   "Arms raised": "Felemelt karok",
   "Waving": "Integetve",
   "Thinking": "Gondolkodva",
+  "Base": "Alap",
+  "MHR, fine mesh": "MHR, finom háló",
 };
