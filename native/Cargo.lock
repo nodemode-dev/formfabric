@@ -469,6 +469,7 @@ dependencies = [
  "frg-body",
  "frg-measure",
  "frg-pose",
+ "frg-weights",
  "glam",
  "serde",
  "serde_json",
@@ -529,6 +530,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
+name = "frg-analyze"
+version = "0.17.1"
+dependencies = [
+ "frg-core",
+ "glam",
+]
+
+[[package]]
 name = "frg-anim"
 version = "0.17.1"
 dependencies = [
@@ -583,6 +592,26 @@ dependencies = [
  "frg-body",
  "glam",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-skin"
+version = "0.17.1"
+dependencies = [
+ "frg-analyze",
+ "frg-core",
+ "glam",
+]
+
+[[package]]
+name = "frg-weights"
+version = "0.17.1"
+dependencies = [
+ "frg-core",
+ "frg-drive",
+ "frg-skin",
+ "glam",
  "serde_json",
 ]
 

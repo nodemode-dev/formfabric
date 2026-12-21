@@ -2,4 +2,4 @@ pub mod make;
 pub mod pack;
 pub mod posing;
 
-pub use make::{build, preset, rebuild, shaped, tape_names, tapes, Preset, Shaped, Tapes, LIBRARY};
+pub use make::{build, pack_only, preset, rebuild, shaped, tape_names, tapes, weights, Preset, Reduction, Shaped, Tapes, BASES, LIBRARY};

@@ -13,10 +13,21 @@ pub struct Preset {
     pub sliders: &'static [(&'static str, f32)],
 }
 
-pub const LIBRARY: [Preset; 2] = [
+pub const LIBRARY: [Preset; 4] = [
     Preset { name: "MPFB2 Female", model: "mpfb2", sliders: &[("form", 1.0), ("age", 25.0), ("height", 159.0)] },
     Preset { name: "MPFB2 Male", model: "mpfb2", sliders: &[("form", -1.0), ("age", 25.0), ("height", 173.0)] },
+    Preset { name: "MHR Female", model: "mhr-lod1", sliders: &[("form", 1.0), ("age", 25.0), ("height", 159.0)] },
+    Preset { name: "MHR Male", model: "mhr-lod1", sliders: &[("form", -1.0), ("age", 25.0), ("height", 173.0)] },
 ];
+
+/// The bases a body can be evaluated on, with their display names: MPFB2 (CC0) and MHR at two levels of detail
+/// (Apache-2.0). One slider table drives them all; they do not measure alike at the same values.
+pub const BASES: [(&str, &str); 3] = [("mpfb2", "MPFB2"), ("mhr-lod1", "MHR"), ("mhr-lod0", "MHR, fine mesh")];
+
+/// The preset library bodies that exist only in the pack (no bundled file): every preset not on MPFB2.
+pub fn pack_only() -> impl Iterator<Item = &'static Preset> {
+    LIBRARY.iter().filter(|p| p.model != "mpfb2")
+}
 
 pub fn preset(name: &str) -> Option<&'static Preset> {
     let key = name.trim().to_lowercase();
@@ -109,7 +120,66 @@ pub fn evaluate(s: &Shaped, pose: &Pose) -> Result<Evaluated, String> {
     s.model.evaluate(&s.body.shape, pose, &s.body.options())
 }
 
-fn raw_of(model: &BodyModel, e: &Evaluated, name: &str) -> Raw {
+/// Sample poses for the four-influence reduction: 24 poses, every joint turned up to 40 degrees, seed 7 (the
+/// settings frg-weights measured its reduction with).
+const REDUCE_POSES: usize = 24;
+const REDUCE_DEGREES: f32 = 40.0;
+const REDUCE_SEED: u64 = 7;
+
+/// How the skin was brought to four influences per vertex.
+#[derive(Debug, Clone, Default)]
+pub struct Reduction {
+    pub vertices: usize,
+    pub mean_error_mm: f32,
+    pub max_error_mm: f32,
+}
+
+/// One vertex's four (joint, weight) influences.
+pub type Four = [(u16, f32); 4];
+
+fn top_four(model: &BodyModel, v: usize) -> Four {
+    let mut w = [(0u16, 0.0f32); 4];
+    let infl = model.influences_of(v);
+    let sum: f32 = infl.iter().take(4).map(|x| x.1).sum();
+    for (slot, (j, x)) in w.iter_mut().zip(infl.iter().take(4)) {
+        *slot = (*j as u16, if sum > 0.0 { x / sum } else { 0.0 });
+    }
+    w
+}
+
+/// Four influences per body vertex. Vertices with more than four take frg-weights' exact reduction (the
+/// non-negative weights on at most four of their own influences that best reproduce the full skin over sample
+/// poses) on the shaped body's rigged document, mapped back to body vertices through the seam map; the rest keep
+/// their weights, normalised.
+pub fn weights(s: &Shaped, count: usize) -> Result<(Vec<Four>, Reduction), String> {
+    let mut out: Vec<Four> =(0..count).map(|v| top_four(&s.model, v)).collect();
+    if !(0..count).any(|v| s.model.influences_of(v).len() > 4) {
+        return Ok((out, Reduction::default()));
+    }
+    let doc = s.model.rigged(&s.body.shape, &s.body.options())?;
+    let poses = frg_weights::four::sample_poses(&doc, REDUCE_POSES, REDUCE_DEGREES, REDUCE_SEED)?;
+    let reduced = frg_weights::four::reduce(&doc, 0, &poses, &frg_weights::four::ReduceOptions::default())?;
+    let mut done = vec![false; count];
+    for (i, (v, _)) in s.model.seam_map().iter().enumerate() {
+        let v = *v as usize;
+        if v >= count || done[v] || s.model.influences_of(v).len() <= 4 {
+            continue;
+        }
+        let (j, w) = (reduced.skin.joints[i], reduced.skin.weights[i]);
+        out[v] = [(j[0], w[0]), (j[1], w[1]), (j[2], w[2]), (j[3], w[3])];
+        done[v] = true;
+    }
+    Ok((out, Reduction { vertices: done.iter().filter(|d| **d).count(), mean_error_mm: reduced.mean_error * 1000.0, max_error_mm: reduced.max_error * 1000.0 }))
+}
+
+/// The reduction a body of this shape gets at rest, for reports.
+pub fn reduction(s: &Shaped) -> Result<Reduction, String> {
+    let e = evaluate(s, &Pose::default())?;
+    Ok(weights(s, e.positions.len())?.1)
+}
+
+fn raw_of(s: &Shaped, e: &Evaluated, name: &str) -> Result<Raw, String> {
+    let model = &s.model;
     let joints = e
         .joints
         .iter()
@@ -119,18 +189,8 @@ fn raw_of(model: &BodyModel, e: &Evaluated, name: &str) -> Raw {
             RawJoint { name: model.joints[j].clone(), parent: model.parents[j].map(|p| p as u16), pos: t.to_array(), rot: math::qnorm(r.to_array()) }
         })
         .collect();
-    let weights = (0..e.positions.len())
-        .map(|v| {
-            let mut w = [(0u16, 0.0f32); 4];
-            let infl = model.influences_of(v);
-            let sum: f32 = infl.iter().take(4).map(|x| x.1).sum();
-            for (slot, (j, x)) in w.iter_mut().zip(infl.iter().take(4)) {
-                *slot = (*j as u16, if sum > 0.0 { x / sum } else { 0.0 });
-            }
-            w
-        })
-        .collect();
-    Raw {
+    let (weights, _) = weights(s, e.positions.len())?;
+    Ok(Raw {
         positions: e.positions.clone(),
         triangles: e.indices.as_chunks::<3>().0.to_vec(),
         joints,
@@ -139,14 +199,14 @@ fn raw_of(model: &BodyModel, e: &Evaluated, name: &str) -> Raw {
         unit_mm: Some(1000.0),
         label: Some(name.to_string()),
         meshes: Vec::new(),
-    }
+    })
 }
 
 pub fn build(shape: &BodyShape, name: &str) -> Result<Body, String> {
     let s = shaped(shape)?;
     let e = evaluate(&s, &Pose::default())?;
     let options = ImportOptions { units: Units::Auto, up: math::IDENTITY, ground: true, name: Some(name.to_string()), leave_out: Vec::new() };
-    let mut body = import::finish(raw_of(&s.model, &e, name), &options, name.to_string())?;
+    let mut body = import::finish(raw_of(&s, &e, name)?, &options, name.to_string())?;
     body.shape = Some(BodyShape { pack: pack::record().version.clone(), ..shape.clone() });
     body.license = Some(licence(&shape.model).into());
     body.source = Some(format!("{}/{}", pack::top(), shape.model));
@@ -156,7 +216,7 @@ pub fn build(shape: &BodyShape, name: &str) -> Result<Body, String> {
 pub fn rebuild(body: &Body, shape: &BodyShape) -> Result<Body, String> {
     let mut next = build(shape, &body.name)?;
     next.id = body.id;
-    next.pose = body.pose.clone();
+    next.pose = body.pose.iter().filter(|(k, _)| next.joints.iter().any(|j| &j.name == *k)).map(|(k, v)| (k.clone(), *v)).collect();
     next.pose_offset = body.pose_offset;
     if shape.stance.is_some() {
         let st = crate::posing::solve(shape, crate::posing::state_of(shape)?)?;

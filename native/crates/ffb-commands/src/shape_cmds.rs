@@ -24,7 +24,7 @@ pub(crate) fn pick(s: &Session, a: &Value) -> Result<usize, CommandError> {
 
 pub(crate) fn shape_of(b: &Body) -> Result<&BodyShape, CommandError> {
     b.shape.as_ref().ok_or_else(|| {
-        CommandError::new("not_found", format!("{} has no shape values: with the body pack installed (body.pack), add MPFB2 Female or MPFB2 Male with body.load_default", b.name))
+        CommandError::new("not_found", format!("{} has no shape values: with the body pack installed (body.pack), add MPFB2 Female, MPFB2 Male, MHR Female or MHR Male with body.load_default", b.name))
     })
 }
 
@@ -61,6 +61,7 @@ pub(crate) fn describe(b: &Body, shape: &BodyShape, s: &Shaped) -> Value {
         "id": b.id,
         "name": b.name,
         "model": shape.model,
+        "bases": bases(),
         "pack": shape.pack,
         "groups": table.groups.iter().map(|g| json!({"id": g.id, "name": g.name})).collect::<Vec<Value>>(),
         "sliders": sliders,
@@ -90,6 +91,9 @@ pub(crate) fn apply(s: &mut Session, i: usize, label: &str, shape: BodyShape) ->
     if s.garment.drapes.iter().any(|d| d.body == next.id) {
         let rebuilt = crate::sim_cmds::reconstruct(s, &next);
         out["conformed"] = json!(rebuilt.poses.iter().map(|p| p.0).collect::<Vec<u32>>());
+        if !rebuilt.skipped.is_empty() {
+            out["not_conformed"] = json!(rebuilt.skipped.iter().map(|(p, why)| json!({"panel": p, "reason": why})).collect::<Vec<Value>>());
+        }
         edits.extend(crate::sim_cmds::write_poses(s, &rebuilt.poses, label));
     }
     s.record(if edits.len() == 1 { edits.remove(0) } else { Edit::Many { label: label.into(), edits } });
@@ -133,6 +137,38 @@ fn reset(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let kept: BTreeMap<String, f32> = shape.sliders.iter().filter(|(k, _)| keep.iter().any(|w| *k == w || k.starts_with(&format!("{w}.")))).map(|(k, v)| (k.clone(), *v)).collect();
     shape.sliders = kept;
     apply(s, i, "Reset Body Shape", shape)
+}
+
+fn bases() -> Vec<Value> {
+    ffb_shape::BASES.iter().map(|(id, name)| json!({"id": id, "name": name, "license": ffb_shape::make::licence(id)})).collect()
+}
+
+fn base(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let i = pick(s, a)?;
+    let mut shape = shape_of(&s.bodies[i])?.clone();
+    let model = a.get("model").and_then(Value::as_str).ok_or_else(|| bad("model must be one of mpfb2, mhr-lod1, mhr-lod0"))?;
+    if !ffb_shape::BASES.iter().any(|(id, _)| *id == model) {
+        return Err(bad(format!("there is no base {model}; the bases are mpfb2, mhr-lod1 and mhr-lod0")));
+    }
+    if shape.model == model {
+        let shaped = ffb_shape::shaped(&shape).map_err(engine)?;
+        let mut out = describe(&s.bodies[i], &shape, &shaped);
+        out["unchanged"] = json!(true);
+        return Ok(out);
+    }
+    let from = std::mem::replace(&mut shape.model, model.to_string());
+    let had_pose = s.bodies[i].pose.len();
+    let mut out = apply(s, i, "Body Base", shape.clone())?;
+    let kept = s.bodies[i].pose.len();
+    out["from"] = json!(from);
+    if shape.stance.is_none() && had_pose > kept {
+        out["pose_note"] = json!(format!("{} joint rotations had no joint of the same name on {model} and were dropped; a stance carries across bases", had_pose - kept));
+    }
+    let shaped = ffb_shape::shaped(&shape).map_err(engine)?;
+    if let Ok(r) = ffb_shape::make::reduction(&shaped) {
+        out["weights"] = json!({"reduced_vertices": r.vertices, "mean_error_mm": r.mean_error_mm, "max_error_mm": r.max_error_mm});
+    }
+    Ok(out)
 }
 
 fn tape_report(b: &Body, shape: &BodyShape, s: &Shaped, lines: bool) -> Result<Value, CommandError> {
@@ -378,7 +414,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "shape_set",
             group: Group::Body,
             label: "Set Body Shape",
-            description: "Set body sliders and evaluate the body again from the pack: the same values make the same body on the MPFB2 and MHR bases. Most sliders run from -100 to 100 with 0 the average; height is centimetres and pins the height exactly; age is years and never below 18. The pose, collision settings and visibility stay; a skirt generator that follows the body redrafts. One undo step; wrap a slider drag in pattern.begin_drag and pattern.end_drag.",
+            description: "Set body sliders and evaluate the body again from the pack, on its base (MPFB2 or MHR; one slider table drives both). Most sliders run from -100 to 100 with 0 the average; height is centimetres and pins the height exactly; age is years and never below 18. The pose, collision settings and visibility stay; a skirt generator that follows the body redrafts. One undo step; wrap a slider drag in pattern.begin_drag and pattern.end_drag.",
             keys: &[],
             hints: SET,
             schema: slider_schema,
@@ -394,6 +430,17 @@ pub(crate) fn commands() -> Vec<Command> {
             hints: SET,
             schema: || json!({"type": "object", "properties": {"id": {"type": "integer"}, "keep": {"type": "array", "items": {"type": "string"}, "description": "Slider ids to keep, such as [\"height\", \"form\"]."}}, "required": [], "additionalProperties": false}),
             run: reset,
+        },
+        Command {
+            id: "shape.base",
+            mcp: "shape_base",
+            group: Group::Body,
+            label: "Body Base",
+            description: "Evaluate a body made from the pack on another base, keeping its sliders, pinned tapes, stance, collision settings and visibility: mpfb2 (MPFB2, CC0), mhr-lod1 (the Momentum Human Rig, Apache-2.0) or mhr-lod0 (MHR's fine mesh). One slider table drives every base, but the bases do not measure alike at the same values (MHR is fuller at the presets); pin tapes with shape.pin to keep measurements across a change. Joint rotations set without a stance are kept only for joints of the same name. Drapes baked on the old mesh are not carried over (the reply lists them); bake again on the new base. One undo step.",
+            keys: &[],
+            hints: SET,
+            schema: || json!({"type": "object", "properties": {"id": {"type": "integer"}, "model": {"type": "string", "enum": ["mpfb2", "mhr-lod1", "mhr-lod0"], "description": "The base to evaluate on."}}, "required": ["model"], "additionalProperties": false}),
+            run: base,
         },
         Command {
             id: "shape.tapes",

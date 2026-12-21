@@ -71,6 +71,13 @@ fn add(s: &mut Session, label: &str, mut body: Body) -> Value {
 }
 
 fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    if let Some(preset) = a.get("name").and_then(Value::as_str).and_then(ffb_shape::preset).filter(|p| p.model != "mpfb2") {
+        if !ffb_shape::pack::installed() {
+            return Err(CommandError::new("not_found", format!("{} comes from the form3d body pack, which is not installed; body.pack says how to get it", preset.name)));
+        }
+        let body = ffb_shape::build(&preset.shape(), preset.name).map_err(|e| CommandError::new("import_failed", e))?;
+        return Ok(add(s, "Load Body", body));
+    }
     let entry = match a.get("name").and_then(Value::as_str) {
         Some(name) => super::library::find(name).ok_or_else(|| CommandError::new("not_found", format!("no default body named {name}; body.list shows the library")))?,
         None => super::library::entries().into_iter().next().ok_or_else(|| CommandError::new("not_found", "the body library is empty; import a body with body.import"))?,
@@ -327,7 +334,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "body_load_default",
             group: Group::Body,
             label: "Add Body",
-            description: "Add a library body by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). With the form3d body pack installed (body.pack) they are evaluated from its MPFB2 base and keep their shape values for the shape commands; without it they load from the bundled files under assets/bodies. One undo step.",
+            description: "Add a library body by name: MPFB2 Female or MPFB2 Male (CC0, rigged and weighted). With the form3d body pack installed (body.pack) they are evaluated from its MPFB2 base and keep their shape values for the shape commands; without it they load from the bundled files under assets/bodies. MHR Female and MHR Male (Apache-2.0) come only from the pack, evaluated on its Momentum Human Rig base. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: || json!({"type": "object", "properties": {"name": {"type": "string", "description": "Body name; default the first in the library (MPFB2 Female). body.list shows the library."}}, "required": [], "additionalProperties": false}),
