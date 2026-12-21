@@ -26,6 +26,7 @@ impl Material {
             shrink_weft: 1.0,
             shrink_warp: 1.0,
             pressure: 0.0,
+            band_softening: 0.0,
         }
     }
 

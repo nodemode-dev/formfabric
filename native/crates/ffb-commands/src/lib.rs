@@ -26,6 +26,7 @@ mod sew_cmds;
 mod shape_cmds;
 mod sim_cmds;
 mod edit3d_cmds;
+mod tight_cmds;
 mod trim_cmds;
 mod pattern_cmds;
 mod pattern_tools_cmds;
@@ -239,6 +240,7 @@ static COMMANDS: LazyLock<Vec<Command>> = LazyLock::new(|| {
     all.extend(shape_cmds::commands());
     all.extend(place_cmds::commands());
     all.extend(edit3d_cmds::commands());
+    all.extend(tight_cmds::commands());
     all.extend(trim_cmds::commands());
     all.extend(anim_cmds::commands());
     all.extend(output_cmds::commands());

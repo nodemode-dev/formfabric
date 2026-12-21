@@ -86,6 +86,10 @@ pub struct Material {
     pub shrink_weft: f32,
     pub shrink_warp: f32,
     pub pressure: f32,
+    /// Contact bands of tight garments: the tensile compliance grows linearly with strain, 1 + g * strain, so
+    /// the band's pull levels off as it stretches. 0 is an ordinary fabric.
+    #[serde(default)]
+    pub band_softening: f32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]

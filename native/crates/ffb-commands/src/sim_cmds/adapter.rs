@@ -85,6 +85,10 @@ pub(crate) fn stiffened(m: &Material, factor: f32) -> Material {
     }
 }
 
+pub(crate) fn banded(m: &Material, softening: f32) -> Material {
+    Material { band_softening: softening.max(0.0), ..*m }
+}
+
 pub(crate) fn hemmed(m: &Material, layers: u32) -> Material {
     let plies = 1.0 + layers as f32;
     Material {

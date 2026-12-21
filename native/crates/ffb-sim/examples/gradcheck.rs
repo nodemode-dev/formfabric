@@ -28,7 +28,7 @@ fn check<const N: usize>(name: &str, p: [DVec3; N], energy: &dyn Fn([DVec3; N]) 
 fn main() {
     let mut seed = 7u64;
     let nl = NonLinear { on: true, gain: 40.0 };
-    let tri = TriElem { v: [0, 1, 2], alpha: [-0.1, 0.05, 0.05], beta: [-0.05, 0.1, -0.05], area: 200.0, ku: 5.0e6, kv: 6.0e6, ks: 5.0e5, kd: 0.0 };
+    let tri = TriElem { v: [0, 1, 2], alpha: [-0.1, 0.05, 0.05], beta: [-0.05, 0.1, -0.05], area: 200.0, ku: 5.0e6, kv: 6.0e6, ks: 5.0e5, kd: 0.0, soften: 0.0 };
     let p: [DVec3; 3] = std::array::from_fn(|i| DVec3::new(i as f64 * 20.0, (i * i) as f64 * 5.0, 0.0) + DVec3::new(rnd(&mut seed), rnd(&mut seed), rnd(&mut seed)) * 8.0);
     check("membrane", p, &|q| tri.energy(q, nl), &|q, s| tri.eval(q, nl).grad(s));
 

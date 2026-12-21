@@ -15,6 +15,7 @@ pub mod resize;
 pub mod section_place;
 pub mod skin;
 mod snapshot;
+pub mod tube;
 
 pub use collide::collider;
 pub use snapshot::{apply as apply_changes, light as light_copy, BodyChange};

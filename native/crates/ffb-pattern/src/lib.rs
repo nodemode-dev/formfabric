@@ -68,6 +68,42 @@ pub struct Garment {
     pub drapes: Vec<DrapeBake>,
     #[serde(skip_serializing_if = "grade::Grade::is_empty")]
     pub grade: grade::Grade,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tight: Vec<TightFit>,
+}
+
+/// A tight panel cut from a body's skin: the region and settings it was cut with, so it can be cut again, and
+/// the rings it was cut from (for reports). Lengths in millimetres; ease as a fraction of the shell girth
+/// (negative is smaller than the body).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TightFit {
+    pub panel: u32,
+    pub seam: u32,
+    pub body: u32,
+    pub region: String,
+    pub drop: f64,
+    pub length: Option<f64>,
+    pub ease: f64,
+    pub clearance: f64,
+    pub band: f64,
+    pub softening: f64,
+    pub rings: Vec<TightRing>,
+}
+
+/// One ring of a tight cut: where it is along the region (mm from its top), the skin and shell girths, the
+/// shell girth after bounding by nearby body surfaces, the ease it was cut with, the panel width there, and how
+/// many of its points were bounded.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TightRing {
+    pub at: f64,
+    pub skin: f64,
+    pub shell: f64,
+    pub bounded: f64,
+    pub ease: f64,
+    pub width: f64,
+    pub contact: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -307,6 +343,7 @@ impl Default for Garment {
             edge_attach: Vec::new(),
             drapes: Vec::new(),
             grade: grade::Grade::default(),
+            tight: Vec::new(),
         }
     }
 }
