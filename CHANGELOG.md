@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.62.0 · 2026-12-21
+
+Tight garments.
+
+### New
+
+- Pattern: `tight.cut` cuts a stocking or legging leg, a sleeve or a bodysuit's torso from the body's skin: rings across the region, offset by the fabric's clearance and bounded where another body surface is near, unrolled into one panel sewn into a tube and placed on the body, with the ease a contact ring cannot take carried to the next ring. `tight.set` cuts it again from the body as it is now, `tight.list` reports the rings, `tight.clear` forgets the record.
+- Solver: the open ends of tight panels are contact bands whose tensile compliance grows with strain (up to 1.5 times), so they hold without biting.
+- Body drawer: a Tight panels section (region, ease, Cut tight panel).
+
+### Notes
+
+- Simulate tight panels with the `final` or `quality` preset and a knit fabric; on `fast` and `normal` an undersized tube can push through the leg. Band softening is not applied on the GPU solver.
+
 ## v0.61.0 · 2026-12-21
 
 MHR as a second body base.
