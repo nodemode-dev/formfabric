@@ -6,6 +6,8 @@ mod view;
 
 pub use stream::StreamState;
 
+pub(crate) use ops::from_pack;
+
 use crate::{Command, Session};
 
 pub(crate) fn after_change(session: &mut Session, _command: &str) {

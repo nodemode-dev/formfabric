@@ -50,6 +50,8 @@ pub(super) fn summary(b: &Body) -> Value {
         "model": b.shape.as_ref().map(|s| s.model.clone()),
         "stance": b.shape.as_ref().and_then(|s| s.stance.as_ref()).and_then(|v| v.get("stance")).filter(|v| !v.is_null()).map(|v| json!({"name": v.get("name"), "amount": v.get("amount")})),
         "pose_offset": b.pose_offset,
+        "tissue": b.tissue.as_ref().map(|t| t.regions.clone()),
+        "accessories": b.accessories.iter().map(|a| json!({"accessory": a.id, "name": a.name, "kind": a.kind, "collide": a.collide, "visible": a.visible})).collect::<Vec<Value>>(),
     })
 }
 
@@ -67,6 +69,30 @@ fn add(s: &mut Session, label: &str, mut body: Body) -> Value {
     let change = BodyChange { id: body.id, index: s.bodies.len(), before: None, after: Some(Box::new(body.clone())), light: false };
     s.bodies.push(body);
     record(s, label, vec![change]);
+    out
+}
+
+/// With the body pack installed, a library body a project carries as its bundled file (MPFB2 Female or Male,
+/// never shaped) becomes the pack's shapeable body of the same name, keeping its id, skin offset, friction and
+/// visibility. Returns the ids changed.
+pub(crate) fn from_pack(s: &mut Session) -> Vec<u32> {
+    if !ffb_shape::pack::installed() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for b in s.bodies.iter_mut() {
+        if b.shape.is_some() || !b.source.as_deref().is_some_and(|x| x.starts_with("body.")) {
+            continue;
+        }
+        let Some(preset) = ffb_shape::preset(&b.name).filter(|p| p.model == "mpfb2") else { continue };
+        let Ok(mut next) = ffb_shape::build(&preset.shape(), &b.name) else { continue };
+        next.id = b.id;
+        next.skin_offset = b.skin_offset;
+        next.friction = b.friction;
+        next.visible = b.visible;
+        *b = next;
+        out.push(b.id);
+    }
     out
 }
 
