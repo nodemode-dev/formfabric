@@ -44,8 +44,27 @@ pub struct Body {
     pub shape: Option<BodyShape>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tissue: Option<Tissue>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub accessories: Vec<Accessory>,
+    #[serde(skip)]
+    pub hair: Vec<Vec<[f32; 3]>>,
     #[serde(skip)]
     pub colors: Vec<[u8; 3]>,
+}
+
+/// An accessory worn on a body: one of formfabric's procedural shapes (`kind`, sized by `size` in millimetres)
+/// bound to a joint or a surface point by a form3d `frg-attach` attachment, kept as its JSON so this crate stays
+/// free of form3d. `collide` makes it a collider for garments and hair.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Accessory {
+    pub id: u32,
+    pub name: String,
+    pub kind: String,
+    pub size: [f32; 3],
+    pub attachment: serde_json::Value,
+    pub collide: bool,
+    pub visible: bool,
 }
 
 /// Soft tissue on a body: the regions that carry it, its settings, and where it holds the skin in the body's

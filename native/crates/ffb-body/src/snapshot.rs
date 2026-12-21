@@ -35,6 +35,7 @@ fn restore_light(target: &mut Body, snap: &Body) {
     target.visible = snap.visible;
     target.shape = snap.shape.clone();
     target.tissue = snap.tissue.clone();
+    target.accessories = snap.accessories.clone();
 }
 
 pub fn apply(bodies: &mut Vec<Body>, changes: &[BodyChange], forward: bool) {

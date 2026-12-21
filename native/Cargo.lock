@@ -466,8 +466,12 @@ name = "ffb-shape"
 version = "0.63.0"
 dependencies = [
  "ffb-body",
+ "frg-attach",
  "frg-body",
+ "frg-groom",
+ "frg-hairsim",
  "frg-measure",
+ "frg-motion",
  "frg-pose",
  "frg-tissue",
  "frg-weights",
@@ -547,6 +551,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "frg-attach"
+version = "0.7.0"
+dependencies = [
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "frg-body"
 version = "0.5.0"
 dependencies = [
@@ -600,6 +613,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "frg-groom"
+version = "0.10.0"
+dependencies = [
+ "frg-body",
+ "frg-facesolve",
+ "glam",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "frg-hairsim"
+version = "0.10.0"
+dependencies = [
+ "frg-groom",
+ "glam",
+ "serde",
+]
+
+[[package]]
 name = "frg-measure"
 version = "0.5.0"
 dependencies = [
@@ -607,6 +640,14 @@ dependencies = [
  "glam",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "frg-motion"
+version = "0.13.0"
+dependencies = [
+ "frg-pose",
+ "glam",
 ]
 
 [[package]]

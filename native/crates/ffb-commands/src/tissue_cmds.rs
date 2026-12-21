@@ -98,6 +98,19 @@ pub(crate) fn refresh(s: &mut Session, i: usize) -> Result<Value, CommandError> 
     Ok(report(b, &r.largest, r.steps))
 }
 
+/// The body's live tissue, settled where `start` stands, taken out of the session cache (put it back after).
+pub(crate) fn take_live(s: &mut Session, body: &Body, start: &Body) -> Option<(Live, Tissue)> {
+    let t = body.tissue.clone()?;
+    let shape = body.shape.as_ref()?;
+    let sig = ffb_shape::tissue::signature(shape, &t.regions, t.gravity);
+    let mut live = match s.sim.tissue.remove(&body.id) {
+        Some(l) if l.sig == sig => l,
+        _ => Live::build(body, &t.regions, t.gravity).ok()?,
+    };
+    live.settle(&skin::posed_bare(start), t.settle);
+    Some((live, t))
+}
+
 fn record(s: &mut Session, i: usize, label: &str, before: Body, amend: bool) {
     let after = light_copy(&s.bodies[i]);
     if after == before {

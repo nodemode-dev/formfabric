@@ -29,7 +29,7 @@ pub fn state_of(shape: &BodyShape) -> Result<PoseState, String> {
     }
 }
 
-fn skeleton(shape: &BodyShape) -> Result<Skeleton, String> {
+pub fn skeleton(shape: &BodyShape) -> Result<Skeleton, String> {
     let s = shaped(shape)?;
     let mut skel = Skeleton::from_body(&s.model, &s.body.shape, &s.body.options())?;
     skel.abduction = Abduction::from(s.body.abduction);

@@ -228,6 +228,7 @@ pub fn rebuild(body: &Body, shape: &BodyShape) -> Result<Body, String> {
     }
     next.skin_offset = body.skin_offset;
     next.tissue = body.tissue.clone();
+    next.accessories = body.accessories.clone();
     next.friction = body.friction;
     next.visible = body.visible;
     next.origin = body.origin.clone();

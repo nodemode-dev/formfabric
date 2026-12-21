@@ -1,4 +1,7 @@
+pub mod attach;
+pub mod hair;
 pub mod make;
+pub mod motion;
 pub mod pack;
 pub mod posing;
 pub mod tissue;

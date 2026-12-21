@@ -54,7 +54,11 @@ pub(crate) fn material(p: &Physical) -> Material {
 }
 
 pub(crate) fn body_colliders(garment: &ffb_pattern::Garment, bodies: &[ffb_body::Body]) -> Vec<Collider> {
-    bodies.iter().filter(|b| b.visible && !b.triangles.is_empty()).map(|b| crate::edit3d_cmds::fit_shell_collider(garment, b)).collect()
+    let mut out: Vec<Collider> = bodies.iter().filter(|b| b.visible && !b.triangles.is_empty()).map(|b| crate::edit3d_cmds::fit_shell_collider(garment, b)).collect();
+    for b in bodies.iter().filter(|b| b.visible) {
+        out.extend(crate::attach_cmds::worn(b, true).into_iter().map(|(_, (positions, triangles))| Collider::Mesh { positions, triangles }));
+    }
+    out
 }
 
 pub(crate) fn mesh_collider(positions: Vec<[f32; 3]>, triangles: &[[u32; 3]]) -> Collider {
