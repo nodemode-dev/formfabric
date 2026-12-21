@@ -2,6 +2,10 @@
 
 Living context for the Rust engine. What would be comments in the crates lives here, newest first. Read before editing anything under `native/`.
 
+## v0.63.0 · 2026-12-21 · form3d 0.14.0, soft tissue under tight garments
+
+- form3d 0.14.0 is pinned (`native/form3d.json`, the record exactly as packed, byte for byte the pack folder's `form3d-0.14.0.json`); the workspace paths move to `../vendor/form3d-0.14.0/crates/<crate>`. It is the round's last form3d and carries every crate the next two versions need (`frg-tissue` 0.12.0, `frg-motion` 0.13.0, `frg-hairsim` 0.10.0, `frg-attach` 0.7.0). Rechecked every form3d crate this app has linked since 0.55.0: `frg-core`, `frg-body`, `frg-measure`, `frg-pose`, `frg-weights` and what they pull in (`frg-drive`, `frg-skin`, `frg-rig`, `frg-morph`, `frg-anim`, `frg-analyze`) are byte-identical between the 0.9.0 and 0.14.0 archives (`diff -r` of the unpacked crates), so nothing in `ffb-shape` moved; `cargo check -p ffb-commands` passes and `Cargo.lock` is unchanged.
+
 ## v0.62.0 · 2026-12-21 · tight garments
 
 - `ffb-body/src/tube.rs` :: `axis_for`, `tube`, `ring` · regions by the existing chain finders (`ik::leg_chains`, `measure::arm_chains`, `measure::landmarks` for the torso), so any rig they read works. Each ring is the body sliced by the frame's plane with the existing `measure::Slicer` (positions moved into the frame, slice at 0), the loop holding the axis point taken, its convex hull resampled to 48 points from the +e2 (seam) side. Outward normals are the ring's own 2D normals, not `edit3d_cmds/fitshell.rs`'s smoothed 3D offset: the plan said to reuse that, but its offset of the whole skin merges across the gap between thighs, and a ring's own normal is exact for a cross-section. Bounding: a point within 2 x clearance + 2 mm of another loop of the same slice is in contact; its offset is at most half the gap. `placed` adds the standoff (the solver's `skin_offset`, or the body's if larger, plus 0.5 mm) so a cut starts outside the collision offset: without it the first cut started inside and the solver threw the cloth out (strains over 500 percent).
