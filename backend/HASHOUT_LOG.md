@@ -5,6 +5,7 @@ Living context for the FastAPI engine service. What would be comments in `backen
 ## v0.66.0 · 2026-12-22 · three more packs
 
 - `services/packs.py` :: `PACKS`, `record` · `basemeshes`, `groom` and `poses` join; they share one engine command (`body.pack`), so an entry may carry `args` for it.
+- `services/packs.py` :: `install` · a pack that installs removes its older versions beside it. form3d-basemeshes 0.1.1 replaced 0.1.0 because its stylized female was undressed; the old mesh must not stay on the disk, and nothing reads a version other than the record's anyway.
 
 ## v0.64.0 · 2026-12-21 · the motion pack
 

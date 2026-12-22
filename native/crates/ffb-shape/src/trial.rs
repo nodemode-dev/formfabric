@@ -8,10 +8,11 @@ use glam::{Mat4, Vec3};
 use crate::garment::{self, Found, Garment, Posed, Wearer};
 
 const EVERY: f32 = 4.0 / 30.0;
-/// How far apart two sides of a sewn seam may still hang (mm), how often the cloth is pressed, and the largest
-/// clearance the fit may give a point (mm).
+/// How far apart two sides of a sewn seam may still hang (mm), how often the cloth is pressed, the shortest edge kept
+/// (mm), and the largest clearance the fit may give a point (mm).
 const SEAM: f32 = 15.0;
 const PRESS: usize = 20;
+const NEEDLE: f32 = 3.5;
 const MOST: f32 = 16.0;
 pub const WALKS: [&str; 2] = ["f_walk_neutral", "m_walk_neutral"];
 
@@ -56,8 +57,9 @@ pub fn all(w: &Wearer, body: &Body) -> Result<Vec<Posed>, String> {
 pub fn hold(body: &Body, cloth: &crate::attach::Mesh, thickness_mm: f32, clearance_mm: f32, rounds: usize) -> Result<(Garment, Found), String> {
     let w = Wearer::new(body);
     let (p, t) = garment::zip(&cloth.0, &cloth.1, SEAM);
-    let (mut p, t) = garment::refine(&p, &t);
+    let (mut p, mut t) = garment::refine(&p, &t);
     garment::iron(&mut p, &t, PRESS);
+    garment::tidy(&mut p, &mut t, NEEDLE);
     let mut g = garment::from_cloth(&w, &p, &t, thickness_mm, clearance_mm, garment::SMOOTH)?;
     let poses = all(&w, body)?;
     let mut last = Found::default();

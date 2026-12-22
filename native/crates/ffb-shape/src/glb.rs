@@ -104,7 +104,7 @@ pub fn write(body: &Body, g: &Garment, raised: f32, name: &str, colour: [f32; 3]
         "nodes": nodes,
         "skins": [{"joints": (1..=world.len()).collect::<Vec<usize>>(), "inverseBindMatrices": inverse}],
         "meshes": [{"name": name, "extras": extras, "primitives": [{"attributes": {"POSITION": position, "NORMAL": normals, "JOINTS_0": joints, "WEIGHTS_0": weights, "_CLEARANCE": clearance, "_PARTS": parts}, "indices": indices, "material": 0}]}],
-        "materials": [{"name": name, "pbrMetallicRoughness": {"baseColorFactor": [colour[0], colour[1], colour[2], 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.85}}],
+        "materials": [{"name": name, "doubleSided": true,"pbrMetallicRoughness": {"baseColorFactor": [colour[0], colour[1], colour[2], 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.85}}],
         "bufferViews": b.views, "accessors": b.accessors, "buffers": [{"byteLength": b.data.len()}],
     });
     let mut text = doc.to_string().into_bytes();

@@ -137,6 +137,9 @@ def install(name: str, archive: Path | None = None, progress=None) -> Path:
             raise ValueError(f"{rec['asset']} has SHA-256 {found}, the record says {rec['sha256']}; nothing was installed")
         _unpack(path, _top(rec, name), into)
     (into / STAMP).write_text(rec["sha256"] + "\n", encoding="utf-8")
+    for old in folder().glob(f"form3d-{name}-[0-9]*"):
+        if old != into and old.is_dir() and not old.is_symlink():
+            shutil.rmtree(old, ignore_errors=True)
     return into
 
 

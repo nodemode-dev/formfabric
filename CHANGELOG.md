@@ -6,10 +6,10 @@ People to fit garments on, and garments that stay on them.
 
 ### New
 
-- Bodies: Blender Studio's realistic female and male and the stylized pair (Human Base Meshes, CC0) join the library and come first. They come at one size: they have measurements, stances, library poses, motion clips, accessories and hair, but no body sliders, pinned tapes or soft tissue. MHR and MPFB2 keep theirs.
+- Bodies: Blender Studio's realistic female and male and the stylized pair (Human Base Meshes, CC0) join the library and come first. They come at one size: they have measurements, stances, library poses, motion clips, accessories and hair, but no body sliders, pinned tapes or soft tissue. MHR and MPFB2 keep theirs. The stylized female wears a plain grey base layer that is part of her body.
 - Bodies: hair, brows, lashes and eyes. 24 hairstyles, 12 brow and 8 lash styles come with the hair pack, with their colour; Show hair hides the hair while a garment is fitted. Cloth never collides with them (`body.looks`, `body.look`).
 - Pose library: full-body and hand poses by amount and mirrored, adapted from Blender Studio's Ellie Pose Library (CC-BY) (`body.library_poses`, `body.library_pose`).
-- Export: `export.wearable` writes the draped garment as a skinned GLB with a thickness, smoothed weights, a clearance per point and the skin to hide under it. It wears the garment through five full poses at half and full amount and mirrored, a range-of-motion clip and a walk first, and writes the file only when no drawn skin comes through.
+- Export: `export.wearable` writes the draped garment as a skinned GLB with a thickness, smoothed weights, a clearance per point and the skin to hide under it. It wears the garment through five full poses at half and full amount and mirrored, a range-of-motion clip and a walk first, and writes the file only when no drawn skin comes through and no cloth shows inside out.
 - Samples: trousers and shorts drafted from the waist, hip and leg girths; samples can be drafted on MHR bodies.
 - Packs: the Blender bodies, the hair and the poses are downloaded only when asked for, from the Body drawer or with `./formfabric packs basemeshes`, `groom` or `poses`.
 

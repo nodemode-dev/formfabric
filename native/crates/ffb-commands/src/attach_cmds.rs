@@ -71,7 +71,6 @@ pub(crate) fn extras(body: &Body) -> Mesh {
     out
 }
 
-pub(crate) const SKIN_RGB: [u8; 3] = [222, 179, 153];
 const HAIR_RGB: [u8; 3] = [66, 44, 30];
 
 fn accessory_rgb(kind: &str) -> [u8; 3] {

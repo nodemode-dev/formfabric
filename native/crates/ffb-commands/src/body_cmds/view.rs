@@ -67,7 +67,7 @@ fn colors(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         let rgb = own.then(|| crate::b64::encode(&body.colors.iter().flatten().copied().collect::<Vec<u8>>()));
         return Ok(json!({"id": body.id, "vertex_count": n, "colors": rgb}));
     }
-    let mut skin: Vec<[u8; 3]> = if own { body.colors.clone() } else { vec![crate::attach_cmds::SKIN_RGB; n] };
+    let mut skin: Vec<[u8; 3]> = if own { body.colors.clone() } else { vec![ffb_shape::look::SKIN; n] };
     ffb_shape::look::shade(body, &mut skin);
     let all: Vec<u8> = skin.iter().chain(&extra).flatten().copied().collect();
     Ok(json!({"id": body.id, "vertex_count": n + extra.len(), "colors": crate::b64::encode(&all)}))

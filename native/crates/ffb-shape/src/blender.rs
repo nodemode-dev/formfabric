@@ -7,7 +7,9 @@ use ffb_body::import::{Raw, RawJoint};
 use frg_basemesh::{BaseMesh, Role};
 use frg_pose::Skeleton;
 use glam::Vec3;
+use serde_json::Value;
 
+use crate::look;
 use crate::marks::{self, Marks};
 use crate::store::{self, Slot};
 
@@ -31,6 +33,8 @@ pub struct Based {
     pub raised: f32,
 }
 
+type Made = Mutex<Vec<(String, Arc<Based>)>>;
+
 pub fn is(model: &str) -> bool {
     MODELS.contains(&model)
 }
@@ -39,16 +43,44 @@ pub fn is(model: &str) -> bool {
 /// authored soles reach below it.
 pub fn based(model: &str) -> Result<Arc<Based>, String> {
     static FILES: Slot<BaseMesh> = OnceLock::new();
-    static MADE: OnceLock<Mutex<Vec<(String, Arc<Based>)>>> = OnceLock::new();
+    static MADE: OnceLock<Made> = OnceLock::new();
     let file = store::cached(&FILES, "basemeshes", &format!("meshes/{model}.f3base"), BaseMesh::from_bytes)?;
     let made = MADE.get_or_init(|| Mutex::new(Vec::new()));
     let mut made = made.lock().map_err(|_| "the base mesh cache is poisoned".to_string())?;
     if let Some((_, b)) = made.iter().find(|(m, _)| m == model) {
         return Ok(b.clone());
     }
-    let b = Arc::new(make(&file)?);
+    let mut b = make(&file)?;
+    b.raw.colors = dressed(&file, model)?;
+    let b = Arc::new(b);
     made.push((model.to_string(), b.clone()));
     Ok(b)
+}
+
+/// Colours for a body whose surface is a base layer in places: the layer in the pack's grey, the rest as skin. Empty
+/// for the others. A point is the layer's when every face round it is.
+fn dressed(file: &BaseMesh, model: &str) -> Result<Vec<[u8; 3]>, String> {
+    let index: Value = serde_json::from_slice(&store::read("basemeshes", "index.json")?).map_err(|e| format!("the base mesh list does not read: {e}"))?;
+    let entry = index["entries"].as_array().into_iter().flatten().find(|e| e["id"].as_str() == Some(model)).ok_or_else(|| format!("the base mesh list has no {model}"))?;
+    if entry["base_layer"].as_bool() != Some(true) {
+        return Ok(Vec::new());
+    }
+    let skin = file.parts.first().ok_or("the base mesh has no body")?;
+    let set = &entry["base_layer_parts"][skin.name.as_str()];
+    let cage = skin.at_level(0, &[])?;
+    let (mut layer, mut start) = (vec![true; cage.positions.len()], 0);
+    for (n, own) in cage.sizes.iter().zip(&cage.face_sets) {
+        let next = start + *n as usize;
+        if !set.is_null() && set.as_u64() != Some(u64::from(*own)) {
+            cage.corners[start..next].iter().for_each(|v| layer[*v as usize] = false);
+        }
+        start = next;
+    }
+    let grey = [0, 1, 2].map(|k| look::srgb(entry["base_layer_color"][k].as_f64().unwrap_or(0.3) as f32));
+    if !layer.contains(&true) || (!set.is_null() && cage.face_sets.len() != cage.sizes.len()) {
+        return Err(format!("the base layer of {model} is not where the base mesh list says"));
+    }
+    Ok(layer.iter().map(|l| if *l { grey } else { look::SKIN }).collect())
 }
 
 fn make(file: &BaseMesh) -> Result<Based, String> {

@@ -21,6 +21,9 @@ const TURNS: usize = 24;
 const IRIS: f32 = 0.48;
 const PUPIL: f32 = 0.19;
 
+/// The skin of a body without colours of its own.
+pub const SKIN: [u8; 3] = [222, 179, 153];
+
 pub const KINDS: [(&str, &str); 3] = [("hair", "hair"), ("brows", "brow"), ("lashes", "lash")];
 
 struct Grown {
@@ -33,7 +36,7 @@ struct Grown {
     shade: Vec<[f32; 3]>,
 }
 
-fn srgb(c: f32) -> u8 {
+pub(crate) fn srgb(c: f32) -> u8 {
     let c = c.clamp(0.0, 1.0);
     let v = if c <= 0.003_130_8 { 12.92 * c } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 };
     (v * 255.0).round() as u8
@@ -258,7 +261,7 @@ pub fn signature(body: &Body) -> u64 {
     body.look.as_ref().map_or(0, |l| key(body, l) ^ u64::from(l.show_hair))
 }
 
-type Held =Mutex<Vec<(u64, Result<Arc<Grown>, String>)>>;
+type Held = Mutex<Vec<(u64, Result<Arc<Grown>, String>)>>;
 
 fn grown(body: &Body) -> Option<Result<Arc<Grown>, String>> {
     static HELD: OnceLock<Held> = OnceLock::new();

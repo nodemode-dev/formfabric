@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use ffb_body::{ik, measure, skin, Body};
 use glam::{Mat4, Quat, Vec3, Vec4};
 
-use crate::settle::{across, answers, Shell, Surface, ARM, FORE, LEG, SHIN, TRUNK};
+use crate::settle::{across, answers, Shell, Surface, Under, ARM, FORE, LEG, SHIN, TRUNK};
 
 /// Rounds of weight smoothing over the whole garment that suit most cuts.
 pub const SMOOTH: usize = 14;
@@ -19,8 +19,8 @@ const EDGE: f32 = 0.03;
 /// How far undrawn skin may stand outside the cloth before the garment's shape is wrong (metres).
 pub const PROUD: f32 = 0.005;
 const WORKERS: usize = 4;
-/// How far a garment stays off the one under it (metres).
-pub const GAP: f32 = 0.002;
+/// How deep the facing along the openings is (metres).
+const DEEP: f32 = 0.04;
 const STEP_UP: f32 = 0.0010;
 const SLOPE: f32 = 0.00035;
 
@@ -35,6 +35,9 @@ pub struct Garment {
     pub parts: Vec<u16>,
     /// The single layer: its triangles over the first half of the points.
     pub layer: Vec<[u32; 3]>,
+    /// Which triangles of `layer` the inner layer has: a facing along the openings, where one can look in. They come
+    /// first in `triangles`, then the whole outer layer, then the rim.
+    pub facing: Vec<u32>,
     /// The body triangles not drawn while the garment is worn: well inside its openings and covered in every
     /// pose tried.
     pub hide: Vec<u32>,
@@ -56,6 +59,9 @@ pub struct Found {
     /// How many of `crossings` an outside line of sight reaches; the rest are shut in where the body presses into
     /// itself.
     pub seen: usize,
+    /// Triangles of the garment in sight that show inside out: its inner layer through the outer one, or outer cloth
+    /// facing the wrong way.
+    pub torn: usize,
     /// Where on the garment at rest (mm) the worst frame's crossings are, a few of them.
     pub spots: Vec<[f32; 3]>,
     pub failed: Vec<String>,
@@ -180,6 +186,9 @@ fn darn(at: &mut Vec<Vec3>, tris: &mut Vec<[u32; 3]>) {
     }
 }
 
+/// A point this near a cut (mm) becomes part of its edge, so no slivers are left along it.
+const SNAP: f32 = 4.0;
+
 /// Cuts away the piece of cloth nearest `from` where `past` is above zero (mm), with a clean edge along its zero
 /// line: a leg above the knee, a sleeve above the elbow, a dress at the hip, a wider armhole.
 pub fn crop(points: &mut Vec<[f32; 3]>, triangles: &mut Vec<[u32; 3]>, from: Vec3, past: impl Fn(Vec3) -> f32) {
@@ -219,7 +228,8 @@ pub fn crop(points: &mut Vec<[f32; 3]>, triangles: &mut Vec<[u32; 3]>, from: Vec
             if !cut[a as usize] {
                 ring.push(a);
             }
-            if cut[a as usize] != cut[b as usize] {
+            let stays = if cut[a as usize] { b } else { a };
+            if cut[a as usize] != cut[b as usize] && over[stays as usize].abs() > SNAP {
                 ring.push(*made.entry((a.min(b), a.max(b))).or_insert_with(|| {
                     let (x, y) = (over[a as usize], over[b as usize]);
                     points.push(Vec3::from(points[a as usize]).lerp(Vec3::from(points[b as usize]), x / (x - y)).to_array());
@@ -239,6 +249,60 @@ pub fn crop(points: &mut Vec<[f32; 3]>, triangles: &mut Vec<[u32; 3]>, from: Vec
         *v = index[*v as usize];
     }
     (*points, *triangles) = (kept, out);
+}
+
+/// Makes the two ends of every edge shorter than `least` (mm) one point, so no needles are left where cloth was cut
+/// or sewn: a needle turns over in a crease as nothing else does. Flat scraps that hang on a hem by one edge go too.
+pub fn tidy(points: &mut Vec<[f32; 3]>, triangles: &mut Vec<[u32; 3]>, least: f32) {
+    for _ in 0..3 {
+        let mut to: Vec<u32> = (0..points.len() as u32).collect();
+        let mut taken = vec![false; points.len()];
+        let mut short: Vec<(f32, u32, u32)> = triangles
+            .iter()
+            .flat_map(|t| (0..3).map(move |k| (t[k].min(t[(k + 1) % 3]), t[k].max(t[(k + 1) % 3]))))
+            .map(|(a, b)| (Vec3::from(points[a as usize]).distance(Vec3::from(points[b as usize])), a, b))
+            .filter(|e| e.0 < least)
+            .collect();
+        short.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)));
+        for (_, a, b) in short {
+            if !taken[a as usize] && !taken[b as usize] {
+                (taken[a as usize], taken[b as usize]) = (true, true);
+                to[b as usize] = a;
+                points[a as usize] = ((Vec3::from(points[a as usize]) + Vec3::from(points[b as usize])) * 0.5).to_array();
+            }
+        }
+        if !taken.contains(&true) {
+            break;
+        }
+        for t in triangles.iter_mut() {
+            *t = t.map(|v| to[v as usize]);
+        }
+        triangles.retain(|t| t[0] != t[1] && t[1] != t[2] && t[2] != t[0]);
+    }
+    for _ in 0..8 {
+        let mut edges: HashMap<(u32, u32), u32> = HashMap::new();
+        let side = |t: &[u32; 3], k: usize| (t[k].min(t[(k + 1) % 3]), t[k].max(t[(k + 1) % 3]));
+        triangles.iter().for_each(|t| (0..3).for_each(|k| *edges.entry(side(t, k)).or_default() += 1));
+        let before = triangles.len();
+        triangles.retain(|t| {
+            let [a, b, c] = t.map(|v| Vec3::from(points[v as usize]));
+            let long = a.distance(b).max(b.distance(c)).max(c.distance(a)).max(1e-6);
+            (0..3).filter(|k| edges[&side(t, *k)] == 1).count() < 2 || (b - a).cross(c - a).length() / long > least
+        });
+        if triangles.len() == before {
+            break;
+        }
+    }
+    let mut index = vec![u32::MAX; points.len()];
+    let mut kept = Vec::new();
+    for v in triangles.iter_mut().flatten() {
+        if index[*v as usize] == u32::MAX {
+            index[*v as usize] = kept.len() as u32;
+            kept.push(points[*v as usize]);
+        }
+        *v = index[*v as usize];
+    }
+    *points = kept;
 }
 
 /// Presses small creases out of draped cloth: each point moves toward the middle of its neighbours, hem points
@@ -448,6 +512,7 @@ fn dress(w: &Wearer, points: &[Vec3], out: &[Vec3], shell: &Shell, smooth: usize
 struct Frame {
     cuts: Vec<(u32, u32)>,
     seen: usize,
+    torn: usize,
     bare: Vec<u32>,
     proud: Vec<(u32, f32, u32)>,
 }
@@ -557,7 +622,8 @@ pub fn from_cloth(w: &Wearer, cloth: &[[f32; 3]], triangles: &[[u32; 3]], thickn
     }
     let mut rim: Vec<(u32, u32)> = edges.keys().filter(|(a, b)| !edges.contains_key(&(*b, *a))).copied().collect();
     rim.sort_unstable();
-    g.triangles = layer.iter().map(|t| [t[0], t[2], t[1]]).chain(layer.iter().map(|t| t.map(|v| v + c))).collect();
+    g.facing = (0..layer.len() as u32).filter(|i| layer[*i as usize].iter().any(|v| rim.iter().any(|r| points[r.0 as usize].distance_squared(points[*v as usize]) < DEEP * DEEP))).collect();
+    g.triangles = g.facing.iter().map(|i| layer[*i as usize]).map(|t| [t[0], t[2], t[1]]).chain(layer.iter().map(|t| t.map(|v| v + c))).collect();
     g.triangles.extend(rim.iter().flat_map(|(a, b)| [[*a, *b, b + c], [*a, b + c, a + c]]));
     g.layer = layer;
     Ok(g)
@@ -566,23 +632,14 @@ pub fn from_cloth(w: &Wearer, cloth: &[[f32; 3]], triangles: &[[u32; 3]], thickn
 impl Garment {
     /// The settle data of both layers.
     pub fn shell_of(&self) -> Shell {
-        self.shell(true)
+        Shell::two(&self.triangles, self.clearance.clone(), self.parts.clone())
     }
 
-    fn shell(&self, thick: bool) -> Shell {
-        let n = self.points.len() / 2;
-        if thick {
-            Shell::new(&self.triangles, self.clearance.clone(), self.parts.clone())
-        } else {
-            Shell::new(&self.layer, self.clearance[..n].to_vec(), self.parts[..n].to_vec())
-        }
-    }
-
-    /// The garment on a posed body: skinned, then moved clear of it.
-    pub fn worn(&self, shell: &Shell, body: &Surface, m: &[Mat4], thick: bool) -> Vec<Vec3> {
-        let n = if thick { self.points.len() } else { self.points.len() / 2 };
-        let mut x = skinned(&self.points[..n], &self.weights[..n], m);
-        shell.settle(body, &mut x);
+    /// The garment on a posed body: skinned, then every step of `Shell::wear`. `gone` holds the body triangles not
+    /// drawn.
+    pub fn worn(&self, shell: &Shell, body: &Surface, m: &[Mat4], gone: &[bool]) -> Vec<Vec3> {
+        let mut x = skinned(&self.points, &self.weights, m);
+        shell.wear(&self.triangles, body, |t| !gone[t as usize], &mut x);
         x
     }
 
@@ -621,7 +678,7 @@ impl Garment {
     fn start(&mut self, w: &Wearer) -> Vec<u32> {
         let mut covered = self.covers(w);
         let rest = Posed { name: String::new(), skin: vec![Mat4::IDENTITY; w.rest.len()] };
-        let bare = self.frame(w, &rest, &self.shell(true), &self.triangles, &across(&self.triangles), &covered, true).bare;
+        let bare = self.frame(w, &rest, &self.shell_of(), &across(&self.triangles), &covered).bare;
         covered.retain(|v| !bare.contains(v));
         self.hide = Self::sealed(w, &covered);
         covered
@@ -635,18 +692,16 @@ impl Garment {
     }
 
     /// Runs the poses. With `raise`, clearances grow where the body came through.
-    fn run(&mut self, w: &Wearer, poses: &[Posed], covered: &[u32], thick: bool, raise: bool) -> Found {
+    fn run(&mut self, w: &Wearer, poses: &[Posed], covered: &[u32], raise: bool) -> Found {
         let mut found = Found { frames: poses.len(), ..Found::default() };
         let half = self.points.len() / 2;
-        let shell = self.shell(thick);
-        let triangles = if thick { self.triangles.clone() } else { self.layer.clone() };
-        let beside = across(&triangles);
+        let (shell, beside) = (self.shell_of(), across(&self.triangles));
         let mut frames: Vec<Option<Frame>> = poses.iter().map(|_| None).collect();
         let each = poses.len().div_ceil(WORKERS).max(1);
         std::thread::scope(|s| {
             for (some, out) in poses.chunks(each).zip(frames.chunks_mut(each)) {
-                let (me, triangles, beside, shell) = (&*self, &triangles, &beside, &shell);
-                s.spawn(move || some.iter().zip(out).for_each(|(p, f)| *f = Some(me.frame(w, p, shell, triangles, beside, covered, thick))));
+                let (me, beside, shell) = (&*self, &beside, &shell);
+                s.spawn(move || some.iter().zip(out).for_each(|(p, f)| *f = Some(me.frame(w, p, shell, beside, covered))));
             }
         });
         let frames: Vec<Frame> = frames.into_iter().flatten().collect();
@@ -670,8 +725,9 @@ impl Garment {
             found.crossings += cuts.len();
             found.seen += f.seen;
             found.frames_crossed += usize::from(!cuts.is_empty());
-            let bad = cuts.len() + f.bare.len() + deep;
-            let pushed: Vec<u32> = cuts.iter().flat_map(|t| triangles[*t as usize]).chain(proud.iter().filter(|p| p.0 > 0.8 * PROUD).map(|p| p.1)).collect();
+            found.torn += f.torn;
+            let bad = cuts.len() + f.bare.len() + deep + f.torn;
+            let pushed: Vec<u32> = cuts.iter().flat_map(|t| self.triangles[*t as usize]).chain(proud.iter().filter(|p| p.0 > 0.8 * PROUD).map(|p| p.1)).collect();
             if bad > 0 {
                 found.failed.push(pose.name.clone());
             }
@@ -698,14 +754,13 @@ impl Garment {
         found
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn frame(&self, w: &Wearer, pose: &Posed, shell: &Shell, triangles: &[[u32; 3]], beside: &[[u32; 3]], covered: &[u32], thick: bool) -> Frame {
+    fn frame(&self, w: &Wearer, pose: &Posed, shell: &Shell, beside: &[[u32; 3]], covered: &[u32]) -> Frame {
+        let triangles = &self.triangles;
         let skin = skinned(&w.points, &w.weights, &pose.skin);
         let body = Surface::new(&skin, &w.triangles, &w.across, &w.zones);
-        let mut x = self.worn(shell, &body, &pose.skin, thick);
-        let mut drawn = vec![true; w.triangles.len()];
-        self.hide.iter().for_each(|t| drawn[*t as usize] = false);
-        shell.free(triangles, &body, &body, |t| drawn[t as usize], &mut x);
+        let mut gone = vec![false; w.triangles.len()];
+        self.hide.iter().for_each(|t| gone[*t as usize] = true);
+        let x = self.worn(shell, &body, &pose.skin, &gone);
         let cloth = Surface::new(&x, triangles, beside, &self.parts[..x.len()]);
         let (mut f, mut hits) = (Frame::default(), Vec::new());
         for (i, t) in triangles.iter().enumerate() {
@@ -713,14 +768,15 @@ impl Garment {
             let c = t.map(|v| x[v as usize]);
             body.crossing(c, mask, &mut hits);
             f.cuts.extend(hits.iter().map(|h| (h.0, i as u32)));
-            for (g, at) in hits.iter().filter(|h| drawn[h.0 as usize]) {
+            for (g, at) in hits.iter().filter(|h| !gone[h.0 as usize]) {
                 let own = w.triangles[*g as usize].map(|v| skin[v as usize]);
                 let n = (own[1] - own[0]).cross(own[2] - own[0]).normalize_or_zero();
-                let out = (c[1] - c[0]).cross(c[2] - c[0]).normalize_or_zero() * if thick && i < self.layer.len() { -1.0 } else { 1.0 };
+                let out = (c[1] - c[0]).cross(c[2] - c[0]).normalize_or_zero() * if i < self.facing.len() { -1.0 } else { 1.0 };
                 f.seen += usize::from(!hidden(*at + (out - n * out.dot(n)).normalize_or_zero() * 0.0015 + n * 0.0003, n, &body, &cloth));
             }
         }
-        let outer = if thick { &triangles[self.layer.len()..2 * self.layer.len()] } else { triangles };
+        f.torn = self.torn(&x, &cloth, &body);
+        let outer = &triangles[self.facing.len()..self.facing.len() + self.layer.len()];
         let outer_edges = across(outer);
         let shown = std::cell::OnceCell::new();
         for v in covered {
@@ -742,42 +798,62 @@ impl Garment {
         f
     }
 
-    /// How far each point stays off a garment worn under this one: the inner layer `GAP`, the outer its thickness more.
-    pub fn gaps(&self) -> Vec<f32> {
-        let half = self.points.len() / 2;
-        (0..self.points.len()).map(|v| if v < half { GAP } else { GAP + self.clearance[v] - self.clearance[v - half] }).collect()
+    /// Triangles of the cloth `x` that show inside out: from the middle of an inner triangle, or of an outer one that
+    /// faces the wrong way, a line of sight leaves on the outer side with no outer cloth over it.
+    pub fn torn(&self, x: &[Vec3], cloth: &Surface, body: &Surface) -> usize {
+        self.torn_at(x, cloth, body).len()
     }
 
-    /// Both garments in one pose, all steps done: the one underneath, then this one. `around` holds the outer layer of
-    /// `under`, what lies across its edges, and across those of the whole of it; `gone` the body triangles not drawn.
-    #[allow(clippy::too_many_arguments)]
-    pub fn on_top(&self, mine: &Shell, under: &Garment, theirs: &Shell, body: &Surface, m: &[Mat4], around: (&[[u32; 3]], &[[u32; 3]], &[[u32; 3]]), gap: &[f32], gone: &[bool]) -> (Vec<Vec3>, Vec<Vec3>) {
-        let (outer, edge, whole) = around;
-        let mut below = under.worn(theirs, body, m, true);
-        theirs.free(&under.triangles, body, body, |t| !gone[t as usize], &mut below);
-        let mut x = self.worn(mine, body, m, true);
-        let top = Surface::new(&below, outer, edge, &under.parts);
-        mine.over(&top, gap, &mut x);
-        mine.free(&self.triangles, &Surface::new(&below, &under.triangles, whole, &[]), &top, |_| true, &mut x);
-        mine.free(&self.triangles, body, body, |t| !gone[t as usize], &mut x);
-        drop(top);
+    /// Which triangles `torn` counts, by their place in `layer`, and whether each is outer cloth turned round.
+    pub fn torn_at(&self, x: &[Vec3], cloth: &Surface, body: &Surface) -> Vec<(usize, bool)> {
+        let half = (self.points.len() / 2) as u32;
+        let outer: Vec<[u32; 3]> = self.layer.iter().map(|t| t.map(|v| v + half)).collect();
+        let over = Surface::new(x, &outer, &[], &[]);
+        let way = normals(x, &outer);
+        let mut lined = vec![false; self.layer.len()];
+        self.facing.iter().for_each(|i| lined[*i as usize] = true);
+        let facing = |t: &[u32; 3]| {
+            let c = t.map(|v| x[v as usize]);
+            (c[1] - c[0]).cross(c[2] - c[0]).normalize_or_zero()
+        };
+        self.layer
+            .iter()
+            .zip(&outer)
+            .enumerate()
+            .filter_map(|(i, (t, o))| {
+                let out = o.iter().map(|v| way[*v as usize]).sum::<Vec3>().normalize_or_zero();
+                let turned = facing(o).dot(out) < 0.0;
+                if !turned && !lined[i] {
+                    return None;
+                }
+                let from = if turned { o } else { t };
+                let mid = from.iter().map(|v| x[*v as usize]).sum::<Vec3>() / 3.0;
+                ((turned || over.ahead(mid, out, 0.0, 0.01, 1.0, u16::MAX).is_none()) && !hidden(mid + out * 0.0002, out, body, cloth)).then_some((i, turned))
+            })
+            .collect()
+    }
+
+    /// Both garments in one pose: the one underneath, then this one over it. `gone` holds the body triangles not drawn.
+    pub fn on_top(&self, mine: &Shell, under: &Garment, theirs: &Shell, body: &Surface, m: &[Mat4], gone: &[bool]) -> (Vec<Vec3>, Vec<Vec3>) {
+        let below = under.worn(theirs, body, m, gone);
+        let mut x = skinned(&self.points, &self.weights, m);
+        mine.wear_over(&self.triangles, body, |t| !gone[t as usize], &Under { points: &below, triangles: &under.triangles, parts: &under.parts }, &mut x);
         (below, x)
     }
 
     /// This garment worn over `under` through the poses: cuts between the two, cuts by the skin neither hides, and
     /// the poses with any.
-    pub fn layered(&self, under: &Garment, w: &Wearer, poses: &[Posed]) -> (usize, usize, Vec<String>) {
+    pub fn layered(&self, under: &Garment, w: &Wearer, poses: &[Posed]) -> ([usize; 3], Vec<String>) {
         let mut gone = vec![false; w.triangles.len()];
         self.hide.iter().chain(&under.hide).for_each(|t| gone[*t as usize] = true);
-        let (mine, theirs, gap) = (self.shell(true), under.shell(true), self.gaps());
-        let half = (under.points.len() / 2) as u32;
-        let outer: Vec<[u32; 3]> = under.layer.iter().map(|t| t.map(|v| v + half)).collect();
-        let (edge, whole) = (across(&outer), across(&under.triangles));
+        let (mine, theirs, whole) = (self.shell_of(), under.shell_of(), across(&under.triangles));
         let one = |pose: &Posed| {
             let skin = skinned(&w.points, &w.weights, &pose.skin);
             let body = Surface::new(&skin, &w.triangles, &w.across, &w.zones);
-            let (below, x) = self.on_top(&mine, under, &theirs, &body, &pose.skin, (&outer, &edge, &whole), &gap, &gone);
-            let below = Surface::new(&below, &under.triangles, &whole, &under.parts);
+            let (below, x) = self.on_top(&mine, under, &theirs, &body, &pose.skin, &gone);
+            let (own, low) = (Surface::new(&x, &self.triangles, &[], &[]), Surface::new(&below, &under.triangles, &whole, &under.parts));
+            let torn = self.torn(&x, &own, &body) + under.torn(&below, &low, &body);
+            let below = low;
             let (mut cloth, mut bare, mut hits) = (0, 0, Vec::new());
             for t in &self.triangles {
                 let c = t.map(|v| x[v as usize]);
@@ -786,9 +862,9 @@ impl Garment {
                 body.crossing(c, t.iter().fold(0, |m, v| m | self.parts[*v as usize]), &mut hits);
                 bare += hits.iter().filter(|h| !gone[h.0 as usize]).count();
             }
-            (cloth, bare)
+            [cloth, bare, torn]
         };
-        let mut found = vec![(0, 0); poses.len()];
+        let mut found = vec![[0; 3]; poses.len()];
         let each = poses.len().div_ceil(WORKERS).max(1);
         std::thread::scope(|s| {
             for (some, out) in poses.chunks(each).zip(found.chunks_mut(each)) {
@@ -796,13 +872,13 @@ impl Garment {
                 s.spawn(move || some.iter().zip(out).for_each(|(p, f)| *f = one(p)));
             }
         });
-        let failed = poses.iter().zip(&found).filter(|(_, f)| f.0 + f.1 > 0).map(|(p, _)| p.name.clone()).collect();
-        (found.iter().map(|f| f.0).sum(), found.iter().map(|f| f.1).sum(), failed)
+        let failed = poses.iter().zip(&found).filter(|(_, f)| f.iter().sum::<usize>() > 0).map(|(p, _)| p.name.clone()).collect();
+        ([0, 1, 2].map(|k| found.iter().map(|f| f[k]).sum()), failed)
     }
 
     /// Clearances fall off gently round a raised point.
     fn even(&mut self, half: usize) {
-        let shell = self.shell(false);
+        let shell = Shell::new(&self.layer, self.clearance[..half].to_vec(), self.parts[..half].to_vec());
         for _ in 0..12 {
             for v in 0..half {
                 let most = shell.beside(v).iter().map(|u| self.clearance[*u as usize]).fold(0.0f32, f32::max) - 4.0 * SLOPE;
@@ -817,7 +893,7 @@ impl Garment {
 
     pub fn check(&mut self, w: &Wearer, poses: &[Posed]) -> Found {
         let covered = self.start(w);
-        self.run(w, poses, &covered, true, false)
+        self.run(w, poses, &covered, false)
     }
 
     /// Raises clearances until the body stays inside the garment in every pose, up to `most_mm`.
@@ -825,7 +901,7 @@ impl Garment {
         let covered = self.start(w);
         for round in 0..rounds {
             let mut raised = false;
-            let f = self.run(w, poses, &covered, true, true);
+            let f = self.run(w, poses, &covered, true);
             say(round, &f, self.clearance.iter().copied().fold(0.0f32, f32::max) * 1000.0);
             if f.failed.is_empty() {
                 return true;
@@ -834,7 +910,7 @@ impl Garment {
             for _ in 0..8 {
                 self.cap(most_mm / 1000.0);
                 let some: Vec<Posed> = poses.iter().filter(|p| left.contains(&p.name)).map(|p| Posed { name: p.name.clone(), skin: p.skin.clone() }).collect();
-                let f = self.run(w, &some, &covered, true, true);
+                let f = self.run(w, &some, &covered, true);
                 if f.failed.is_empty() {
                     break;
                 }
