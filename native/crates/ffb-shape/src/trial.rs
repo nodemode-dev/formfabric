@@ -5,9 +5,14 @@ use ffb_body::{Body, LibraryPose};
 use frg_pose::Category;
 use glam::{Mat4, Vec3};
 
-use crate::garment::{Posed, Wearer};
+use crate::garment::{self, Found, Garment, Posed, Wearer};
 
 const EVERY: f32 = 4.0 / 30.0;
+/// How far apart two sides of a sewn seam may still hang (mm), how often the cloth is pressed, and the largest
+/// clearance the fit may give a point (mm).
+const SEAM: f32 = 15.0;
+const PRESS: usize = 20;
+const MOST: f32 = 16.0;
 pub const WALKS: [&str; 2] = ["f_walk_neutral", "m_walk_neutral"];
 
 pub fn full_poses(w: &Wearer, body: &Body) -> Result<Vec<Posed>, String> {
@@ -36,6 +41,31 @@ pub fn walk(w: &Wearer, body: &Body, clip: &str) -> Result<Vec<Posed>, String> {
             w.pose(body, &format!("{clip} {t:.2}s"), &pose, offset)
         })
         .collect())
+}
+
+/// Every pose a garment has to hold in on this body.
+pub fn all(w: &Wearer, body: &Body) -> Result<Vec<Posed>, String> {
+    let mut poses = full_poses(w, body)?;
+    poses.extend(range_of_motion(w, body)?);
+    poses.extend(walk(w, body, WALKS[usize::from(!body.name.to_lowercase().contains("female"))])?);
+    Ok(poses)
+}
+
+/// Draped cloth (panels as the simulation holds them, mm, on the standing body) made into a garment that holds: its
+/// seams closed, refined once, pressed, thickened, weighted, and fitted through every pose.
+pub fn hold(body: &Body, cloth: &crate::attach::Mesh, thickness_mm: f32, clearance_mm: f32, rounds: usize) -> Result<(Garment, Found), String> {
+    let w = Wearer::new(body);
+    let (p, t) = garment::zip(&cloth.0, &cloth.1, SEAM);
+    let (mut p, t) = garment::refine(&p, &t);
+    garment::iron(&mut p, &t, PRESS);
+    let mut g = garment::from_cloth(&w, &p, &t, thickness_mm, clearance_mm, garment::SMOOTH)?;
+    let poses = all(&w, body)?;
+    let mut last = Found::default();
+    let done = g.fit(&w, &poses, rounds, MOST, |_, f, _| last = f.clone());
+    if !done {
+        last = g.check(&w, &poses);
+    }
+    Ok((g, last))
 }
 
 /// The rigged document a base's own skeleton comes from, and how far this app's body stands above it (metres).

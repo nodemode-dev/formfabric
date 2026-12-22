@@ -88,7 +88,7 @@ export class TapesSection {
 
   private body(): number | null {
     const b = this.ctx.selected();
-    return b?.shaped && this.ctx.store.has('shape.tapes') ? b.id : null;
+    return b?.shaped && b.sliders !== false && this.ctx.store.has('shape.tapes') ? b.id : null;
   }
 
   private async pin(tapes: Record<string, number>): Promise<void> {

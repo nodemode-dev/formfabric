@@ -5,6 +5,7 @@ import { t } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
 import { emptyLabel } from '../offline';
 import type { Ctx } from './ctx';
+import { PackList } from './figure';
 import { IMPORT_EXT, type BodyInfo, type LibraryEntry } from './types';
 import { flagBad, label, patchKeyed, repaint, selectRow, titled } from './widgets';
 
@@ -115,6 +116,7 @@ export class LibrarySection {
     this.packButton.addEventListener('click', (e) => { void this.togglePack(); if (e.detail > 0) this.packButton.blur(); });
     repaint(() => { for (const b of this.list.querySelectorAll<HTMLButtonElement>('.ff-bd-add')) this.titleAdd(b); this.paintPack(); });
     void this.refreshPack();
+    new PackList(host, ctx);
   }
 
   private paintPack(): void {

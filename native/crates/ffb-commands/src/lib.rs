@@ -12,6 +12,7 @@ mod sample_cmds;
 mod scene_cmds;
 mod viz_cmds;
 mod fabric_cmds;
+mod figure_cmds;
 mod file_cmds;
 mod history;
 mod hair_cmds;
@@ -244,6 +245,7 @@ static COMMANDS: LazyLock<Vec<Command>> = LazyLock::new(|| {
     all.extend(shape_cmds::commands());
     all.extend(tissue_cmds::commands());
     all.extend(attach_cmds::commands());
+    all.extend(figure_cmds::commands());
     all.extend(motion_cmds::commands());
     all.extend(hair_cmds::commands());
     all.extend(place_cmds::commands());

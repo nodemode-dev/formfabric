@@ -297,7 +297,7 @@ fn export_csv(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     Ok(json!({"path": path, "tapes": report["tapes"].as_array().map_or(0, Vec::len), "sliders": shaped.table.sliders.len()}))
 }
 
-fn posed_change(s: &mut Session, i: usize, label: &str, edit: impl FnOnce(&mut Body)) {
+pub(crate) fn posed_change(s: &mut Session, i: usize, label: &str, edit: impl FnOnce(&mut Body)) {
     let before = ffb_body::light_copy(&s.bodies[i]);
     edit(&mut s.bodies[i]);
     let b = &mut s.bodies[i];

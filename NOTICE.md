@@ -61,6 +61,12 @@ SOFTWARE.
 
 The pack's own `NOTICE.md` lists every change made to the clips; its text files are Apache-2.0. Since 0.64.0 the engine also links form3d's `frg-motion` (retargeting, form3d's own code), `frg-attach` (accessory bindings) and `frg-groom` with `frg-hairsim` (the hair check's test groom and its dynamics), all form3d's own code with no third-party data.
 
+Three more form3d packs are neither in this repository nor in the app; formfabric downloads each only when the person asks for it (the Body drawer's Library, or `./formfabric packs <name>`), checked against the SHA-256 in `native/form3d-<name>.json`, and each brings its own `NOTICE.md` and licence texts:
+
+- `basemeshes`: Human Base Meshes 1.4.1 by Blender Studio and the Blender community, CC0 1.0 Universal. The realistic bodies are by Dan Ulrich, the stylized ones by Julien Kaspar. The stylized bodies are based on the open source characters Rain and Snow of Blender Studio. Joints, markers and skin weights were added by NodeAgentc, Inc.
+- `groom`: hairstyles, brows and lashes written by NodeAgentc, Inc., Apache-2.0, with no third-party data.
+- `poses`: Ellie Pose Library v2.0.0 by Blender Studio (https://studio.blender.org/projects/sprite-fright/ellie/), copyright Blender Foundation, CC-BY (the source names no version; licence: https://creativecommons.org/licenses/by/4.0/); retargeted onto our bodies by NodeAgentc, Inc. The character herself is not in the pack. Neither Blender Studio nor the Blender Foundation endorses the pack or this app.
+
 The neural solver's weights are not in this repository and do not ship with the app. On request, formfabric downloads upstream's own `checkpoints/2026-12-08.pt` from `github.com/zhojyu/nedo` (Apache-2.0), pinned by commit `50b39c715a5ccbe2599a58eaea6a425e58de780c` and SHA-256 `5df65e05d5b5f9247aa3b35abc78bd22505d395375afcaa14f8263476f85762a`. Upstream trained it on garments from HOOD and ContourCraft, motions from the VTO dataset and the SMPL body model; the SMPL model licence restricts commercial use of networks trained with it, and the download dialog says so before anything is fetched.
 
 formfabric's research notes (kept with its planning documents, not in this repository) describe Marvelous Designer (CLO Virtual Fashion Inc.) from public sources, paraphrased and linked. No code, artwork, avatars, presets or manual text from it are included. Marvelous Designer and CLO are trademarks of CLO Virtual Fashion Inc.

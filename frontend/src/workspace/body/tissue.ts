@@ -52,7 +52,7 @@ export class TissueSection {
 
   private shaped(): number | null {
     const b = this.ctx.selected();
-    return b?.shaped && this.ctx.store.has('tissue.set') ? b.id : null;
+    return b?.shaped && b.sliders !== false && this.ctx.store.has('tissue.set') ? b.id : null;
   }
 
   private async run(args: Record<string, unknown>): Promise<void> {

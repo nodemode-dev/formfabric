@@ -114,7 +114,7 @@ export class ShapeSection {
 
   update(): void {
     const body = this.ctx.selected();
-    const shaped = !!body?.shaped && this.ctx.store.has('shape.get');
+    const shaped = !!body?.shaped && body.sliders !== false && this.ctx.store.has('shape.get');
     setHidden(this.note, shaped);
     setDisabled(this.reset, !shaped);
     this.base.disable(!shaped || !this.ctx.store.has('shape.base'));

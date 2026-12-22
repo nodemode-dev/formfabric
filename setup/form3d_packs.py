@@ -1,10 +1,11 @@
 """Installs a form3d data pack the user asks for into the data folder, checked against the record in native/.
 
-  python3 setup/form3d_packs.py bodies [--archive PATH]
-  python3 setup/form3d_packs.py motion [--archive PATH]
+  python3 setup/form3d_packs.py NAME [--archive PATH]
+
+NAME is bodies, motion, basemeshes (Blender Studio's bodies), groom (hair, brows and lashes) or poses.
 
 The pack goes to <data folder>/packs/form3d-<name>-<version>/ (the data folder is FORMFABRIC_DATA_DIR, else
-~/Formfabric), where the engine finds it. --archive (or FORM3D_BODIES_ARCHIVE, FORM3D_MOTION_ARCHIVE) uses a local copy of the archive
+~/Formfabric), where the engine finds it. --archive (or FORM3D_BODIES_ARCHIVE, FORM3D_MOTION_ARCHIVE and so on) uses a local copy of the archive
 instead of the download; it is still checked against the record's SHA-256.
 """
 

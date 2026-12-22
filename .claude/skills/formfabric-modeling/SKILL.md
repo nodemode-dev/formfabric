@@ -71,8 +71,8 @@ Generated from the engine's command registry (formfabric 0.65.0) by `./formfabri
 - Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `drape_bake`, `drape_bake_clear`, `drape_conform`, `motion_check`, `hair_check`, `hair_clear`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
 - Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
-- Export: `sim_export_packet`, `sim_import_packet`, `shape_export_csv`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
-- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_base`, `shape_tapes`, `shape_pin`, `shape_unpin`, `body_stance`, `body_hip_drag`, `body_plant`, `tissue_set`, `tissue_get`, `tissue_simulate`, `attach_add`, `attach_list`, `attach_set`, `attach_remove`, `motion_pack`, `motion_list`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
+- Export: `sim_export_packet`, `sim_import_packet`, `shape_export_csv`, `export_wearable`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
+- Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_base`, `shape_tapes`, `shape_pin`, `shape_unpin`, `body_stance`, `body_hip_drag`, `body_plant`, `tissue_set`, `tissue_get`, `tissue_simulate`, `attach_add`, `attach_list`, `attach_set`, `attach_remove`, `body_looks`, `body_look`, `body_library_poses`, `body_library_pose`, `motion_pack`, `motion_list`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
 
 ### system_info
@@ -127,9 +127,9 @@ Note: read-only.
 
 Replace the garment with a sample drafted on the given or current body: the pattern panels are drawn from the body measurements, sewn, and placed around the body, ready for sim.reset and sim.run. Keeps the body and discards the previous garment and the whole undo history (the result says history_cleared). Fails with the code unsaved_changes when the open project has edits, unless force is true.
 
-- `body`: ['integer', 'string']; Body id in the project, or the name of a library body to load (MPFB2 Female or MPFB2 Male). Defaults to the first body, or MPFB2 Female when the project has none.
+- `body`: ['integer', 'string']; Body id in the project, or the name of a library body to load (body.list shows them). Defaults to the first body, or when the project has none to the first library body: Blender Female with the base mesh pack installed, else MPFB2 Female.
 - `force`: boolean; default false; Replace a project that has unsaved edits. Without it the call fails with the code unsaved_changes so the caller can ask the user to confirm.
-- `name`: string (tshirt | skirt | dress); required; Sample garment, as listed by sample.list.
+- `name`: string (tshirt | skirt | dress | trousers | shorts); required; Sample garment, as listed by sample.list.
 - `particle_distance`: number; range 4 to 40; Simulation particle spacing of every panel in millimetres; default 22. Smaller gives finer folds and costs time (about four times the points at half the spacing).
 
 Note: removes or replaces (undoable).
@@ -1534,9 +1534,9 @@ Note: read-only.
 
 ### body_pack
 
-The form3d body pack: whether it is installed, where, its version, archive, address, size and SHA-256, and the library bodies it evaluates. When it is installed, MPFB2 Female and MPFB2 Male are evaluated from its MPFB2 base and shape values instead of the bundled files, and MHR Female and MHR Male join the library on its MHR base. The pack is downloaded only when the user asks (the Body drawer's Library, or ./formfabric packs bodies).
+The form3d body pack: whether it is installed, where, its version, archive, address, size and SHA-256, and the library bodies it evaluates. When it is installed, MPFB2 Female and MPFB2 Male are evaluated from its MPFB2 base and shape values instead of the bundled files, and MHR Female and MHR Male join the library on its MHR base. With pack, the same for another data pack: basemeshes (Blender Studio's realistic and stylized bodies, CC0, at one size and without sliders), groom (hair, brows and lashes) or poses (the pose library). Packs are downloaded only when the user asks (the Body drawer's Library, or ./formfabric packs <name>).
 
-- no parameters
+- `pack`: string (bodies | basemeshes | groom | poses); default "bodies"
 
 Note: read-only.
 
@@ -1728,6 +1728,63 @@ Take an accessory off its body. One undo step.
 
 - `accessory`: integer; required
 - `id`: integer; Body id. Defaults to the first body with shape values.
+
+### body_looks
+
+The hairstyles, brows and lashes of the form3d hair pack (id, name, description, length) and what the body wears: style ids, hair colour (depth, red and grey, 0 to 1) and whether the hair is shown. installed is false until the hair pack is downloaded; eyes are drawn without it.
+
+- `id`: integer; Body id. Defaults to the first library body.
+
+Note: read-only.
+
+### body_look
+
+Set a library body's hair, brows and lashes by style id from body.looks (an empty id takes them off), the hair's colour, and whether the hair is shown while a garment is fitted. They are drawn with the body and follow its pose; cloth never collides with them and no measurement counts them. Only what is given changes. One undo step.
+
+- `brows`: string
+- `depth`: number; range 0 to 100; 0 blond, 100 black.
+- `grey`: number; range 0 to 100
+- `hair`: string
+- `id`: integer; Body id. Defaults to the first library body.
+- `lashes`: string
+- `red`: number; range 0 to 100
+- `show_hair`: boolean
+
+Note: safe to repeat.
+
+### body_library_poses
+
+The poses of the form3d pose pack, adapted from Blender Studio's Ellie Pose Library (CC BY): id, name, category (full, hands or face), tags, whether the body can take each (face poses need expressions, which these bodies do not have), and which are applied. Give the credit line where work made with them is shown.
+
+- `id`: integer; Body id. Defaults to the first library body.
+
+Note: read-only.
+
+### body_library_pose
+
+Put a library body in a full-body or hand pose from body.library_poses by amount, over the stance it stood in; amount 0 takes the pose off. A full pose and a hand pose can be on at once. Drapes that are baked follow the body; otherwise run the simulation to let the cloth follow. One undo step.
+
+- `amount`: number; default 100; range 0 to 100
+- `id`: integer; Body id. Defaults to the first library body.
+- `mirrored`: boolean; default false
+- `pose`: string; required
+- `side`: string (left | right | both); default "both"; For hand poses.
+
+Note: safe to repeat.
+
+### export_wearable
+
+Write the draped garment as a skinned GLB other apps can put on the same body: two layers with a thickness, weights from the body smoothed over the cloth, a clearance per point (_CLEARANCE), the body parts each point answers to (_PARTS) and the skin to hide under it (extras.hide_skin). First it is worn through the library's five full poses at 50 and 100 percent and mirrored, a range-of-motion clip and a walk, moved clear of the skin after skinning in each, and fitted for up to rounds rounds; the file is written only when no drawn skin comes through in any of them, unless anyway is true. An app that plays other poses has to apply the same collision step, or bake it for its clips. Needs a library body in its rest pose with the cloth settled on it, and the pose and motion packs. Takes a few minutes.
+
+- `anyway`: boolean; default false; Write the file even when skin comes through; its extras say so.
+- `clearance`: number; default 4.5; range 1 to 15
+- `id`: integer; Body id. Defaults to the first library body.
+- `name`: string
+- `path`: string; required; Absolute path ending in .glb.
+- `rounds`: integer; default 2; range 1 to 6
+- `thickness`: number; default 1.2; range 0.2 to 10
+
+Note: removes or replaces (undoable).
 
 ### motion_pack
 

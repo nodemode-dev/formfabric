@@ -49,6 +49,9 @@ pub(super) fn summary(b: &Body) -> Value {
         "shaped": b.shape.is_some(),
         "model": b.shape.as_ref().map(|s| s.model.clone()),
         "stance": b.shape.as_ref().and_then(|s| s.stance.as_ref()).and_then(|v| v.get("stance")).filter(|v| !v.is_null()).map(|v| json!({"name": v.get("name"), "amount": v.get("amount")})),
+        "library_pose": b.shape.as_ref().and_then(|s| s.library.as_ref()).map(|l| json!({"full": l.full, "hands": l.hands})),
+        "sliders": b.shape.as_ref().is_some_and(|s| ffb_shape::has_sliders(&s.model)),
+        "look": b.look,
         "pose_offset": b.pose_offset,
         "tissue": b.tissue.as_ref().map(|t| t.regions.clone()),
         "accessories": b.accessories.iter().map(|a| json!({"accessory": a.id, "name": a.name, "kind": a.kind, "collide": a.collide, "visible": a.visible})).collect::<Vec<Value>>(),
@@ -107,7 +110,8 @@ fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         if !ffb_shape::available(preset.model) {
             return Err(CommandError::new("not_found", format!("{} comes from the {} pack, which is not installed; body.pack says how to get it", preset.name, ffb_shape::make::pack_title(preset.model))));
         }
-        let body = ffb_shape::build(&preset.shape(), preset.name).map_err(|e| CommandError::new("import_failed", e))?;
+        let mut body = ffb_shape::build(&preset.shape(), preset.name).map_err(|e| CommandError::new("import_failed", e))?;
+        body.look = Some(ffb_shape::look::default_for(preset.name));
         return Ok(add(s, "Load Body", body));
     }
     let entry = match a.get("name").and_then(Value::as_str) {
@@ -115,7 +119,8 @@ fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         None => super::library::entries().into_iter().next().ok_or_else(|| CommandError::new("not_found", "the body library is empty; import a body with body.import"))?,
     };
     if let Some(preset) = ffb_shape::preset(&entry.name).filter(|_| ffb_shape::pack::installed()) {
-        let body = ffb_shape::build(&preset.shape(), &entry.name).map_err(|e| CommandError::new("import_failed", e))?;
+        let mut body = ffb_shape::build(&preset.shape(), &entry.name).map_err(|e| CommandError::new("import_failed", e))?;
+        body.look = Some(ffb_shape::look::default_for(&entry.name));
         return Ok(add(s, "Load Body", body));
     }
     let options = Options { units: Units::Auto, up: math::IDENTITY, ground: true, name: Some(entry.name.clone()), leave_out: Vec::new() };

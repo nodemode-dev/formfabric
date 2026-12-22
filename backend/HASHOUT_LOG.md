@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.66.0 · 2026-12-22 · three more packs
+
+- `services/packs.py` :: `PACKS`, `record` · `basemeshes`, `groom` and `poses` join; they share one engine command (`body.pack`), so an entry may carry `args` for it.
+
 ## v0.64.0 · 2026-12-21 · the motion pack
 
 - `services/packs.py` :: `PACKS` · `motion` joins `bodies` with its record (`native/form3d-motion.json`), its engine command (`motion.pack`) and its archive override (`FORM3D_MOTION_ARCHIVE`); the router, the installer and `setup/form3d_packs.py` were already generic over the names, so `/api/packs/motion/download` and `./formfabric packs motion` work with no other change.

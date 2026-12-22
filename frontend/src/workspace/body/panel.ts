@@ -7,6 +7,7 @@ import { BodiesSection, ImportSection, LibrarySection } from './bodies';
 import { CollisionSection } from './collide';
 import type { Ctx } from './ctx';
 import { EditorSection } from './editor';
+import { LookSection, PoseLibrarySection } from './figure';
 import { PlaceSection } from './place';
 import { PoseSection } from './pose';
 import { ShapeSection } from './shape';
@@ -32,6 +33,8 @@ const SECTIONS: Array<[string, string, string]> = [
   ['tapes', 'Tape measures', 'ruler'],
   ['pose', 'Poses', 'pose'],
   ['stance', 'Stances', 'pose'],
+  ['poselib', 'Pose library', 'pose'],
+  ['look', 'Hair and face', 'body'],
   ['tight', 'Tight panels', 'split'],
   ['tissue', 'Soft tissue', 'layers'],
   ['accessories', 'Accessories', 'bodyPin'],
@@ -57,6 +60,8 @@ export class BodyPanel implements Ctx {
   private readonly tapes: TapesSection;
   private readonly pose: PoseSection;
   private readonly stance: StanceSection;
+  private readonly poselib: PoseLibrarySection;
+  private readonly look: LookSection;
   private readonly tight: TightSection;
   private readonly tissue: TissueSection;
   private readonly accessories: AccessorySection;
@@ -99,6 +104,8 @@ export class BodyPanel implements Ctx {
     this.tapes = new TapesSection(part('tapes'), this);
     this.pose = new PoseSection(part('pose'), this);
     this.stance = new StanceSection(part('stance'), this);
+    this.poselib = new PoseLibrarySection(part('poselib'), this);
+    this.look = new LookSection(part('look'), this);
     this.tight = new TightSection(part('tight'), this);
     this.tissue = new TissueSection(part('tissue'), this);
     this.accessories = new AccessorySection(part('accessories'), this);
@@ -171,6 +178,8 @@ export class BodyPanel implements Ctx {
     this.tapes.update();
     this.pose.update();
     this.stance.update();
+    this.poselib.update();
+    this.look.update();
     this.tight.update();
     this.tissue.update();
     this.accessories.update();

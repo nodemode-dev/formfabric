@@ -63,6 +63,11 @@ pub(crate) fn extras(body: &Body) -> Mesh {
         out.1.extend(tri.into_iter().map(|t| [t[0] + base, t[1] + base, t[2] + base]));
     }
     ribbons(&body.hair, &mut out);
+    if let Some((pos, tri)) = ffb_shape::look::mesh(body) {
+        let base = out.0.len() as u32;
+        out.0.extend(pos);
+        out.1.extend(tri.into_iter().map(|t| t.map(|v| v + base)));
+    }
     out
 }
 
@@ -92,6 +97,7 @@ pub(crate) fn extra_colors(body: &Body) -> Vec<[u8; 3]> {
     }
     let strands: usize = body.hair.iter().filter(|s| s.len() >= 2).map(|s| 2 * s.len()).sum();
     out.extend(std::iter::repeat_n(HAIR_RGB, strands));
+    out.extend(ffb_shape::look::colors(body));
     out
 }
 

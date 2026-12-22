@@ -2,6 +2,14 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.66.0 · 2026-12-22 · hair and face, the pose library, three more packs
+
+- `workspace/body/figure.ts` :: `PackList` · one row a pack under Add from library, below the body pack: size, progress, Installed, and one button that downloads or removes. It polls only while a download runs, and counts pack changes in `packs.version`, which the two sections below read to know when to list styles and poses again.
+- `figure.ts` :: `LookSection`, `PoseLibrarySection` · selects and sliders are filled once per body and pack change and patched in place. Style and pose names come from the packs and are not translated. The poses' credit line is always shown with them (CC-BY). A pose is taken off by sending amount 0 for the one that is on.
+- `workspace/view3d/source.ts` :: `dress`, `waiting` · a body's new mesh waits for its colours (`body.colors`) and both go in together; before, hair and accessories were drawn skin-coloured until the colours arrived. Positions that come meanwhile replace the held ones.
+- `shape.ts`, `tapes.ts`, `tissue.ts` · off for bodies without sliders (`sliders` in `body.list`).
+- `app.ts` :: `CREDITS` · Blender Studio, MakeHuman, Meta and the pose library named in the About panel.
+
 ## v0.65.0 · 2026-12-21 · round 4 screenshot fixes
 
 - `workspace/body/widgets.ts` :: `PACK_BODY_NOTE`, `packNote`; S-formfabric-013 · Stances, Soft tissue, Accessories and Garment checks each carry one shared note, "Needs a library body made from the body pack.", shown only while the section is disabled for that reason (the checks section puts it in its own note line). Space is reserved by the section's own controls, so showing it does not move anything above it. `slideRow.set(null)` also centres the knob (S-formfabric-004's knobs left where the last shaped body had them).

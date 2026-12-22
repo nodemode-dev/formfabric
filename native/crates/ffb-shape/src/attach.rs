@@ -46,6 +46,12 @@ impl Posed {
 /// body was made from.
 pub fn role_joint(body: &Body, role: &str, last: bool) -> Result<String, String> {
     let shape = body.shape.as_ref().ok_or_else(|| format!("{} is not made from the body pack", body.name))?;
+    if crate::blender::is(&shape.model) {
+        let based = crate::blender::based(&shape.model)?;
+        let ids = based.skeleton.role_all(role);
+        let j = if last { ids.last() } else { ids.first() }.ok_or_else(|| format!("the {} model has no {role} joint", shape.model))?;
+        return Ok(based.skeleton.names[*j].clone());
+    }
     let model = crate::pack::model(&shape.model)?;
     let ids = model.role(role).ok_or_else(|| format!("the {} model has no {role} joint", shape.model))?;
     let j = if last { ids.last() } else { ids.first() }.copied().ok_or_else(|| format!("the {} model has no {role} joint", shape.model))?;

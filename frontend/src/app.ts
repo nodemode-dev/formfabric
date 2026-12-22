@@ -59,10 +59,15 @@ const offerCopy = async (path: string): Promise<void> => {
   if (label) toast(`${t('Saved a copy as')} ${label}`);
 };
 
+const CREDITS = [
+  'Bodies: Human Base Meshes 1.4.1 by Blender Studio and the Blender community (CC0 1.0); MakeHuman community assets via MPFB2 (CC0 1.0); Momentum Human Rig, Copyright Meta Platforms, Inc. and affiliates (Apache-2.0).',
+  'Poses: Ellie Pose Library v2.0.0 by Blender Studio (<a href="https://studio.blender.org/projects/sprite-fright/ellie/" target="_blank" rel="noopener">studio.blender.org</a>), copyright Blender Foundation, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY</a> (the source names no version); retargeted onto our bodies by NodeAgentc, Inc.',
+];
+
 class AboutDialog extends Dialog {
   constructor() {
     super('About FormFabric', 520);
-    this.body.append(el(`<div class="cv-about">${brandMark(48)}<p class="cv-about-name">FormFabric</p><p class="cv-note">Version ${VERSION}</p><p class="cv-note">Garment pattern and cloth simulation. Apache-2.0, by NodeMode.</p></div>`), thirdPartyNotices());
+    this.body.append(el(`<div class="cv-about">${brandMark(48)}<p class="cv-about-name">FormFabric</p><p class="cv-note">Version ${VERSION}</p><p class="cv-note">Garment pattern and cloth simulation. Apache-2.0, by NodeMode.</p>${CREDITS.map((c) => `<p class="cv-note">${c}</p>`).join('')}</div>`), thirdPartyNotices());
     this.button('Close', 'primary', () => this.close());
   }
 }
