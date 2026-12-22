@@ -10,6 +10,11 @@ const CELL: f32 = 0.02;
 const REACH: f32 = 0.10;
 const ROUNDS: usize = 3;
 const SPREAD: usize = 6;
+const VALLEY: f32 = 0.03;
+/// Points this much further out than their clearance stay where the skin weights put them.
+const FAR: f32 = 0.03;
+/// How deep one garment may lie inside another before they count as apart.
+const LAP: f32 = 0.04;
 
 pub const TRUNK: u16 = 1;
 pub const ARM: [u16; 2] = [2, 8];
@@ -168,6 +173,9 @@ impl<'a> Surface<'a> {
     /// The nearest point on the parts in `mask`: how far `p` stands outside it (negative inside), the point and the
     /// way out.
     pub fn nearest(&self, p: Vec3, mask: u16) -> Option<(f32, Vec3, Vec3)> {
+        if p.cmplt(self.low - REACH).any() || self.points.is_empty() {
+            return None;
+        }
         let mut best: Option<(f32, Vec3, u32, u8)> = None;
         let mut reach = 0.6 * CELL;
         loop {
@@ -185,7 +193,7 @@ impl<'a> Surface<'a> {
             if best.is_some_and(|b| b.0 <= reach * reach) || reach >= REACH {
                 break;
             }
-            reach = (reach * 2.0).min(REACH);
+            reach = best.map_or(reach * 2.0, |b| b.0.sqrt() * 1.0001).min(REACH);
         }
         let (d, q, f, on) = best.filter(|b| b.0 <= REACH * REACH)?;
         let n = match on {
@@ -204,8 +212,84 @@ impl<'a> Surface<'a> {
         }
     }
 
-    /// The triangles of this surface that cut through the triangle `t`, among the parts in `mask`.
-    pub fn crossing(&self, t: [Vec3; 3], mask: u16, found: &mut Vec<u32>) {
+    pub fn normal(&self, v: u32) -> Vec3 {
+        self.corner[v as usize]
+    }
+
+    /// How far it is from `q` on the surface along `n` to one of the parts in `mask` that faces it, up to `reach`: the gap a
+    /// fold of the hip, an armpit or an arm against the side leaves.
+    pub fn gap(&self, q: Vec3, n: Vec3, reach: f32, mask: u16) -> Option<f32> {
+        self.ahead(q, n, 1e-5, reach, -1.0, mask)
+    }
+
+    /// The first surface of the parts in `mask` that `n` meets between `from` and `reach`: one turned toward `q`
+    /// (`turn` -1) or away (1).
+    pub fn ahead(&self, q: Vec3, n: Vec3, from: f32, reach: f32, turn: f32, mask: u16) -> Option<f32> {
+        let end = q + n * reach;
+        let mut best = f32::MAX;
+        for f in self.cells(q.min(end), q.max(end)) {
+            if self.zone[f as usize] & mask == 0 {
+                continue;
+            }
+            let face = self.face[f as usize];
+            let along = face.dot(n);
+            if along * turn <= 0.05 {
+                continue;
+            }
+            let t = self.triangles[f as usize].map(|v| self.points[v as usize]);
+            let d = (t[0] - q).dot(face) / along;
+            if d <= from || d >= best || d > reach {
+                continue;
+            }
+            let x = q + n * d;
+            if (0..3).all(|k| (t[(k + 1) % 3] - t[k]).cross(x - t[k]).dot(face) >= -1e-8) {
+                best = d;
+            }
+        }
+        (best < f32::MAX).then_some(best)
+    }
+
+    /// Whether a ray from `p` meets this surface at all, on either side.
+    pub fn stops(&self, p: Vec3, way: Vec3) -> bool {
+        let inv = way.map(|x| if x.abs() < 1e-9 { 1e9 } else { 1.0 / x });
+        let high = self.low + Vec3::new(self.size[0] as f32, self.size[1] as f32, self.size[2] as f32) * CELL;
+        let (a, b) = ((self.low - p) * inv, (high - p) * inv);
+        let (enter, leave) = (a.min(b).max_element().max(0.0), a.max(b).min_element());
+        if enter >= leave {
+            return false;
+        }
+        let at = (p + way * (enter + 1e-5) - self.low) / CELL;
+        let mut cell = [0, 1, 2].map(|k| (at[k].max(0.0) as i64).min(self.size[k] as i64 - 1));
+        let step = [0, 1, 2].map(|k| if way[k] >= 0.0 { 1i64 } else { -1 });
+        let mut next = [0, 1, 2].map(|k| (self.low[k] + (cell[k] + i64::from(way[k] >= 0.0)) as f32 * CELL - p[k]) * inv[k]);
+        loop {
+            let c = cell[0] as usize + self.size[0] * (cell[1] as usize + self.size[1] * cell[2] as usize);
+            for f in &self.held[self.start[c] as usize..self.start[c + 1] as usize] {
+                let t = self.triangles[*f as usize].map(|v| self.points[v as usize]);
+                let (u, v) = (t[1] - t[0], t[2] - t[0]);
+                let h = way.cross(v);
+                let det = u.dot(h);
+                if det.abs() < 1e-14 {
+                    continue;
+                }
+                let s = p - t[0];
+                let q = s.cross(u);
+                let (x, y) = (s.dot(h) / det, way.dot(q) / det);
+                if x >= 0.0 && y >= 0.0 && x + y <= 1.0 && v.dot(q) / det > 1e-5 {
+                    return true;
+                }
+            }
+            let k = if next[0] <= next[1] && next[0] <= next[2] { 0 } else if next[1] <= next[2] { 1 } else { 2 };
+            cell[k] += step[k];
+            if cell[k] < 0 || cell[k] >= self.size[k] as i64 {
+                return false;
+            }
+            next[k] += (CELL * inv[k]).abs();
+        }
+    }
+
+    /// The triangles of this surface that cut through the triangle `t`, among the parts in `mask`, and where.
+    pub fn crossing(&self, t: [Vec3; 3], mask: u16, found: &mut Vec<(u32, Vec3)>) {
         found.clear();
         let (lo, hi) = (t[0].min(t[1]).min(t[2]), t[0].max(t[1]).max(t[2]));
         let mut seen: Vec<u32> = self.cells(lo, hi).filter(|f| self.zone[*f as usize] & mask != 0).collect();
@@ -216,25 +300,26 @@ impl<'a> Surface<'a> {
             if u[0].min(u[1]).min(u[2]).cmpgt(hi).any() || u[0].max(u[1]).max(u[2]).cmplt(lo).any() {
                 continue;
             }
-            if (0..3).any(|k| pierces(t[k], t[(k + 1) % 3], u) || pierces(u[k], u[(k + 1) % 3], t)) {
-                found.push(f);
+            if let Some(x) = (0..3).find_map(|k| pierces(t[k], t[(k + 1) % 3], u).or_else(|| pierces(u[k], u[(k + 1) % 3], t))) {
+                found.push((f, x));
             }
         }
     }
 }
 
-fn pierces(p: Vec3, q: Vec3, t: [Vec3; 3]) -> bool {
+/// Where the segment `p` to `q` goes through a triangle.
+fn pierces(p: Vec3, q: Vec3, t: [Vec3; 3]) -> Option<Vec3> {
     let (p, q) = (p.as_dvec3(), q.as_dvec3());
     let [a, b, c] = t.map(|v| v.as_dvec3());
     let n = (b - a).cross(c - a);
     let (s, e) = ((p - a).dot(n), (q - a).dot(n));
     if s * e >= 0.0 {
-        return false;
+        return None;
     }
     let x = p + (q - p) * (s / (s - e));
     let side = |u: glam::DVec3, v: glam::DVec3| (v - u).cross(x - u).dot(n);
     let (u, v, w) = (side(a, b), side(b, c), side(c, a));
-    (u > 0.0 && v > 0.0 && w > 0.0) || (u < 0.0 && v < 0.0 && w < 0.0)
+    ((u > 0.0 && v > 0.0 && w > 0.0) || (u < 0.0 && v < 0.0 && w < 0.0)).then(|| x.as_vec3())
 }
 
 /// What a garment needs beside its skinned points: each point's clearance (metres), the parts it answers to and its
@@ -263,17 +348,37 @@ impl Shell {
         &self.next[self.start[v] as usize..self.start[v + 1] as usize]
     }
 
+    /// Where point `v` goes from `p`: onto its clearance over the nearest skin; where another part of the body closes
+    /// in over that skin, into the near half of the gap between them; where two surfaces meet in a valley, along the
+    /// first until it clears the second as well.
     fn out(&self, body: &Surface, v: usize, p: Vec3) -> Vec3 {
-        match body.nearest(p, self.parts[v]) {
-            Some((d, q, n)) if d < self.clearance[v] => q + n * self.clearance[v],
-            _ => p,
+        let c = self.clearance[v];
+        let Some((d, q, n)) = body.nearest(p, self.parts[v]) else { return p };
+        if d >= c {
+            return p;
         }
+        if let Some(h) = body.gap(q, n, 4.0 * c, self.parts[v]) {
+            let room = 0.45 * h * c / (c + 0.003);
+            if room < c {
+                return q + n * room;
+            }
+        }
+        let x = q + n * c;
+        if let Some((e, _, m)) = body.nearest(x, self.parts[v]) {
+            let slope = m - n * m.dot(n);
+            let steep = slope.length();
+            if e < 0.9 * c && steep > 0.35 {
+                return x + slope / steep * ((c - e) / steep).min(VALLEY);
+            }
+        }
+        x
     }
 
     /// Moves the skinned points `x` clear of the posed body.
     pub fn settle(&self, body: &Surface, x: &mut [Vec3]) {
+        let clear: Vec<bool> = x.iter().enumerate().map(|(v, p)| body.nearest(*p, self.parts[v]).is_none_or(|n| n.0 > self.clearance[v] + FAR)).collect();
         for _ in 0..ROUNDS {
-            let mut moved: Vec<Vec3> = x.iter().enumerate().map(|(v, p)| self.out(body, v, *p) - *p).collect();
+            let mut moved: Vec<Vec3> = x.iter().enumerate().map(|(v, p)| if clear[v] { Vec3::ZERO } else { self.out(body, v, *p) - *p }).collect();
             if moved.iter().all(|m| *m == Vec3::ZERO) {
                 return;
             }
@@ -288,8 +393,37 @@ impl Shell {
             }
             x.iter_mut().zip(moved).for_each(|(p, m)| *p += m);
         }
-        for (v, p) in x.iter_mut().enumerate() {
+        for (v, p) in x.iter_mut().enumerate().filter(|(v, _)| !clear[*v]) {
             *p = self.out(body, v, *p);
+        }
+    }
+
+    /// Moves the points `x` of a garment, already clear of the body, outside another one worn under it: `under` is
+    /// that garment's outer layer as it stands in this pose, `gap` how far each point stays off it (metres). The
+    /// push fades out past the edges of `under`, where there is nothing to cover.
+    pub fn over(&self, under: &Surface, gap: &[f32], x: &mut [Vec3]) {
+        let push = |v: usize, p: Vec3| {
+            let Some((_, q, n)) = under.nearest(p, self.parts[v]) else { return Vec3::ZERO };
+            let r = p - q;
+            let side = r.dot(n);
+            let past = (r - n * side).length();
+            if side >= gap[v] || side < -LAP {
+                return Vec3::ZERO;
+            }
+            n * (gap[v] - side) * (1.0 - (past - 0.002) / 0.02).clamp(0.0, 1.0)
+        };
+        for round in 0..=ROUNDS {
+            let mut moved: Vec<Vec3> = x.iter().enumerate().map(|(v, p)| push(v, *p)).collect();
+            for _ in 0..if round < ROUNDS { SPREAD } else { 0 } {
+                moved = (0..x.len())
+                    .map(|v| {
+                        let near = self.beside(v);
+                        let mean = near.iter().map(|u| moved[*u as usize]).sum::<Vec3>() / near.len().max(1) as f32;
+                        if mean.length_squared() > moved[v].length_squared() { moved[v].lerp(mean, 0.7) } else { moved[v] }
+                    })
+                    .collect();
+            }
+            x.iter_mut().zip(moved).for_each(|(p, m)| *p += m);
         }
     }
 }

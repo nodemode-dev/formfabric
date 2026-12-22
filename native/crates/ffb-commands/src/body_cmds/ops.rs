@@ -103,7 +103,7 @@ pub(crate) fn default_name() -> &'static str {
 
 fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let named = a.get("name").and_then(Value::as_str).map_or_else(|| ffb_shape::preset(default_name()), ffb_shape::preset);
-    if let Some(preset) = named.filter(|p| p.model != "mpfb2") {
+    if let Some(preset) = named.filter(|p| p.model != "mpfb2" || (ffb_shape::available(p.model) && super::library::find(p.name).is_none())) {
         if !ffb_shape::available(preset.model) {
             return Err(CommandError::new("not_found", format!("{} comes from the {} pack, which is not installed; body.pack says how to get it", preset.name, ffb_shape::make::pack_title(preset.model))));
         }

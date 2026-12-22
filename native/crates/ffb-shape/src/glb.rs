@@ -37,8 +37,17 @@ fn floats(v: impl Iterator<Item = f32>) -> Vec<u8> {
 }
 
 /// `raised` is how far this app's body stands above the base's own document (metres), taken off again so the
-/// garment and the base share one rest frame. `extras` goes on the mesh.
-pub fn write(body: &Body, g: &Garment, raised: f32, name: &str, colour: [f32; 3], extras: Value) -> Vec<u8> {
+/// garment and the base share one rest frame. `extras` goes on the mesh, with `hide_skin`: the body triangles not
+/// drawn while the garment is worn, as runs of first triangle and count over the base mesh's own triangle order.
+pub fn write(body: &Body, g: &Garment, raised: f32, name: &str, colour: [f32; 3], mut extras: Value) -> Vec<u8> {
+    let mut runs: Vec<[u32; 2]> = Vec::new();
+    for t in &g.hide {
+        match runs.last_mut() {
+            Some(r) if r[0] + r[1] == *t => r[1] += 1,
+            _ => runs.push([*t, 1]),
+        }
+    }
+    extras["hide_skin"] = json!({"base_vertices": body.positions.len(), "base_triangles": body.triangles.len(), "triangles": g.hide.len(), "runs": runs});
     let mut b = Bin { data: Vec::new(), views: Vec::new(), accessors: Vec::new() };
     let points: Vec<Vec3> = g.points.iter().map(|p| *p - Vec3::Y * raised).collect();
     let mut normal = vec![Vec3::ZERO; points.len()];

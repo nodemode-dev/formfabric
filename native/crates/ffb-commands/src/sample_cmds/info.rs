@@ -185,7 +185,7 @@ impl Info {
         }
         let bare = |n: &str| n.to_lowercase().rsplit(':').next().unwrap_or_default().to_string();
         let jp = |name: &str| body.joints.iter().position(|j| bare(&j.name).starts_with(name)).map(|i| v64(frames.pos[i]));
-        let y_neck = jp("neck01").or_else(|| jp("neck"))?[1];
+        let y_neck = jp("neck01").or_else(|| jp("neck")).or_else(|| jp("c_neck"))?[1];
         let knees: Vec<f64> = ffb_body::ik::leg_chains(&body.joints, &frames.pos).iter().map(|l| f64::from(frames.pos[l.b][1])).collect();
         let y_knee = jp("lowerleg01").map(|p| p[1]).or_else(|| (!knees.is_empty()).then(|| knees.iter().sum::<f64>() / knees.len() as f64)).unwrap_or(f64::from(lm.crotch) * 0.6);
         let shoulder_y = f64::from(sh.unwrap_or(lm.shoulder));

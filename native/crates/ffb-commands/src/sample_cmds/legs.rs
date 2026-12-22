@@ -3,12 +3,12 @@
 
 use serde_json::json;
 
-use super::draft::{bez_poly, finish_panel, seam, span, Builder, Draft, Kind, PanelDraft, P2};
+use super::draft::{bez_poly, d2,finish_panel, seam, span, Builder, Draft, Kind, PanelDraft, P2};
 use super::info::{dist2, Info, RING_N};
 
-const WAIST_EASE: f64 = 14.0;
+const WAIST_EASE: f64 = 2.0;
 const HIP_EASE: f64 = 56.0;
-const CROTCH_DROP: f64 = 16.0;
+const CROTCH_DROP: f64 = 5.0;
 const BACK_RISE: f64 = 22.0;
 const TURN: f64 = 45.0;
 const NEAR: f64 = 9.0;
@@ -104,9 +104,12 @@ fn panel(c: &Cut, name: &str, back: bool, sign: f64, y0: f64, crotch: f64, girth
     let depth = c.hip_drop - c.crotch_drop;
     let mut bd = Builder::start(in_hem);
     bd.line_to("hem", out_hem);
-    let mut side: Vec<P2> = vec![out_hem, [c.hip, c.crotch_drop]];
-    side.push([c.hip, c.hip_drop]);
-    side.push([c.waist, 0.0]);
+    let turns = [out_hem, [c.hip, c.crotch_drop], [c.hip, c.hip_drop], [c.waist, 0.0]];
+    let mut side: Vec<P2> = vec![out_hem];
+    for w in turns.windows(2) {
+        let n = (d2(w[0], w[1]) / 60.0).ceil().max(1.0) as usize;
+        side.extend((1..=n).map(|k| { let t = k as f64 / n as f64; [w[0][0] + (w[1][0] - w[0][0]) * t, w[0][1] + (w[1][1] - w[0][1]) * t] }));
+    }
     bd.curve("side", &side, false);
     bd.line_to("waist", [0.0, c.raise]);
     let bend = bez_poly([[0.0, c.hip_drop], [0.0, c.hip_drop - 0.62 * depth], [-0.38 * c.fork, c.crotch_drop], fork], 6);
@@ -140,13 +143,15 @@ pub fn draft(info: &Info, long: bool) -> Draft {
     let thigh = around(crotch - 10.0);
     let hip = (h + HIP_EASE) / 4.0;
     let forks = (thigh + 64.0 - 2.0 * hip).clamp(0.10 * h, 0.22 * h);
-    let widest = (0..=20).map(|k| hem_y + (crotch - 60.0 - hem_y) * k as f64 / 20.0).map(|y| {
-        let t = (crotch - y) / (crotch - hem_y).max(1.0);
-        let top = 2.0 * hip + forks;
-        let need = around(y) + if long { 58.0 } else { 74.0 };
-        if t > 0.35 { top + (need - top) / t } else { 0.0 }
-    }).fold(0.0f64, f64::max);
-    let hem = widest.max(if long { 380.0 } else { 0.0 });
+    let top = 2.0 * hip + forks;
+    let widest = (0..=20)
+        .map(|k| hem_y + 0.55 * (crotch - hem_y) * k as f64 / 20.0)
+        .map(|y| {
+            let t = (crotch - y) / (crotch - hem_y).max(1.0);
+            top + (around(y) + if long { 48.0 } else { 40.0 } - top) / t
+        })
+        .fold(0.0f64, f64::max);
+    let hem = widest.max(if long { 370.0 } else { 0.0 }).min(0.98 * top);
     let cut = |back: bool| Cut {
         waist: (w + WAIST_EASE) / 4.0,
         hip,
