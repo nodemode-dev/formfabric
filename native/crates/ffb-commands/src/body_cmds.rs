@@ -6,7 +6,7 @@ mod view;
 
 pub use stream::StreamState;
 
-pub(crate) use ops::from_pack;
+pub(crate) use ops::{default_name, from_pack};
 
 use crate::{Command, Session};
 

@@ -99,6 +99,8 @@ pub struct Info {
     pub prep: Prepared,
     rings: Vec<Ring>,
     ring_y0: f64,
+    legs: [Vec<Ring>; 2],
+    leg_y0: f64,
 }
 
 fn hull(points: &mut Vec<[f64; 2]>) -> Vec<[f64; 2]> {
@@ -184,7 +186,8 @@ impl Info {
         let bare = |n: &str| n.to_lowercase().rsplit(':').next().unwrap_or_default().to_string();
         let jp = |name: &str| body.joints.iter().position(|j| bare(&j.name).starts_with(name)).map(|i| v64(frames.pos[i]));
         let y_neck = jp("neck01").or_else(|| jp("neck"))?[1];
-        let y_knee = jp("lowerleg01").map(|p| p[1]).unwrap_or(f64::from(lm.crotch) * 0.6);
+        let knees: Vec<f64> = ffb_body::ik::leg_chains(&body.joints, &frames.pos).iter().map(|l| f64::from(frames.pos[l.b][1])).collect();
+        let y_knee = jp("lowerleg01").map(|p| p[1]).or_else(|| (!knees.is_empty()).then(|| knees.iter().sum::<f64>() / knees.len() as f64)).unwrap_or(f64::from(lm.crotch) * 0.6);
         let shoulder_y = f64::from(sh.unwrap_or(lm.shoulder));
         let mut y_armpit = shoulder_y - 70.0;
         let mut y = shoulder_y - 10.0;
@@ -341,6 +344,32 @@ impl Info {
                 Ring { c: [a.c[0] * (1.0 - w) + b.c[0] * w, a.c[1] * (1.0 - w) + b.c[1] * w], r: a.r.iter().zip(&b.r).map(|(p, q)| p * (1.0 - w) + q * w).collect() }
             })
             .collect();
+        let bare_legs: Vec<[u32; 3]> = body.triangles.iter().copied().filter(|t| t.iter().all(|&v| !mask[v as usize])).collect();
+        let below = Slicer::new(&pos, &bare_legs);
+        let leg_y0 = f64::from(lm.floor) + 40.0;
+        let legs = [1.0, -1.0].map(|sign: f64| {
+            let count = ((f64::from(lm.crotch) + 70.0 - leg_y0) / RING_STEP) as usize + 1;
+            let mut out: Vec<Ring> = Vec::with_capacity(count);
+            for k in 0..count {
+                let mut pts: Vec<[f64; 2]> = below
+                    .loops((leg_y0 + k as f64 * RING_STEP) as f32)
+                    .iter()
+                    .filter(|l| l.area > 400.0)
+                    .flat_map(|l| l.pts.iter().map(|p| [f64::from(p[0]), f64::from(p[1])]))
+                    .filter(|p| p[0] * sign > 0.0)
+                    .collect();
+                if pts.len() < 6 {
+                    if let Some(prev) = out.last().cloned() {
+                        out.push(prev);
+                        continue;
+                    }
+                    pts = vec![[sign * 60.0, -40.0], [sign * 140.0, -40.0], [sign * 140.0, 40.0], [sign * 60.0, 40.0]];
+                }
+                let h = hull(&mut pts);
+                out.push(polar(&h));
+            }
+            out
+        });
         let skin_offset = if body.skin_offset > 0.0 { body.skin_offset } else { 3.0 };
         Some(Info {
             name: body.name.clone(),
@@ -360,7 +389,36 @@ impl Info {
             prep: Prepared::from_collider(&ffb_body::collider(body)),
             rings,
             ring_y0: y_lo,
+            legs,
+            leg_y0,
         })
+    }
+
+    /// The outline of one leg at a height (`sign` +1 the wearer's left), from the front round to the left.
+    pub fn leg_ring(&self, sign: f64, y: f64) -> Vec<[f64; 2]> {
+        let rings = &self.legs[usize::from(sign < 0.0)];
+        let f = ((y - self.leg_y0) / RING_STEP).clamp(0.0, (rings.len() - 1) as f64);
+        let i = f.floor() as usize;
+        let (a, b, w) = (&rings[i], &rings[(i + 1).min(rings.len() - 1)], f.fract());
+        (0..RING_N)
+            .map(|k| {
+                let th = std::f64::consts::TAU * k as f64 / RING_N as f64;
+                let r = a.r[k] * (1.0 - w) + b.r[k] * w;
+                [a.c[0] * (1.0 - w) + b.c[0] * w + r * th.sin(), a.c[1] * (1.0 - w) + b.c[1] * w + r * th.cos()]
+            })
+            .collect()
+    }
+
+    pub fn leg_ring_pts(&self, sign: f64, y: f64, d: f64) -> Vec<[f64; 2]> {
+        let ring = self.leg_ring(sign, y);
+        let c = ring.iter().fold([0.0; 2], |c, p| [c[0] + p[0] / RING_N as f64, c[1] + p[1] / RING_N as f64]);
+        ring.iter()
+            .map(|p| {
+                let v = [p[0] - c[0], p[1] - c[1]];
+                let l = (v[0] * v[0] + v[1] * v[1]).sqrt().max(1e-9);
+                [p[0] + v[0] / l * d, p[1] + v[1] / l * d]
+            })
+            .collect()
     }
 
     pub fn measure(&self, key: &str) -> f64 {

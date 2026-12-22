@@ -327,6 +327,10 @@ impl<'a> Fitter<'a> {
     pub fn point(&self, pi: usize, q: P2) -> V {
         match self.draft.panels[pi].kind {
             Kind::Sleeve => self.sleeve(pi, q),
+            Kind::Leg => match &self.draft.panels[pi].leg {
+                Some(leg) => self.push_out(super::legs::place(self.info, &self.draft.panels[pi], leg, q), 1.5),
+                None => [0.0; 3],
+            },
             _ => self.torso(pi, q),
         }
     }

@@ -96,10 +96,16 @@ pub(crate) fn from_pack(s: &mut Session) -> Vec<u32> {
     out
 }
 
+/// The library body a project starts from: the first whose pack is installed, or the bundled MPFB2 Female.
+pub(crate) fn default_name() -> &'static str {
+    ffb_shape::LIBRARY.iter().find(|p| ffb_shape::available(p.model)).filter(|p| p.model == "body-female-realistic").map_or("MPFB2 Female", |p| p.name)
+}
+
 fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
-    if let Some(preset) = a.get("name").and_then(Value::as_str).and_then(ffb_shape::preset).filter(|p| p.model != "mpfb2") {
-        if !ffb_shape::pack::installed() {
-            return Err(CommandError::new("not_found", format!("{} comes from the form3d body pack, which is not installed; body.pack says how to get it", preset.name)));
+    let named = a.get("name").and_then(Value::as_str).map_or_else(|| ffb_shape::preset(default_name()), ffb_shape::preset);
+    if let Some(preset) = named.filter(|p| p.model != "mpfb2") {
+        if !ffb_shape::available(preset.model) {
+            return Err(CommandError::new("not_found", format!("{} comes from the {} pack, which is not installed; body.pack says how to get it", preset.name, ffb_shape::make::pack_title(preset.model))));
         }
         let body = ffb_shape::build(&preset.shape(), preset.name).map_err(|e| CommandError::new("import_failed", e))?;
         return Ok(add(s, "Load Body", body));
