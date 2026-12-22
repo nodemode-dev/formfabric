@@ -17,7 +17,14 @@ People to fit garments on, and garments that stay on them.
 
 - form3d 0.17.2.
 - A body whose mesh changes is swapped in together with its colours.
+- The library list shows all eight bodies, and the Maps to FormShot strip wraps in a narrow 3D view instead of being cut off.
+- Templates: a body taken from the body pack has hair, and the skirt's picture shows the skirt from the waist down.
 - The code of conduct has a section on acceptable use.
+
+### Notes
+
+- MHR pose correctives stay off; there is no switch for them. The MHR and MPFB2 bodies have no drawn eyes.
+- A tight leg on Final with negative ease still slides into a band at the knee (S-formfabric-005).
 
 ## v0.65.0 · 2026-12-21
 
