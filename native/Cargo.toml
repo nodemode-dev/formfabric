@@ -24,16 +24,20 @@ ffb-anim = { path = "crates/ffb-anim" }
 ffb-remesh = { path = "crates/ffb-remesh" }
 ffb-neural = { path = "crates/ffb-neural", default-features = false }
 ffb-shape = { path = "crates/ffb-shape" }
-frg-core = { path = "../vendor/form3d-0.14.0/crates/frg-core" }
-frg-body = { path = "../vendor/form3d-0.14.0/crates/frg-body" }
-frg-measure = { path = "../vendor/form3d-0.14.0/crates/frg-measure" }
-frg-pose = { path = "../vendor/form3d-0.14.0/crates/frg-pose" }
-frg-weights = { path = "../vendor/form3d-0.14.0/crates/frg-weights" }
-frg-tissue = { path = "../vendor/form3d-0.14.0/crates/frg-tissue" }
-frg-attach = { path = "../vendor/form3d-0.14.0/crates/frg-attach" }
-frg-motion = { path = "../vendor/form3d-0.14.0/crates/frg-motion" }
-frg-groom = { path = "../vendor/form3d-0.14.0/crates/frg-groom" }
-frg-hairsim = { path = "../vendor/form3d-0.14.0/crates/frg-hairsim" }
+frg-core = { path = "../vendor/form3d-0.17.0/crates/frg-core" }
+frg-anim = { path = "../vendor/form3d-0.17.0/crates/frg-anim" }
+frg-basemesh = { path = "../vendor/form3d-0.17.0/crates/frg-basemesh" }
+frg-body = { path = "../vendor/form3d-0.17.0/crates/frg-body" }
+frg-measure = { path = "../vendor/form3d-0.17.0/crates/frg-measure" }
+frg-pose = { path = "../vendor/form3d-0.17.0/crates/frg-pose" }
+frg-weights = { path = "../vendor/form3d-0.17.0/crates/frg-weights" }
+frg-tissue = { path = "../vendor/form3d-0.17.0/crates/frg-tissue" }
+frg-attach = { path = "../vendor/form3d-0.17.0/crates/frg-attach" }
+frg-motion = { path = "../vendor/form3d-0.17.0/crates/frg-motion" }
+frg-groom = { path = "../vendor/form3d-0.17.0/crates/frg-groom" }
+frg-hairsim = { path = "../vendor/form3d-0.17.0/crates/frg-hairsim" }
+frg-facesolve = { path = "../vendor/form3d-0.17.0/crates/frg-facesolve" }
+frg-gnm = { path = "../vendor/form3d-0.17.0/crates/frg-gnm" }
 glam = "0.34"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }

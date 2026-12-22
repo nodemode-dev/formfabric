@@ -443,5 +443,11 @@ pub fn measure_geometry(pos: &[V3], tris: &[[u32; 3]], joints: &[Joint], frames:
 pub fn measure(body: &Body) -> BTreeMap<String, f64> {
     let posed = skin::posed_positions(body);
     let frames = skin::frames(&body.joints, Some(&body.pose));
-    measure_geometry(&posed, &body.triangles, &body.joints, &frames)
+    let mut out = measure_geometry(&posed, &body.triangles, &body.joints, &frames);
+    for k in ["height", "inseam"] {
+        if let Some(v) = out.get_mut(k) {
+            *v += body.foot_gap;
+        }
+    }
+    out
 }
