@@ -15,6 +15,8 @@ const VALLEY: f32 = 0.03;
 const FAR: f32 = 0.03;
 /// How deep one garment may lie inside another before they count as apart.
 const LAP: f32 = 0.04;
+const NUDGE: f32 = 0.0015;
+const NUDGES: usize = 6;
 
 pub const TRUNK: u16 = 1;
 pub const ARM: [u16; 2] = [2, 8];
@@ -395,6 +397,31 @@ impl Shell {
         }
         for (v, p) in x.iter_mut().enumerate().filter(|(v, _)| !clear[*v]) {
             *p = self.out(body, v, *p);
+        }
+    }
+
+    /// The last step, after `settle` or `over`: where a triangle of the garment is still cut by a counted triangle of
+    /// `solid` (a crease between points that are each clear of it), its points go `NUDGE` further out of `skin`, at
+    /// most `NUDGES` times. For skin, `solid` and `skin` are both the body and the drawn triangles count; for a
+    /// garment underneath, `solid` is all of it, `skin` its outer layer, and every triangle counts.
+    pub fn free(&self, triangles: &[[u32; 3]], solid: &Surface, skin: &Surface, counts: impl Fn(u32) -> bool, x: &mut [Vec3]) {
+        let mut hits = Vec::new();
+        for _ in 0..NUDGES {
+            let mut cut = vec![false; x.len()];
+            for t in triangles {
+                solid.crossing(t.map(|v| x[v as usize]), t.iter().fold(0, |m, v| m | self.parts[*v as usize]), &mut hits);
+                if hits.iter().any(|h| counts(h.0)) {
+                    t.iter().for_each(|v| cut[*v as usize] = true);
+                }
+            }
+            if !cut.contains(&true) {
+                return;
+            }
+            for v in (0..x.len()).filter(|v| cut[*v]) {
+                if let Some((_, _, out)) = skin.nearest(x[v], self.parts[v]) {
+                    x[v] += out * NUDGE;
+                }
+            }
         }
     }
 
