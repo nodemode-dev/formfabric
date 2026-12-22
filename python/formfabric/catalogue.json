@@ -156,7 +156,7 @@
     "additionalProperties": false,
     "properties": {
      "body": {
-      "description": "Body id in the project, or the name of a library body to load (MPFB2 Female or MPFB2 Male). Defaults to the first body, or MPFB2 Female when the project has none.",
+      "description": "Body id in the project, or the name of a library body to load (body.list shows them). Defaults to the first body, or when the project has none to the first library body: Blender Female with the base mesh pack installed, else MPFB2 Female.",
       "type": [
        "integer",
        "string"
@@ -172,7 +172,9 @@
       "enum": [
        "tshirt",
        "skirt",
-       "dress"
+       "dress",
+       "trousers",
+       "shorts"
       ],
       "type": "string"
      },
@@ -8905,12 +8907,23 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
-   "description": "The form3d body pack: whether it is installed, where, its version, archive, address, size and SHA-256, and the library bodies it evaluates. When it is installed, MPFB2 Female and MPFB2 Male are evaluated from its MPFB2 base and shape values instead of the bundled files, and MHR Female and MHR Male join the library on its MHR base. The pack is downloaded only when the user asks (the Body drawer's Library, or ./formfabric packs bodies).",
+   "description": "The form3d body pack: whether it is installed, where, its version, archive, address, size and SHA-256, and the library bodies it evaluates. When it is installed, MPFB2 Female and MPFB2 Male are evaluated from its MPFB2 base and shape values instead of the bundled files, and MHR Female and MHR Male join the library on its MHR base. With pack, the same for another data pack: basemeshes (Blender Studio's realistic and stylized bodies, CC0, at one size and without sliders), groom (hair, brows and lashes) or poses (the pose library). Packs are downloaded only when the user asks (the Body drawer's Library, or ./formfabric packs <name>).",
    "group": "body",
    "id": "body.pack",
    "inputSchema": {
     "additionalProperties": false,
-    "properties": {},
+    "properties": {
+     "pack": {
+      "default": "bodies",
+      "enum": [
+       "bodies",
+       "basemeshes",
+       "groom",
+       "poses"
+      ],
+      "type": "string"
+     }
+    },
     "required": [],
     "type": "object"
    },
@@ -9639,6 +9652,219 @@
    "keys": [],
    "label": "Remove Accessory",
    "name": "attach_remove"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The hairstyles, brows and lashes of the form3d hair pack (id, name, description, length) and what the body wears: style ids, hair colour (depth, red and grey, 0 to 1) and whether the hair is shown. installed is false until the hair pack is downloaded; eyes are drawn without it.",
+   "group": "body",
+   "id": "body.looks",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first library body.",
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Hairstyles",
+   "name": "body_looks"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Set a library body's hair, brows and lashes by style id from body.looks (an empty id takes them off), the hair's colour, and whether the hair is shown while a garment is fitted. They are drawn with the body and follow its pose; cloth never collides with them and no measurement counts them. Only what is given changes. One undo step.",
+   "group": "body",
+   "id": "body.look",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "brows": {
+      "type": "string"
+     },
+     "depth": {
+      "description": "0 blond, 100 black.",
+      "maximum": 100,
+      "minimum": 0,
+      "type": "number"
+     },
+     "grey": {
+      "maximum": 100,
+      "minimum": 0,
+      "type": "number"
+     },
+     "hair": {
+      "type": "string"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first library body.",
+      "type": "integer"
+     },
+     "lashes": {
+      "type": "string"
+     },
+     "red": {
+      "maximum": 100,
+      "minimum": 0,
+      "type": "number"
+     },
+     "show_hair": {
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Hair and Face",
+   "name": "body_look"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The poses of the form3d pose pack, adapted from Blender Studio's Ellie Pose Library (CC BY): id, name, category (full, hands or face), tags, whether the body can take each (face poses need expressions, which these bodies do not have), and which are applied. Give the credit line where work made with them is shown.",
+   "group": "body",
+   "id": "body.library_poses",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "description": "Body id. Defaults to the first library body.",
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Pose Library",
+   "name": "body_library_poses"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Put a library body in a full-body or hand pose from body.library_poses by amount, over the stance it stood in; amount 0 takes the pose off. A full pose and a hand pose can be on at once. Drapes that are baked follow the body; otherwise run the simulation to let the cloth follow. One undo step.",
+   "group": "body",
+   "id": "body.library_pose",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "default": 100,
+      "maximum": 100,
+      "minimum": 0,
+      "type": "number"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first library body.",
+      "type": "integer"
+     },
+     "mirrored": {
+      "default": false,
+      "type": "boolean"
+     },
+     "pose": {
+      "type": "string"
+     },
+     "side": {
+      "default": "both",
+      "description": "For hand poses.",
+      "enum": [
+       "left",
+       "right",
+       "both"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "pose"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Library Pose",
+   "name": "body_library_pose"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Write the draped garment as a skinned GLB other apps can put on the same body: two layers with a thickness, weights from the body smoothed over the cloth, a clearance per point (_CLEARANCE), the body parts each point answers to (_PARTS) and the skin to hide under it (extras.hide_skin). First it is worn through the library's five full poses at 50 and 100 percent and mirrored, a range-of-motion clip and a walk, moved clear of the skin after skinning in each, and fitted for up to rounds rounds; the file is written only when no drawn skin comes through and no cloth shows inside out in any of them, unless anyway is true. An app that plays other poses has to apply the same collision step, or bake it for its clips. Needs a library body in its rest pose with the cloth settled on it, and the pose and motion packs. Takes a few minutes.",
+   "group": "export",
+   "id": "export.wearable",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "anyway": {
+      "default": false,
+      "description": "Write the file even when skin comes through; its extras say so.",
+      "type": "boolean"
+     },
+     "clearance": {
+      "default": 4.5,
+      "maximum": 15,
+      "minimum": 1,
+      "type": "number",
+      "unit": "mm"
+     },
+     "id": {
+      "description": "Body id. Defaults to the first library body.",
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "path": {
+      "description": "Absolute path ending in .glb.",
+      "type": "string",
+      "x-ffb-path": "file"
+     },
+     "rounds": {
+      "default": 2,
+      "maximum": 6,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "thickness": {
+      "default": 1.2,
+      "maximum": 10,
+      "minimum": 0.2,
+      "type": "number",
+      "unit": "mm"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Export Wearable Garment",
+   "name": "export_wearable"
   },
   {
    "annotations": {
@@ -16694,5 +16920,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.65.0"
+ "version": "0.66.0"
 }

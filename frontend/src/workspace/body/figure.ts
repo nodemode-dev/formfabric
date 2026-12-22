@@ -150,7 +150,7 @@ export class PoseLibrarySection {
     this.amount.set(100);
     this.mirrored = toggleField('Mirrored', () => void this.again());
     host.append(this.full.el, this.hands.el, this.amount.el, this.mirrored.el);
-    this.credit = el('<p class="ff-bd-note"></p>');
+    this.credit = el('<p class="ff-bd-note ff-bd-credit"></p>');
     host.appendChild(this.credit);
     this.note = packNote(host);
   }

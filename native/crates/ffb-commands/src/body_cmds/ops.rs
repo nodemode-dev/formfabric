@@ -93,6 +93,7 @@ pub(crate) fn from_pack(s: &mut Session) -> Vec<u32> {
         next.skin_offset = b.skin_offset;
         next.friction = b.friction;
         next.visible = b.visible;
+        next.look = Some(b.look.take().unwrap_or_else(|| ffb_shape::look::default_for(&b.name)));
         *b = next;
         out.push(b.id);
     }

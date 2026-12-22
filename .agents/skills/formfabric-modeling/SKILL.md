@@ -61,7 +61,7 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.65.0) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.66.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
@@ -1774,7 +1774,7 @@ Note: safe to repeat.
 
 ### export_wearable
 
-Write the draped garment as a skinned GLB other apps can put on the same body: two layers with a thickness, weights from the body smoothed over the cloth, a clearance per point (_CLEARANCE), the body parts each point answers to (_PARTS) and the skin to hide under it (extras.hide_skin). First it is worn through the library's five full poses at 50 and 100 percent and mirrored, a range-of-motion clip and a walk, moved clear of the skin after skinning in each, and fitted for up to rounds rounds; the file is written only when no drawn skin comes through in any of them, unless anyway is true. An app that plays other poses has to apply the same collision step, or bake it for its clips. Needs a library body in its rest pose with the cloth settled on it, and the pose and motion packs. Takes a few minutes.
+Write the draped garment as a skinned GLB other apps can put on the same body: two layers with a thickness, weights from the body smoothed over the cloth, a clearance per point (_CLEARANCE), the body parts each point answers to (_PARTS) and the skin to hide under it (extras.hide_skin). First it is worn through the library's five full poses at 50 and 100 percent and mirrored, a range-of-motion clip and a walk, moved clear of the skin after skinning in each, and fitted for up to rounds rounds; the file is written only when no drawn skin comes through and no cloth shows inside out in any of them, unless anyway is true. An app that plays other poses has to apply the same collision step, or bake it for its clips. Needs a library body in its rest pose with the cloth settled on it, and the pose and motion packs. Takes a few minutes.
 
 - `anyway`: boolean; default false; Write the file even when skin comes through; its extras say so.
 - `clearance`: number; default 4.5; range 1 to 15

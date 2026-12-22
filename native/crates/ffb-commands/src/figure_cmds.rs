@@ -117,7 +117,7 @@ fn garment(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let (kept, found) = trial::hold(body, &cloth, thickness as f32, clearance as f32, rounds).map_err(engine)?;
     let passed = found.failed.is_empty();
     let numbers = json!({
-        "frames": found.frames, "drawn_crossings": found.crossings, "drawn_crossings_in_sight": found.seen, "visible_skin": found.showing,
+        "frames": found.frames, "drawn_crossings": found.crossings, "drawn_crossings_in_sight": found.seen, "visible_skin": found.showing, "inside_out": found.torn,
         "hidden_skin_out_mm": found.proud, "hidden_skin_triangles": kept.hide.len(), "failed_in": found.failed,
     });
     if passed || a.get("anyway").and_then(Value::as_bool).unwrap_or(false) {
@@ -125,7 +125,7 @@ fn garment(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         crate::args::write_atomic(&path, &glb::write(body, &kept, trial::raised(body), &name, [0.25, 0.4, 0.6], extras))?;
         return Ok(json!({"path": path, "written": true, "passed": passed, "points": kept.points.len(), "triangles": kept.triangles.len(), "check": numbers}));
     }
-    Ok(json!({"path": path, "written": false, "passed": false, "check": numbers, "why": "skin comes through the cloth in the poses listed; loosen the garment there, raise clearance, or pass anyway to write it as it is"}))
+    Ok(json!({"path": path, "written": false, "passed": false, "check": numbers, "why": "skin comes through the cloth, or cloth shows inside out, in the poses listed; loosen the garment there, raise clearance, or pass anyway to write it as it is"}))
 }
 
 pub(crate) fn commands() -> Vec<Command> {
@@ -179,10 +179,10 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "export_wearable",
             group: Group::Export,
             label: "Export Wearable Garment",
-            description: "Write the draped garment as a skinned GLB other apps can put on the same body: two layers with a thickness, weights from the body smoothed over the cloth, a clearance per point (_CLEARANCE), the body parts each point answers to (_PARTS) and the skin to hide under it (extras.hide_skin). First it is worn through the library's five full poses at 50 and 100 percent and mirrored, a range-of-motion clip and a walk, moved clear of the skin after skinning in each, and fitted for up to rounds rounds; the file is written only when no drawn skin comes through in any of them, unless anyway is true. An app that plays other poses has to apply the same collision step, or bake it for its clips. Needs a library body in its rest pose with the cloth settled on it, and the pose and motion packs. Takes a few minutes.",
+            description: "Write the draped garment as a skinned GLB other apps can put on the same body: two layers with a thickness, weights from the body smoothed over the cloth, a clearance per point (_CLEARANCE), the body parts each point answers to (_PARTS) and the skin to hide under it (extras.hide_skin). First it is worn through the library's five full poses at 50 and 100 percent and mirrored, a range-of-motion clip and a walk, moved clear of the skin after skinning in each, and fitted for up to rounds rounds; the file is written only when no drawn skin comes through and no cloth shows inside out in any of them, unless anyway is true. An app that plays other poses has to apply the same collision step, or bake it for its clips. Needs a library body in its rest pose with the cloth settled on it, and the pose and motion packs. Takes a few minutes.",
             keys: &[],
             hints: FILE_OUT,
-            schema: || json!({"type": "object", "properties": {"id": id_prop(), "path": {"type": "string", "description": "Absolute path ending in .glb."}, "name": {"type": "string"}, "thickness": {"type": "number", "minimum": 0.2, "maximum": 10, "default": 1.2, "unit": "mm"}, "clearance": {"type": "number", "minimum": 1, "maximum": 15, "default": 4.5, "unit": "mm"}, "rounds": {"type": "integer", "minimum": 1, "maximum": 6, "default": 2}, "anyway": {"type": "boolean", "default": false, "description": "Write the file even when skin comes through; its extras say so."}}, "required": ["path"], "additionalProperties": false}),
+            schema: || json!({"type": "object", "properties": {"id": id_prop(), "path": {"type": "string", "x-ffb-path": "file", "description": "Absolute path ending in .glb."}, "name": {"type": "string"}, "thickness": {"type": "number", "minimum": 0.2, "maximum": 10, "default": 1.2, "unit": "mm"}, "clearance": {"type": "number", "minimum": 1, "maximum": 15, "default": 4.5, "unit": "mm"}, "rounds": {"type": "integer", "minimum": 1, "maximum": 6, "default": 2}, "anyway": {"type": "boolean", "default": false, "description": "Write the file even when skin comes through; its extras say so."}}, "required": ["path"], "additionalProperties": false}),
             run: garment,
         },
     ]

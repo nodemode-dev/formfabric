@@ -8,6 +8,10 @@ Living context for the window. What would be comments in `frontend/` lives here,
 - `figure.ts` :: `LookSection`, `PoseLibrarySection` · selects and sliders are filled once per body and pack change and patched in place. Style and pose names come from the packs and are not translated. The poses' credit line is always shown with them (CC-BY). A pose is taken off by sending amount 0 for the one that is on.
 - `workspace/view3d/source.ts` :: `dress`, `waiting` · a body's new mesh waits for its colours (`body.colors`) and both go in together; before, hair and accessories were drawn skin-coloured until the colours arrived. Positions that come meanwhile replace the held ones.
 - `shape.ts`, `tapes.ts`, `tissue.ts` · off for bodies without sliders (`sliders` in `body.list`).
+- `workspace/viz/viz.css` · the Maps to FormShot strip wraps when the 3D view is narrower than it; at 1280 by 800 with both views open Schematic and FormShot were cut off.
+- `workspace/body/body.css` · `ff-bd-credit` shows the pose library's credit to its end; it was cut after two lines, and CC-BY asks for the whole of it.
+- `workspace/body/body.css` · the library list is 228 px, room for all eight library bodies; at 116 px only the Blender ones showed and nothing said there were more.
+- `assets/samples/skirt.webp` · the skirt template's picture shows the skirt from the waist down; the old one had a bare chest.
 - `app.ts` :: `CREDITS` · Blender Studio, MakeHuman, Meta and the pose library named in the About panel.
 
 ## v0.65.0 · 2026-12-21 · round 4 screenshot fixes

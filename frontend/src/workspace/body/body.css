@@ -15,7 +15,7 @@
 
 .ff-bd-list { position: relative; flex: none; height: 112px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-primary); }
 .ff-bd-list-s { height: 88px; }
-.ff-bd-list-lib { height: 116px; }
+.ff-bd-list-lib { height: 228px; }
 .ff-bd-ico { display: inline-flex; }
 .ff-bd-ico[hidden] { display: none; }
 .ff-bd-note.ff-bd-state { height: auto; min-height: 16px; color: var(--text-secondary); }
@@ -33,6 +33,7 @@
 .ff-bd-tag { flex: 0 1 auto; max-width: 132px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--fs-10); }
 .ff-bd-note { flex: none; height: 32px; margin: 0; overflow: hidden; color: var(--text-muted); font-size: var(--fs-11); line-height: 1.35; }
 .ff-bd-note.ff-bd-pack { height: 46px; }
+.ff-bd-note.ff-bd-credit { height: 90px; overflow-wrap: anywhere; }
 .ff-bd-pin { width: 22px; height: 22px; }
 .ff-bd-pin.is-on { color: var(--accent-color); }
 
