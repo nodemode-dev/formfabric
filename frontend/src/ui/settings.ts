@@ -3,7 +3,8 @@ import { el, q, setAttr, setClass, setHidden, setText, setValue } from './dom';
 import { icon } from './icons';
 import { language, languages, onLanguage, setLanguage, t, type Lang } from './i18n';
 import { DEFAULT_PREFS, FONT_SIZES, LAYOUTS, UNITS, loadPrefs, resetPrefs, updatePrefs, type Prefs } from './prefs';
-import { THEMES, readChoice, setAccent, setIntensity, setTheme } from './themes';
+import { OWN_THEMES, THEMES, readChoice, setAccent, setIntensity, setTheme, themeList } from './themes';
+import { onAndroid } from './android';
 import { canChooseTitlebar } from './caption-buttons';
 import { checkOf, numberRow, selectRow, sliderRow, toggleRow, type Row } from './controls';
 import { serviceUrl } from '../engine/service';
@@ -48,8 +49,12 @@ export class SettingsDialog extends Dialog {
   private prefs: Prefs = loadPrefs();
   private readonly rows = new Map<keyof Prefs, Row<never>>();
 
-  constructor(private readonly onPrefs: (p: Prefs, keys: string[]) => void) {
+  private readonly tourSay = el('<p class="cv-note cv-tour-say" role="status"></p>');
+
+  constructor(private readonly onPrefs: (p: Prefs, keys: string[]) => void, private readonly showTour: () => boolean) {
     super('Preferences', 620);
+    this.onClose = () => this.markOpeners(false);
+    this.nav.addEventListener('keydown', (e) => this.railKey(e));
     const pages = el('<div class="cv-prefs-pages"></div>');
     const grp = (label: string, ...content: HTMLElement[]): HTMLElement => {
       const g = el('<section class="cv-prefs-group"><h3 class="cv-prefs-label"></h3></section>');
@@ -110,12 +115,20 @@ export class SettingsDialog extends Dialog {
       grp('Recent Files', slider('recentFileCount', 'Recent files listed', 0, 40, 1).el),
       grp('Reset', reset));
 
-    for (const [id, th] of Object.entries(THEMES)) {
+    for (const [id, th] of themeList()) {
+      if (id === OWN_THEMES[0]) {
+        const more = el('<p class="nm-theme-more"></p>');
+        const paintMore = (): void => setText(more, t('More looks'));
+        paintMore();
+        onLanguage(paintMore);
+        this.grid.append(more);
+      }
       const sw = document.createElement('button');
       sw.className = 'nm-theme-swatch';
       sw.type = 'button';
       sw.dataset.themeId = id;
       sw.title = th.label;
+      sw.setAttribute('aria-label', th.label);
       sw.style.background = th.vars['--bg-secondary'];
       sw.style.borderColor = th.vars['--border-color'];
       this.grid.append(sw);
@@ -132,8 +145,8 @@ export class SettingsDialog extends Dialog {
       scaleCustom.set(pct);
     };
     document.addEventListener(UI_SCALE_EVENT, () => this.syncScale());
-    const lights = Object.entries(THEMES).filter(([, th]) => th.light).map(([k, th]) => [k, th.label] as const);
-    const darks = Object.entries(THEMES).filter(([, th]) => !th.light).map(([k, th]) => [k, th.label] as const);
+    const lights = themeList().filter(([, th]) => th.light).map(([k, th]) => [k, th.label] as const);
+    const darks = themeList().filter(([, th]) => !th.light).map(([k, th]) => [k, th.label] as const);
     this.intensity = intensity;
     add('Interface',
       grp('Theme', this.grid, accentRow, intensity.el, later(toggle('themeAuto', 'Match system appearance')), cols(later(pickRow('themeLight', 'Light theme', lights)), later(pickRow('themeDark', 'Dark theme', darks))), soon(),
@@ -143,9 +156,19 @@ export class SettingsDialog extends Dialog {
         pickRow('uiFontSize', 'Interface text size', FONT_SIZES.map((s) => [s, s[0].toUpperCase() + s.slice(1)] as const)).el),
       grp('Motion and Notices', toggle('animations', 'Enable animations').el, slider('noticeSeconds', 'Notice stays (seconds, 0 is automatic)', 0, 30, 1).el));
 
+    const tourAgain = el<HTMLButtonElement>('<button class="cv-btn" type="button"></button>');
+    const paintTour = (): void => setText(tourAgain, t('Show agent dock tour again'));
+    paintTour();
+    onLanguage(() => { paintTour(); setText(this.tourSay, ''); });
+    tourAgain.addEventListener('click', () => {
+      if (this.showTour()) { this.close(); return; }
+      setText(this.tourSay, t('The tour starts the next time you open the agent dock.'));
+    });
+
     add('Workspace',
       grp('Layout', pickRow('defaultLayout', 'Layout at start', [['split', 'Pattern and 3D'], ['2d', 'Pattern only'], ['3d', '3D only']]).el, toggle('rememberLayout', 'Remember the layout between sessions').el),
       grp('Window', titleBar.el, appMenu.el),
+      ...(onAndroid() ? [] : [grp('Agents', tourAgain, this.tourSay)]),
       grp('Settings File', ...(['app.settings_export', 'app.settings_import'] as const).map((id) => {
         const b = el<HTMLButtonElement>(`<button class="cv-btn" type="button" data-cmd="${id}">${id === 'app.settings_export' ? 'Export Settings...' : 'Import Settings...'}</button>`);
         b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('ff:command', { detail: { id } })));
@@ -244,6 +267,21 @@ export class SettingsDialog extends Dialog {
     this.showSection('General');
   }
 
+  private markOpeners(on: boolean): void {
+    for (const b of Array.from(document.querySelectorAll<HTMLElement>('[data-prefs-open]'))) setAttr(b, 'aria-expanded', String(on));
+  }
+
+  private railKey(e: KeyboardEvent): void {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const names = Array.from(this.sections.keys()), at = names.indexOf(this.current);
+    const to = e.key === 'ArrowDown' ? (at + 1) % names.length : e.key === 'ArrowUp' ? (at + names.length - 1) % names.length : e.key === 'Home' ? 0 : e.key === 'End' ? names.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.showSection(names[to], 'smooth');
+    (this.nav.children[to] as HTMLElement).focus({ preventScroll: true });
+  }
+
   private intensity!: Row<number>;
   private nodemode!: HTMLInputElement;
   private syncScale: () => void = () => undefined;
@@ -272,8 +310,10 @@ export class SettingsDialog extends Dialog {
       .then((s) => { this.sealBroken = s.sealBroken === true || s.sealWasBroken === true; this.paintSeal(); })
       .catch(() => undefined);
     this.sync();
+    setText(this.tourSay, '');
     if (section && this.sections.has(section)) this.showSection(section);
     this.open();
+    this.markOpeners(true);
     if (section && this.sections.has(section)) this.scrollToSection(section, 'auto');
     this.queueWire();
   }
@@ -294,6 +334,7 @@ export class SettingsDialog extends Dialog {
       const id = b.dataset.themeId ?? '';
       const active = id === c.theme;
       setClass(b, 'is-active', active);
+      setAttr(b, 'aria-pressed', String(active));
       const fav = this.prefs.favouriteThemes.includes(id);
       setClass(b, 'is-fav', fav);
       const order = fav ? '-1' : '0';
@@ -315,7 +356,7 @@ export class SettingsDialog extends Dialog {
     if (this.current === name) return;
     this.current = name;
     for (const [n, page] of this.sections) setClass(page, 'is-current', n === name);
-    for (const tab of Array.from(this.nav.children) as HTMLElement[]) { const on = tab.dataset.section === name; setClass(tab, 'is-active', on); setAttr(tab, 'aria-selected', String(on)); }
+    for (const tab of Array.from(this.nav.children) as HTMLElement[]) { const on = tab.dataset.section === name; setClass(tab, 'is-active', on); setAttr(tab, 'aria-selected', String(on)); setAttr(tab, 'tabindex', on ? '0' : '-1'); }
     this.queueWire();
   }
 

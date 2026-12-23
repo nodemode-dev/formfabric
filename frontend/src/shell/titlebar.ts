@@ -27,7 +27,6 @@ export class TitleBar {
       '<div class="cv-tb-doc"></div>' +
       '<div class="cv-tb-app">FormFabric</div>' +
       '<div class="cv-ws" role="tablist" aria-label="Workspace"></div>' +
-      `<div class="cv-zoom"><button class="cv-tt-btn" type="button" data-cmd="app.settings" title="Preferences" aria-label="Preferences">${icon('settings', 16)}</button></div>` +
       '<div class="cv-title-tools"></div>');
     const ws = header.querySelector('.cv-ws') as HTMLElement;
     let saved = 'pattern';
@@ -61,7 +60,8 @@ export class TitleBar {
       return b;
     };
     const search = el<HTMLButtonElement>(`<button class="cv-tt-btn" type="button" data-cmd="app.palette" title="${t('Search commands')}" aria-label="${t('Search commands')}">${icon('search', 16)}</button>`);
-    tools.append(theme, search, mk('app.claude', 'agent', 'Claude Code'), mk('app.terminal', 'terminal', 'Show Terminal'));
+    const prefs = el<HTMLButtonElement>(`<button class="cv-tt-btn" type="button" data-cmd="app.settings" data-prefs-open title="${t('Preferences')}" aria-label="${t('Preferences')}" aria-haspopup="dialog" aria-expanded="false">${icon('settings', 16)}</button>`);
+    tools.append(theme, search, mk('app.claude', 'agent', 'Claude Code'), mk('app.terminal', 'terminal', 'Show Terminal'), prefs);
     header.addEventListener('click', (e) => {
       const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-cmd]') : null;
       if (b?.dataset.cmd) this.commands.run(b.dataset.cmd);
