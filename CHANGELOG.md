@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.67.1 · 2026-12-23
+
+A small fix release.
+
+### Fixed
+
+- Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste, and FormFabric's own right-click menus work as before.
+
 ## v0.67.0 · 2026-12-23
 
 The window lines up with the rest of the Form family, Windows starts faster and more surely, and one command runs the MCP server.
