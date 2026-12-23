@@ -5,6 +5,7 @@ import { t } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
 import { emptyLabel } from '../offline';
 import type { Ctx } from './ctx';
+import { PackList } from './figure';
 import { IMPORT_EXT, type BodyInfo, type LibraryEntry } from './types';
 import { flagBad, label, patchKeyed, repaint, selectRow, titled } from './widgets';
 
@@ -106,15 +107,16 @@ export class LibrarySection {
   private poll = 0;
 
   constructor(host: HTMLElement, private readonly ctx: Ctx) {
-    host.innerHTML = '<div class="ff-bd-list ff-bd-list-s" data-k="list"></div><p class="ff-bd-note" data-k="note"></p><p class="ff-bd-note ff-bd-pack" data-k="pack"></p><div class="ff-bd-actions"><button class="ff-btn" type="button" data-k="packgo"><span></span></button></div>';
+    host.innerHTML = `<div class="ff-bd-list ff-bd-list-lib" data-k="list"></div><p class="ff-bd-note" data-k="note"></p><p class="ff-bd-note ff-bd-pack" data-k="pack"></p><div class="ff-bd-actions"><button class="ff-btn" type="button" data-k="packgo"><span class="ff-bd-ico" data-k="get">${icon('download', 14)}</span><span class="ff-bd-ico" data-k="drop" hidden>${icon('delete', 14)}</span><span data-k="text"></span></button></div>`;
     this.list = q(host, '[data-k="list"]');
     this.packNote = q(host, '[data-k="pack"]');
     this.packButton = q<HTMLButtonElement>(host, '[data-k="packgo"]');
     label(q(host, '[data-k="note"]'), ATTRIBUTION);
-    label(q(this.packButton, 'span'), 'Download body pack');
+    label(q(this.packButton, '[data-k="text"]'), 'Download body pack');
     this.packButton.addEventListener('click', (e) => { void this.togglePack(); if (e.detail > 0) this.packButton.blur(); });
     repaint(() => { for (const b of this.list.querySelectorAll<HTMLButtonElement>('.ff-bd-add')) this.titleAdd(b); this.paintPack(); });
     void this.refreshPack();
+    new PackList(host, ctx);
   }
 
   private paintPack(): void {
@@ -128,7 +130,9 @@ export class LibrarySection {
     else if (job.state === 'failed' && job.error) text = job.error;
     else text = t('The body pack ({size} MB) evaluates the library bodies from shape values. Until then they load from the bundled files.').replace('{size}', String(Math.round(p.bytes / 1048576)));
     setText(this.packNote, text);
-    setText(q(this.packButton, 'span'), t(p.present ? 'Remove body pack' : 'Download body pack'));
+    setText(q(this.packButton, '[data-k="text"]'), t(p.present ? 'Remove body pack' : 'Download body pack'));
+    setHidden(q(this.packButton, '[data-k="get"]'), p.present);
+    setHidden(q(this.packButton, '[data-k="drop"]'), !p.present);
     setDisabled(this.packButton, running);
   }
 

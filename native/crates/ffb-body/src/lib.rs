@@ -46,6 +46,15 @@ pub struct Body {
     pub tissue: Option<Tissue>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub accessories: Vec<Accessory>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub look: Option<Look>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub wear: Vec<Wear>,
+    /// How far the mesh stops above the soles (mm), for a figure whose legs end inside its boots.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub foot_gap: f64,
+    #[serde(skip)]
+    pub corrected: Option<Corrected>,
     #[serde(skip)]
     pub hair: Vec<Vec<[f32; 3]>>,
     #[serde(skip)]
@@ -62,9 +71,66 @@ pub struct Accessory {
     pub name: String,
     pub kind: String,
     pub size: [f32; 3],
+    pub profile: Vec<f32>,
     pub attachment: serde_json::Value,
     pub collide: bool,
     pub visible: bool,
+}
+
+fn is_zero(x: &f64) -> bool {
+    *x == 0.0
+}
+
+/// Hair, brows and lashes drawn on a body: style ids of the form3d hair pack (empty for none), the pigment (depth,
+/// red and grey, 0 to 1) and whether the hair is shown. A drawing: never part of the skin or a collider.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Look {
+    pub hair: String,
+    pub brows: String,
+    pub lashes: String,
+    pub depth: f32,
+    pub red: f32,
+    pub grey: f32,
+    pub show_hair: bool,
+}
+
+impl Default for Look {
+    fn default() -> Self {
+        Look { hair: String::new(), brows: String::new(), lashes: String::new(), depth: 0.62, red: 0.18, grey: 0.0, show_hair: true }
+    }
+}
+
+/// A finished garment worn on a body as a mesh: one of the figure's own (`own`, its id in the figure's pack) or an
+/// imported one (`mesh`). `offset` moves it along its normals (mm); `collide` puts it in the way of new garments.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Wear {
+    pub id: u32,
+    pub name: String,
+    pub own: Option<String>,
+    pub mesh: Option<WearMesh>,
+    pub offset: f32,
+    pub color: Option<[u8; 3]>,
+    pub collide: bool,
+    pub visible: bool,
+}
+
+/// A mesh garment's points at the body's rest pose (mm) with its skin on the body's joints.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WearMesh {
+    pub positions: Vec<[f32; 3]>,
+    pub triangles: Vec<[u32; 3]>,
+    pub weights: Vec<[(u16, f32); 4]>,
+    pub colors: Vec<[u8; 3]>,
+}
+
+/// What the base's own pose correctives add to each skin point (mm) in the pose `key` names.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Corrected {
+    pub key: u64,
+    pub offsets: Vec<[f32; 3]>,
 }
 
 /// Soft tissue on a body: the regions that carry it, its settings, and where it holds the skin in the body's
@@ -89,6 +155,39 @@ pub struct BodyShape {
     pub sliders: BTreeMap<String, f32>,
     pub pins: BTreeMap<String, f64>,
     pub stance: Option<serde_json::Value>,
+    /// The library poses on top of the stance, with the state before them, so an amount can be set again.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub library: Option<LibraryPoses>,
+    /// Another head model joined to the body in place of its own.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub head: Option<HeadModel>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LibraryPoses {
+    pub before: Option<serde_json::Value>,
+    pub full: Option<LibraryPose>,
+    pub hands: Option<LibraryPose>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LibraryPose {
+    pub id: String,
+    pub amount: f32,
+    pub mirrored: bool,
+    /// left, right or both; for hand poses.
+    pub side: String,
+}
+
+/// A GNM head: `seed` 0 is the model's mean face, any other draws one; `kind` is feminine or masculine.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HeadModel {
+    pub model: String,
+    pub seed: u32,
+    pub kind: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]

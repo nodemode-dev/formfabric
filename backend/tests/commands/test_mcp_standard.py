@@ -11,7 +11,7 @@ from conftest import BACKEND, ORIGIN, window_headers
 
 REFUSED = {"detail": "Only the formfabric window can do this"}
 NO_ENGINE = "the native engine is not built on this machine; CI's backend job builds it and runs these"
-FILE_TOOLS = {"file_save", "file_open", "exchange_export_dxf", "exchange_import_dxf", "fabric_export", "fabric_import", "export_run", "gameready_run",
+FILE_TOOLS = {"file_save", "file_open", "exchange_export_dxf", "exchange_import_dxf", "fabric_export", "fabric_import", "export_run", "export_wearable", "gameready_run",
               "schematic_export", "capture_write", "bake_run", "component_save", "body_import", "trim_import", "motion_import", "link_start", "library_set_roots", "library_add"}
 
 

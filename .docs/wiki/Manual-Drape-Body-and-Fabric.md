@@ -6,7 +6,7 @@ A drape needs three things: a body to dress, a fabric for each panel, and the pa
 
 | Menu row | What it does |
 | --- | --- |
-| Add Body | a library body: MPFB2 Female or MPFB2 Male |
+| Add Body | a library body: MPFB2 Female or MPFB2 Male, and with their packs the Blender and MHR bodies |
 | Import Body | a body from an OBJ, glTF, GLB or FBX file (FBX in the desktop app); clothing meshes can be left out by name |
 | Remove Body, Show Body | remove or hide a body |
 | Body Collision | the collision skin's offset in millimetres |

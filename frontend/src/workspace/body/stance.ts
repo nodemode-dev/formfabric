@@ -1,7 +1,7 @@
-import { el, q, setDisabled } from '../../ui/dom';
+import { el, q, setDisabled, setHidden } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import type { Ctx } from './ctx';
-import { label, selectRow, slideRow, type SelectRow, type SlideRow } from './widgets';
+import { label, packNote, selectRow, slideRow, type SelectRow, type SlideRow } from './widgets';
 
 export const STANCES: ReadonlyArray<readonly [string, string]> = [
   ['none', 'None'], ['a_pose', 'A-pose'], ['t_pose', 'T-pose'], ['relaxed', 'Relaxed'], ['attention', 'Attention'], ['contrapposto', 'Contrapposto'],
@@ -35,7 +35,10 @@ export class StanceSection {
     make('Lower hips', 'chevronDown', () => void this.run('body.hip_drag', { by: [0, -HIP_STEP_MM, 0] }));
     make('Raise hips', 'chevronUp', () => void this.run('body.hip_drag', { by: [0, HIP_STEP_MM, 0] }));
     host.appendChild(actions);
+    this.note = packNote(host);
   }
+
+  private readonly note: HTMLElement;
 
   private shaped(): number | null {
     const b = this.ctx.selected();
@@ -57,6 +60,7 @@ export class StanceSection {
     this.pick.disable(id === null);
     this.amount.disable(id === null);
     for (const b of this.buttons) setDisabled(b, id === null);
+    setHidden(this.note, id !== null);
     const stance = this.ctx.selected()?.stance;
     this.pick.set(stance?.name ?? 'none');
     if (stance) this.amount.set(stance.amount);

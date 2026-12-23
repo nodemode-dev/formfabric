@@ -2,6 +2,12 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.66.0 · 2026-12-22 · three more packs
+
+- `services/packs.py` :: `PACKS`, `record` · `basemeshes`, `groom` and `poses` join; they share one engine command (`body.pack`), so an entry may carry `args` for it.
+- The snapshot has 322 commands (`body.looks`, `body.look`, `body.library_poses`, `body.library_pose`, `export.wearable`). `export.wearable` writes a file, so it is in `agent_paths.WRITES` and its `path` has the file mark.
+- `services/packs.py` :: `install` · a pack that installs removes its older versions beside it. form3d-basemeshes 0.1.1 replaced 0.1.0 because its stylized female was undressed; the old mesh must not stay on the disk, and nothing reads a version other than the record's anyway.
+
 ## v0.64.0 · 2026-12-21 · the motion pack
 
 - `services/packs.py` :: `PACKS` · `motion` joins `bodies` with its record (`native/form3d-motion.json`), its engine command (`motion.pack`) and its archive override (`FORM3D_MOTION_ARCHIVE`); the router, the installer and `setup/form3d_packs.py` were already generic over the names, so `/api/packs/motion/download` and `./formfabric packs motion` work with no other change.

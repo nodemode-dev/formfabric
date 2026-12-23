@@ -106,6 +106,14 @@ pub(crate) fn after_change(session: &mut Session, command: &str) {
     if command.starts_with("file.") || command == "sample.load" {
         session.sim.seen.clear();
     }
+    if matches!(command, "file.new" | "file.open" | "sample.load") {
+        session.sim.running.store(false, Ordering::Release);
+        session.sim.generation.fetch_add(1, Ordering::AcqRel);
+        let mut c = runtime::lock(&session.sim.core);
+        c.stepper = None;
+        c.solid = 0;
+        c.stats = Default::default();
+    }
     overlay(session);
     let core = session.sim.core.clone();
     let built = {

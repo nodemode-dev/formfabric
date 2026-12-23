@@ -49,7 +49,12 @@ pub(super) fn summary(b: &Body) -> Value {
         "shaped": b.shape.is_some(),
         "model": b.shape.as_ref().map(|s| s.model.clone()),
         "stance": b.shape.as_ref().and_then(|s| s.stance.as_ref()).and_then(|v| v.get("stance")).filter(|v| !v.is_null()).map(|v| json!({"name": v.get("name"), "amount": v.get("amount")})),
+        "library_pose": b.shape.as_ref().and_then(|s| s.library.as_ref()).map(|l| json!({"full": l.full, "hands": l.hands})),
+        "sliders": b.shape.as_ref().is_some_and(|s| ffb_shape::has_sliders(&s.model)),
+        "look": b.look,
         "pose_offset": b.pose_offset,
+        "tissue": b.tissue.as_ref().map(|t| t.regions.clone()),
+        "accessories": b.accessories.iter().map(|a| json!({"accessory": a.id, "name": a.name, "kind": a.kind, "collide": a.collide, "visible": a.visible})).collect::<Vec<Value>>(),
     })
 }
 
@@ -70,12 +75,44 @@ fn add(s: &mut Session, label: &str, mut body: Body) -> Value {
     out
 }
 
-fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
-    if let Some(preset) = a.get("name").and_then(Value::as_str).and_then(ffb_shape::preset).filter(|p| p.model != "mpfb2") {
-        if !ffb_shape::pack::installed() {
-            return Err(CommandError::new("not_found", format!("{} comes from the form3d body pack, which is not installed; body.pack says how to get it", preset.name)));
+/// With the body pack installed, a library body a project carries as its bundled file (MPFB2 Female or Male,
+/// never shaped) becomes the pack's shapeable body of the same name, keeping its id, skin offset, friction and
+/// visibility. Returns the ids changed.
+pub(crate) fn from_pack(s: &mut Session) -> Vec<u32> {
+    if !ffb_shape::pack::installed() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for b in s.bodies.iter_mut() {
+        if b.shape.is_some() || !b.source.as_deref().is_some_and(|x| x.starts_with("body.")) {
+            continue;
         }
-        let body = ffb_shape::build(&preset.shape(), preset.name).map_err(|e| CommandError::new("import_failed", e))?;
+        let Some(preset) = ffb_shape::preset(&b.name).filter(|p| p.model == "mpfb2") else { continue };
+        let Ok(mut next) = ffb_shape::build(&preset.shape(), &b.name) else { continue };
+        next.id = b.id;
+        next.skin_offset = b.skin_offset;
+        next.friction = b.friction;
+        next.visible = b.visible;
+        next.look = Some(b.look.take().unwrap_or_else(|| ffb_shape::look::default_for(&b.name)));
+        *b = next;
+        out.push(b.id);
+    }
+    out
+}
+
+/// The library body a project starts from: the first whose pack is installed, or the bundled MPFB2 Female.
+pub(crate) fn default_name() -> &'static str {
+    ffb_shape::LIBRARY.iter().find(|p| ffb_shape::available(p.model)).filter(|p| p.model == "body-female-realistic").map_or("MPFB2 Female", |p| p.name)
+}
+
+fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
+    let named = a.get("name").and_then(Value::as_str).map_or_else(|| ffb_shape::preset(default_name()), ffb_shape::preset);
+    if let Some(preset) = named.filter(|p| p.model != "mpfb2" || (ffb_shape::available(p.model) && super::library::find(p.name).is_none())) {
+        if !ffb_shape::available(preset.model) {
+            return Err(CommandError::new("not_found", format!("{} comes from the {} pack, which is not installed; body.pack says how to get it", preset.name, ffb_shape::make::pack_title(preset.model))));
+        }
+        let mut body = ffb_shape::build(&preset.shape(), preset.name).map_err(|e| CommandError::new("import_failed", e))?;
+        body.look = Some(ffb_shape::look::default_for(preset.name));
         return Ok(add(s, "Load Body", body));
     }
     let entry = match a.get("name").and_then(Value::as_str) {
@@ -83,7 +120,8 @@ fn load_default(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         None => super::library::entries().into_iter().next().ok_or_else(|| CommandError::new("not_found", "the body library is empty; import a body with body.import"))?,
     };
     if let Some(preset) = ffb_shape::preset(&entry.name).filter(|_| ffb_shape::pack::installed()) {
-        let body = ffb_shape::build(&preset.shape(), &entry.name).map_err(|e| CommandError::new("import_failed", e))?;
+        let mut body = ffb_shape::build(&preset.shape(), &entry.name).map_err(|e| CommandError::new("import_failed", e))?;
+        body.look = Some(ffb_shape::look::default_for(&entry.name));
         return Ok(add(s, "Load Body", body));
     }
     let options = Options { units: Units::Auto, up: math::IDENTITY, ground: true, name: Some(entry.name.clone()), leave_out: Vec::new() };

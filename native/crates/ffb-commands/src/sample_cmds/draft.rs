@@ -22,6 +22,7 @@ pub enum Kind {
     Sleeve,
     Band,
     Skirt,
+    Leg,
 }
 
 #[derive(Clone)]
@@ -48,6 +49,7 @@ pub struct PanelDraft {
     pub ad: f64,
     pub d_top: f64,
     pub sleeve: Option<Sleeve>,
+    pub leg: Option<super::legs::Leg>,
     pub pd: f64,
     pub notches: Vec<(String, f64)>,
     pub march: bool,
@@ -76,11 +78,11 @@ pub struct Draft {
     pub circles: bool,
 }
 
-fn span(panel: usize, run: &str) -> SpanRef {
+pub(super) fn span(panel: usize, run: &str) -> SpanRef {
     SpanRef { panel, run: run.to_string(), t: None }
 }
 
-fn seam(name: &str, a: Vec<SpanRef>, b: Vec<SpanRef>, fix: bool) -> SeamDraft {
+pub(super) fn seam(name: &str, a: Vec<SpanRef>, b: Vec<SpanRef>, fix: bool) -> SeamDraft {
     SeamDraft { name: name.to_string(), a, b, fix }
 }
 
@@ -99,27 +101,27 @@ pub fn poly_len(pts: &[P2]) -> f64 {
 }
 
 #[derive(Default)]
-struct Builder {
+pub(super) struct Builder {
     pts: Vec<DPt>,
     runs: Vec<(String, usize, usize)>,
 }
 
 impl Builder {
-    fn start(p: P2) -> Builder {
+    pub(super) fn start(p: P2) -> Builder {
         Builder { pts: vec![DPt { p, h_in: None, h_out: None, smooth: false }], runs: Vec::new() }
     }
 
-    fn line_to(&mut self, name: &str, p: P2) {
+    pub(super) fn line_to(&mut self, name: &str, p: P2) {
         let first = self.pts.len() - 1;
         self.pts.push(DPt { p, h_in: None, h_out: None, smooth: false });
         self.runs.push((name.to_string(), first, 1));
     }
 
-    fn close_line(&mut self, name: &str) {
+    pub(super) fn close_line(&mut self, name: &str) {
         self.runs.push((name.to_string(), self.pts.len() - 1, 1));
     }
 
-    fn curve(&mut self, name: &str, samples: &[P2], closing: bool) {
+    pub(super) fn curve(&mut self, name: &str, samples: &[P2], closing: bool) {
         let n = samples.len() - 1;
         let first = self.pts.len() - 1;
         let tan = |i: usize| -> P2 {
@@ -148,7 +150,7 @@ impl Builder {
         self.runs.push((name.to_string(), first, n));
     }
 
-    fn finish(self) -> (Vec<DPt>, Vec<(String, usize, usize)>) {
+    pub(super) fn finish(self) -> (Vec<DPt>, Vec<(String, usize, usize)>) {
         (self.pts, self.runs)
     }
 }
@@ -204,7 +206,7 @@ impl PanelDraft {
         )
     }
 
-    fn mirror_x(&mut self, width: f64) {
+    pub(super) fn mirror_x(&mut self, width: f64) {
         let n = self.pts.len();
         let mut m: Vec<DPt> = self
             .pts
@@ -346,8 +348,8 @@ fn fit_armhole(info: &Info, cw: f64, strap: Option<f64>, d_top: f64) -> (f64, f6
     }
 }
 
-fn finish_panel(name: &str, kind: Kind, back: bool, built: (Vec<DPt>, Vec<(String, usize, usize)>), y0: f64, side_sum: Vec<(f64, f64)>) -> PanelDraft {
-    PanelDraft { name: name.to_string(), kind, back, pts: built.0, runs: built.1, y0, side_sum, hip_clamp: None, ad: 200.0, d_top: 10.0, sleeve: None, pd: 22.0, notches: Vec::new(), march: kind == Kind::Bodice }
+pub(super) fn finish_panel(name: &str, kind: Kind, back: bool, built: (Vec<DPt>, Vec<(String, usize, usize)>), y0: f64, side_sum: Vec<(f64, f64)>) -> PanelDraft {
+    PanelDraft { name: name.to_string(), kind, back, pts: built.0, runs: built.1, y0, side_sum, hip_clamp: None, ad: 200.0, d_top: 10.0, sleeve: None, leg: None, pd: 22.0, notches: Vec::new(), march: kind == Kind::Bodice }
 }
 
 fn sleeve_panel(info: &Info, arm_index: usize, ah_f: f64, ah_b: f64, name: &str) -> (PanelDraft, f64) {

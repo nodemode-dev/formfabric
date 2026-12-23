@@ -15,7 +15,8 @@ pub fn open_data(session: &mut Session, bytes: Vec<u8>) -> Result<Value, Command
     session.unknown = project.unknown;
     let bodies = project.bodies.len();
     session.bodies = project.bodies;
-    Ok(json!({"panels": panels, "bodies": bodies, "units": session.garment.units.name()}))
+    let from_pack = crate::body_cmds::from_pack(session);
+    Ok(json!({"panels": panels, "bodies": bodies, "bodies_from_pack": from_pack, "units": session.garment.units.name()}))
 }
 
 fn path_schema() -> Value {
@@ -79,7 +80,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "file_open",
             group: Group::File,
             label: "Open Project",
-            description: "Replace the current garment with the one in a .ffbrc project file and clear the history. Unsaved work is lost.",
+            description: "Replace the current garment with the one in a .ffbrc project file and clear the history. Unsaved work is lost. With the form3d body pack installed, a library body the project carries as its bundled file (MPFB2 Female or Male, not made from the pack) is replaced by the pack's body of the same name, so the shape, stance, tissue and accessory commands work on it; bodies_from_pack lists their ids.",
             keys: &["Mod+O"],
             hints: DESTROY,
             schema: path_schema,

@@ -16,6 +16,36 @@ export interface BodyInfo {
   model?: string | null;
   stance?: { name: string; amount: number } | null;
   pose_offset?: [number, number, number];
+  tissue?: string[] | null;
+  accessories?: AccessoryInfo[];
+  sliders?: boolean;
+  look?: BodyLook | null;
+  library_pose?: { full: LibraryPoseInfo | null; hands: LibraryPoseInfo | null } | null;
+}
+
+export interface BodyLook {
+  hair: string;
+  brows: string;
+  lashes: string;
+  depth: number;
+  red: number;
+  grey: number;
+  show_hair: boolean;
+}
+
+export interface LibraryPoseInfo {
+  id: string;
+  amount: number;
+  mirrored: boolean;
+  side: string;
+}
+
+export interface AccessoryInfo {
+  accessory: number;
+  name: string;
+  kind: string;
+  collide: boolean;
+  visible: boolean;
 }
 
 export interface LibraryEntry {

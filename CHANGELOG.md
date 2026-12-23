@@ -1,5 +1,52 @@
 # Changelog
 
+## v0.66.0 · 2026-12-22
+
+People to fit garments on, and garments that stay on them.
+
+### New
+
+- Bodies: Blender Studio's realistic female and male and the stylized pair (Human Base Meshes, CC0) join the library and come first. They come at one size: they have measurements, stances, library poses, motion clips, accessories and hair, but no body sliders, pinned tapes or soft tissue. MHR and MPFB2 keep theirs. The stylized female wears a plain grey base layer that is part of her body.
+- Bodies: hair, brows, lashes and eyes. 24 hairstyles, 12 brow and 8 lash styles come with the hair pack, with their colour; Show hair hides the hair while a garment is fitted. Cloth never collides with them (`body.looks`, `body.look`).
+- Pose library: full-body and hand poses by amount and mirrored, adapted from Blender Studio's Ellie Pose Library (CC-BY) (`body.library_poses`, `body.library_pose`).
+- Export: `export.wearable` writes the draped garment as a skinned GLB with a thickness, smoothed weights, a clearance per point and the skin to hide under it. It wears the garment through five full poses at half and full amount and mirrored, a range-of-motion clip and a walk first, and writes the file only when no drawn skin comes through and no cloth shows inside out.
+- Samples: trousers and shorts drafted from the waist, hip and leg girths; samples can be drafted on MHR bodies.
+- Packs: the Blender bodies, the hair and the poses are downloaded only when asked for, from the Body drawer or with `./formfabric packs basemeshes`, `groom` or `poses`.
+
+### Changed
+
+- form3d 0.17.2.
+- A body whose mesh changes is swapped in together with its colours.
+- The library list shows all eight bodies, and the Maps to FormShot strip wraps in a narrow 3D view instead of being cut off.
+- Templates: a body taken from the body pack has hair, and the skirt's picture shows the skirt from the waist down.
+- The code of conduct has a section on acceptable use.
+
+### Notes
+
+- MHR pose correctives stay off; there is no switch for them. The MHR and MPFB2 bodies have no drawn eyes.
+- A tight leg on Final with negative ease still slides into a band at the knee (S-formfabric-005).
+
+## v0.65.0 · 2026-12-21
+
+Fixes from the round 4 screenshot review of 0.55.0 to 0.64.0.
+
+### Fixed
+
+- Accessories: a colliding bracelet or necklace no longer throws the garment off the body. The two rings were wound inside out, so the solver read every cloth vertex near them as inside; a settle or motion check with all five accessories now matches one without them (S-formfabric-001).
+- Accessories: the bracelet, necklace and belt follow the outline of the wrist, neck base and waist instead of a circle sized by the farthest points, so the belt no longer stands out like a hoop past the hanging arms and the necklace lies on the neck base. The belt sits 12 mm out by default, over a fitted garment (S-formfabric-002, S-formfabric-003).
+- Accessories and the hair check's strands draw in their own colours instead of the skin's (S-formfabric-017).
+- Templates: opening a template or project that carries the bundled MPFB2 body uses the body pack's body of the same name when the pack is installed, so the shape, stance, tissue, accessory and check sections work on it (S-formfabric-004).
+- Tight panels: a cut panel shows on the body at once instead of flat under the feet, lands clear of the other panels on the paper, and the pattern view frames it; a new, opened or sample document drops the previous simulation and its readout (S-formfabric-006, S-formfabric-007).
+- Bodies: a library body that changes base takes the new base's name (S-formfabric-008); stances, hip drags and planting rebuild a baked drape on the posed body (S-formfabric-012).
+- Tape measures: labels keep apart, with leader lines where they had to move (S-formfabric-009).
+- Garment checks: verdicts are full sentences and translated; clips come from the whole motion pack under a category, with readable names (S-formfabric-010, S-formfabric-011); the header icon no longer looks like a disclosure arrow (S-formfabric-015).
+- Body drawer: Stances, Soft tissue, Accessories and Garment checks say they need a body from the pack when they are off (S-formfabric-013); Soft tissue shows its regions and Accessories lists what is worn, each with its own remove button (S-formfabric-014); MHR Female and MHR Male are translated (S-formfabric-016); the library list shows all four bodies and the pack button has its icon (S-formfabric-018).
+- Grading: the rule row shows its whole label and reads "Hip girth, across, 0.25" with the fraction in the language's number format (S-formfabric-019).
+
+### Notes
+
+- A tight leg on Final with negative ease still slides into a band at the knee (S-formfabric-005); the cause is in the solver and is recorded in native/HASHOUT_LOG.md for a decision.
+
 ## v0.64.0 · 2026-12-21
 
 Accessories, the garment motion check and hair against garments.

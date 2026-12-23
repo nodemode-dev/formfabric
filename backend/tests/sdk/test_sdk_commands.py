@@ -251,7 +251,7 @@ def test_docstring_carries_description_and_argument_list():
 
 def test_docstring_marks_required_arguments_and_enum_choices():
     doc = c.sample_load.__doc__
-    assert "name (string, required, one of 'tshirt', 'skirt', 'dress')" in doc
+    assert "name (string, required, one of 'tshirt', 'skirt', 'dress', 'trousers', 'shorts')" in doc
 
 
 def test_signature_lists_required_arguments_without_defaults_and_a_client_option():

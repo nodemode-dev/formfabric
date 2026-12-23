@@ -4,6 +4,15 @@ import { fmtNum, label } from '../fabric/widgets';
 
 export { flagBad, fmtNum, label, patchKeyed, repaint, titled, toggleField, type ToggleField } from '../fabric/widgets';
 
+export const PACK_BODY_NOTE = 'Needs a library body made from the body pack.';
+
+export function packNote(host: HTMLElement): HTMLElement {
+  const note = el('<p class="ff-bd-note"></p>');
+  label(note, PACK_BODY_NOTE);
+  host.appendChild(note);
+  return note;
+}
+
 export interface SlideRow {
   el: HTMLElement;
   range: HTMLInputElement;
@@ -30,7 +39,12 @@ export function slideRow(labelKey: string, min: number, max: number, step: numbe
     range,
     input,
     set(v) {
-      if (v === null) { setValue(input, ''); return; }
+      if (v === null) {
+        setValue(input, '');
+        const mid = String((min + max) / 2);
+        if (range.value !== mid) range.value = mid;
+        return;
+      }
       if (document.activeElement !== range && range.valueAsNumber !== v) range.value = String(v);
       setValue(input, fmtNum(v));
     },

@@ -106,18 +106,40 @@ pub fn posed_positions(body: &Body) -> Vec<V3> {
     out
 }
 
-/// The skinned surface in the body's pose, without soft tissue.
+/// The skinned surface in the body's pose, without soft tissue; with the base's own pose correctives where a
+/// person turned them on and they were computed for this pose.
 pub fn posed_bare(body: &Body) -> Vec<V3> {
     if pose_is_rest(body) {
         return body.positions.clone();
     }
-    posed_with(body, &body.pose)
+    let mut out = posed_with(body, &body.pose);
+    if let Some(c) = body.corrected.as_ref().filter(|c| c.offsets.len() == out.len() && c.key == pose_key(body)) {
+        out.iter_mut().zip(&c.offsets).for_each(|(p, d)| *p = add(*p, *d));
+    }
+    out
+}
+
+/// What a body's posed skin depends on: the pose, the whole-body offset, the shape record and the mesh.
+pub fn pose_key(body: &Body) -> u64 {
+    use std::hash::Hasher;
+    pose_hash(body).finish()
 }
 
 /// What soft-tissue offsets depend on: the pose, the whole-body offset, the shape record, the mesh and the
 /// tissue's own settings.
 pub fn tissue_key(body: &Body) -> u64 {
     use std::hash::{Hash, Hasher};
+    let mut h = pose_hash(body);
+    if let Some(t) = &body.tissue {
+        t.regions.hash(&mut h);
+        t.gravity.to_bits().hash(&mut h);
+        t.settle.to_bits().hash(&mut h);
+    }
+    h.finish()
+}
+
+fn pose_hash(body: &Body) -> std::collections::hash_map::DefaultHasher {
+    use std::hash::Hash;
     let mut h = std::collections::hash_map::DefaultHasher::new();
     for (name, q) in &body.pose {
         name.hash(&mut h);
@@ -131,12 +153,7 @@ pub fn tissue_key(body: &Body) -> u64 {
             p.iter().for_each(|x| x.to_bits().hash(&mut h));
         }
     }
-    if let Some(t) = &body.tissue {
-        t.regions.hash(&mut h);
-        t.gravity.to_bits().hash(&mut h);
-        t.settle.to_bits().hash(&mut h);
-    }
-    h.finish()
+    h
 }
 
 pub fn posed_with(body: &Body, pose: &BTreeMap<String, Q>) -> Vec<V3> {
@@ -150,19 +167,6 @@ pub fn posed_subset(body: &Body, pose: &BTreeMap<String, Q>, only: Option<&[u32]
             None => body.positions.clone(),
         };
     }
-    let bind = frames(&body.joints, None);
-    let mut posed = frames(&body.joints, Some(pose));
-    for p in posed.pos.iter_mut() {
-        *p = add(*p, body.pose_offset);
-    }
-    let dual: Vec<(Q, Q)> = (0..body.joints.len())
-        .map(|i| {
-            let r = qnorm(qmul(posed.rot[i], qconj(qnorm(bind.rot[i]))));
-            let t = sub(posed.pos[i], qrot(r, bind.pos[i]));
-            let d = qmul([t[0], t[1], t[2], 0.0], r);
-            (r, [d[0] * 0.5, d[1] * 0.5, d[2] * 0.5, d[3] * 0.5])
-        })
-        .collect();
     let all: Vec<u32>;
     let indices: &[u32] = match only {
         Some(list) => list,
@@ -171,9 +175,27 @@ pub fn posed_subset(body: &Body, pose: &BTreeMap<String, Q>, only: Option<&[u32]
             &all
         }
     };
+    carried(&body.joints, pose, body.pose_offset, &body.positions, &body.weights, indices)
+}
+
+/// Points skinned to a body's joints (`weights` one row per point), at `indices`, where the pose carries them.
+pub fn carried(joints: &[Joint], pose: &BTreeMap<String, Q>, offset: V3, positions: &[V3], weights: &[[(u16, f32); 4]], indices: &[u32]) -> Vec<V3> {
+    let bind = frames(joints, None);
+    let mut posed = frames(joints, Some(pose));
+    for p in posed.pos.iter_mut() {
+        *p = add(*p, offset);
+    }
+    let dual: Vec<(Q, Q)> = (0..joints.len())
+        .map(|i| {
+            let r = qnorm(qmul(posed.rot[i], qconj(qnorm(bind.rot[i]))));
+            let t = sub(posed.pos[i], qrot(r, bind.pos[i]));
+            let d = qmul([t[0], t[1], t[2], 0.0], r);
+            (r, [d[0] * 0.5, d[1] * 0.5, d[2] * 0.5, d[3] * 0.5])
+        })
+        .collect();
     let mut out = Vec::with_capacity(indices.len());
     for &i in indices {
-        let (p, w) = (&body.positions[i as usize], &body.weights[i as usize]);
+        let (p, w) = (&positions[i as usize], &weights[i as usize]);
         let mut real = [0.0f32; 4];
         let mut du = [0.0f32; 4];
         let mut pivot: Option<Q> = None;

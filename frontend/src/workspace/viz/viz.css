@@ -1,4 +1,4 @@
-.ffz-group { display: flex; pointer-events: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--bg-secondary) 88%, transparent); }
+.ffz-group { display: flex; flex-wrap: wrap; max-width: 100%; box-sizing: border-box; pointer-events: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--bg-secondary) 88%, transparent); }
 .ffz-group .ff3-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 .ffz-group .ff3-btn:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
 .ffz-group .ff3-btn svg { flex: none; display: block; }

@@ -13,7 +13,12 @@ pub struct Preset {
     pub sliders: &'static [(&'static str, f32)],
 }
 
-pub const LIBRARY: [Preset; 4] = [
+/// The library bodies in the order they are offered; the first is the default when its pack is installed.
+pub const LIBRARY: [Preset; 8] = [
+    Preset { name: "Blender Female", model: "body-female-realistic", sliders: &[] },
+    Preset { name: "Blender Male", model: "body-male-realistic", sliders: &[] },
+    Preset { name: "Blender Female, stylized", model: "body-female-stylized", sliders: &[] },
+    Preset { name: "Blender Male, stylized", model: "body-male-stylized", sliders: &[] },
     Preset { name: "MPFB2 Female", model: "mpfb2", sliders: &[("form", 1.0), ("age", 25.0), ("height", 159.0)] },
     Preset { name: "MPFB2 Male", model: "mpfb2", sliders: &[("form", -1.0), ("age", 25.0), ("height", 173.0)] },
     Preset { name: "MHR Female", model: "mhr-lod1", sliders: &[("form", 1.0), ("age", 25.0), ("height", 159.0)] },
@@ -34,9 +39,45 @@ pub fn preset(name: &str) -> Option<&'static Preset> {
     LIBRARY.iter().find(|p| p.name.to_lowercase() == key)
 }
 
+/// The pack a base's bodies come from: bodies, or one of `store::NAMES`.
+pub fn pack_of(model: &str) -> &'static str {
+    if crate::blender::is(model) {
+        "basemeshes"
+    } else {
+        "bodies"
+    }
+}
+
+pub fn pack_title(model: &str) -> &'static str {
+    match pack_of(model) {
+        "bodies" => "form3d body",
+        name => crate::store::title(name),
+    }
+}
+
+/// Whether the pack a base needs is installed.
+pub fn available(model: &str) -> bool {
+    match pack_of(model) {
+        "bodies" => pack::installed(),
+        name => crate::store::installed(name),
+    }
+}
+
+/// Whether a base has body sliders and pinned tapes.
+pub fn has_sliders(model: &str) -> bool {
+    pack::MODEL_NAMES.contains(&model)
+}
+
+fn version_of(model: &str) -> String {
+    match pack_of(model) {
+        "bodies" => pack::record().version.clone(),
+        name => crate::store::record(name).map(|r| r.version.clone()).unwrap_or_default(),
+    }
+}
+
 impl Preset {
     pub fn shape(&self) -> BodyShape {
-        BodyShape { pack: pack::record().version.clone(), model: self.model.into(), sliders: self.sliders.iter().map(|(k, v)| ((*k).to_string(), *v)).collect(), ..Default::default() }
+        BodyShape { pack: version_of(self.model), model: self.model.into(), sliders: self.sliders.iter().map(|(k, v)| ((*k).to_string(), *v)).collect(), ..Default::default() }
     }
 }
 
@@ -54,6 +95,12 @@ pub struct Shaped {
     pub body: SliderBody,
     pub prior: frg_body::Shape,
     pub fit: Option<frg_measure::Solved>,
+}
+
+/// What a base without sliders says when one is asked of it.
+pub fn no_sliders(model: &str) -> String {
+    let name = LIBRARY.iter().find(|p| p.model == model).map_or(model, |p| p.name);
+    format!("{name} comes at one size: it has no body sliders, pinned tapes or soft tissue. It has measurements, stances, library poses, motion clips, hair and accessories; choose an MHR or MPFB2 body to change a shape")
 }
 
 pub fn check_sliders(table: &SliderTable, sliders: &BTreeMap<String, f32>) -> Result<(), String> {
@@ -76,6 +123,9 @@ pub fn check_sliders(table: &SliderTable, sliders: &BTreeMap<String, f32>) -> Re
 }
 
 pub fn shaped(shape: &BodyShape) -> Result<Shaped, String> {
+    if !has_sliders(&shape.model) {
+        return Err(no_sliders(&shape.model));
+    }
     let model = pack::model(&shape.model)?;
     let table = pack::sliders()?;
     check_sliders(&table, &shape.sliders)?;
@@ -203,6 +253,14 @@ fn raw_of(s: &Shaped, e: &Evaluated, name: &str) -> Result<Raw, String> {
 }
 
 pub fn build(shape: &BodyShape, name: &str) -> Result<Body, String> {
+    if crate::blender::is(&shape.model) {
+        let options = ImportOptions { units: Units::M, up: math::IDENTITY, ground: false, name: Some(name.to_string()), leave_out: Vec::new() };
+        let mut body = import::finish(crate::blender::based(&shape.model)?.raw.clone(), &options, name.to_string())?;
+        body.shape = Some(BodyShape { pack: version_of(&shape.model), ..shape.clone() });
+        body.license = Some(licence(&shape.model).into());
+        body.source = Some(format!("{}/{}", crate::store::top("basemeshes"), shape.model));
+        return Ok(body);
+    }
     let s = shaped(shape)?;
     let e = evaluate(&s, &Pose::default())?;
     let options = ImportOptions { units: Units::Auto, up: math::IDENTITY, ground: true, name: Some(name.to_string()), leave_out: Vec::new() };
@@ -229,9 +287,10 @@ pub fn rebuild(body: &Body, shape: &BodyShape) -> Result<Body, String> {
     next.skin_offset = body.skin_offset;
     next.tissue = body.tissue.clone();
     next.accessories = body.accessories.clone();
+    next.look = body.look.clone();
+    next.wear = body.wear.clone();
     next.friction = body.friction;
     next.visible = body.visible;
     next.origin = body.origin.clone();
-    next.colors = Vec::new();
     Ok(next)
 }

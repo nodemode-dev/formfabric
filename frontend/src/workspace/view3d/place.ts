@@ -37,7 +37,17 @@ export function placementOf(panel: PanelFull): { origin: V3; rot: Quat } {
   return { origin: [panel.position[0], panel.position[1], 0], rot: quatAxisAngle(2, panel.rotation * RAD) };
 }
 
+export function posedFits(panel: PanelFull, local: Float32Array): boolean {
+  const pose = panel.place3d?.pose;
+  return !pose || pose.length === local.length >> 1;
+}
+
 export function placeLocal(panel: PanelFull, local: Float32Array, out: Float32Array): void {
+  const pose = panel.place3d?.pose;
+  if (pose && pose.length === local.length >> 1) {
+    pose.forEach((p, i) => { out[i * 3] = p[0]; out[i * 3 + 1] = p[1]; out[i * 3 + 2] = p[2]; });
+    return;
+  }
   const { origin, rot } = placementOf(panel);
   const [qx, qy, qz, qw] = rot;
   const flip = panel.mirror ? -1 : 1;

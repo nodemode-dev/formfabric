@@ -30,6 +30,9 @@ pub fn state_of(shape: &BodyShape) -> Result<PoseState, String> {
 }
 
 pub fn skeleton(shape: &BodyShape) -> Result<Skeleton, String> {
+    if crate::blender::is(&shape.model) {
+        return Ok(crate::blender::based(&shape.model)?.skeleton.clone());
+    }
     let s = shaped(shape)?;
     let mut skel = Skeleton::from_body(&s.model, &s.body.shape, &s.body.options())?;
     skel.abduction = Abduction::from(s.body.abduction);

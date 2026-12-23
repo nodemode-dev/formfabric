@@ -1,7 +1,8 @@
-import { el, q, setDisabled } from '../../ui/dom';
+import { el, q, setDisabled, setHidden, setText } from '../../ui/dom';
+import { t } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
 import type { Ctx } from './ctx';
-import { label, selectRow, slideRow, type SelectRow, type SlideRow } from './widgets';
+import { label, packNote, selectRow, slideRow, type SelectRow, type SlideRow } from './widgets';
 
 const GROUPS: ReadonlyArray<readonly [string, string]> = [
   ['all', 'All regions'], ['breast', 'Breasts'], ['glute', 'Glutes'], ['belly', 'Belly'], ['thigh', 'Thighs'], ['upperarm', 'Upper arms'],
@@ -34,11 +35,24 @@ export class TissueSection {
     make('Add tissue', 'body', () => void this.add());
     make('Remove tissue', 'close', () => void this.run({ enabled: false }));
     host.appendChild(actions);
+    this.state = el('<p class="ff-bd-note ff-bd-state"></p>');
+    host.appendChild(this.state);
+    this.note = packNote(host);
+  }
+
+  private readonly state: HTMLElement;
+  private readonly note: HTMLElement;
+
+  private stateText(): string {
+    const on = this.ctx.selected()?.tissue;
+    if (!on || on.length === 0) return t('No soft tissue.');
+    const names = GROUPS.filter(([g]) => g !== 'all' && on.some((r) => r === g || r.startsWith(`${g}_`))).map(([, text]) => t(text));
+    return t('Soft tissue on: {regions}').replace('{regions}', names.join(', '));
   }
 
   private shaped(): number | null {
     const b = this.ctx.selected();
-    return b?.shaped && this.ctx.store.has('tissue.set') ? b.id : null;
+    return b?.shaped && b.sliders !== false && this.ctx.store.has('tissue.set') ? b.id : null;
   }
 
   private async run(args: Record<string, unknown>): Promise<void> {
@@ -56,5 +70,8 @@ export class TissueSection {
     this.group.disable(off);
     this.gravity.disable(off);
     for (const b of this.buttons) setDisabled(b, off);
+    setHidden(this.note, !off);
+    setHidden(this.state, off);
+    if (!off) setText(this.state, this.stateText());
   }
 }

@@ -184,14 +184,13 @@ fn title(region: &str) -> &'static str {
     }
 }
 
-fn paper_spot(s: &Session) -> [f64; 2] {
-    let right = s
-        .garment
-        .panels
-        .iter()
-        .filter_map(|p| ffb_pattern::path::bounds(&p.outline, true).map(|b| p.position[0] + b[1][0]))
-        .fold(None, |m: Option<f64>, x| Some(m.map_or(x, |m| m.max(x))));
-    [right.map_or(0.0, |r| r + PAPER_GAP), 0.0]
+/// Where a new panel `half` mm either side of x = 0 and hanging down from y = 0 goes on the paper: clear of every
+/// panel there, to their right, its top level with the highest.
+fn paper_spot(s: &Session, half: f64) -> [f64; 2] {
+    let boxes: Vec<[[f64; 2]; 2]> = s.garment.panels.iter().filter_map(|p| ffb_pattern::path::bounds(&p.outline, true).map(|b| [[p.position[0] + b[0][0], p.position[1] + b[0][1]], [p.position[0] + b[1][0], p.position[1] + b[1][1]]])).collect();
+    let right = boxes.iter().map(|b| b[1][0]).fold(None, |m: Option<f64>, x| Some(m.map_or(x, |m| m.max(x))));
+    let top = boxes.iter().map(|b| b[1][1]).fold(None, |m: Option<f64>, y| Some(m.map_or(y, |m| m.max(y))));
+    [right.map_or(0.0, |r| r + PAPER_GAP + half), top.unwrap_or(0.0)]
 }
 
 /// Cuts (or cuts again) one panel and its seam; returns the record. The garment is changed in place.
@@ -211,7 +210,7 @@ fn install(s: &mut Session, st: &Settings, panel: Option<u32>, a: &Value) -> Res
         Some(id) => id,
         None => s.garment.next_id(),
     };
-    let spot = paper_spot(s);
+    let spot = paper_spot(s, c.widths.iter().copied().fold(0.0, f64::max) / 2.0);
     let index = s.garment.index_of(id);
     let base = index.map(|i| s.garment.panels[i].clone()).unwrap_or_else(|| Panel { name: a.get("name").and_then(Value::as_str).unwrap_or(title(&st.region)).to_string(), position: spot, ..Panel::default() });
     let mut made = Panel { id, outline: c.outline.clone(), inner: Vec::new(), notches: Vec::new(), place3d: None, link: None, section: None, ..base };

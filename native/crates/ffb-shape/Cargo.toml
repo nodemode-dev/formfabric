@@ -9,6 +9,9 @@ publish.workspace = true
 
 [dependencies]
 ffb-body.workspace = true
+frg-anim.workspace = true
+frg-core.workspace = true
+frg-basemesh.workspace = true
 frg-body.workspace = true
 frg-measure.workspace = true
 frg-pose.workspace = true

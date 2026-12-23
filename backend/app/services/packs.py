@@ -15,6 +15,9 @@ STAMP = ".form3d-sha256"
 PACKS = {
     "bodies": {"record": "form3d-bodies.json", "command": "body.pack", "archive_env": "FORM3D_BODIES_ARCHIVE", "title": "form3d body pack"},
     "motion": {"record": "form3d-motion.json", "command": "motion.pack", "archive_env": "FORM3D_MOTION_ARCHIVE", "title": "form3d motion pack"},
+    "basemeshes": {"record": "form3d-basemeshes.json", "command": "body.pack", "args": {"pack": "basemeshes"}, "archive_env": "FORM3D_BASEMESHES_ARCHIVE", "title": "Blender base meshes"},
+    "groom": {"record": "form3d-groom.json", "command": "body.pack", "args": {"pack": "groom"}, "archive_env": "FORM3D_GROOM_ARCHIVE", "title": "form3d hair pack"},
+    "poses": {"record": "form3d-poses.json", "command": "body.pack", "args": {"pack": "poses"}, "archive_env": "FORM3D_POSES_ARCHIVE", "title": "form3d pose library"},
 }
 _lock = threading.Lock()
 _jobs: dict = {name: {"state": "idle", "done": 0, "total": 0, "error": None} for name in PACKS}
@@ -43,7 +46,7 @@ def record(name: str) -> dict:
         from app.services import engine
 
         if engine.available():
-            reply = engine.dispatch(spec["command"], {}, notify=False)
+            reply = engine.dispatch(spec["command"], spec.get("args", {}), notify=False)
             if reply.get("ok"):
                 r = reply["result"]
                 return {k: r[k] for k in ("version", "tag", "asset", "url", "sha256", "bytes")}
@@ -134,6 +137,9 @@ def install(name: str, archive: Path | None = None, progress=None) -> Path:
             raise ValueError(f"{rec['asset']} has SHA-256 {found}, the record says {rec['sha256']}; nothing was installed")
         _unpack(path, _top(rec, name), into)
     (into / STAMP).write_text(rec["sha256"] + "\n", encoding="utf-8")
+    for old in folder().glob(f"form3d-{name}-[0-9]*"):
+        if old != into and old.is_dir() and not old.is_symlink():
+            shutil.rmtree(old, ignore_errors=True)
     return into
 
 

@@ -33,6 +33,12 @@ Exports were checked in Blender 5.2 with UVs, materials and animation. USD and F
 
 Alembic is written by formfabric's own Ogawa writer: Y up, metres by default (`axis` is ignored), faces reversed to clockwise order, UVs per face corner, vertex normals, time starting at 0 with samples 1/fps apart, positions per frame with constant topology. It was verified against our own strict reader and the written format description; opening it in Blender is an owner check. The HDF5 layout is not written. Welded output and thickness pass through because the writer takes the finished scene. `body_import` reads `.abc` files (polygon meshes of the first sample, or the one named by `sample`).
 
+## A garment a character can wear
+
+`export_wearable` writes the draped garment as a skinned GLB for the same library body: two layers with a thickness, weights taken from the body and smoothed, how far each point stays off the skin (`_CLEARANCE`), the body parts it answers to (`_PARTS`), and the body triangles not to draw under it (`extras.hide_skin`). It first wears the garment through five full poses at half and full amount and mirrored, a range-of-motion clip and a walk, and writes the file only when no drawn skin comes through and no cloth shows inside out; otherwise it names the poses. It needs a library body in its rest pose, the settled cloth, and the pose and motion packs.
+
+An app that plays other poses has to run the same step after skinning, `Shell::wear` in `native/crates/ffb-shape/src/settle.rs` (it needs only `glam`), or bake it for its clips. Skinning alone lets the body through.
+
 ## UV
 
 `uv_get` lists each panel's island (offset, rotation, scale, UDIM tile, size). `uv_layout` packs all islands with a shelf packer at one common scale with padding and up to 16 UDIM tiles. `uv_island_set` moves, rotates, rescales or retiles one island. The window's UV Editor edits the same data. Layout is stored in the project.

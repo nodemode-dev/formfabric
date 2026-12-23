@@ -2,6 +2,31 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.66.0 · 2026-12-22 · hair and face, the pose library, three more packs
+
+- `workspace/body/figure.ts` :: `PackList` · one row a pack under Add from library, below the body pack: size, progress, Installed, and one button that downloads or removes. It polls only while a download runs, and counts pack changes in `packs.version`, which the two sections below read to know when to list styles and poses again.
+- `figure.ts` :: `LookSection`, `PoseLibrarySection` · selects and sliders are filled once per body and pack change and patched in place. Style and pose names come from the packs and are not translated. The poses' credit line is always shown with them (CC-BY). A pose is taken off by sending amount 0 for the one that is on.
+- `workspace/view3d/source.ts` :: `dress`, `waiting` · a body's new mesh waits for its colours (`body.colors`) and both go in together; before, hair and accessories were drawn skin-coloured until the colours arrived. Positions that come meanwhile replace the held ones.
+- `shape.ts`, `tapes.ts`, `tissue.ts` · off for bodies without sliders (`sliders` in `body.list`).
+- `workspace/viz/viz.css` · the Maps to FormShot strip wraps when the 3D view is narrower than it; at 1280 by 800 with both views open Schematic and FormShot were cut off.
+- `workspace/body/body.css` · `ff-bd-credit` shows the pose library's credit to its end; it was cut after two lines, and CC-BY asks for the whole of it.
+- `workspace/body/body.css` · the library list is 228 px, room for all eight library bodies; at 116 px only the Blender ones showed and nothing said there were more.
+- `assets/samples/skirt.webp` · the skirt template's picture shows the skirt from the waist down; the old one had a bare chest.
+- `app.ts` :: `CREDITS` · Blender Studio, MakeHuman, Meta and the pose library named in the About panel.
+
+## v0.65.0 · 2026-12-21 · round 4 screenshot fixes
+
+- `workspace/body/widgets.ts` :: `PACK_BODY_NOTE`, `packNote`; S-formfabric-013 · Stances, Soft tissue, Accessories and Garment checks each carry one shared note, "Needs a library body made from the body pack.", shown only while the section is disabled for that reason (the checks section puts it in its own note line). Space is reserved by the section's own controls, so showing it does not move anything above it. `slideRow.set(null)` also centres the knob (S-formfabric-004's knobs left where the last shaped body had them).
+- `workspace/body/tissue.ts`, `accessories.ts`; S-formfabric-014 · Soft tissue shows "Soft tissue on: Breasts, Glutes" or "No soft tissue." from `body.list`'s `tissue`; Accessories lists every accessory (translated kind and side when the name is the default one, the user's name otherwise, "Collides" when it does) with its own remove button, patched by key; the old Remove accessory button, which removed the last one only, is gone.
+- `workspace/body/checks.ts`; S-formfabric-010, S-formfabric-011 · the note shows the translated sentence for the reply's `verdict_code`, falling back to the engine's sentence. Clips come from `motion.list` (limit 1000, read once the motion pack is present) under a Category select (walking, running, idle, sitting, standing, turning, gestures, talking, reactions, picking up, other; translated); each clip shows a readable form of its name (prefix dropped, words spaced, first letter capital), defaulting to the category's neutral clip. Clip names are the pack's own names and are not translated.
+- `workspace/body/panel.ts`; S-formfabric-015 · the Garment checks header uses the seam check icon instead of the solid play triangle that read as a closed disclosure arrow.
+- `workspace/body/bodies.ts`, `body.css`; S-formfabric-018 · the library list is 116 px, room for the four library bodies; the pack button carries a download or a delete icon (both inline, one hidden) beside its label.
+- `workspace/grading/section.ts`, `trims/trims.css`; S-formfabric-019 · "Rules on this panel" stacks its label over the rule list so neither is cut; a rule reads "Hip girth, across, 0.25 (0)" with the axis named (across for x, lengthwise for y) and the fraction formatted for the language.
+- i18n: 24 strings in every table, among them "MHR Female" and "MHR Male" (S-formfabric-016), which the page translator now finds the way it found the MPFB2 names.
+- `workspace/view3d/place.ts` :: `placeLocal`, `posedFits`; `source.ts` :: `apply`, `replace`; S-formfabric-006 · root cause: a panel whose `place3d` carries a pose (tight panels, samples) was drawn from `origin` and `rotation` only, flat at the origin, until a simulation stream took it over; the engine's overlay frames for the new panel arrived before `pattern.get` had made its buffer and were dropped. The pose is now used when its length matches the mesh; while only the window's own outline triangulation is there (a different vertex count), a posed panel is kept hidden until `mesh.get` brings the engine mesh, so it never flashes flat.
+- `workspace/layout.ts`; S-formfabric-007 · the pattern view frames after `tight.cut`, as after a new document.
+- `workspace/view3d/annot.ts` :: `drawBodyTapes`; S-formfabric-009 · labels are placed after all tape lines are drawn, sorted by height; a label that would overlap one already placed moves down or up by one label height at a time (alternating, up to 63 steps) and is joined to its tape's end by a thin leader line.
+
 ## v0.64.0 · 2026-12-21 · the Accessories and Garment checks sections
 
 - `workspace/body/accessories.ts` :: `AccessorySection` · Kind (bracelet, necklace, belt, hat, glasses), Side (used by the bracelet), Add accessory (`attach.add`) and Remove accessory, which reads `attach.list` and removes the last one added; the list itself is not drawn, so the section never changes height. Accessories and the hair check's strands arrive with the body's own stream object (the engine appends them to the skin mesh), so `view3d` needed no change.

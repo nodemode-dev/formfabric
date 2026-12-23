@@ -3,7 +3,7 @@ import { connectStream, subscribe, type ScalarsFrame, type StreamFrame } from '.
 import { linear, lookOf } from './look';
 import { installScalarDecoder } from './scalars';
 import type { GarmentFull, MeshData, PanelFull } from './model';
-import { placeLocal } from './place';
+import { placeLocal, posedFits } from './place';
 import type { PanelBuf, Scene } from './scene';
 import { outlineMesh } from './triangulate';
 
@@ -13,6 +13,8 @@ const STREAM_RETRY_MS = [1500, 3000, 6000, 12000, 24000];
 const BODY_BASE = 1_000_000;
 const BODY_SLOTS = 16;
 const SKIN: [number, number, number] = [0.87, 0.7, 0.6];
+
+interface Waiting { indices: Uint32Array; vcount: number; positions: Float32Array }
 
 function flip(indices: Uint32Array): Uint32Array {
   const out = new Uint32Array(indices.length);
@@ -67,6 +69,7 @@ export class MeshFeed {
   meshGet = false;
   arrangePlace = false;
   private readonly subs = new Map<number, () => void>();
+  private readonly waiting = new Map<number, Waiting>();
   private readonly want = new Set<number>();
   private queue: number[] = [];
   private inflight = 0;
@@ -224,6 +227,7 @@ export class MeshFeed {
     if (f.kind === 'topology') {
       if (f.indices.length === 0) {
         b.pending = null;
+        this.waiting.delete(id);
         b.ready = false;
         this.scene.touch();
         this.changed();
@@ -233,31 +237,44 @@ export class MeshFeed {
       return;
     }
     if (b.pending && b.pending.vcount === f.vertexCount) {
-      this.scene.setTopology(b, b.pending.indices, b.pending.vcount);
-      this.scene.setUv(b, null);
+      const next = { indices: b.pending.indices, vcount: b.pending.vcount, positions: f.positions };
       b.pending = null;
-      this.bodyColors(b);
-    } else if (f.vertexCount !== b.vcount) return;
+      this.waiting.set(id, next);
+      void this.dress(b, next);
+      return;
+    }
+    const held = this.waiting.get(id);
+    if (held) {
+      if (held.vcount === f.vertexCount) held.positions = f.positions;
+      return;
+    }
+    if (f.vertexCount !== b.vcount) return;
     this.scene.setPositions(b, f.positions);
     this.scene.touch();
     this.changed();
   }
 
-  private bodyColors(b: PanelBuf): void {
-    const vcount = b.vcount;
-    call<{ vertex_count?: number; colors?: string | null }>('body.colors', { id: b.id - BODY_BASE }).then((r) => {
-      if (this.scene.get(b.id) !== b || b.vcount !== vcount) return;
-      const text = r.colors;
-      if (!text || r.vertex_count !== vcount) {
-        this.scene.setColors(b, null);
-      } else {
-        const bin = atob(text);
-        const out = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-        this.scene.setColors(b, out.length === vcount * 3 ? out : null);
-      }
-      this.changed();
-    }).catch(() => undefined);
+  /** A body whose mesh changed is swapped in together with its colours, never bare of them for a frame. */
+  private async dress(b: PanelBuf, next: Waiting): Promise<void> {
+    const colors = await this.bodyColors(b.id, next.vcount);
+    if (this.waiting.get(b.id) !== next) return;
+    this.waiting.delete(b.id);
+    if (this.scene.get(b.id) !== b) return;
+    this.scene.setTopology(b, next.indices, next.vcount);
+    this.scene.setUv(b, null);
+    this.scene.setColors(b, colors);
+    this.scene.setPositions(b, next.positions);
+    this.scene.touch();
+    this.changed();
+  }
+
+  private async bodyColors(id: number, vcount: number): Promise<Uint8Array | null> {
+    const r = await call<{ vertex_count?: number; colors?: string | null }>('body.colors', { id: id - BODY_BASE }).catch(() => null);
+    if (!r?.colors || r.vertex_count !== vcount) return null;
+    const bin = atob(r.colors);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out.length === vcount * 3 ? out : null;
   }
 
   private watch(id: number): void {
@@ -295,6 +312,7 @@ export class MeshFeed {
     this.scene.setUv(b, m.local);
     placeLocal(p, m.local, b.pos);
     this.scene.afterPositions(b);
+    if (!posedFits(p, m.local)) b.ready = false;
     b.source = source;
   }
 
@@ -302,6 +320,7 @@ export class MeshFeed {
     if (!b.local) return;
     placeLocal(p, b.local, b.pos);
     this.scene.afterPositions(b);
+    if (!posedFits(p, b.local)) b.ready = false;
   }
 
   private schedule(): void {

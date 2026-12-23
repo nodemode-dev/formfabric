@@ -64,6 +64,8 @@ fn sync(bodies: &[Body], state: &mut StreamState, sink: &dyn FrameSink, full: bo
         let (mut topology, positions) = signatures(body);
         let (extra, extra_tri) = crate::attach_cmds::extras(body);
         topology ^= (extra.len() as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ (extra_tri.len() as u64).rotate_left(29);
+        topology ^= ffb_shape::look::signature(body).rotate_left(17);
+        topology = topology.max(2);
         let mut moved = math::FNV_START ^ positions;
         for v in &extra {
             math::hash_f32s(&mut moved, v);

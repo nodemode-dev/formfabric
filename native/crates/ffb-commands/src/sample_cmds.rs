@@ -1,6 +1,7 @@
 mod draft;
 mod fit;
 mod info;
+mod legs;
 
 use ffb_pattern::Place3D;
 use serde_json::{json, Value};
@@ -10,7 +11,9 @@ use crate::{dispatch, Command, CommandError, Edit, Group, Session, DESTROY, READ
 use draft::{Draft, SpanRef};
 pub(crate) use info::Info;
 
-const NAMES: [(&str, &str, &str); 3] = [
+const NAMES: [(&str, &str, &str); 5] = [
+    ("trousers", "Straight Trousers", "A front and a back per leg to the ankle, drafted from the body waist, hip and leg girths."),
+    ("shorts", "Shorts", "A front and a back per leg to mid thigh, drafted from the body waist, hip and thigh."),
     ("tshirt", "Basic T-Shirt", "Front, back and two set-in sleeves drafted from the body bust, hip, shoulder width, arm length and neck."),
     ("skirt", "A-Line Skirt", "Front and back panels with a waistband, drafted from the body waist and hip."),
     ("dress", "Sleeveless Dress", "Front and back dress panels with scooped armholes and neckline, fitted at the bust and flaring from the hip."),
@@ -29,8 +32,8 @@ fn load_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "name": {"type": "string", "enum": ["tshirt", "skirt", "dress"], "description": "Sample garment, as listed by sample.list."},
-            "body": {"type": ["integer", "string"], "description": "Body id in the project, or the name of a library body to load (MPFB2 Female or MPFB2 Male). Defaults to the first body, or MPFB2 Female when the project has none."},
+            "name": {"type": "string", "enum": ["tshirt", "skirt", "dress", "trousers", "shorts"], "description": "Sample garment, as listed by sample.list."},
+            "body": {"type": ["integer", "string"], "description": "Body id in the project, or the name of a library body to load (body.list shows them). Defaults to the first body, or when the project has none to the first library body: Blender Female with the base mesh pack installed, else MPFB2 Female."},
             "force": {"type": "boolean", "default": false, "description": "Replace a project that has unsaved edits. Without it the call fails with the code unsaved_changes so the caller can ask the user to confirm."},
             "particle_distance": {"type": "number", "minimum": 4, "maximum": 40, "description": "Simulation particle spacing of every panel in millimetres; default 22. Smaller gives finer folds and costs time (about four times the points at half the spacing)."}
         },
@@ -81,7 +84,7 @@ fn pick_body(s: &mut Session, a: &Value) -> Result<usize, CommandError> {
         },
         _ => {
             if s.bodies.is_empty() {
-                fresh(s, "MPFB2 Female")
+                fresh(s, crate::body_cmds::default_name())
             } else {
                 kept(s, 0)
             }
@@ -119,6 +122,8 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let draft = match name {
         "tshirt" => draft::tshirt(&info),
         "skirt" => draft::skirt(&info),
+        "trousers" => legs::draft(&info, true),
+        "shorts" => legs::draft(&info, false),
         _ => draft::dress(&info),
     };
     let spacing = match a.get("particle_distance") {

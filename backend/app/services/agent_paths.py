@@ -21,7 +21,7 @@ CLOEXEC = getattr(os, "O_CLOEXEC", 0)
 BINARY = getattr(os, "O_BINARY", 0)
 READ_LIMIT = 1024 * 1024 * 1024
 READS = {"file.open", "exchange.import_dxf", "fabric.import", "body.import", "trim.import", "motion.import", "motion.takes", "sim.import_packet"}
-WRITES = {"file.save", "exchange.export_dxf", "fabric.export", "export.run", "gameready.run", "schematic.export", "capture.write", "bake.run", "sim.export_packet", "shape.export_csv"}
+WRITES = {"file.save", "exchange.export_dxf", "fabric.export", "export.run", "export.wearable", "gameready.run", "schematic.export", "capture.write", "bake.run", "sim.export_packet", "shape.export_csv"}
 WINDOW_ONLY = {
     "link.start": "link_start keeps writing into a folder after the call, so only the person can start it, in the formfabric window.",
     "library.set_roots": "library_set_roots stores folders for later use, so only the person can set them, in the formfabric window.",
