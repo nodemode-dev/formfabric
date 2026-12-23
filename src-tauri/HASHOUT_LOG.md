@@ -1,5 +1,8 @@
 # src-tauri hashout log
 
+- Windows engine folder (0.65.0): `tauri.windows.conf.json` ships `binaries/formfabric-engine-files` beside the sidecar, because the Windows engine is no longer one file (see `setup/HASHOUT_LOG.md`). Tauri merges it with the resource map of `tauri.conf.json`. Linux keeps one file, macOS its engine folder.
+- MCP hand-over (0.65.0): `packaged::command_line` passes `run mcp` and `--mcp` to the engine as it does `mcp`; `run` with any other word is not a command of the app and opens the window as before.
+
 - Titlebar (0.48.0): `titlebar.rs` is formcel's file with formfabric's name. On Linux and Windows the main window is built with `decorations(false)` unless the Linux setting (`titlebar.json` in the config folder, `{"desktop": true}`) asks for the desktop's titlebar; macOS keeps its decorations and the overlay titlebar. `window_script` also sets `window.__FFB_TITLEBAR__` (`own`, `desktop` or `mac`) for the engine's origin, which the page's boot script reads before first paint. `titlebar_get` and `titlebar_set` are registered, listed in `build.rs` and allowed; `core:window:allow-set-decorations` gave way to `core:window:allow-start-resize-dragging` for the page's resize grips.
 
 - Old zoom carried over (0.34.0): `window_state::restore` no longer applies the zoom an older build kept in `window.json` (`ui_zoom`). `carry_zoom` makes it the interface size once, through `ui_scale::ui_scale_set`, unless a size other than 100% was already chosen, then writes the place back with zoom 0, so it never stacks with the interface size and is not applied again.

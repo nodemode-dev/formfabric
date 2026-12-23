@@ -86,7 +86,8 @@
 ```sh
 ./formfabric py -m formfabric commands   # list the engine commands
 ./formfabric py my_script.py             # run a script against the engine
-./formfabric mcp                         # MCP server on stdio for Claude Code, Codex, OpenCode, Cursor, Antigravity and Grok Build
+./formfabric run mcp                     # MCP server on stdio for Claude Code, Codex, OpenCode, Cursor, Antigravity and Grok Build
+./formfabric run mcp --check             # print the server's name, version and tool count, then stop
 ./formfabric assist                      # the assistant: size, chart, fabric, pattern, yardage, list (python3 only)
 python manual-cmd/main.py                # the same assistant w/ no install at all
 ```

@@ -20,7 +20,7 @@ usage: ./formfabric [command] [options]
   freeze              freeze the backend into the Tauri sidecar (one-folder src-tauri/engine on macOS)
   desktop dev|build   run or bundle the desktop app; extra arguments such as --config FILE go to tauri
   app [flags]         build the installable desktop app start to finish (same as ./build_app)
-  mcp                 formfabric over MCP's stdio transport (backend/venv python, app.mcp_stdio)
+  run mcp [--check]   formfabric over MCP's stdio transport; --check prints its name, version and tool count (mcp alone works too)
   py [args]           run the backend venv's Python with the formfabric package importable (python/README.md)
   assist [command]    the formfabric assistant: size, chart, fabric, pattern, yardage, list; no command opens a menu (python3 only)
   packs bodies        download the form3d body pack into the data folder, checked against native/form3d-bodies.json
@@ -34,6 +34,8 @@ EOT
 }
 cmd="${1:-boot}"
 [ $# -gt 0 ] && shift
+if [ "$cmd" = --mcp ]; then cmd=mcp; fi
+if [ "$cmd" = run ] && [ "${1:-}" = mcp ]; then cmd=mcp; shift; fi
 case "$cmd" in
   boot|dev) exec setup/boot_all "$@" ;;
   install) exec setup/install_all "$@" ;;
@@ -66,7 +68,7 @@ case "$cmd" in
     [ -x "backend/$py" ] || py=venv/Scripts/python.exe
     [ -e "backend/$py" ] || { printf '[formfabric] backend venv missing, run ./formfabric install\n' >&2; exit 1; }
     cd backend
-    exec "$py" -m app.mcp_stdio "$@" ;;
+    exec "$py" formfabric_engine.py run mcp "$@" ;;
   py)
     start="$OLDPWD"
     py="$PWD/backend/venv/bin/python"

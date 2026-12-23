@@ -7,6 +7,9 @@ Living context for the FastAPI engine service. What would be comments in `backen
 - `services/packs.py` :: `PACKS`, `record` · `basemeshes`, `groom` and `poses` join; they share one engine command (`body.pack`), so an entry may carry `args` for it.
 - The snapshot has 322 commands (`body.looks`, `body.look`, `body.library_poses`, `body.library_pose`, `export.wearable`). `export.wearable` writes a file, so it is in `agent_paths.WRITES` and its `path` has the file mark.
 - `services/packs.py` :: `install` · a pack that installs removes its older versions beside it. form3d-basemeshes 0.1.1 replaced 0.1.0 because its stylized female was undressed; the old mesh must not stay on the disk, and nothing reads a version other than the record's anyway.
+## v0.65.0 · 2026-12-21 · engine start and run mcp
+
+- `engine_start.py` is the family's file, the same in every Form app. `prepare()` is the first call in `formfabric_engine.main`: on Windows it stops Python's `platform` module from asking WMI, which has no time limit there and held the engine for ever on a PC whose WMI never answers. It also reads `run mcp`, `mcp` and `--mcp` as one request and answers `--check` by starting this same program as a client would, so the check proves the real path. `watch_start` writes where the start hangs into the engine's log after 30 seconds. `routers/system.py` still calls `platform.system()`; `prepare()` has covered it by then, and the Android build does not stage `engine_start.py`.
 
 ## v0.64.0 · 2026-12-21 · the motion pack
 

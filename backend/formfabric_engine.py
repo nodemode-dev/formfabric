@@ -4,6 +4,8 @@ import os
 import sys
 from pathlib import Path
 
+import engine_start
+
 if sys.stdin is None:
     sys.stdin = open(os.devnull, encoding="utf-8")
 if sys.stdout is None:
@@ -87,10 +89,11 @@ def free_port() -> int:
 
 
 def main() -> int:
+    asked_mcp = engine_start.prepare()
     find_bodies()
     if "--selfcheck" in sys.argv:
         return selfcheck()
-    if len(sys.argv) > 1 and sys.argv[1] == "mcp":
+    if asked_mcp:
         from app import mcp_stdio
 
         return mcp_stdio.main()
@@ -115,6 +118,7 @@ def serve() -> int:
         print(f"formfabric cannot use its data folder: {err}", file=sys.stderr)
         return 5
     startup.keep_errors(logs)
+    starting = engine_start.watch_start("formfabric")
     log = logging.getLogger("formfabric")
     if startup.alone():
         beside = startup.app_beside(Path(sys.executable))
@@ -142,6 +146,7 @@ def serve() -> int:
     port = int(os.environ.get("FFB_PORT", "0") or 0) or free_port()
     os.environ["FFB_PORT"] = str(port)
     server = uvicorn.Server(uvicorn.Config(fastapi_app, host="127.0.0.1", port=port, log_level="info", log_config=runtime.server_log_config(data), timeout_graceful_shutdown=1))
+    starting.set()
     try:
         server.run()
     finally:

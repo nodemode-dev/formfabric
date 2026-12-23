@@ -214,6 +214,18 @@ def assist_names() -> list[str]:
     return [t["name"] for t in TOOLS]
 
 
+def launch() -> dict:
+    try:
+        bins = json.loads((ROOT / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))["bundle"]["externalBin"]
+        entry = (ROOT / "backend" / "formfabric_engine.py").read_text(encoding="utf-8")
+    except (OSError, ValueError, KeyError) as err:
+        raise NoEngine(f"the bundled engine's name could not be read ({err})")
+    engine = next((Path(b).name for b in bins if Path(b).name.endswith("-engine")), None)
+    if engine is None or "engine_start.prepare()" not in entry:
+        raise NoEngine("the bundled engine does not answer run mcp")
+    return {"binary": engine, "args": ["run", "mcp"]}
+
+
 def manifest_text(cat: dict) -> str:
     tools = cat["commands"]
     names = [c["name"] for c in tools] + assist_names()
@@ -226,7 +238,7 @@ def manifest_text(cat: dict) -> str:
         "format": "form-agent-manifest",
         "version": 1,
         "app": "formfabric",
-        "mcp": {"tools": names, "read_only": read_only, "approval_gated": [n for n in names if n not in read_only], "transports": ["stdio", "http"]},
+        "mcp": {"tools": names, "read_only": read_only, "approval_gated": [n for n in names if n not in read_only], "transports": ["stdio", "http"], "launch": launch()},
         "skills": skills,
         "dock": DOCK,
         "extensions": None,
