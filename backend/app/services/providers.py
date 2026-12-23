@@ -161,11 +161,10 @@ def key_views(data: dict) -> list[dict]:
     out = []
     for p in data["list"]:
         try:
-            key, error = keys.get(key_ref(p["id"])), None
+            (present, last4), error = keys.summary(key_ref(p["id"])), None
         except keys.SecretsError as exc:
-            key, error = None, str(exc)
-        out.append({"id": p["id"], "present": bool(key), "last4": key[-4:] if key and len(key) >= 8 else None,
-                    "kept": keys.kept() if key else None, "error": error})
+            present, last4, error = False, "", str(exc)
+        out.append({"id": p["id"], "present": present, "last4": last4 or None, "kept": keys.kept() if present else None, "error": error})
     return out
 
 
