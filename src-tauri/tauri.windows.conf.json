@@ -1,0 +1,5 @@
+{
+  "bundle": {
+    "resources": { "binaries/formfabric-engine-files": "formfabric-engine-files" }
+  }
+}

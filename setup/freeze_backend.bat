@@ -21,9 +21,11 @@ if exist "%ROOT%\assets\samples" set EXTRA=%EXTRA% --add-data "%ROOT%\assets\sam
 if not exist "%ROOT%\assets\bodies\mpfb2-female\body.glb" ( echo [formfabric] assets\bodies is missing, so the app would ship with no library bodies & popd & exit /b 1 )
 set EXTRA=%EXTRA% --add-data "%ROOT%\assets\bodies;assets\bodies"
 if not "%FFB_ENGINE_WINDOWED%"=="0" set EXTRA=%EXTRA% --noconsole
-pyinstaller --noconfirm --clean --onefile --name formfabric-engine --distpath dist-engine --workpath build\pyinstaller --specpath build\pyinstaller --add-data "%ROOT%\frontend\dist;frontend_dist" --add-data "%ROOT%\THIRD-PARTY-NOTICES.txt;." %EXTRA% --collect-submodules app --collect-submodules uvicorn --collect-all ffb_engine --collect-submodules keyring --paths "%ROOT%\python" --collect-submodules formfabric --hidden-import app.services.cmd_terminal --hidden-import app.services.claude_code --hidden-import app.services.cmd_chat --hidden-import winpty "%ROOT%\backend\formfabric_engine.py" || ( popd & exit /b 1 )
+pyinstaller --noconfirm --clean --onedir --contents-directory formfabric-engine-files --name formfabric-engine --distpath dist-engine --workpath build\pyinstaller --specpath build\pyinstaller --add-data "%ROOT%\frontend\dist;frontend_dist" --add-data "%ROOT%\THIRD-PARTY-NOTICES.txt;." %EXTRA% --collect-submodules app --collect-submodules uvicorn --collect-all ffb_engine --collect-submodules keyring --paths "%ROOT%\python" --collect-submodules formfabric --hidden-import app.services.cmd_terminal --hidden-import app.services.claude_code --hidden-import app.services.cmd_chat --hidden-import winpty "%ROOT%\backend\formfabric_engine.py" || ( popd & exit /b 1 )
 popd
+backend\dist-engine\formfabric-engine\formfabric-engine.exe --selfcheck || exit /b 1
 if not exist src-tauri\binaries mkdir src-tauri\binaries
-copy /y backend\dist-engine\formfabric-engine.exe "src-tauri\binaries\formfabric-engine-%TRIPLE%.exe" >nul || exit /b 1
-"src-tauri\binaries\formfabric-engine-%TRIPLE%.exe" --selfcheck || exit /b 1
-echo [formfabric] sidecar ready: src-tauri\binaries\formfabric-engine-%TRIPLE%.exe
+copy /y backend\dist-engine\formfabric-engine\formfabric-engine.exe "src-tauri\binaries\formfabric-engine-%TRIPLE%.exe" >nul || exit /b 1
+if exist src-tauri\binaries\formfabric-engine-files rmdir /s /q src-tauri\binaries\formfabric-engine-files
+xcopy /e /i /q /y backend\dist-engine\formfabric-engine\formfabric-engine-files src-tauri\binaries\formfabric-engine-files >nul || exit /b 1
+echo [formfabric] sidecar ready: src-tauri\binaries\formfabric-engine-%TRIPLE%.exe, its files in src-tauri\binaries\formfabric-engine-files
