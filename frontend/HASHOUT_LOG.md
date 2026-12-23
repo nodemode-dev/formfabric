@@ -2,6 +2,12 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.67.1 · 2026-12-23 · no browser menu on right-click
+
+- `ui/browser-menu.ts` :: `hideBrowserMenu`, `keepsBrowserMenu` · the family's file, the same in every app. The window is a web page, so a right-click anywhere opened the web view's own menu (Back, Refresh, Save as, Print). `main.ts` calls it first; the one listener sits on `document` in the bubble phase, so the app's own menus (Home's cards, the timeline's keys, the theme grid) run before it and are not affected.
+- The menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so those input types are named and left out. The terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press there selects text and no browser menu exists.
+- `public/splash.html` has no module of ours, so it carries the one-line listener itself.
+
 ## v0.66.0 · 2026-12-22 · hair and face, the pose library, three more packs
 
 - `workspace/body/figure.ts` :: `PackList` · one row a pack under Add from library, below the body pack: size, progress, Installed, and one button that downloads or removes. It polls only while a download runs, and counts pack changes in `packs.version`, which the two sections below read to know when to list styles and poses again.
