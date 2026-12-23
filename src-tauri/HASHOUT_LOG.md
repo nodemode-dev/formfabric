@@ -1,5 +1,7 @@
 # src-tauri hashout log
 
+- Window storage (0.65.0): `window_store.rs` is FormPath's file with FormFabric's name. The engine listens on a new port at every start and a web view keeps localStorage per origin, port included, so the theme, the panel sizes and the dock tour's flag were lost at each start. The first initialization script puts the kept entries back before any page script runs, then saves every change to `window-store.json` in the app's config folder through `window_store_set` (in `build.rs`, the handler list and the capability; a missing one fails silently). It answers the engine's own origin only.
+
 - Windows engine folder (0.65.0): `tauri.windows.conf.json` ships `binaries/formfabric-engine-files` beside the sidecar, because the Windows engine is no longer one file (see `setup/HASHOUT_LOG.md`). Tauri merges it with the resource map of `tauri.conf.json`. Linux keeps one file, macOS its engine folder.
 - MCP hand-over (0.65.0): `packaged::command_line` passes `run mcp` and `--mcp` to the engine as it does `mcp`; `run` with any other word is not a command of the app and opens the window as before.
 
