@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version v0.66.0" src="https://img.shields.io/badge/version-v0.66.0-f97316?style=flat-square">
+  <img alt="version v0.67.0" src="https://img.shields.io/badge/version-v0.67.0-f97316?style=flat-square">
   <img alt="Rust 1.99" src="https://img.shields.io/badge/Rust-1.99-000000?style=flat-square&logo=rust&logoColor=white">
   <img alt="TypeScript and Vite" src="https://img.shields.io/badge/TypeScript-Vite-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="macOS, Linux, Windows" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-native-2f7bf5?style=flat-square">
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.66.0" src="https://img.shields.io/badge/status-Live%20--%20v0.66.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.67.0" src="https://img.shields.io/badge/status-Live%20--%20v0.67.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -86,7 +86,8 @@
 ```sh
 ./formfabric py -m formfabric commands   # list the engine commands
 ./formfabric py my_script.py             # run a script against the engine
-./formfabric mcp                         # MCP server on stdio for Claude Code, Codex, OpenCode, Cursor, Antigravity and Grok Build
+./formfabric run mcp                     # MCP server on stdio for Claude Code, Codex, OpenCode, Cursor, Antigravity and Grok Build
+./formfabric run mcp --check             # print the server's name, version and tool count, then stop
 ./formfabric assist                      # the assistant: size, chart, fabric, pattern, yardage, list (python3 only)
 python manual-cmd/main.py                # the same assistant w/ no install at all
 ```

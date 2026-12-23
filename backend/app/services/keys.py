@@ -7,7 +7,7 @@ reported on read, never treated as absent. The earlier build's provider-keys.sea
 and never deleted; while it is there the window says so beside every provider without a key.
 """
 
-from app.core import config, form_secrets
+from app.core import config, form_secrets, key_index
 
 APP_ID = "formfabric"
 OLD_SERVICE = "FormFabric model providers"
@@ -35,6 +35,7 @@ def migrate(names: list[str]) -> None:
             continue
         try:
             form_secrets.migrate_plain(name, old)
+            key_index.get(name)
             ring.delete_password(OLD_SERVICE, name)
         except SecretsError as err:
             _failed[name] = str(err)
@@ -44,26 +45,35 @@ def migrate(names: list[str]) -> None:
 
 def start(names: list[str], android_key=None) -> None:
     form_secrets.configure(APP_ID, config.data_dir(), android_key=android_key)
+    key_index._held.clear()
+    key_index._asked["once"] = False
     migrate(names)
 
 
 def get(name: str) -> str | None:
-    value = form_secrets.get(name)
+    value = key_index.get(name)
     if value is None and name in _failed:
         raise SecretsError(_failed[name])
     return value
 
 
+def summary(name: str) -> tuple[bool, str]:
+    present, last4 = key_index.summary(name)
+    if not present and name in _failed:
+        raise SecretsError(_failed[name])
+    return present, last4
+
+
 def put(name: str, value: str) -> None:
     if value:
-        form_secrets.set(name, value)
+        key_index.put(name, value)
     else:
-        form_secrets.delete(name)
+        key_index.delete(name)
     _failed.pop(name, None)
 
 
 def kept() -> str:
-    return "keychain" if form_secrets.where()["store"] == "system" else "file"
+    return "keychain" if not config.is_android() and key_index.store() == "system" else "file"
 
 
 def note() -> str | None:

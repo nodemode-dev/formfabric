@@ -39,7 +39,7 @@ if [ "$dry" = 1 ]; then
   for f in formfabric build_app setup/install_all setup/install_desktop setup/desktop_build setup/freeze_backend; do
     [ -x "$f" ] || miss "$f is not executable"
   done
-  for verb in install install-desktop "desktop build" mcp; do
+  for verb in install install-desktop "desktop build" "run mcp"; do
     grep -q "^  ${verb// /[ ]*} \|^  ${verb%% *} " formfabric && have "launcher verb: $verb" || miss "launcher verb: $verb"
   done
   grep -q "compile_v" .github/workflows/ci.yml && have "ci.yml runs on compile_v branches" || miss "compile_v* in ci.yml push branches"

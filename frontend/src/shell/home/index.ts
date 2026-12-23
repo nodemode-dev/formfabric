@@ -2,7 +2,7 @@ import './home.css';
 import { brandMark } from '../../ui/brand';
 import { DEMOS, type DemoId } from '../../ui/demos';
 import { Dialog, anyDialogOpen } from '../../ui/dialogs';
-import { el, escapeHtml, patchList, setClass, setHidden, setText, setTitle } from '../../ui/dom';
+import { el, escapeHtml, patchList, setAttr, setClass, setHidden, setText, setTitle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { language, onLanguage, t as say } from '../../ui/i18n';
 import { MENU_MORE, barFloor, capMenu, menuMore } from '../../ui/menu';
@@ -116,7 +116,7 @@ export class Home {
     this.root = el(`<section class="cv-home" aria-label="${t('Home')}" tabindex="-1" hidden>
 <div class="cv-home-drag" data-tauri-drag-region></div>
 <nav class="cv-home-nav">
-<div class="cv-home-brand">${brandMark(26)}FormFabric <span translate="no">by nodemode.ai</span></div>
+<div class="cv-home-brand">${brandMark(26)}<span class="cv-home-brand-text" translate="no"><b>FormFabric</b><span>by nodemode.ai</span></span></div>
 <button class="cv-home-nav-item is-active" type="button" data-v="start">${icon('panel', 16)}<span>${t('Start')}</span></button>
 <button class="cv-home-nav-item" type="button" data-v="recent">${icon('history', 16)}<span>${t('Recent garments')}</span><span class="cv-badge is-count cv-garment-count">0</span></button>
 <button class="cv-home-nav-item" type="button" data-v="templates">${icon('template', 16)}<span>${t('Templates')}</span><span class="cv-badge is-count cv-tpl-count">0</span></button>
@@ -124,13 +124,13 @@ export class Home {
 <div class="cv-home-open" hidden><div class="cv-home-nav-sep"></div><div class="cv-home-nav-title">${t('Open garment')}</div><div class="cv-home-open-list"></div></div>
 <div class="cv-home-nav-sep"></div>
 <div class="cv-home-nav-title">${t('Agents')}</div>
-<button class="cv-home-nav-item" type="button" data-a="agents">${icon('agent', 16)}<span translate="no">Claude Code, Codex, Cursor, Antigravity, Grok</span></button>
+<button class="cv-home-nav-item cv-home-nav-agents" type="button" data-a="agents">${icon('agent', 16)}<span translate="no">Claude Code, Codex, Cursor, Antigravity, Grok Build</span></button>
 <div class="cv-home-nav-foot">
 <button class="cv-home-nav-item" type="button" data-a="back" hidden>${icon('chevronLeft', 16)}<span>${t('Back to Workspace')}</span></button>
 <button class="cv-home-nav-item" type="button" data-a="local" title="${t('Your garments, fabrics and bodies stay on this computer.')}">${icon('cloudOff', 16)}<span>${t('Local only')}</span></button>
-<button class="cv-home-nav-item" type="button" data-a="prefs">${icon('settings', 16)}<span>${t('Preferences')}</span></button>
+<button class="cv-home-nav-item" type="button" data-a="prefs" data-prefs-open aria-haspopup="dialog" aria-expanded="false">${icon('settings', 16)}<span>${t('Preferences')}</span></button>
 </div></nav>
-<div class="cv-home-resizer" role="separator" aria-orientation="vertical" aria-label="${t('Resize the side panel')}"></div>
+<div class="cv-home-resizer" role="separator" aria-orientation="vertical" aria-label="${t('Resize the side panel')}" tabindex="0" aria-valuemin="180" aria-valuemax="420" aria-valuenow="232"></div>
 <button class="cv-home-nav-hide" type="button" title="${t('Hide the side panel')}" aria-label="${t('Hide the side panel')}">${icon('chevronLeft', 14)}</button>
 <button class="cv-home-nav-show" type="button" title="${t('Show the side panel')}" aria-label="${t('Show the side panel')}">${icon('chevronRight', 14)}</button>
 <div class="cv-home-main">
@@ -216,14 +216,31 @@ ${demos}
       } catch { return; }
     };
     const hide = (on: boolean): void => { setClass(root, 'is-nav-hidden', on); save(); };
+    let width = 232;
+    const paint = (w: number): void => {
+      width = Math.round(Math.max(180, Math.min(420, w)));
+      root.style.setProperty('--cv-home-nav-w', `${width}px`);
+      setAttr(bar, 'aria-valuenow', String(width));
+    };
     try {
       const w = (localStorage.getItem(NAV_KEY) ?? '').trim();
-      if (/^\d{3}px$/.test(w)) root.style.setProperty('--cv-home-nav-w', `${Math.max(180, Math.min(420, parseInt(w, 10)))}px`);
+      if (/^\d{3}px$/.test(w)) paint(parseInt(w, 10));
       if (localStorage.getItem(NAV_HIDDEN_KEY) === '1') root.classList.add('is-nav-hidden');
     } catch { void 0; }
-    root.querySelector('.cv-home-nav-hide')?.addEventListener('click', () => hide(true));
-    root.querySelector('.cv-home-nav-show')?.addEventListener('click', () => hide(false));
+    const hideBtn = root.querySelector<HTMLElement>('.cv-home-nav-hide'), showBtn = root.querySelector<HTMLElement>('.cv-home-nav-show');
+    hideBtn?.addEventListener('click', () => { hide(true); showBtn?.focus({ preventScroll: true }); });
+    showBtn?.addEventListener('click', () => { hide(false); hideBtn?.focus({ preventScroll: true }); });
+    bar.addEventListener('dblclick', () => { paint(232); save(); });
+    bar.addEventListener('keydown', (e) => {
+      const step = (e.shiftKey ? 32 : 8) * (getComputedStyle(root).direction === 'rtl' ? -1 : 1);
+      const to = e.key === 'ArrowRight' ? width + step : e.key === 'ArrowLeft' ? width - step : e.key === 'Home' ? 180 : e.key === 'End' ? 420 : e.key === 'Enter' ? 232 : Number.NaN;
+      if (Number.isNaN(to)) return;
+      e.preventDefault();
+      paint(to);
+      save();
+    });
     bar.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
       e.preventDefault();
       const x0 = e.clientX;
       const start = root.querySelector('.cv-home-nav')?.getBoundingClientRect().width || 232;
@@ -233,7 +250,7 @@ ${demos}
         const raw = start + (rtl ? x0 - ev.clientX : ev.clientX - x0);
         const collapse = raw < 120;
         if (root.classList.contains('is-nav-hidden') !== collapse) setClass(root, 'is-nav-hidden', collapse);
-        if (!collapse) root.style.setProperty('--cv-home-nav-w', `${Math.round(Math.max(180, Math.min(420, raw)))}px`);
+        if (!collapse) paint(raw);
       };
       const up = (): void => {
         bar.classList.remove('is-dragging');

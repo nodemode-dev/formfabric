@@ -3,7 +3,9 @@ import type { Dock } from './dock/dock';
 import { AgentLink } from './agent/agent-link';
 import { ChatPane } from './agent/chat-pane';
 import { Link, ServiceError, type DockDeps } from './agent/link';
+import { DOCK_KEY, setDockTourSeen } from './dock-tour';
 import { onAndroid } from './ui/android';
+import { anyDialogOpen } from './ui/dialogs';
 import { MODEL_ASSISTANT_LABEL, mountModelAssistant } from './ui/model-assistant';
 import { mountOllama, OLLAMA_LABEL } from './ui/ollama';
 import { mountTermux, TERMUX_LABEL } from './ui/termux';
@@ -67,10 +69,15 @@ export function formfabricDock(deps: DockDeps, openSettings: () => void, openPro
   const ollamaTab = { id: 'ollama', label: OLLAMA_LABEL, icon: deps.icons.icon('agent', 14), mount: mountOllama };
   const adapter: DockAdapter<FabricKind> = {
     words: { app: 'formfabric', noun: 'garment', lead: LEAD, example: 'draw a front bodice panel 40 cm wide', start: './formfabric' },
-    strings: { grok: 'Grok Build' },
+    strings: { grok: 'Grok Build', tourClose: 'Skip' },
+    firstRun: () => {
+      if (onAndroid() || anyDialogOpen() || !document.querySelector('.cv-home')?.hasAttribute('hidden')) return false;
+      setDockTourSeen(true);
+      return true;
+    },
     placement: {
       mode: 'own',
-      storage: { key: 'formfabric.dock' },
+      storage: { key: DOCK_KEY },
       sizes: { minHeight: 140, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 320, maxWidthShare: 0.6, defaultWidth: 440 },
     },
     tabs: () => (onAndroid() ? { builtin: [], own: [assistantTab, ollamaTab, termuxTab] } : { builtin: ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'], own: [assistantTab] }),

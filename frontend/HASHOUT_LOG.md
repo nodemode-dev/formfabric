@@ -27,6 +27,15 @@ Living context for the window. What would be comments in `frontend/` lives here,
 - `workspace/layout.ts`; S-formfabric-007 · the pattern view frames after `tight.cut`, as after a new document.
 - `workspace/view3d/annot.ts` :: `drawBodyTapes`; S-formfabric-009 · labels are placed after all tape lines are drawn, sorted by height; a label that would overlap one already placed moves down or up by one label height at a time (alternating, up to 63 steps) and is joined to its tape's end by a thin leader line.
 
+## v0.67.0 · 2026-12-21 · the family's window
+
+- `ui/themes.ts` :: `FAMILY_THEMES`, `OWN_THEMES`, `themeList` · the picker shows the family's 26 first, in the family's order, then formfabric's own 13 under "More looks". This replaces the 2026-12-11 rule of exactly 26 offered; `RETIRED` is gone, its four themes are ordinary ones again. Added: Paper, Mist, Sage, Blossom, Graphite, Dusk, Fjord, Aurora, Cocoa, in the bundle and in the first-paint table of `index.html`. AMOLED Black keeps the values it had, and no saved id changes meaning.
+- `dock-tour.ts` :: `DOCK_KEY`, `setDockTourSeen`; `dock-adapter.ts` :: `firstRun` · the dock's tour counts as seen when it starts, not when it ends, so closing the dock half way does not bring it back. The shared module (`dock/`) is untouched: it asks `firstRun` last, and keeps the flag it finds in storage. A dialog, Home or Android holds the tour back and leaves the flag unset. The closing button says Skip.
+- `ui/settings.ts` · Workspace gets Agents with "Show agent dock tour again" (starts now when the dock is showing, else at its next opening; the note's line is reserved). The section tabs are one tab stop and answer to Up, Down, Home and End.
+- `shell/titlebar.ts` · the gear is the last button of the title row, after the dock buttons; `.cv-zoom`, which held only the gear, is gone with its grid column. Every opener of Preferences carries `data-prefs-open`, and `markOpeners` keeps `aria-expanded` true while the window is open.
+- `shell/home/index.ts` :: `sidePanel` · a double click on the seam goes back to 232 px and the seam takes focus and the arrow keys (8 px, with Shift 32), Home, End and Enter; hiding and showing hands the focus to the other tab. The maker's name stands under the app's, and the agents row may wrap.
+- Window storage: the engine takes a new port at every start, so everything in localStorage (theme, sizes, the tour's flag) was lost with it. `src-tauri/src/window_store.rs` now keeps a copy; see that log. No key or token is in localStorage: the window key lives in sessionStorage.
+
 ## v0.64.0 · 2026-12-21 · the Accessories and Garment checks sections
 
 - `workspace/body/accessories.ts` :: `AccessorySection` · Kind (bracelet, necklace, belt, hat, glasses), Side (used by the bracelet), Add accessory (`attach.add`) and Remove accessory, which reads `attach.list` and removes the last one added; the list itself is not drawn, so the section never changes height. Accessories and the hair check's strands arrive with the body's own stream object (the engine appends them to the skin mesh), so `view3d` needed no change.

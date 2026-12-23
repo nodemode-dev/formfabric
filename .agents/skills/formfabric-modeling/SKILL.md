@@ -56,12 +56,12 @@ The tool reference below is generated from the engine's command registry by `./f
 
 - `./formfabric py script.py` runs Python with the `formfabric` package: `formfabric.commands` has one checked function per command, `Garment`, `Sim` and `Link` wrap the common steps, and an in-process or HTTP backend is chosen for you (`python/README.md`).
 - A plugin is a `.py` file in `backend/plugins` with a `PARAMS` dict and `run(ffb, args)`; `drape_and_export` is the sample (drape a sample, export a GLB). Run it with `POST /api/plugins/run`.
-- Outside agents reach the same commands through `.mcp.json` (stdio, `./formfabric mcp`) or `POST /api/mcp`. Both ask the person in the open formfabric window before the first change; with no window open, changing tools are refused and read-only tools still answer.
+- Outside agents reach the same commands through `.mcp.json` (stdio, `./formfabric run mcp`; add `--check` for its name, version and tool count) or `POST /api/mcp`. Both ask the person in the open formfabric window before the first change; with no window open, changing tools are refused and read-only tools still answer.
 
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.66.0) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.67.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`

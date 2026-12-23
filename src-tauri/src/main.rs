@@ -23,6 +23,7 @@ mod ui_scale;
 #[cfg(windows)]
 mod win_job;
 mod window_state;
+mod window_store;
 
 const PROJECT_EXT: &str = "ffbrc";
 const FALLBACK_SIZE: (f64, f64) = (1323.0, 860.0);
@@ -553,7 +554,8 @@ fn main() {
             ui_scale::ui_scale_get,
             ui_scale::ui_scale_set,
             titlebar::titlebar_get,
-            titlebar::titlebar_set
+            titlebar::titlebar_set,
+            window_store::window_store_set
         ])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
@@ -695,6 +697,7 @@ fn main() {
                         .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
                         .decorations(titlebar::decorated(&handle))
                         .disable_drag_drop_handler()
+                        .initialization_script(window_store::script(&handle, &url))
                         .initialization_script(window_script(&url, token.as_deref(), titlebar::mode(&handle)))
                         .on_navigation({
                             let handle = handle.clone();

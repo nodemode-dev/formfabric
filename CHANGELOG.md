@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.67.0 · 2026-12-23
+
+The window lines up with the rest of the Form family, Windows starts faster and more surely, and one command runs the MCP server.
+
+### New
+
+- Agents: `formfabric run mcp` starts the MCP server from the launcher, the installed app and its engine, with no window open. `run mcp --check` prints the app, its version and the number of tools, then ends. `formfabric mcp` and `--mcp` do the same.
+- Preferences: the 26 themes of the Form family come first, in the same order in every app; FormFabric's own are under More looks. New here: Paper, Mist, Sage, Blossom, Graphite, Dusk, Fjord, Aurora and Cocoa.
+- Preferences: Workspace has "Show agent dock tour again". The tour now shows once, the first time the agent dock opens, and has a Skip button. It does not come back after a restart or an update.
+- Home: the side panel can be sized with the keyboard, and a double click on its edge puts the width back.
+
+### Changed
+
+- The Preferences button is the family's gear and is the last button of the title row.
+- Windows: the engine is installed as a folder of files instead of one file that unpacked itself at every start.
+- Preferences: the section tabs answer to the arrow keys, Home and End.
+
+### Fixed
+
+- The theme, the panel sizes and other window choices are kept when FormFabric is closed and opened again.
+- Windows: two ways a start could hang are closed. The engine no longer asks a Windows service (WMI) that may never answer, and nothing it loads or starts can wait on the pipe to its window, which stopped FormWav on one PC. Neither was reported for FormFabric.
+- Provider keys: opening FormFabric or its Preferences no longer opens the system's password store. It is asked only when a key is saved, removed or used.
+
 ## v0.66.0 · 2026-12-22
 
 People to fit garments on, and garments that stay on them.

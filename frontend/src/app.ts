@@ -6,6 +6,7 @@ import './styles/dock-tokens.css';
 import './styles/terminal.css';
 import './styles/agent.css';
 import { formfabricDock } from './dock-adapter';
+import { setDockTourSeen } from './dock-tour';
 import { MODEL_ASSISTANT_LABEL } from './ui/model-assistant';
 import { formFactor, onAndroid, saveOutside, startAndroid } from './ui/android';
 import { mountWorkspace } from './workspace';
@@ -191,7 +192,8 @@ export function startApp(): void {
     applyPrefs(p);
     if (keys.includes('units')) void commands.call('view.units', { units: p.units }).then(() => refresh());
     for (const cb of prefsListeners) cb(p, keys);
-  });
+  }, () => showDockTour());
+  let showDockTour = (): boolean => false;
   const shortcuts = new ShortcutsDialog(commands);
   const about = new AboutDialog();
   let wsLayouts: WorkspaceLayouts | null = null;
@@ -379,6 +381,12 @@ export function startApp(): void {
   dock.onTab = () => titlebar.syncDock(dock.isOpen(), dock.activeKind());
   dock.mount(q(app, '[data-region="dock"]'));
   dock.onTab();
+  showDockTour = (): boolean => {
+    const now = dock.isOpen() && !home.isOpen;
+    setDockTourSeen(now);
+    if (now) queueMicrotask(() => { void dock.guide(); });
+    return now;
+  };
   document.addEventListener('keydown', (e) => {
     if (e.repeat || e.code !== 'KeyJ' || !(e.metaKey || e.ctrlKey) || e.shiftKey === e.altKey) return;
     e.preventDefault();
