@@ -75,7 +75,7 @@ export class PatternView implements ViewCtx {
     onImageReady(() => this.redraw());
     trimState.onChange(() => this.redraw());
     this.probe = document.createElement('span');
-    this.probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none';
+    this.probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none;transition:none !important';
     pane.appendChild(this.probe);
 
     const ro = new ResizeObserver(() => this.resize());

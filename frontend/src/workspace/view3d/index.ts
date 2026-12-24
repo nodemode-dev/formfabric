@@ -210,7 +210,7 @@ export class View3D {
     });
     current = this;
     this.probe = document.createElement('span');
-    this.probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none';
+    this.probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none;transition:none !important';
     pane.appendChild(this.probe);
     new MutationObserver(() => this.redraw()).observe(pane, { attributes: true, attributeFilter: ['class'] });
     onTapeMarks(() => this.redraw());

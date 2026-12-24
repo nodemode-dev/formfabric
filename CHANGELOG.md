@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.67.2 · 2026-12-24
+
+A small fix release.
+
+### Fixed
+
+- The Pattern window is no longer solid orange when the computer is set to reduce motion (on a Mac: System Settings, Accessibility, Motion, Reduce motion). Its background, grid, lines and text had each taken another part's color. The 3D view and the terminal read their colors the same way and are fixed too. Issue 63.
+
 ## v0.67.1 · 2026-12-23
 
 A small fix release.

@@ -2,6 +2,12 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.67.2 · 2026-12-24 · colors read right with Reduce motion on
+
+- `workspace/pattern-view/view.ts` :: `probe`, `resolve`; `workspace/view3d/index.ts` :: `probe`, `rgb`, `palette` · a canvas cannot use `var(--name)`, so a hidden span is given each color in turn and its computed color is read back. `styles/tokens.css` gives every element `transition-duration: 0.01ms !important` when the system asks for reduced motion, and `transition-property` is `all` by default. So the span's color was in transition at each read, and the read gave the color before it. The pattern window's background got the last one asked for, `--warn`, which is the orange of issue 63. The span now has `transition: none !important`; an inline `!important` wins over the rule.
+- `styles/terminal.css` :: `.ft-dock .ft-term` · the shared dock's `terminal.ts` reads its colors from that element the same way. The dock's files are pinned in `dock/MANIFEST.json`, so the rule is on our side.
+- Any new element whose computed style is read right after it is set needs the same.
+
 ## v0.67.1 · 2026-12-23 · no browser menu on right-click
 
 - `ui/browser-menu.ts` :: `hideBrowserMenu`, `keepsBrowserMenu` · the family's file, the same in every app. The window is a web page, so a right-click anywhere opened the web view's own menu (Back, Refresh, Save as, Print). `main.ts` calls it first; the one listener sits on `document` in the bubble phase, so the app's own menus (Home's cards, the timeline's keys, the theme grid) run before it and are not affected.
