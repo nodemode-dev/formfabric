@@ -8,4 +8,5 @@
 :root[data-ft-dock-side="right"] .cv-app > .cv-status { grid-area: 4 / 1 / 5 / -1; }
 .cv-dock { display: flex; flex-direction: column; }
 .cv-dock > .ft-dock { flex: 1; }
+.ft-dock .ft-term { transition: none !important; }
 .ft-dock-ask .ff-input { min-height: 0; }
