@@ -1,6 +1,6 @@
 mod follow;
 
-pub use follow::{axis_of, follow, inserted, Origins};
+pub use follow::{adopt, axis_of, follow, inserted, Origins};
 
 use std::collections::BTreeMap;
 
@@ -187,18 +187,18 @@ pub struct Fitted {
     pub rules: Vec<u32>,
 }
 
+fn drawn<'a>(g: &'a Garment, panel: &'a Panel) -> &'a Panel {
+    panel.link.as_ref().and_then(|l| g.panels.iter().find(|p| p.id == l.source)).unwrap_or(panel)
+}
+
 fn copies(g: &Garment, panel: &Panel) -> f64 {
-    if panel.link.is_some() {
-        2.0
-    } else {
-        1.0 + crate::link::derived_of(g, panel.id).len() as f64
-    }
+    1.0 + crate::link::derived_of(g, drawn(g, panel).id).len() as f64
 }
 
 pub fn garment_girth(g: &Garment, rules: &[&GradeRule]) -> f64 {
     let mut seen: BTreeMap<u32, f64> = BTreeMap::new();
     for r in rules {
-        let Some(panel) = g.panels.iter().find(|p| p.id == r.panel) else { continue };
+        let Some(panel) = g.panels.iter().find(|p| p.id == r.panel).map(|p| drawn(g, p)) else { continue };
         let ys: Vec<f64> = r.points.iter().filter_map(|i| panel.outline.get(*i as usize)).map(|p| p.p[1]).collect();
         if ys.is_empty() {
             continue;
@@ -219,10 +219,15 @@ pub fn fit(g: &mut Garment, measure: &str, body: f64, ease: f64) -> Result<Fitte
     if let Some((r, why)) = rules.iter().find_map(|r| r.unfit.map(|u| (r, u.why()))) {
         return Err(format!("grade rule {} on panel {} no longer fits: {why}. Remove it and add it again on the right points, then fit", r.id, r.panel));
     }
+    let copied: Vec<u32> = g.panels.iter().filter(|p| p.link.is_some()).map(|p| p.id).collect();
+    let moving = rules.iter().filter(|r| !copied.contains(&r.panel)).count();
+    if moving == 0 {
+        return Err(format!("every grade rule for {measure} is on a linked copy, which is drawn from the panel it copies; add a rule on that panel"));
+    }
     let refs: Vec<&GradeRule> = rules.iter().collect();
     let before = garment_girth(g, &refs);
     let need = body + ease - before;
-    let n = rules.len() as f64;
+    let n = moving as f64;
     let mut panels: BTreeMap<u32, Panel> = BTreeMap::new();
     let mut signs: BTreeMap<u32, f64> = BTreeMap::new();
     for r in &rules {
@@ -238,7 +243,9 @@ pub fn fit(g: &mut Garment, measure: &str, body: f64, ease: f64) -> Result<Fitte
         let sign = if mean >= c { 1.0 } else { -1.0 };
         let copies = copies(g, panel);
         signs.insert(r.id, sign / copies);
-        shift(panel, r, sign * need / (n * copies));
+        if !copied.contains(&r.panel) {
+            shift(panel, r, sign * need / (n * copies));
+        }
     }
     for panel in panels.values() {
         validate_outline(&panel.outline).map_err(|e| format!("fitting panel {} would break it: {e}", panel.id))?;

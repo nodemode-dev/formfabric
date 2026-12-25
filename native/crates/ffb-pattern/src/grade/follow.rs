@@ -57,6 +57,17 @@ fn renumber(rule: &mut GradeRule, before: usize, origins: Option<Origins>) {
     }
 }
 
+/// Gives the rules of a project that did not store the outline length the one their panel has as it is opened.
+pub fn adopt(g: &mut Garment) {
+    for rule in g.grade.rules.iter_mut().filter(|r| r.outline == 0) {
+        let Some(panel) = g.panels.iter().find(|p| p.id == rule.panel) else { continue };
+        rule.outline = panel.outline.len();
+        if rule.points.iter().any(|i| *i as usize >= rule.outline) {
+            rule.unfit = Some(Unfit::Deleted);
+        }
+    }
+}
+
 /// Moves the point numbers of every rule along with the edits made to its panel, and marks the rules that no longer fit.
 pub fn follow(g: &mut Garment, ops: &[Op]) {
     let mut rules = std::mem::take(&mut g.grade.rules);

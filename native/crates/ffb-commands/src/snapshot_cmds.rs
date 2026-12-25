@@ -168,8 +168,9 @@ fn restore(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let data = entry(s, &json_name(id)).ok_or_else(|| CommandError::new("not_found", format!("no snapshot with id {id}")))?;
     let v: Value = serde_json::from_slice(data).map_err(|e| CommandError::new("open_failed", format!("snapshot {id} is not JSON: {e}")))?;
     let name = v.get("name").and_then(Value::as_str).unwrap_or("Snapshot").to_string();
-    let garment: Garment = serde_json::from_value(v.get("garment").cloned().ok_or_else(|| CommandError::new("open_failed", format!("snapshot {id} holds no garment")))?)
+    let mut garment: Garment = serde_json::from_value(v.get("garment").cloned().ok_or_else(|| CommandError::new("open_failed", format!("snapshot {id} holds no garment")))?)
         .map_err(|e| CommandError::new("open_failed", format!("snapshot {id} is not a garment: {e}")))?;
+    ffb_pattern::grade::adopt(&mut garment);
     let before = s.garment.clone();
     let changed = before != garment;
     if changed {
