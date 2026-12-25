@@ -70,7 +70,7 @@ export class GradeSection {
 
   private async removeRule(): Promise<void> {
     const mine = this.mine();
-    const last = mine[mine.length - 1];
+    const last = mine.find((r) => r.unfit) ?? mine[mine.length - 1];
     if (last) await this.doc.run('grade.rule_remove', { id: last.id });
   }
 
