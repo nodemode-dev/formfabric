@@ -67,7 +67,7 @@ fn set_grain_line(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         }
         if flag(a, "sync_grain").unwrap_or(false) {
             if let Some((line, _)) = grain::effective(panel) {
-                panel.grain = grain::angle_of(line);
+                panel.grain = ffb_pattern::link::wrap(grain::angle_of(line) - 90.0);
             }
         }
         Ok(report(panel))
