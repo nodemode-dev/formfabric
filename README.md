@@ -81,7 +81,7 @@
 
 ## Built for agents
 
-255 engine commands are declared once, in one registry; the UI, the Python package and the MCP server call the same ones.
+322 engine commands are declared once, in one registry; the UI, the Python package and the MCP server call the same ones.
 
 ```sh
 ./formfabric py -m formfabric commands   # list the engine commands
