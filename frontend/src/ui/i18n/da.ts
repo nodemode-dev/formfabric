@@ -1078,6 +1078,7 @@ export const da: Record<string, string> = {
   "its arguments were too large to keep in the journal": "dens argumenter var for store til at gemme i journalen",
   "this line of the journal could not be read": "denne linje i journalen kunne ikke læses",
   "this command is not repeated after a crash": "denne kommando gentages ikke efter et nedbrud",
+  "it takes long to run, so recovery does not run it again": "den tager lang tid at køre, så gendannelsen kører den ikke igen",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Agentvalget blev ændret uden for formfabric, så programstien, der er gemt med det, bruges ikke.",
   "Third-party notices": "Tredjepartsmeddelelser",
   "Loading the notices...": "Indlæser meddelelserne...",

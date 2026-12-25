@@ -1078,6 +1078,7 @@ export const tr: Record<string, string> = {
   "its arguments were too large to keep in the journal": "bağımsız değişkenleri günlükte saklanamayacak kadar büyüktü",
   "this line of the journal could not be read": "günlüğün bu satırı okunamadı",
   "this command is not repeated after a crash": "bu komut çökmeden sonra tekrarlanmaz",
+  "it takes long to run, so recovery does not run it again": "çalışması uzun sürdüğü için kurtarma onu yeniden çalıştırmaz",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Ajan seçimi formfabric dışında değiştirildi, bu yüzden onunla kaydedilen program yolu kullanılmıyor.",
   "Third-party notices": "Üçüncü taraf bildirimleri",
   "Loading the notices...": "Bildirimler yükleniyor...",

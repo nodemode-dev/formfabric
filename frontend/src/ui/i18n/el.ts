@@ -1078,6 +1078,7 @@ export const el: Record<string, string> = {
   "its arguments were too large to keep in the journal": "τα ορίσματά της ήταν πολύ μεγάλα για να κρατηθούν στο ημερολόγιο",
   "this line of the journal could not be read": "αυτή η γραμμή του ημερολογίου δεν ήταν δυνατό να διαβαστεί",
   "this command is not repeated after a crash": "αυτή η εντολή δεν επαναλαμβάνεται μετά από κατάρρευση",
+  "it takes long to run, so recovery does not run it again": "η εκτέλεσή της διαρκεί πολύ, γι' αυτό η ανάκτηση δεν την εκτελεί ξανά",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Η επιλογή για τους πράκτορες άλλαξε έξω από το formfabric, οπότε η διαδρομή προγράμματος που αποθηκεύτηκε μαζί της δεν χρησιμοποιείται.",
   "Third-party notices": "Σημειώσεις τρίτων",
   "Loading the notices...": "Φόρτωση των σημειώσεων...",

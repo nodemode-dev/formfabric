@@ -1078,6 +1078,7 @@ export const vi: Record<string, string> = {
   "its arguments were too large to keep in the journal": "đối số của lệnh quá lớn để lưu trong nhật ký",
   "this line of the journal could not be read": "không đọc được dòng này của nhật ký",
   "this command is not repeated after a crash": "lệnh này không được lặp lại sau sự cố",
+  "it takes long to run, so recovery does not run it again": "lệnh này chạy lâu nên quá trình khôi phục không chạy lại",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Lựa chọn tác tử đã bị thay đổi bên ngoài formfabric, nên đường dẫn chương trình được lưu cùng không được dùng.",
   "Third-party notices": "Thông báo của bên thứ ba",
   "Loading the notices...": "Đang tải thông báo...",

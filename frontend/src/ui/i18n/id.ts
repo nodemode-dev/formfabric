@@ -1078,6 +1078,7 @@ export const id: Record<string, string> = {
   "its arguments were too large to keep in the journal": "argumennya terlalu besar untuk disimpan di jurnal",
   "this line of the journal could not be read": "baris jurnal ini tidak dapat dibaca",
   "this command is not repeated after a crash": "perintah ini tidak diulang setelah crash",
+  "it takes long to run, so recovery does not run it again": "perintah ini lama dijalankan, jadi pemulihan tidak menjalankannya lagi",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Pilihan agen diubah di luar formfabric, jadi jalur program yang disimpan bersamanya tidak digunakan.",
   "Third-party notices": "Pemberitahuan pihak ketiga",
   "Loading the notices...": "Memuat pemberitahuan...",

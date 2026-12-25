@@ -1078,6 +1078,7 @@ export const uk: Record<string, string> = {
   "its arguments were too large to keep in the journal": "її аргументи завеликі для журналу",
   "this line of the journal could not be read": "не вдалося прочитати цей рядок журналу",
   "this command is not repeated after a crash": "ця команда не повторюється після збою",
+  "it takes long to run, so recovery does not run it again": "вона виконується довго, тому відновлення не запускає її знову",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Вибір для агентів було змінено поза formfabric, тому збережений разом із ним шлях до програми не використовується.",
   "Third-party notices": "Повідомлення сторонніх розробників",
   "Loading the notices...": "Завантаження повідомлень...",

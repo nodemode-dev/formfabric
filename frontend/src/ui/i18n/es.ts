@@ -1078,6 +1078,7 @@ export const es: Record<string, string> = {
   "its arguments were too large to keep in the journal": "sus argumentos eran demasiado grandes para guardarlos en el registro",
   "this line of the journal could not be read": "no se pudo leer esta línea del registro",
   "this command is not repeated after a crash": "este comando no se repite tras un cierre inesperado",
+  "it takes long to run, so recovery does not run it again": "tarda mucho en ejecutarse, así que la recuperación no lo vuelve a ejecutar",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "La opción de agentes se cambió fuera de formfabric, así que no se usa la ruta del programa guardada con ella.",
   "Third-party notices": "Avisos de terceros",
   "Loading the notices...": "Cargando los avisos...",

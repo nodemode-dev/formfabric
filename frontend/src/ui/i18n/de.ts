@@ -1078,6 +1078,7 @@ export const de: Record<string, string> = {
   "its arguments were too large to keep in the journal": "seine Argumente waren zu groß für das Protokoll",
   "this line of the journal could not be read": "diese Zeile des Protokolls konnte nicht gelesen werden",
   "this command is not repeated after a crash": "dieser Befehl wird nach einem Absturz nicht wiederholt",
+  "it takes long to run, so recovery does not run it again": "er läuft lange, deshalb führt die Wiederherstellung ihn nicht erneut aus",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "Die Agenten-Einstellung wurde außerhalb von formfabric geändert, daher wird der damit gespeicherte Programmpfad nicht verwendet.",
   "Third-party notices": "Hinweise zu Drittanbietern",
   "Loading the notices...": "Hinweise werden geladen ...",

@@ -1078,6 +1078,7 @@ export const ja: Record<string, string> = {
   "its arguments were too large to keep in the journal": "引数が大きすぎてジャーナルに保存できませんでした",
   "this line of the journal could not be read": "ジャーナルのこの行を読み取れませんでした",
   "this command is not repeated after a crash": "このコマンドはクラッシュ後に再実行されません",
+  "it takes long to run, so recovery does not run it again": "実行に時間がかかるため、復元では再実行しません",
   "The agent choice was changed outside formfabric, so the program path saved with it is not used.": "エージェントの設定が formfabric の外で変更されたため、一緒に保存されたプログラムのパスは使われません。",
   "Third-party notices": "サードパーティの通知",
   "Loading the notices...": "通知を読み込んでいます...",
