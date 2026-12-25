@@ -16,7 +16,9 @@ formfabric autosaves the project and keeps a crash journal, so a killed engine p
 
 In `[data dir]/autosave/`: `autosave.ffbrc`, journal.json (clean flag, start time, autosave time) and `journal.jsonl` (one line per mutating command: number, time, id, arguments). After a crash, the old journal moves to a recovery folder with a copy of the autosave and an info.json file.
 
-Logged: every successful command that changed the project, except the `sim` and `export` groups, `file_save`, library changes, `component_save`, `fabric_export`, animation recording and playback, and `link_` commands. String arguments over 8192 characters (captures, images) are dropped. The log is cut when an autosave completes, so it always holds the commands since that autosave.
+Logged: every successful command that changed the project, except the ones named in `SKIP_IDS` (`file_save`, library changes, `component_save`, `fabric_export`, animation recording and playback, background jobs) and the `link.` commands (`SKIP_PREFIXES`). An argument over 8192 characters (a capture, an image) is left out of the log, and its command is then reported as one that could not be repeated. The log is cut when an autosave completes, so it always holds the commands since that autosave.
+
+Repeated: Restore does not repeat everything that was logged. A command is repeated when its group (the part of its id before the dot) is in `REPLAY_PREFIXES` or its id is in `REPLAY_IDS`, and its id is not in `REPLAY_DENY`. The others are counted and listed with a reason: the `sim`, `export`, `cache`, `map` and `compare` groups, opening and importing files, commands that took the positions of the running simulation (`LIVE_IDS`), and the slow `hair_check` and `tissue_simulate` (`SLOW_IDS`).
 
 ## What you see
 
@@ -32,4 +34,8 @@ Drape positions are not journalled (they are not commands), so a restored garmen
 
 ## Contract
 
-A new mutating command is journalled automatically; a new command that must not be replayed has to be added to `SKIP_IDS`, `SKIP_PREFIXES` or `SKIP_GROUPS` in `backend/app/services/recovery.py`.
+Logging and repeating are two separate filters, both in `backend/app/services/recovery.py`.
+
+- A new mutating command is logged automatically. One that must not be logged goes in `SKIP_IDS`, or its prefix in `SKIP_PREFIXES`.
+- A new command is repeated only when its group is in `REPLAY_PREFIXES` or its id is in `REPLAY_IDS`, so a new group has to be added there.
+- A command in a repeated group that must not run again goes in `REPLAY_DENY`, with its reason in `NOT_REPEATED`. One that makes no undo step goes in `NO_UNDO_STEP`, so that a logged undo still meets the right step.
