@@ -157,6 +157,14 @@ pub struct Fitted {
     pub rules: Vec<u32>,
 }
 
+fn copies(g: &Garment, panel: &Panel) -> f64 {
+    if panel.link.is_some() {
+        2.0
+    } else {
+        1.0 + crate::link::derived_of(g, panel.id).len() as f64
+    }
+}
+
 pub fn garment_girth(g: &Garment, rules: &[&GradeRule]) -> f64 {
     let mut seen: BTreeMap<u32, f64> = BTreeMap::new();
     for r in rules {
@@ -167,8 +175,7 @@ pub fn garment_girth(g: &Garment, rules: &[&GradeRule]) -> f64 {
         }
         let y = ys.iter().sum::<f64>() / ys.len() as f64;
         if let Some(w) = width_at(panel, y) {
-            let copies = if panel.link.is_some() { 2.0 } else { 1.0 };
-            seen.entry(panel.id).or_insert(w * copies);
+            seen.entry(panel.id).or_insert(w * copies(g, panel));
         }
     }
     seen.values().sum()
@@ -196,7 +203,7 @@ pub fn fit(g: &mut Garment, measure: &str, body: f64, ease: f64) -> Result<Fitte
         let c = centre_x(panel);
         let mean = r.points.iter().filter_map(|i| panel.outline.get(*i as usize)).map(|p| p.p[0]).sum::<f64>() / r.points.len().max(1) as f64;
         let sign = if mean >= c { 1.0 } else { -1.0 };
-        let copies = if panel.link.is_some() { 2.0 } else { 1.0 };
+        let copies = copies(g, panel);
         signs.insert(r.id, sign / copies);
         shift(panel, r, sign * need / (n * copies));
     }
