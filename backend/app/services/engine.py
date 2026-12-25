@@ -124,7 +124,7 @@ def dispatch(name: str, args: dict | None, notify: bool = True, shown: dict | No
     if reply.get("ok") and changed and mutating:
         _bump()
         if notify:
-            events.publish("engine.changed", epoch=_epoch, name=name)
+            events.publish("engine.changed", epoch=_epoch, name=command)
     return reply
 
 
