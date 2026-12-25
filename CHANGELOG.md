@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.67.3 · 2026-12-25
+
+A fix release: more of your work comes back after a crash, and grade rules stay on the points you chose.
+
+### Fixed
+
+- After a crash, Restore brings back grading, skirts from the generator, tight panels, drape bakes, body shape, soft tissue, accessories and pleat stitches made since the last autosave. They used to be left out. Two things are still not run again because they take long: Hair Check, and Simulate Soft Tissue, whose result is now saved as soon as it finishes.
+- Save no longer writes over the file you had open when an agent starts a new garment, loads a sample or opens another project. The window shows the new garment as Untitled, or by its own name, and Save asks where to put one that has no file yet.
+- When an agent opens, replaces or undoes something, the selection, the Body and Library drawers and the timeline follow. They used to keep showing the garment before it.
+- Grade rules keep to their points when you add, delete, split or round points, cut a dart, slash and spread, or mirror the panel. The next grading used to move other points, or refuse.
+- A grade rule that has nothing to hold on to any more (its points were deleted, its panel was cut, or was drawn again with other points) is marked "no longer fits" in the Inspector and named in a notice. It moves nothing, and Remove rule takes it first. Undo brings it back.
+- Fit Pattern to Body counts both halves of a mirrored pattern, and every linked copy. It used to open such a pattern to about twice the body.
+- Sync grain sets the fabric so that its warp runs along the grain line. It used to turn the fabric a quarter turn. A panel synced with an earlier version keeps the old value: sync it again, or set its Grain by hand.
+- Dropping a garment or a DXF pattern on Home opens it in the desktop app too. A dropped garment opens as a copy in your Garments folder.
+- The README and the wiki give the right number of engine commands (322), and the wiki's Recovery page describes the crash journal as it works now.
+
+### Changed
+
+- Projects from older versions open unchanged. A grade rule that already pointed at the wrong points in a saved project cannot be told apart from a right one, so look over the rules of a panel you edited after grading it.
+
 ## v0.67.2 · 2026-12-24
 
 A small fix release.

@@ -273,7 +273,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "grade_fit",
             group: Group::Pattern,
             label: "Fit Pattern to Body",
-            description: "Fit the pattern's girths to the body plus ease, from the paper, without a simulation: for each measurement, the garment girth is the width of the panels its x rules sit on, at the height of their points (a mirrored or linked panel counts twice), and the rules' points move out or in so that girth equals the body's plus the ease. The rules' fractions are then set so the garment girth follows the body one to one. One undo step.",
+            description: "Fit the pattern's girths to the body plus ease, from the paper, without a simulation: for each measurement, the garment girth is the width of the panels its x rules sit on, at the height of their points (each mirrored or linked copy of a panel counts too), and the rules' points move out or in so that girth equals the body's plus the ease. The rules' fractions are then set so the garment girth follows the body one to one. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: || json!({"type": "object", "properties": {"targets": {"type": "object", "description": "Measurement to ease in millimetres, such as {\"waist\": 20, \"hip\": 40}."}, "body": id()}, "required": ["targets"], "additionalProperties": false}),

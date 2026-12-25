@@ -2,6 +2,13 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.67.3 · 2026-12-25 · the open file, grade notices and drops on Home
+
+- `app.ts` :: `onEngineChanged` · `e.document` sets the session's file before anything else is read from the event. The window sets it itself after its own New, Open and samples; an agent's calls only arrive here, and the session kept the old path, which Save then wrote to. Setting it twice for the window's own calls changes nothing. It is skipped while no garment is open, so closing one (`file.new`, then `session.close()`) does not open an Untitled again when the event comes late.
+- `workspace/grading/section.ts` :: `gradeNotices` · the names come from the change event, not from comparing rules in the window, so a change made by an agent is told as well. A rule that went with its panel is named by the panel's number, because the panel and its name are gone by then.
+- `section.ts` :: `removeRule` · there is one button for a list, and it takes the last rule. A rule marked "no longer fits" goes first, since that is the one a person is told to remove.
+- `shell/home/index.ts` · `drop` runs in the desktop app as well. `src-tauri/src/main.rs` turns the shell's own drop handler off on the main window, because on Windows the page gets no drag events with it on, so `onDragDropEvent` never comes. A page is given the file's bytes and no path, so the drop is a copy in the Garments folder, as in a browser tab.
+
 ## v0.67.2 · 2026-12-24 · colors read right with Reduce motion on
 
 - `workspace/pattern-view/view.ts` :: `probe`, `resolve`; `workspace/view3d/index.ts` :: `probe`, `rgb`, `palette` · a canvas cannot use `var(--name)`, so a hidden span is given each color in turn and its computed color is read back. `styles/tokens.css` gives every element `transition-duration: 0.01ms !important` when the system asks for reduced motion, and `transition-property` is `all` by default. So the span's color was in transition at each read, and the read gave the color before it. The pattern window's background got the last one asked for, `--warn`, which is the orange of issue 63. The span now has `transition: none !important`; an inline `!important` wins over the rule.
