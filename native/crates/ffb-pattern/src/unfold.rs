@@ -1,5 +1,6 @@
 use crate::dart::validate_outline;
 use crate::geom::*;
+use crate::grade::{axis_of, Unfit};
 use crate::link::{reflect, reflect_vec};
 use crate::path;
 use crate::{Panel, Point, PointKind};
@@ -96,5 +97,8 @@ pub fn unfold(panel: &mut Panel, segment: usize, next_id: &mut u32) -> Result<Un
     panel.inner.extend(twins);
     panel.notches = notches;
     panel.outline = ring;
+    let halves = (0..n).map(|j| (k1 + j) % n).chain((1..=n - 2).map(|i| (k + n - i) % n));
+    crate::sew::note_points(panel.id, n, halves.map(|i| [i, i]).collect());
+    crate::sew::note_unfit(panel.id, axis_of(sub(b, a)).map(|(axis, _)| axis), Unfit::Unfolded);
     Ok(UnfoldReport { points: panel.outline.len(), inner_mirrored, notches_mirrored: mirrored_notches, axis: [a, b] })
 }

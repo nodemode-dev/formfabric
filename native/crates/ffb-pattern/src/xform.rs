@@ -52,6 +52,7 @@ fn bake(panel: &mut Panel, l: V2, pivot: V2) {
         crate::notch::on_reverse(panel);
         crate::sew::note_reverse(panel);
     }
+    crate::sew::note_turn(panel.id, [handle([1.0, 0.0]), handle([0.0, 1.0])]);
     panel.position = new_pos;
     panel.rotation = 0.0;
     panel.mirror = false;

@@ -124,7 +124,9 @@ def dispatch(name: str, args: dict | None, notify: bool = True, shown: dict | No
     if reply.get("ok") and changed and mutating:
         _bump()
         if notify:
-            events.publish("engine.changed", epoch=_epoch, name=command)
+            result = reply.get("result")
+            told = result.get("grade_rules") if isinstance(result, dict) else None
+            events.publish("engine.changed", epoch=_epoch, name=command, **({"grade_rules": told} if told else {}))
     return reply
 
 

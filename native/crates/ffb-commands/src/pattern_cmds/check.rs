@@ -168,6 +168,7 @@ fn cut(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let seams_removed = seams_before - s.garment.seams.len();
     ffb_pattern::sew::prune(&mut s.garment);
     ffb_pattern::trim::prune(&mut s.garment);
+    ffb_pattern::sew::note_unfit(id, None, ffb_pattern::grade::Unfit::Cut);
     let after = s.garment.clone();
     s.record(Edit::Garment { label: "Cut Panel".into(), before: Box::new(before), after: Box::new(after) });
     Ok(json!({"panels": [id, second_id], "cut_length": pieces.length, "seams_removed": seams_removed}))
@@ -191,7 +192,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "pattern_cut",
             group: Group::Pattern,
             label: "Cut Panel",
-            description: "Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Notches, 3D placement, and every seam, tack, pin and pleat stitch on the panel are removed, since their segments no longer exist. One undo step.",
+            description: "Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Notches, 3D placement, and every seam, tack, pin and pleat stitch on the panel are removed, since their segments no longer exist, and its grade rules are marked as no longer fitting. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: cut_schema,

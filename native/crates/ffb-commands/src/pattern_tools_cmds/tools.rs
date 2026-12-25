@@ -313,7 +313,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "pattern_unfold",
             group: Group::Pattern,
             label: "Unfold",
-            description: "Mirror a half panel across one of its straight outline segments into one symmetric outline; the segment disappears. Inner shapes, notches and seam allowance values are mirrored too (inner shapes lying on the axis are not doubled).",
+            description: "Mirror a half panel across one of its straight outline segments into one symmetric outline; the segment disappears. Inner shapes, notches and seam allowance values are mirrored too (inner shapes lying on the axis are not doubled). Grade rules along the axis take in both halves; the others are marked as no longer fitting.",
             keys: &[],
             hints: WRITE,
             schema: unfold_schema,

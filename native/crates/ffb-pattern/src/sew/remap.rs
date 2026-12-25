@@ -156,6 +156,7 @@ pub fn apply_pending(garment: &mut Garment, ops: Vec<Op>) {
                     on_reverse(&mut garment.seams, panel, &paths);
                 }
             }
+            Op::Points { .. } | Op::Turn { .. } | Op::Unfit { .. } => {}
         }
     }
 }

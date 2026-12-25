@@ -275,5 +275,12 @@ pub fn spread(panel: &mut Panel, spec: &SlashSpec) -> Result<SlashReport, String
         }
     }
     panel.outline = new;
+    let mut origins = Vec::with_capacity(m);
+    for i in 0..n {
+        origins.push([i, i]);
+        origins.extend(order.iter().filter(|s| s.0 == i).map(|_| [i, (i + 1) % n]));
+    }
+    let origins = (0..=out_n).map(|k| origins[(hi_i + k) % m]).chain((0..back_n).map(|k| origins[(fi + k) % m])).collect();
+    crate::sew::note_points(panel.id, n, origins);
     Ok(SlashReport { hinge, far, angle: theta, length, opening: 2.0 * length * (theta.abs().to_radians() / 2.0).sin(), area_added: after - before })
 }

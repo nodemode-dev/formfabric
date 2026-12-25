@@ -9,6 +9,7 @@ import { icon } from '../ui/icons';
 import { textFieldFocused } from '../ui/native-menu';
 import { PREFS_EVENT, updatePrefs } from '../ui/prefs';
 import { DocStore } from './doc';
+import { gradeNotices } from './grading/section';
 import { Inspector } from './inspector';
 import { OFFLINE, engineDown, onEngineDown } from './offline';
 import { SeamCheck } from './pattern-view/seam-check';
@@ -226,6 +227,7 @@ export function assemble(host: HTMLElement, deps: ShellDeps): void {
     if (fresh || name === 'tight.cut') view.frame();
   };
   deps.engine.onEngineChanged((e) => { if (e.name !== 'view.units') void refreshed(e.name); });
+  deps.engine.onEngineChanged((e) => { for (const text of gradeNotices(e.grade_rules ?? [])) deps.toast(text); });
   onEngineLink((state) => { if (state === 'up') void doc.refresh().then(() => view.fitUnlessMoved()); });
   document.addEventListener('ff:recovered', () => { sel.clear(); void doc.refresh().then(() => view.frame()); });
   void loadWasm().then((w) => { doc.setWasm(w); });

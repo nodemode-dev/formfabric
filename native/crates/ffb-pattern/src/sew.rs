@@ -7,7 +7,7 @@ mod side;
 pub use side::resolve_side;
 pub use bind::{seam_bindings, Binding, MeshView, VertexRef};
 pub use lengths::{end_length, end_path, end_valid, is_full, side_length, span_curve, t_after_length, SeamLengths};
-pub use pending::{note_reproject, note_reverse, note_split, take_pending, Op};
+pub use pending::{note_points, note_reproject, note_reverse, note_split, note_turn, note_unfit, take_pending, Op};
 pub use remap::{apply_pending, prune, split_end};
 
 use crate::{Garment, Seam};
