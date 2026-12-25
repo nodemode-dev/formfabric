@@ -507,7 +507,7 @@ Set the grain line arrow of a panel from two points (from, to) or from an angle 
 - `length`: number; range 1.0 to 20000.0; Length of a line made from angle. Defaults to half the panel height, at least 20 mm.
 - `panel`: integer; required; range 1.0 to 4294967295.0; Panel id as listed by pattern.get.
 - `space`: string (world | local); default "world"; world: coordinates on the pattern plane the user sees. local: coordinates inside the panel before its position, rotation and mirror apply.
-- `sync_grain`: boolean; default false; Also set the panel's grain angle to the line direction.
+- `sync_grain`: boolean; default false; Also turn the fabric so that its warp runs along the line. The panel's grain angle is the weft direction, so it becomes the line's angle less 90 degrees.
 - `to`: array of number; End of the grain line; the arrow points here.
 
 Note: safe to repeat.
@@ -562,7 +562,7 @@ Note: read-only.
 
 ### pattern_cut
 
-Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Notches, 3D placement, and every seam, tack, pin and pleat stitch on the panel are removed, since their segments no longer exist. One undo step.
+Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Notches, 3D placement, and every seam, tack, pin and pleat stitch on the panel are removed, since their segments no longer exist, and its grade rules are marked as no longer fitting. One undo step.
 
 - `from`: array of number; required; A point on the cut line.
 - `gap`: number; default 20.0; range 0.0 to 10000.0; How far the new piece is moved away from the cut on the pattern plane.
@@ -602,7 +602,7 @@ Cut a panel along a line from edge to edge and rotate the part on one side about
 
 ### pattern_unfold
 
-Mirror a half panel across one of its straight outline segments into one symmetric outline; the segment disappears. Inner shapes, notches and seam allowance values are mirrored too (inner shapes lying on the axis are not doubled).
+Mirror a half panel across one of its straight outline segments into one symmetric outline; the segment disappears. Inner shapes, notches and seam allowance values are mirrored too (inner shapes lying on the axis are not doubled). Grade rules along the axis take in both halves; the others are marked as no longer fitting.
 
 - `panel`: integer; required; range 1.0 to 4294967295.0; Panel id as listed by pattern.get.
 - `segment`: integer; required; range 0.0 to 100000.0; Straight outline segment to unfold about, usually the centre front or centre back. It disappears; the half is mirrored across it.
@@ -719,7 +719,7 @@ Note: safe to repeat.
 
 ### grade_rule_add
 
-Bind outline points of a panel to a body measurement: when the measurement changes by d millimetres, grade.apply moves the points by fraction times d along x or y on the paper (handles keep their shape). The measurement's value now is stored as the rule's base. Measurement names are those of body.measure and, on a body made from the pack, its tapes (waist, hip, chest, thigh and the rest). One undo step.
+Bind outline points of a panel to a body measurement: when the measurement changes by d millimetres, grade.apply moves the points by fraction times d along x or y on the paper (handles keep their shape). The measurement's value now is stored as the rule's base. Measurement names are those of body.measure and, on a body made from the pack, its tapes (waist, hip, chest, thigh and the rest). The rule keeps to its points when points are added, deleted or rounded, and when the panel is mirrored; when an edit leaves it nothing to hold on to, it is marked as no longer fitting and named in that command's reply under grade_rules. One undo step.
 
 - `axis`: string (x | y); default "x"
 - `body`: integer; range 1 to inf; Body to measure. Defaults to the grading body, else the first visible body.
@@ -736,7 +736,7 @@ Remove a grade rule. One undo step.
 
 ### grade_apply
 
-Regrade every bound panel to the body's measurements now: each rule moves its points by fraction times the change since its base, then takes the new value as its base. A grade that would make an outline cross itself is refused and nothing moves. One undo step.
+Regrade every bound panel to the body's measurements now: each rule moves its points by fraction times the change since its base, then takes the new value as its base. A rule that no longer fits its panel moves nothing and is listed under left_out. A grade that would make an outline cross itself is refused and nothing moves. One undo step.
 
 - `body`: integer; range 1 to inf; Body to measure. Defaults to the grading body, else the first visible body.
 
@@ -749,7 +749,7 @@ Fit the pattern's girths to the body plus ease, from the paper, without a simula
 
 ### grade_report
 
-The grade rules with their bases, what each would move now on the body, and per measurement the garment girth from the paper against the body's.
+The grade rules with their bases, what each would move now on the body, and per measurement the garment girth from the paper against the body's. unfit says why a rule no longer fits its panel; a girth with such a rule is not measured, and grade.fit refuses it until the rule is removed.
 
 - `body`: integer; range 1 to inf; Body to measure. Defaults to the grading body, else the first visible body.
 
