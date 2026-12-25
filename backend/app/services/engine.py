@@ -100,6 +100,7 @@ def dispatch(name: str, args: dict | None, notify: bool = True, shown: dict | No
     if refusal is not None:
         return refusal
     book = shown if shown is not None else args
+    moved: dict = {}
     with _lock:
         before = _engine.epoch()
         reply = json.loads(_engine.dispatch(name, json.dumps(args or {})))
@@ -108,8 +109,10 @@ def dispatch(name: str, args: dict | None, notify: bool = True, shown: dict | No
             command, group = _meta().get(name, (name, None))
             place = (book or {}).get("path")
             if command in ("file.open", "file.save") and isinstance(place, str) and place and not _in_autosave_folder(place):
-                recovery.note_document(os.path.abspath(place))
+                moved = {"document": os.path.abspath(place)}
+                recovery.note_document(moved["document"])
             elif command in _FORGET or (command == "exchange.import_dxf" and (book or {}).get("mode") == "as_new"):
+                moved = {"document": None}
                 recovery.note_document(None)
             if command == "file.save" and _is_autosave((book or {}).get("path")):
                 recovery.checkpoint()
@@ -126,7 +129,7 @@ def dispatch(name: str, args: dict | None, notify: bool = True, shown: dict | No
         if notify:
             result = reply.get("result")
             told = result.get("grade_rules") if isinstance(result, dict) else None
-            events.publish("engine.changed", epoch=_epoch, name=command, **({"grade_rules": told} if told else {}))
+            events.publish("engine.changed", epoch=_epoch, name=command, **moved, **({"grade_rules": told} if told else {}))
     return reply
 
 

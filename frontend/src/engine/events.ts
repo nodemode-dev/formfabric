@@ -2,7 +2,8 @@ import { openStream, type Stream } from '../agent/sse';
 import { keySettled } from './window-key';
 
 export interface GradeNews { rule: number; panel: number; panel_name: string | null; measure: string; state: 'unfit' | 'removed' }
-export interface EngineChanged { type: 'engine.changed'; epoch: number; name: string; grade_rules?: GradeNews[] }
+/** `document` is there when the command put another garment in place: the path of its file, or null when it has none yet. */
+export interface EngineChanged { type: 'engine.changed'; epoch: number; name: string; document?: string | null; grade_rules?: GradeNews[] }
 export type Link = 'connecting' | 'up' | 'down';
 
 type Listener = (e: EngineChanged) => void;
@@ -41,7 +42,7 @@ function stream(): Stream {
       try {
         const data = JSON.parse(text) as Partial<EngineChanged>;
         if (data.type !== 'engine.changed') return;
-        const e: EngineChanged = { type: 'engine.changed', epoch: Number(data.epoch ?? 0), name: String(data.name ?? ''), grade_rules: Array.isArray(data.grade_rules) ? data.grade_rules : undefined };
+        const e: EngineChanged = { type: 'engine.changed', epoch: Number(data.epoch ?? 0), name: String(data.name ?? ''), document: data.document, grade_rules: Array.isArray(data.grade_rules) ? data.grade_rules : undefined };
         for (const fn of listeners) fn(e);
       } catch { return; }
     },

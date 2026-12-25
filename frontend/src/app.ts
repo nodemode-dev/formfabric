@@ -363,6 +363,7 @@ export function startApp(): void {
   });
   onEngineChanged((e) => {
     native?.refresh();
+    if (e.document !== undefined && session.active) session.set(e.document, false);
     if (e.name.startsWith('file.')) return;
     session.touch();
     adopt();
