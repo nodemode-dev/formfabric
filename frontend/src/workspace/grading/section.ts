@@ -1,4 +1,5 @@
 import '../trims/trims.css';
+import type { GradeNews } from '../../engine/events';
 import { el } from '../../ui/dom';
 import { language, onLanguage, t } from '../../ui/i18n';
 import type { DocStore } from '../doc';
@@ -11,6 +12,17 @@ const MEASURES: Array<[string, string]> = [
   ['waist', 'Waist girth'], ['hip', 'Hip girth'], ['chest', 'Chest girth'], ['thigh', 'Thigh girth'], ['neck', 'Neck girth'],
   ['shoulder_width', 'Shoulder width'], ['arm_length', 'Arm length'], ['inseam', 'Inseam'], ['height', 'Height'],
 ];
+
+const measureName = (m: string): string => t(MEASURES.find(([k]) => k === m)?.[1] ?? m);
+
+export function gradeNotices(news: GradeNews[]): string[] {
+  const named = (state: GradeNews['state']): string => news.filter((r) => r.state === state).map((r) => `${measureName(r.measure)} (${r.panel_name ?? r.panel})`).join(', ');
+  const unfit = named('unfit'), removed = named('removed');
+  return [
+    unfit && t('These grade rules no longer fit their panel and are left out: {rules}').replace('{rules}', () => unfit),
+    removed && t('Grade rules removed with their panel: {rules}').replace('{rules}', () => removed),
+  ].filter((x) => x !== '');
+}
 
 export class GradeSection {
   private readonly host = el<HTMLElement>('<div class="ff-tr-host"></div>');
@@ -58,7 +70,7 @@ export class GradeSection {
 
   private async removeRule(): Promise<void> {
     const mine = this.mine();
-    const last = mine[mine.length - 1];
+    const last = mine.find((r) => r.unfit) ?? mine[mine.length - 1];
     if (last) await this.doc.run('grade.rule_remove', { id: last.id });
   }
 
@@ -74,11 +86,10 @@ export class GradeSection {
     if (key === this.shown) return;
     this.shown = key;
     const mine = this.mine();
-    const name = (m: string): string => t(MEASURES.find(([k]) => k === m)?.[1] ?? m);
     const lang = language();
     const num = (v: number): string => { try { return new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); } catch { return v.toFixed(2); } };
     const axis = (a: string): string => t(a === 'y' ? 'lengthwise' : 'across');
-    this.rules.set(mine.length ? mine.map((r) => `${name(r.measure)}, ${axis(r.axis)}, ${num(r.fraction)} (${r.points.join(', ')})`).join('; ') : '-');
+    this.rules.set(mine.length ? mine.map((r) => `${measureName(r.measure)}, ${axis(r.axis)}, ${num(r.fraction)} (${r.unfit ? t('no longer fits') : r.points.join(', ')})`).join('; ') : '-');
     this.measure.disable(id === null);
     this.fraction.disable(id === null);
     this.add.set(!this.sel.pts || this.sel.pts.idx.length === 0);

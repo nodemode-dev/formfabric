@@ -346,7 +346,7 @@ ${demos}
       e.preventDefault();
       setClass(hero, 'is-drag-over', false);
       const files = Array.from(e.dataTransfer?.files ?? []);
-      if (files.length && !('__TAURI_INTERNALS__' in window)) this.hooks.openFiles(files);
+      if (files.length) this.hooks.openFiles(files);
     });
     hero.addEventListener('dragover', (e) => { if (hasFiles(e)) setClass(hero, 'is-drag-over', true); });
     hero.addEventListener('dragleave', () => setClass(hero, 'is-drag-over', false));

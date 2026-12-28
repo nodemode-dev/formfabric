@@ -126,6 +126,7 @@ pub fn insert(panel: &mut Panel, spec: &DartSpec) -> Result<DartReport, String> 
         }
     }
     panel.outline = pts;
+    crate::sew::note_points(panel.id, n, crate::grade::inserted(n, spec.segment, 3));
     Ok(DartReport { opening: [a, b], apex, legs: [dist(a, apex), dist(b, apex)], chord, area_removed: before - after })
 }
 

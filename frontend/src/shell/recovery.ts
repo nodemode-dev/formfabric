@@ -73,6 +73,7 @@ function reason(text: string): string {
   if (text.startsWith('its arguments were too large')) return t('its arguments were too large to keep in the journal');
   if (text.startsWith('this line of the journal')) return t('this line of the journal could not be read');
   if (text.startsWith('this command is not repeated')) return t('this command is not repeated after a crash');
+  if (text.startsWith('it takes long to run')) return t('it takes long to run, so recovery does not run it again');
   return text;
 }
 

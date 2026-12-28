@@ -18,7 +18,7 @@ fn grain_schema() -> Value {
             "length": sc::mm("Length of a line made from angle. Defaults to half the panel height, at least 20 mm.", 1.0, sc::SIZE, None),
             "space": sc::space(),
             "clear": sc::flag("Remove the stored line so the default, vertical through the panel centre, applies again.", false),
-            "sync_grain": sc::flag("Also set the panel's grain angle to the line direction.", false)
+            "sync_grain": sc::flag("Also turn the fabric so that its warp runs along the line. The panel's grain angle is the weft direction, so it becomes the line's angle less 90 degrees.", false)
         }),
         &["panel"],
     )
@@ -67,7 +67,7 @@ fn set_grain_line(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         }
         if flag(a, "sync_grain").unwrap_or(false) {
             if let Some((line, _)) = grain::effective(panel) {
-                panel.grain = grain::angle_of(line);
+                panel.grain = ffb_pattern::link::wrap(grain::angle_of(line) - 90.0);
             }
         }
         Ok(report(panel))

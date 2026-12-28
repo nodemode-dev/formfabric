@@ -2445,7 +2445,7 @@
      },
      "sync_grain": {
       "default": false,
-      "description": "Also set the panel's grain angle to the line direction.",
+      "description": "Also turn the fabric so that its warp runs along the line. The panel's grain angle is the weft direction, so it becomes the line's angle less 90 degrees.",
       "type": "boolean"
      },
      "to": {
@@ -2697,7 +2697,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Notches, 3D placement, and every seam, tack, pin and pleat stitch on the panel are removed, since their segments no longer exist. One undo step.",
+   "description": "Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Notches, 3D placement, and every seam, tack, pin and pleat stitch on the panel are removed, since their segments no longer exist, and its grade rules are marked as no longer fitting. One undo step.",
    "group": "pattern",
    "id": "pattern.cut",
    "inputSchema": {
@@ -2980,7 +2980,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Mirror a half panel across one of its straight outline segments into one symmetric outline; the segment disappears. Inner shapes, notches and seam allowance values are mirrored too (inner shapes lying on the axis are not doubled).",
+   "description": "Mirror a half panel across one of its straight outline segments into one symmetric outline; the segment disappears. Inner shapes, notches and seam allowance values are mirrored too (inner shapes lying on the axis are not doubled). Grade rules along the axis take in both halves; the others are marked as no longer fitting.",
    "group": "pattern",
    "id": "pattern.unfold",
    "inputSchema": {
@@ -3696,7 +3696,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Bind outline points of a panel to a body measurement: when the measurement changes by d millimetres, grade.apply moves the points by fraction times d along x or y on the paper (handles keep their shape). The measurement's value now is stored as the rule's base. Measurement names are those of body.measure and, on a body made from the pack, its tapes (waist, hip, chest, thigh and the rest). One undo step.",
+   "description": "Bind outline points of a panel to a body measurement: when the measurement changes by d millimetres, grade.apply moves the points by fraction times d along x or y on the paper (handles keep their shape). The measurement's value now is stored as the rule's base. Measurement names are those of body.measure and, on a body made from the pack, its tapes (waist, hip, chest, thigh and the rest). The rule keeps to its points when points are added, deleted or rounded, and when the panel is mirrored; when an edit leaves it nothing to hold on to, it is marked as no longer fitting and named in that command's reply under grade_rules. One undo step.",
    "group": "pattern",
    "id": "grade.rule_add",
    "inputSchema": {
@@ -3784,7 +3784,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Regrade every bound panel to the body's measurements now: each rule moves its points by fraction times the change since its base, then takes the new value as its base. A grade that would make an outline cross itself is refused and nothing moves. One undo step.",
+   "description": "Regrade every bound panel to the body's measurements now: each rule moves its points by fraction times the change since its base, then takes the new value as its base. A rule that no longer fits its panel moves nothing and is listed under left_out. A grade that would make an outline cross itself is refused and nothing moves. One undo step.",
    "group": "pattern",
    "id": "grade.apply",
    "inputSchema": {
@@ -3810,7 +3810,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Fit the pattern's girths to the body plus ease, from the paper, without a simulation: for each measurement, the garment girth is the width of the panels its x rules sit on, at the height of their points (a mirrored or linked panel counts twice), and the rules' points move out or in so that girth equals the body's plus the ease. The rules' fractions are then set so the garment girth follows the body one to one. One undo step.",
+   "description": "Fit the pattern's girths to the body plus ease, from the paper, without a simulation: for each measurement, the garment girth is the width of the panels its x rules sit on, at the height of their points (each mirrored or linked copy of a panel counts too), and the rules' points move out or in so that girth equals the body's plus the ease. The rules' fractions are then set so the garment girth follows the body one to one. One undo step.",
    "group": "pattern",
    "id": "grade.fit",
    "inputSchema": {
@@ -3842,7 +3842,7 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
-   "description": "The grade rules with their bases, what each would move now on the body, and per measurement the garment girth from the paper against the body's.",
+   "description": "The grade rules with their bases, what each would move now on the body, and per measurement the garment girth from the paper against the body's. unfit says why a rule no longer fits its panel; a girth with such a rule is not measured, and grade.fit refuses it until the rule is removed.",
    "group": "pattern",
    "id": "grade.report",
    "inputSchema": {
@@ -16920,5 +16920,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.67.2"
+ "version": "0.67.3"
 }

@@ -141,6 +141,7 @@ pub struct Session {
     pub viz: viz_cmds::VizState,
     pub link: link_cmds::LinkState,
     pub formshot: formshot_cmds::FormShotState,
+    pub grade_news: Vec<Value>,
 }
 
 impl std::fmt::Debug for Session {
@@ -283,9 +284,10 @@ pub fn dispatch(session: &mut Session, name: &str, args: &Value) -> Result<Value
     args::coerce_scalars(&schema, &mut args);
     args::validate(&schema, &args)?;
     let before = session.epoch;
-    let result = (command.run)(session, &args);
+    let mut result = (command.run)(session, &args);
     if session.epoch != before {
         hooks::after_change(session, command.id);
+        grade_cmds::tell(session, &mut result);
     }
     result
 }

@@ -2,6 +2,13 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.67.3 · 2026-12-25 · what a restore repeats, and whose file the garment is
+
+- `services/recovery.py` :: `REPLAY_PREFIXES` · the groups added since the list was written (`grade`, `generate`, `tight`, `drape`, `shape`, `tissue`, `attach`, `hair`, `pleat_stitch`, `mesh`) join. The set stays a list of what is repeated, not of what is not: a new command that reads the running simulation or a file would otherwise be run blindly in a restore. So a new group has to be added here, which the wiki's Recovery page now says.
+- `services/recovery.py` :: `LIVE_IDS`; `services/engine.py` :: `_REBASE` · `drape.bake` reads the running simulation: repeated, it would bake the garment undraped. It cuts the journal with an autosave instead, like `sim.apply`. `tissue.simulate` (up to 600 frames) is in `_REBASE` too, because leaving it out also lost the stance it moves the body to, and later commands such as `tight.cut` were then repeated on a body standing differently.
+- `SLOW_IDS` · their reason shows only when that autosave could not be written. `hair.check` makes no undo step and does not move the engine's epoch, so the journal does not hold it today; it is named for the day it does.
+- `services/engine.py` :: `dispatch` · `engine.changed` carries the engine id for every caller (`file.new`, never `file_new`): every filter in the window matches the dotted form. It also carries `document` when the command put another garment in place, in the same two branches that call `note_document`: the file's path, or null. A save or open inside the autosave folder says nothing, so a restore does not name the recovery copy. `grade_rules` is passed on from the reply.
+
 ## v0.66.0 · 2026-12-22 · three more packs
 
 - `services/packs.py` :: `PACKS`, `record` · `basemeshes`, `groom` and `poses` join; they share one engine command (`body.pack`), so an entry may carry `args` for it.

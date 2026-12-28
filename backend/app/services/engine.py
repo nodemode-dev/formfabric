@@ -17,7 +17,7 @@ _epoch = 0
 _read_only: set[str] | None = None
 _info: dict = {}
 _RECENT_NAMES = {"file.save", "file.open", "file_save", "file_open"}
-_REBASE = {"file.new", "file.open", "exchange.import_dxf"} | recovery.LIVE_IDS
+_REBASE = {"file.new", "file.open", "exchange.import_dxf", "tissue.simulate"} | recovery.LIVE_IDS
 _FORGET = {"file.new", "sample.load"}
 _RESOLVED = {"pin.add": ("target", "pin", "target"), "body.tape": ("body_point", None, "body_point")}
 _MIB = 1024 * 1024
@@ -100,6 +100,7 @@ def dispatch(name: str, args: dict | None, notify: bool = True, shown: dict | No
     if refusal is not None:
         return refusal
     book = shown if shown is not None else args
+    moved: dict = {}
     with _lock:
         before = _engine.epoch()
         reply = json.loads(_engine.dispatch(name, json.dumps(args or {})))
@@ -108,8 +109,10 @@ def dispatch(name: str, args: dict | None, notify: bool = True, shown: dict | No
             command, group = _meta().get(name, (name, None))
             place = (book or {}).get("path")
             if command in ("file.open", "file.save") and isinstance(place, str) and place and not _in_autosave_folder(place):
-                recovery.note_document(os.path.abspath(place))
+                moved = {"document": os.path.abspath(place)}
+                recovery.note_document(moved["document"])
             elif command in _FORGET or (command == "exchange.import_dxf" and (book or {}).get("mode") == "as_new"):
+                moved = {"document": None}
                 recovery.note_document(None)
             if command == "file.save" and _is_autosave((book or {}).get("path")):
                 recovery.checkpoint()
@@ -124,7 +127,9 @@ def dispatch(name: str, args: dict | None, notify: bool = True, shown: dict | No
     if reply.get("ok") and changed and mutating:
         _bump()
         if notify:
-            events.publish("engine.changed", epoch=_epoch, name=name)
+            result = reply.get("result")
+            told = result.get("grade_rules") if isinstance(result, dict) else None
+            events.publish("engine.changed", epoch=_epoch, name=command, **moved, **({"grade_rules": told} if told else {}))
     return reply
 
 

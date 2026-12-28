@@ -20,15 +20,19 @@ REPLAY_PREFIXES = {
     "hardware", "zipper", "stitch", "fray", "finish", "quilt", "trim", "fabric", "colorway", "body", "history",
     "view", "motion", "key", "morph", "measure3d", "stage", "light", "fur",
     "arrange", "pin", "place", "wind", "fold", "fitshell", "uv", "thickness", "quad", "retopo", "topology",
+    "grade", "generate", "tight", "drape", "shape", "tissue", "attach", "hair", "pleat_stitch", "mesh",
 }
 REPLAY_IDS = {
     "sample.load", "library.insert", "snapshot.save", "snapshot.restore", "snapshot.remove",
     "place.volume_set", "place.point_set", "place.defaults", "anim.set", "anim.auto_key",
 }
-LIVE_IDS = {"pin.box", "pin.lasso", "sim.apply", "refit"}
+LIVE_IDS = {"pin.box", "pin.lasso", "sim.apply", "refit", "drape.bake"}
 LIVE_REASON = "it took the positions of the running simulation, which the crash journal does not keep"
-REPLAY_DENY = {"fabric.export", "component.save"} | LIVE_IDS
+SLOW_IDS = {"hair.check", "tissue.simulate"}
+SLOW_REASON = "it takes long to run, so recovery does not run it again"
+REPLAY_DENY = {"fabric.export", "component.save"} | LIVE_IDS | SLOW_IDS
 NOT_REPEATED = {
+    **dict.fromkeys(SLOW_IDS, SLOW_REASON),
     "cache": "changes to recorded simulation caches are not repeated, because the recordings themselves are not kept in the crash journal",
     "map": "a fit map is a display choice of the 3D View, not part of the garment",
     "compare": "a comparison is a display choice of the 3D View, not part of the garment",
@@ -37,7 +41,7 @@ NOT_REPEATED = {
 }
 NOT_REPEATED_DEFAULT = "this command is not repeated after a crash"
 HISTORY_IDS = {"history.undo", "history.redo"}
-NO_UNDO_STEP = {"map", "compare", "exchange.export_dxf"}
+NO_UNDO_STEP = {"map", "compare", "exchange.export_dxf", "hair.check"}
 REPORT_ROWS = 20
 KEEP_PENDING = 5
 SECOND_SERVICE = "second_service"
@@ -65,7 +69,7 @@ def replayable(name: str) -> bool:
 def not_repeated_reason(name: str) -> str:
     if name in LIVE_IDS:
         return LIVE_REASON
-    return NOT_REPEATED.get(str(name).split(".", 1)[0], NOT_REPEATED_DEFAULT)
+    return NOT_REPEATED.get(str(name)) or NOT_REPEATED.get(str(name).split(".", 1)[0], NOT_REPEATED_DEFAULT)
 
 
 def protection() -> dict:

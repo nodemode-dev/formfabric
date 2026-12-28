@@ -122,6 +122,7 @@ pub(crate) fn after_change(s: &mut Session, command: &str) {
         let for_trims = ops.clone();
         repair(s, ops);
         crate::trim_cmds::follow(s, &for_trims);
+        crate::grade_cmds::follow(s, &for_trims);
     }
     sync_counts(s);
 }

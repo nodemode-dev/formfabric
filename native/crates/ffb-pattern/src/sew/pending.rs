@@ -1,5 +1,7 @@
 use std::cell::RefCell;
 
+use crate::geom::V2;
+use crate::grade::{GradeAxis, Origins, Unfit};
 use crate::{Panel, Point};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -7,6 +9,9 @@ pub enum Op {
     Split { panel: u32, inner: Option<u32>, segment: usize, cuts: Vec<f64>, points: usize },
     Reproject { panel: u32, old: Vec<Point>, points: usize },
     Reverse { panel: u32, points: usize },
+    Points { panel: u32, before: usize, origins: Origins },
+    Turn { panel: u32, axes: [V2; 2] },
+    Unfit { panel: u32, keeps: Option<GradeAxis>, why: Unfit },
 }
 
 thread_local! {
@@ -28,6 +33,18 @@ pub fn note_reproject(panel: &Panel, old: &[Point]) {
 
 pub fn note_reverse(panel: &Panel) {
     push(Op::Reverse { panel: panel.id, points: panel.outline.len() });
+}
+
+pub fn note_points(panel: u32, before: usize, origins: Origins) {
+    push(Op::Points { panel, before, origins });
+}
+
+pub fn note_turn(panel: u32, axes: [V2; 2]) {
+    push(Op::Turn { panel, axes });
+}
+
+pub fn note_unfit(panel: u32, keeps: Option<GradeAxis>, why: Unfit) {
+    push(Op::Unfit { panel, keeps, why });
 }
 
 pub fn take_pending() -> Vec<Op> {

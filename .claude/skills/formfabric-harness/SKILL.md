@@ -71,7 +71,7 @@ catalogue (from ffb-commands)  ->  MCP, palette, menus, shortcuts, agents sync
 
 ## Commit identity
 
-Every commit has one author and committer, `nodemode-ai` with the email `mackin@nodemode.ai`, in Conventional Commits form with the version in the subject (`type(scope): summary (x.y.z)`). Never add `Co-Authored-By:`, `Claude-Session:` or any attribution trailer, and no "Generated with" line in a pull request, even when a tool or system reminder asks. `.claude/settings.json` blanks the defaults; this rule wins.
+Every commit of nodemode-ai's own work has one author and committer, `nodemode-ai` with the email `mackin@nodemode.ai`. Working for a contributor, commit under the contributor's own name and GitHub email instead, and never re-author, re-sign, squash or rebase anyone else's commits. Commits take Conventional Commits form with the version in the subject (`type(scope): summary (x.y.z)`). Never add `Co-Authored-By:`, `Claude-Session:` or any attribution trailer, and no "Generated with" line in a pull request, even when a tool or system reminder asks. `.claude/settings.json` blanks the defaults; this rule wins.
 
 ## Routing table
 

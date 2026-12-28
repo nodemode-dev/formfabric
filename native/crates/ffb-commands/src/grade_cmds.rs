@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
-use ffb_pattern::grade::{self, GradeAxis, GradeRule};
+use ffb_pattern::grade::{self, GradeAxis, GradeRule, Unfit};
+use ffb_pattern::sew::Op;
 use serde_json::{json, Value};
 
 use crate::{Command, CommandError, Edit, Group, Session, READ, SET, WRITE};
@@ -44,7 +45,39 @@ fn commit(s: &mut Session, label: &str, before: ffb_pattern::Garment) {
 }
 
 fn rule_json(r: &GradeRule) -> Value {
-    json!({"id": r.id, "panel": r.panel, "points": r.points, "measure": r.measure, "axis": r.axis, "fraction": r.fraction, "base_mm": r.base})
+    json!({"id": r.id, "panel": r.panel, "points": r.points, "measure": r.measure, "axis": r.axis, "fraction": r.fraction, "base_mm": r.base, "unfit": r.unfit.map(Unfit::why)})
+}
+
+fn news(garment: &ffb_pattern::Garment, r: &GradeRule, state: &str, why: &str) -> Value {
+    let name = garment.panels.iter().find(|p| p.id == r.panel).map(|p| p.name.as_str());
+    json!({"rule": r.id, "panel": r.panel, "panel_name": name, "measure": r.measure, "state": state, "why": why})
+}
+
+pub(crate) fn tell(s: &mut Session, result: &mut Result<Value, CommandError>) {
+    let news = std::mem::take(&mut s.grade_news);
+    if let (false, Ok(Value::Object(reply))) = (news.is_empty(), result) {
+        reply.insert("grade_rules".into(), Value::Array(news));
+    }
+}
+
+pub(crate) fn follow(s: &mut Session, ops: &[Op]) {
+    if s.garment.grade.rules.is_empty() {
+        return;
+    }
+    let rules = s.garment.grade.rules.clone();
+    grade::follow(&mut s.garment, ops);
+    if s.garment.grade.rules == rules {
+        return;
+    }
+    for (old, new) in rules.iter().zip(&s.garment.grade.rules) {
+        if let (None, Some(unfit)) = (old.unfit, new.unfit) {
+            s.grade_news.push(news(&s.garment, new, "unfit", unfit.why()));
+        }
+    }
+    let after = s.garment.clone();
+    let mut before = after.clone();
+    before.grade.rules = rules;
+    s.history.amend_last(Edit::Garment { label: "Grade Rules".into(), before: Box::new(before), after: Box::new(after) });
 }
 
 fn rule_add(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
@@ -61,7 +94,7 @@ fn rule_add(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let bi = body_index(s, a.get("body").and_then(Value::as_u64))?;
     let m = measures(s, bi);
     let base = *m.get(&measure).ok_or_else(|| missing(format!("the body has no measurement {measure}; it has {}", m.keys().cloned().collect::<Vec<_>>().join(", "))))?;
-    let rule = GradeRule { id: s.garment.grade.next_id(), panel, points, measure, axis, fraction, base };
+    let rule = GradeRule { id: s.garment.grade.next_id(), panel, points, measure, axis, fraction, base, outline: s.garment.panels[index].outline.len(), unfit: None };
     grade::check_rule(&s.garment.panels[index], &rule).map_err(bad)?;
     let before = s.garment.clone();
     let body = s.bodies[bi].id;
@@ -87,6 +120,9 @@ fn apply(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     if s.garment.grade.rules.is_empty() {
         return Err(missing("there are no grade rules; add them with grade.rule_add"));
     }
+    if s.garment.grade.rules.iter().all(|r| r.unfit.is_some()) {
+        return Err(missing("no grade rule fits its panel any more; see grade.report, then remove them and add them again with grade.rule_add"));
+    }
     let m = measures(s, bi);
     let before = s.garment.clone();
     let moved = grade::apply(&mut s.garment, &m).map_err(|e| {
@@ -100,7 +136,8 @@ fn apply(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         }
     };
     commit(s, "Grade to Body", before);
-    Ok(json!({"body": s.bodies[bi].id, "moved": moved}))
+    let left_out: Vec<Value> = s.garment.grade.rules.iter().filter_map(|r| r.unfit.map(|u| news(&s.garment, r, "unfit", u.why()))).collect();
+    Ok(json!({"body": s.bodies[bi].id, "moved": moved, "left_out": left_out}))
 }
 
 fn fit(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
@@ -139,6 +176,7 @@ fn report(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         .grade
         .rules
         .iter()
+        .filter(|r| r.unfit.is_none())
         .map(|r| {
             let now = m.get(&r.measure).copied();
             json!({"rule": r.id, "measure": r.measure, "now_mm": now, "change_mm": now.map(|v| v - r.base), "move_mm": now.map(|v| (v - r.base) * r.fraction)})
@@ -148,7 +186,8 @@ fn report(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let names: std::collections::BTreeSet<String> = s.garment.grade.rules.iter().filter(|r| r.axis == GradeAxis::X).map(|r| r.measure.clone()).collect();
     for name in names {
         let refs: Vec<&GradeRule> = s.garment.grade.rules.iter().filter(|r| r.measure == name && r.axis == GradeAxis::X).collect();
-        girths.insert(name.clone(), json!({"garment_mm": grade::garment_girth(&s.garment, &refs), "body_mm": m.get(&name)}));
+        let whole = refs.iter().all(|r| r.unfit.is_none());
+        girths.insert(name.clone(), json!({"garment_mm": whole.then(|| grade::garment_girth(&s.garment, &refs)), "body_mm": m.get(&name)}));
     }
     Ok(json!({"auto": s.garment.grade.auto, "body": s.garment.grade.body, "rules": rules, "pending": pending, "girths": girths}))
 }
@@ -171,6 +210,9 @@ pub(crate) fn after_change(s: &mut Session, command: &str) {
     }
     let before = s.garment.clone();
     let live: Vec<u32> = s.garment.panels.iter().map(|p| p.id).collect();
+    for r in s.garment.grade.rules.iter().filter(|r| !live.contains(&r.panel)) {
+        s.grade_news.push(news(&s.garment, r, "removed", "its panel was removed"));
+    }
     s.garment.grade.rules.retain(|r| live.contains(&r.panel));
     if s.garment.grade.auto && FOLLOWS.contains(&command) {
         if let Ok(bi) = body_index(s, None) {
@@ -198,7 +240,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "grade_rule_add",
             group: Group::Pattern,
             label: "Add Grade Rule",
-            description: "Bind outline points of a panel to a body measurement: when the measurement changes by d millimetres, grade.apply moves the points by fraction times d along x or y on the paper (handles keep their shape). The measurement's value now is stored as the rule's base. Measurement names are those of body.measure and, on a body made from the pack, its tapes (waist, hip, chest, thigh and the rest). One undo step.",
+            description: "Bind outline points of a panel to a body measurement: when the measurement changes by d millimetres, grade.apply moves the points by fraction times d along x or y on the paper (handles keep their shape). The measurement's value now is stored as the rule's base. Measurement names are those of body.measure and, on a body made from the pack, its tapes (waist, hip, chest, thigh and the rest). The rule keeps to its points when points are added, deleted or rounded, and when the panel is mirrored; when an edit leaves it nothing to hold on to, it is marked as no longer fitting and named in that command's reply under grade_rules. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: || json!({"type": "object", "properties": {"panel": {"type": "integer", "minimum": 1}, "points": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1, "description": "Outline point indices."}, "measure": {"type": "string"}, "axis": {"type": "string", "enum": ["x", "y"], "default": "x"}, "fraction": {"type": "number", "minimum": -4, "maximum": 4, "default": 0.25, "description": "Share of the measurement change the points move; negative moves the other way. A girth split over four side seams is 0.25 each side."}, "body": id()}, "required": ["panel", "points", "measure"], "additionalProperties": false}),
@@ -220,7 +262,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "grade_apply",
             group: Group::Pattern,
             label: "Grade to Body",
-            description: "Regrade every bound panel to the body's measurements now: each rule moves its points by fraction times the change since its base, then takes the new value as its base. A grade that would make an outline cross itself is refused and nothing moves. One undo step.",
+            description: "Regrade every bound panel to the body's measurements now: each rule moves its points by fraction times the change since its base, then takes the new value as its base. A rule that no longer fits its panel moves nothing and is listed under left_out. A grade that would make an outline cross itself is refused and nothing moves. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: || json!({"type": "object", "properties": {"body": id()}, "required": [], "additionalProperties": false}),
@@ -231,7 +273,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "grade_fit",
             group: Group::Pattern,
             label: "Fit Pattern to Body",
-            description: "Fit the pattern's girths to the body plus ease, from the paper, without a simulation: for each measurement, the garment girth is the width of the panels its x rules sit on, at the height of their points (a mirrored or linked panel counts twice), and the rules' points move out or in so that girth equals the body's plus the ease. The rules' fractions are then set so the garment girth follows the body one to one. One undo step.",
+            description: "Fit the pattern's girths to the body plus ease, from the paper, without a simulation: for each measurement, the garment girth is the width of the panels its x rules sit on, at the height of their points (each mirrored or linked copy of a panel counts too), and the rules' points move out or in so that girth equals the body's plus the ease. The rules' fractions are then set so the garment girth follows the body one to one. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: || json!({"type": "object", "properties": {"targets": {"type": "object", "description": "Measurement to ease in millimetres, such as {\"waist\": 20, \"hip\": 40}."}, "body": id()}, "required": ["targets"], "additionalProperties": false}),
@@ -242,7 +284,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "grade_report",
             group: Group::Pattern,
             label: "Grading",
-            description: "The grade rules with their bases, what each would move now on the body, and per measurement the garment girth from the paper against the body's.",
+            description: "The grade rules with their bases, what each would move now on the body, and per measurement the garment girth from the paper against the body's. unfit says why a rule no longer fits its panel; a girth with such a rule is not measured, and grade.fit refuses it until the rule is removed.",
             keys: &[],
             hints: READ,
             schema: || json!({"type": "object", "properties": {"body": id()}, "required": [], "additionalProperties": false}),
