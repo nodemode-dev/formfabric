@@ -14,7 +14,7 @@ How changes are made to formfabric: the rules in `CLAUDE.md`, the checks CI runs
 | Languages | a new interface string lands in every table under `frontend/src/ui/i18n/` in the same change |
 | No emoji, no em dash in Markdown | anywhere; `README.md` uses the house compression style, every other Markdown file full words |
 | Versions | `vX.Y.Z` with dots; bumps, the CHANGELOG and the HASHOUT current lines belong to the release lead; a feature change leaves the version sites alone |
-| Commits | `nodemode-ai <mackin@nodemode.ai>`; no attribution trailers |
+| Commits | nodemode-ai's own work as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, under the contributor's own name and GitHub email. Nobody else's commits are re-authored, re-signed, squashed or rebased; no attribution trailers |
 | Licences | MIT, Apache-2.0, BSD, ISC, Zlib, OFL, Unicode or MPL-2.0 (file level); no GPL, LGPL or AGPL linked or copied; every new dependency in `NOTICE.md` in the same change |
 | Tests | added when the owner asks; a change in behaviour updates its tests in the same pull request |
 | formcompiler and formportal | GPL-3.0; met through contracts only, never by copying their code |
@@ -54,7 +54,7 @@ python3 setup/version.py check       # one version across every site and the CHA
 1. Branch from main: `feat/<topic>`, `fix/<topic>`, `docs/<topic>` or `chore/<topic>`.
 2. Make the change by hand; add the HASHOUT line; update the wiki page it touches in the same pull request.
 3. Run the checks above that apply.
-4. Commit as nodemode-ai. The owner signs and pushes with `fpush` (or `formpr`), which opens the pull request.
+4. Commit under your own name and GitHub email (nodemode-ai's own work as nodemode-ai), and open the pull request from your fork. The owner signs and pushes nodemode-ai's work with `fpush` (or `formpr`), which opens its pull request.
 5. The pull request merges into main with a merge commit when CI passes. Never squash, never rebase-merge.
 
 ## Related
