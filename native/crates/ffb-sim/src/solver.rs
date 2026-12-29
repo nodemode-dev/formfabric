@@ -9,7 +9,7 @@ use crate::{Cloth, Collider, Params, PinPoint, StepStats};
 
 pub const GRAB_STIFFNESS: f64 = 100.0;
 pub const AIR_RATE: f64 = 10.0;
-pub const APPROACH_CAP: f64 = 0.5;
+pub const DIVE_MM: f64 = 10.0;
 pub const APPROACH_ZONE: f64 = 8.0;
 pub const DEEP_PUSH_RANGE: f64 = 400.0;
 #[derive(Debug, Clone, Copy)]
@@ -477,11 +477,11 @@ impl Solver {
                     return;
                 }
                 let xi = unsafe { xc.get_mut(i) };
-                let cap = if truncated { 0.0 } else { APPROACH_CAP * offset };
-                if cap > 0.0 && (*xi - xn[i]).length_squared() > cap * cap {
+                if !truncated && (*xi - xn[i]).length_squared() > DIVE_MM * DIVE_MM {
                     let zone = (APPROACH_ZONE * offset).max(20.0);
                     if let Some((sd, nrm)) = nearest(colliders, xn[i], zone) {
                         let inward = (xn[i] - *xi).dot(nrm);
+                        let cap = DIVE_MM + (sd - offset).max(0.0);
                         if sd < zone && inward > cap {
                             *xi += nrm * (inward - cap);
                         }
