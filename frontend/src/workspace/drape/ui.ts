@@ -2,12 +2,13 @@ import { setChecked, setDisabled, setText, setValue } from '../../ui/dom';
 import { onLanguage, t } from '../../ui/i18n';
 
 const CSS = `
-.ffd-opts{display:flex;align-items:center;gap:6px;height:24px;box-sizing:border-box;padding:0 6px;pointer-events:auto;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--bg-secondary) 88%,transparent);color:var(--text-secondary);font:500 var(--fs-11)/1 var(--font-ui)}
+.ffd-opts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;width:max-content;max-width:100%;min-height:26px;box-sizing:border-box;padding:3px 6px;pointer-events:auto;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--bg-secondary) 88%,transparent);color:var(--text-secondary);font:500 var(--fs-11)/1 var(--font-ui)}
 .ffd-opts[hidden],.ffd-pop[hidden],.ffd-strip[hidden],.ffd-sec-row[hidden]{display:none}
 .ffd-f{display:inline-flex;align-items:center;gap:4px}
 .ffd-f input[type=number],.ffd-f select,.ffd-pop input[type=number],.ffd-pop select,.ffd-strip input[type=number]{height:18px;box-sizing:border-box;min-width:0;padding:0 3px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:var(--bg-primary);color:var(--text-primary);font:500 var(--fs-11)/1 var(--font-ui)}
 .ffd-f input[type=number]{width:46px}
-.ffd-pop{position:absolute;left:8px;top:40px;z-index:var(--z-raised);width:264px;max-height:calc(100% - 56px);overflow:auto;box-sizing:border-box;padding:6px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--bg-secondary) 96%,transparent);color:var(--text-secondary);font:500 var(--fs-11)/1.3 var(--font-ui)}
+.ffd-f .cv-dd-btn{height:20px;min-height:0;padding:0 6px;border-radius:var(--radius-sm);font:500 var(--fs-11)/1 var(--font-ui)}
+.ffd-pop{position:absolute;left:8px;top:48px;z-index:var(--z-raised);width:264px;overflow:auto;box-sizing:border-box;padding:6px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--bg-secondary) 96%,transparent);color:var(--text-secondary);font:500 var(--fs-11)/1.3 var(--font-ui)}
 .ffd-pop details{border-bottom:1px solid var(--border-color)}
 .ffd-pop details:last-child{border-bottom:0}
 .ffd-pop summary{cursor:pointer;padding:5px 2px;color:var(--text-primary);font-weight:600}
@@ -28,7 +29,7 @@ const CSS = `
 .ffd-meter i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0) * 100%);background:var(--accent-color)}
 .ffd-meter.is-indet i{width:30%;animation:ffd-slide 1.1s linear infinite}
 @keyframes ffd-slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
-.ffd-strip{position:absolute;right:8px;bottom:calc(34px + var(--ff-an-lift, 0px));z-index:var(--z-raised);display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100% - 200px);box-sizing:border-box;padding:4px 6px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--bg-secondary) 92%,transparent);color:var(--text-secondary);font:500 var(--fs-11)/1 var(--font-ui)}
+.ffd-strip{position:absolute;right:8px;bottom:calc(34px + var(--ff-an-lift, 0px) + var(--ff-bar-lift, 0px));z-index:var(--z-raised);display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100% - 200px);box-sizing:border-box;padding:4px 6px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--bg-secondary) 92%,transparent);color:var(--text-secondary);font:500 var(--fs-11)/1 var(--font-ui)}
 .ffd-strip .ffd-f input[type=range]{width:84px}
 .ffd-strip .ffd-val{min-width:34px}
 `;

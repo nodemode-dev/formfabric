@@ -3,6 +3,7 @@ import { call, onEngineChanged } from '../../engine/service';
 import { patchList, reserve, setDisabled, setHidden, setStyleVar, setText } from '../../ui/dom';
 import { onLanguage, t } from '../../ui/i18n';
 import { toast } from '../../ui/toast';
+import { placeBy } from '../viz/pop';
 import type { WindJson } from './types';
 import { button, ensureStyle, labelled, row, selectField, sliderField, toggleField, type Field } from './ui';
 
@@ -197,14 +198,14 @@ export class SimPanel {
   toggle(anchor: HTMLElement): void {
     if (this.open) { this.root.hidden = true; return; }
     this.root.hidden = false;
-    const a = anchor.getBoundingClientRect();
-    const p = this.pane.getBoundingClientRect();
-    const left = Math.min(a.left - p.left, p.width - this.root.offsetWidth - 8);
-    setStyleVar(this.root, 'left', `${Math.max(8, Math.round(left))}px`);
-    setStyleVar(this.root, 'top', `${Math.round(a.bottom - p.top + 6)}px`);
+    this.place(anchor);
     this.paintWind();
     void this.refreshSettings();
     void this.refreshBodies();
+  }
+
+  place(anchor: HTMLElement): void {
+    if (this.open) placeBy(this.root, anchor, this.pane);
   }
 
   syncWind(w: WindJson | null): void {

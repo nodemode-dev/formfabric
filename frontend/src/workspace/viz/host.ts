@@ -1,6 +1,8 @@
 import type { OrbitCamera } from '../view3d/camera';
 import type { Fx } from '../view3d/fx';
 import type { Scene } from '../view3d/scene';
+import type { Toolbar } from '../view3d/toolbar';
+import type { Pop } from './pop';
 import type { VizJson } from './types';
 
 export interface WorldHit {
@@ -11,7 +13,8 @@ export interface WorldHit {
 
 export interface VizHost {
   pane: HTMLElement;
-  bar: HTMLElement;
+  toolbar: Toolbar;
+  viewsMenu: Pop;
   canvas: HTMLCanvasElement;
   camera: OrbitCamera;
   scene: Scene;

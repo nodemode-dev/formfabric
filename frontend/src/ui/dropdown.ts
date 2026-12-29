@@ -5,6 +5,7 @@ export function enhanceSelect(select: HTMLSelectElement, opts: { search?: string
   const btn = el<HTMLButtonElement>(`<button class="cv-dd-btn" type="button" aria-haspopup="listbox"><span class="cv-dd-label"></span>${icon('chevronDown', 12)}</button>`);
   const pop = el(`<div class="cv-dd-pop" role="listbox" hidden>${opts.search ? '<input class="cv-dd-search" type="search">' : ''}<div class="cv-dd-list"></div></div>`);
   const list = pop.querySelector('.cv-dd-list') as HTMLElement, search = pop.querySelector('.cv-dd-search') as HTMLInputElement | null;
+  if (select.dataset.noI18n !== undefined) pop.dataset.noI18n = '';
   if (search) { search.placeholder = opts.search as string; search.setAttribute('aria-label', opts.search as string); }
   btn.setAttribute('aria-label', select.getAttribute('aria-label') ?? '');
   for (const c of Array.from(select.classList)) if (c !== 'cv-dd-native') btn.classList.add(c);

@@ -66,5 +66,8 @@ export interface SimState {
   vertices: number;
   ms: number;
   preset: string;
+  base: string;
   panels: number;
+  loose: boolean;
+  earlier: number;
 }

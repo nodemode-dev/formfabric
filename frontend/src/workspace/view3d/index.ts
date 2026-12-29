@@ -165,6 +165,7 @@ export class View3D {
   private fontCss = '';
   private statShown = '';
   private statW = 0;
+  private barLift = 0;
   private holdTimer = 0;
   private fence: WebGLSync | null = null;
   private fenceAt = 0;
@@ -198,7 +199,7 @@ export class View3D {
     this.hud = new Hud(pane, { style: (s) => this.setStyle(s), preset: (p) => this.preset(p), stats: (on) => this.setStats(on), look: (l) => this.setLook(l) }, this.style, this.statsOn, this.look);
     this.feedIn = new MeshFeed(this.scene, () => this.onData(), () => this.redraw());
     this.layer = new SelectLayer(pane);
-    this.drape = new Drape(this.hud.bar, {
+    this.drape = new Drape(this.hud.toolbar, {
       active: () => this.active(),
       selected: () => [...this.sel.panels],
       target: () => [this.camera.target[0], this.camera.target[1], this.camera.target[2]],
@@ -222,7 +223,8 @@ export class View3D {
     this.feedIn.onScalars = (_id, f) => this.viz?.onScalars(f);
     this.viz = new VizUi({
       pane,
-      bar: this.hud.bar,
+      toolbar: this.hud.toolbar,
+      viewsMenu: this.hud.views,
       canvas,
       camera: this.camera,
       scene: this.scene,
@@ -237,6 +239,8 @@ export class View3D {
       clearScalars: () => { for (const b of this.scene.list) this.scene.setScalars(b, null); this.redraw(); },
       setAutoFrame: (on) => { this.autoFrame = on; },
     });
+    this.hud.toolbar.ready();
+    this.hud.toolbar.onMoved(() => { if (this.barLift !== this.hud.toolbar.lift) { this.barLift = this.hud.toolbar.lift; this.redraw(); } });
     new ResizeObserver(() => this.resize()).observe(pane);
     document.addEventListener('ff:thumb', (e) => {
       const d = (e as CustomEvent<{ out: HTMLCanvasElement | null; w: number; h: number }>).detail;
@@ -1155,7 +1159,7 @@ export class View3D {
       this.statW = ctx.measureText(this.statText).width;
     }
     const dock = this.pane.classList.contains('has-timeline') ? this.pane.querySelector<HTMLElement>(':scope > .ff-an') : null;
-    const base = H - (dock?.offsetHeight ?? 0) * this.dpr;
+    const base = H - ((dock?.offsetHeight ?? 0) + this.hud.toolbar.lift) * this.dpr;
     ctx.globalAlpha = 0.78;
     ctx.fillStyle = this.colors?.bgCss ?? text;
     ctx.fillRect(4 * this.dpr, base - 26 * this.dpr, this.statW + 12 * this.dpr, 20 * this.dpr);

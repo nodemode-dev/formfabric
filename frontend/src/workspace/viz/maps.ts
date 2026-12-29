@@ -99,7 +99,6 @@ export class Maps {
     delete this.unit.dataset.unit;
     for (const [k, b] of this.items) setClass(b, 'is-on', k === kind);
     this.pop.setActive(kind !== 'none');
-    this.pop.setLabel(kind === 'none' ? 'Maps' : LABELS[kind] ?? 'Maps');
     const fx = this.host.fx.map;
     fx.on = kind !== 'none';
     if (kind === 'none') {
@@ -174,7 +173,6 @@ export class Maps {
       this.kind = name;
       for (const [k, b] of this.items) setClass(b, 'is-on', k === name);
       this.pop.setActive(true);
-      this.pop.setLabel(LABELS[name] ?? 'Maps');
       this.host.fx.map.on = true;
       this.host.fx.map.ramp = this.ramp(MAP_RAMP[name] ?? 'viridis');
     }

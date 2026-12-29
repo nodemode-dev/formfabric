@@ -33,9 +33,8 @@ export class Views {
   private items: SavedViewJson[] = [];
 
   constructor(private readonly host: VizHost, private readonly pop: Pop) {
-    pop.setLabel('Views');
+    pop.head('Saved views');
     this.save = pop.item('Save current view', () => void this.saveCurrent(), 'add');
-    pop.separator();
     this.list = document.createElement('div');
     this.list.className = 'ffz-rows';
     pop.panel.appendChild(this.list);
@@ -46,7 +45,7 @@ export class Views {
   available(): void {
     const ok = hasCommand('view.save');
     setDisabled(this.save, !ok);
-    setTitle(this.pop.button, ok ? t('Saved views') : missing('view.save'));
+    setTitle(this.save, ok ? '' : missing('view.save'));
   }
 
   update(): void {
