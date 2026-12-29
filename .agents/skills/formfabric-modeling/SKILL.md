@@ -42,7 +42,7 @@ The tool reference below is generated from the engine's command registry by `./f
 
 1. Fastest start: `sample_list`, then `sample_load` with `name` tshirt, skirt or dress and `force` true (it replaces an unsaved project; ask first). It drafts the panels, sews them, loads the default body and places the panels.
 2. Own patterns: draft the panels, then `sew_segment` (one outline segment to another), `sew_multi` or `sew_auto`; `sew_check` reports length mismatches before the drape. Assign a fabric with `fabric_presets`, `fabric_create` and `fabric_assign`; `body_load_default` brings a body and `place_panel` or `arrange_place` puts panels around it.
-3. Drape: `sim_reset` (frame zero, placed state), then `sim_step` with `frames` (about 60 to 120 settles a sample) or `sim_start` and `sim_stop` for a background run; `sim_state` reports the frame, vertex count and seam gap. Pins (`pin_add`) hold points; `sim_settings` with `preset` fast, normal, quality or final trades speed for accuracy.
+3. Drape: `sim_reset` (frame zero, placed state), then `sim_step` with `frames` (about 60 to 120 settles a sample) or `sim_start` and `sim_stop` for a background run; `sim_state` reports the frame, vertex count and seam gap. Pins (`pin_add`) hold points; `sim_settings` with `preset` fast, light, normal, quality or final trades speed for accuracy; a session starts with light, and pleats hold their place better with normal.
 4. Look at it: `map_show` streams strain, stress, pressure, fit or thickness maps; `map_stats` returns numbers without changing the display.
 5. Every change from the window or an agent shares the one document, so tell the person before `sample_load` with `force` replaces it.
 
@@ -1257,7 +1257,7 @@ Rebuild the cloth from the garment and return every panel to its placed state, f
 
 ### sim_settings
 
-Get or set the solver parameters and the quality preset (fast, normal, quality, final). Settings are not saved in the document.
+Get or set the solver parameters and the quality preset (fast, light, normal, quality, final; a new session starts with light). Settings are not saved in the document.
 
 - `air_damping`: number; range 0 to 1
 - `cg_iterations`: integer; range 1 to 2000; Conjugate gradient iterations per Newton iteration (implicit method).
@@ -1271,7 +1271,7 @@ Get or set the solver parameters and the quality preset (fast, normal, quality, 
 - `iterations`: integer; range 1 to 200; Solver iterations per substep.
 - `method`: string (auto | vbd | implicit | neural); Solver method: vbd is vertex block descent, implicit is implicit Euler with conjugate gradient, neural is the learned optimizer (NeDO) minimising the same implicit Euler step, with iterations per substep as its budget; it needs its model downloaded (model_download) and runs implicit until then. auto (the default) uses implicit, and vbd when the gpu device runs (the gpu solves vbd only). vbd is not stable on light, firm fabric at fine cloth (fabric_drape_test shows it), so choose it on the cpu only to compare. Naming a method pins the choice.
 - `newton`: integer; range 1 to 10; Newton iterations per substep (implicit method).
-- `preset`: string (fast | normal | quality | final); Implicit method: fast 2 substeps, normal 3, quality 4 with self contact, final 6 with 3 Newton iterations and self contact. Block descent: fast 3x6, normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), the last two with self contact. Leave out every field to read the settings.
+- `preset`: string (fast | light | normal | quality | final); How finely the cloth is solved. Implicit method: fast 2 substeps, light 3 (what a new session starts with; cloth can pass through itself), normal 4 at a finer tolerance, quality 5, final 6 with 3 Newton iterations; normal, quality and final keep cloth off itself. Block descent: fast 3x6, light and normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), all but fast with self contact. Leave out every field to read the settings.
 - `seam_boost`: number; range 1 to 100; Peak seam stiffness multiplier during the closing phase (1 keeps the seams at their normal stiffness).
 - `self_collision`: boolean
 - `skin_offset`: number; range 0 to 100

@@ -171,16 +171,17 @@ impl Params {
     pub fn preset(name: &str, method: Method) -> Option<Params> {
         let base = Params { method, ..Params::default() };
         let p = match (method, name) {
-            (Method::Vbd, "normal") => Params { substeps: 3, iterations: 8, ..base },
+            (Method::Vbd, "light" | "normal") => Params { substeps: 3, iterations: 8, ..base },
             (Method::Vbd, "fast") => Params { substeps: 3, iterations: 6, ..base },
             (Method::Vbd, "quality" | "fine") => Params { substeps: 8, iterations: 15, self_collision: true, collision_thickness: 1.0, ..base },
             (Method::Vbd, "final") => Params { substeps: 12, iterations: 25, self_collision: true, collision_thickness: 0.8, ..base },
+            (Method::Implicit, "light") => base,
             (Method::Implicit, "normal") => Params { substeps: 4, newton: 2, cg_tolerance: 1.0e-3, ..base },
             (Method::Implicit, "fast") => Params { substeps: 2, newton: 2, cg_tolerance: 1.0e-2, ..base },
             (Method::Implicit, "quality" | "fine") => Params { substeps: 5, newton: 2, cg_tolerance: 5.0e-4, self_collision: true, collision_thickness: 1.0, ..base },
             (Method::Implicit, "final") => Params { substeps: 6, newton: 3, cg_iterations: 400, cg_tolerance: 3.0e-4, self_collision: true, collision_thickness: 0.8, ..base },
             (Method::Neural, "fast") => Params { substeps: 10, iterations: 5, ..base },
-            (Method::Neural, "normal") => Params { substeps: 10, iterations: 10, ..base },
+            (Method::Neural, "light" | "normal") => Params { substeps: 10, iterations: 10, ..base },
             (Method::Neural, "quality" | "fine") => Params { substeps: 10, iterations: 20, collision_thickness: 1.0, ..base },
             (Method::Neural, "final") => Params { substeps: 10, iterations: 30, collision_thickness: 0.8, ..base },
             _ => return None,

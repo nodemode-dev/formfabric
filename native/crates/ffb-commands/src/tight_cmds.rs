@@ -275,8 +275,8 @@ fn report(fit: &TightFit, rings: bool) -> Value {
 /// The reply for a cut, with a note when the solver preset is too light to hold an undersized tube.
 fn cut_reply(s: &Session, fit: &TightFit, a: &Value) -> Value {
     let mut out = report(fit, a.get("rings").and_then(Value::as_bool).unwrap_or(false));
-    if matches!(s.sim.preset.as_str(), "fast" | "normal") {
-        out["note"] = json!("simulate tight panels with sim.settings preset final (or quality): with the fast and normal presets a tube under tension can push through the skin and slide off");
+    if matches!(s.sim.preset.as_str(), "fast" | "light" | "normal") {
+        out["note"] = json!("simulate tight panels with sim.settings preset final (or quality): with the fast, light and normal presets a tube under tension can push through the skin and slide off");
     }
     out
 }

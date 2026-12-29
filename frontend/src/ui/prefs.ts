@@ -16,6 +16,7 @@ const list = (): Field<string[]> => ({ def: [], read: (v) => (Array.isArray(v) ?
 export const UNITS = ['mm', 'cm', 'in'] as const;
 export const LAYOUTS = ['split', '2d', '3d'] as const;
 export const FONT_SIZES = ['small', 'normal', 'large'] as const;
+export const DRAPE_PRESETS = ['fast', 'light', 'normal', 'quality', 'final'] as const;
 
 const SPEC = {
   language: pick<Lang>('en', LANG_CODES),
@@ -45,6 +46,7 @@ const SPEC = {
   snapPoints: flag(true),
   snapEdges: flag(true),
   seamAllowance: num(10, 0, 50),
+  simPreset: pick<(typeof DRAPE_PRESETS)[number]>('light', DRAPE_PRESETS),
   simSubsteps: num(8, 1, 64),
   simGravity: num(9.81, 0, 30),
   simThickness: num(2, 0.1, 20),

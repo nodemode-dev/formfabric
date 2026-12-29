@@ -2,7 +2,7 @@ import { call, catalogue, onEngineLink } from '../../engine/service';
 import { setClass, setDisabled, setHidden, setText, setTitle } from '../../ui/dom';
 import { onLanguage, t } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
-import { DEFAULT_PREFS, PREFS_EVENT, loadPrefs } from '../../ui/prefs';
+import { DEFAULT_PREFS, DRAPE_PRESETS, PREFS_EVENT, loadPrefs, updatePrefs } from '../../ui/prefs';
 import { toast } from '../../ui/toast';
 import { PanelStrip } from './panelstate';
 import { seamLines, type MeshInfo, type SeamJson } from './seams';
@@ -23,14 +23,18 @@ const CSS = `
 .ffd-read.is-empty{visibility:hidden}
 `;
 
-const PRESETS: Array<[string, string]> = [
-  ['fast', 'Fast'],
-  ['normal', 'Normal'],
-  ['quality', 'Quality'],
-  ['final', 'Final'],
-];
+type Preset = (typeof DRAPE_PRESETS)[number];
 
-const SYNC_KEYS = ['simSubsteps', 'simGravity', 'simThickness'] as const;
+const word = (keyed: string): string => keyed.split('#')[0];
+const PRESETS: Record<Preset, { name: () => string; about: () => string }> = {
+  fast: { name: () => t('Fast'), about: () => t('Fast') },
+  light: { name: () => word(t('Light#drape')), about: () => t('Quicker than Normal. Cloth can pass through itself.') },
+  normal: { name: () => word(t('Normal#drape')), about: () => t('Finer than Light, and cloth keeps off itself. Takes about three times as long.') },
+  quality: { name: () => t('Quality'), about: () => t('Quality') },
+  final: { name: () => t('Final'), about: () => t('Final') },
+};
+
+const SYNC_KEYS = ['simPreset', 'simSubsteps', 'simGravity', 'simThickness'] as const;
 const POLL_RUN_MS = 350;
 const POLL_IDLE_MS = 2000;
 const OVERLAY_MS = 200;
@@ -79,7 +83,7 @@ interface TapeReply {
 }
 
 export class Drape {
-  readonly state: SimState = { running: false, frame: 0, vertices: 0, ms: 0, preset: 'normal', panels: 0 };
+  readonly state: SimState = { running: false, frame: 0, vertices: 0, ms: 0, preset: DEFAULT_PREFS.simPreset, panels: 0 };
   private pinOn = false;
   private caps: Caps = { sim: false, pin: false, sew: false, mesh: false, apply: false, state: false, wind: false, refit: false, settings: false, shell: false };
   readonly tools: Tools;
@@ -137,9 +141,10 @@ export class Drape {
     this.resetBtn = button(icon('simReset', 14), () => void this.command('sim.reset'));
     run.append(this.toggleBtn, this.stepBtn, this.resetBtn);
     const quality = group();
-    for (const [id, label] of PRESETS) {
-      const b = button('', () => void this.setPreset(id));
-      b.textContent = t(label);
+    quality.dataset.noI18n = '';
+    for (const id of DRAPE_PRESETS) {
+      const b = button('', () => { updatePrefs({ simPreset: id }); });
+      b.textContent = PRESETS[id].name();
       quality.appendChild(b);
       this.presetBtns.set(id, b);
     }
@@ -203,10 +208,10 @@ export class Drape {
     setTitle(this.pinBtn, t('Pin tool (P)'));
     setTitle(this.clearBtn, t('Remove every pin'));
     setTitle(this.gearBtn, t('Wind, refit and solver settings'));
-    for (const [id, label] of PRESETS) {
+    for (const id of DRAPE_PRESETS) {
       const b = this.presetBtns.get(id) as HTMLButtonElement;
-      setText(b, t(label));
-      setTitle(b, t(label));
+      setText(b, PRESETS[id].name());
+      setTitle(b, PRESETS[id].about());
     }
   }
 
@@ -267,7 +272,7 @@ export class Drape {
       this.state.frame = Number(r.frame ?? 0);
       this.state.vertices = Number(r.vertices ?? 0);
       this.state.ms = Number(last.ms ?? 0);
-      this.state.preset = String(r.preset ?? 'normal');
+      this.state.preset = String(r.preset ?? DEFAULT_PREFS.simPreset);
       this.state.panels = Number(r.panels ?? 0);
       this.paint();
       if (changed) {
@@ -291,21 +296,12 @@ export class Drape {
     await this.poll();
   }
 
-  private async setPreset(id: string): Promise<void> {
-    try {
-      const r = await call<{ preset?: string }>('sim.settings', { preset: id });
-      this.state.preset = r.preset ?? id;
-      this.paint();
-    } catch (err) {
-      toast(err instanceof Error ? err.message : String(err), 'error');
-    }
-  }
-
   private async pushPrefs(keys: string[] | null): Promise<void> {
     if (!this.caps.sim) return;
     const p = loadPrefs();
     const want = (k: (typeof SYNC_KEYS)[number]): boolean => (keys ? keys.includes(k) : p[k] !== DEFAULT_PREFS[k]);
     const args: Record<string, unknown> = {};
+    if (want('simPreset')) args.preset = p.simPreset;
     if (want('simSubsteps')) args.substeps = Math.min(40, Math.round(p.simSubsteps));
     if (want('simGravity')) args.gravity = [0, -p.simGravity * 1000, 0];
     if (want('simThickness')) args.collision_thickness = p.simThickness;

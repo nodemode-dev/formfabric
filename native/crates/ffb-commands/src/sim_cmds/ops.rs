@@ -234,7 +234,7 @@ fn settings_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "preset": {"type": "string", "enum": ["fast", "normal", "quality", "final"], "description": "Implicit method: fast 2 substeps, normal 3, quality 4 with self contact, final 6 with 3 Newton iterations and self contact. Block descent: fast 3x6, normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), the last two with self contact. Leave out every field to read the settings."},
+            "preset": {"type": "string", "enum": adapter::PRESETS, "description": "How finely the cloth is solved. Implicit method: fast 2 substeps, light 3 (what a new session starts with; cloth can pass through itself), normal 4 at a finer tolerance, quality 5, final 6 with 3 Newton iterations; normal, quality and final keep cloth off itself. Block descent: fast 3x6, light and normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), all but fast with self contact. Leave out every field to read the settings."},
             "time_step": {"type": "number", "minimum": 0.004, "maximum": 0.0667, "unit": "s", "description": "Seconds per frame, from 1/240 to 1/15. The run thread steps at 1 / time_step frames per second."},
             "substeps": {"type": "integer", "minimum": 1, "maximum": 40},
             "iterations": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Solver iterations per substep."},
@@ -293,7 +293,7 @@ fn settings(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let mut preset = s.sim.preset.clone();
     let mut touched = false;
     if let Some(name) = a.get("preset").and_then(Value::as_str) {
-        p = preset_params(name, p).ok_or_else(|| bad("preset must be fast, normal, quality or final"))?;
+        p = preset_params(name, p).ok_or_else(|| bad(format!("preset must be one of {}", adapter::PRESETS.join(", "))))?;
         preset = name.into();
         touched = true;
     }
@@ -418,7 +418,7 @@ fn settings(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         "preset": s.sim.preset,
         "params": params_json(&p),
         "changed": touched,
-        "presets": ["fast", "normal", "quality", "final"],
+        "presets": adapter::PRESETS,
         "method_auto": s.sim.auto_method,
         "device": {"requested": requested, "active": active, "gpu_available": gpu, "message": message},
         "neural": neural_json(None, None)
@@ -475,7 +475,7 @@ pub(crate) fn commands() -> Vec<Command> {
         Command { id: "sim.toggle", mcp: "sim_toggle", group: Group::Sim, label: "Simulate", description: "Start the simulation if it is stopped, stop it if it runs.", keys: &["Space"], hints: WRITE, schema: no_args, run: toggle },
         Command { id: "sim.step", mcp: "sim_step", group: Group::Sim, label: "Step simulation", description: "Advance the simulation by a number of frames on the calling thread and publish the result. Works without a background thread.", keys: &[], hints: WRITE, schema: step_schema, run: step },
         Command { id: "sim.reset", mcp: "sim_reset", group: Group::Sim, label: "Reset simulation", description: "Rebuild the cloth from the garment and return every panel to its placed state, frame zero.", keys: &[], hints: WRITE, schema: no_args, run: reset },
-        Command { id: "sim.settings", mcp: "sim_settings", group: Group::Sim, label: "Simulation settings", description: "Get or set the solver parameters and the quality preset (fast, normal, quality, final). Settings are not saved in the document.", keys: &[], hints: SET, schema: settings_schema, run: settings },
+        Command { id: "sim.settings", mcp: "sim_settings", group: Group::Sim, label: "Simulation settings", description: "Get or set the solver parameters and the quality preset (fast, light, normal, quality, final; a new session starts with light). Settings are not saved in the document.", keys: &[], hints: SET, schema: settings_schema, run: settings },
         Command { id: "sim.state", mcp: "sim_state", group: Group::Sim, label: "Simulation state", description: "Read whether the simulation runs, the frame, the vertex count, the last step statistics and the preset.", keys: &[], hints: READ, schema: no_args, run: state },
         Command { id: "sim.positions", mcp: "sim_positions", group: Group::Sim, label: "Cloth positions", description: "Read the current simulated 3D positions of one panel's vertices. decimate keeps every n-th vertex; the answer never holds more than 5000 vertices, so large panels are decimated further. Read only.", keys: &[], hints: READ, schema: positions_schema, run: positions },
         Command { id: "sim.compare", mcp: "sim_compare", group: Group::Sim, label: "Compare solvers", description: "Run the same start for n frames with the interactive solver and with the reference solver and report the mean and maximum vertex distance in mm. Does not touch the running simulation.", keys: &[], hints: READ, schema: compare_schema, run: compare },

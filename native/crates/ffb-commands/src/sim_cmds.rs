@@ -64,7 +64,7 @@ impl Default for SimState {
             seen: HashMap::new(),
             conformed: HashMap::new(),
             tissue: HashMap::new(),
-            preset: "normal".into(),
+            preset: "light".into(),
             device: "cpu".into(),
             auto_method: true,
         }
