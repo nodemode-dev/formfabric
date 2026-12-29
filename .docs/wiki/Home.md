@@ -2,7 +2,7 @@
 
 formfabric is the form family's garment app: draft sewing patterns in 2D, sew them, drape them on bodies with a cloth simulation, edit and animate the result, and export it. Every action is one command in the Rust engine registry (`native/crates/ffb-commands`), so the window, the MCP server, the Python API and the plugins all drive the same document.
 
-**Current version:** see the root `VERSION` file · **Stack:** Rust engine, vanilla TypeScript and Vite window, Python and FastAPI service, Tauri 2 desktop shell, Kotlin with Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, web (browser, from a checkout), Android (in testing) · 322 engine commands in the catalogue snapshot (`python/formfabric/catalogue.json`) · team: nodemode-ai.
+**Current version:** see the root `VERSION` file · **Stack:** Rust engine, vanilla TypeScript and Vite window, Python and FastAPI service, Tauri 2 desktop shell, Kotlin with Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, web (browser, from a checkout), Android (in testing) · 323 engine commands in the catalogue snapshot (`python/formfabric/catalogue.json`) · team: nodemode-ai.
 
 ## Status at a glance
 

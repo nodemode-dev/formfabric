@@ -50,6 +50,27 @@ A drape needs three things: a body to dress, a fabric for each panel, and the pa
 | Apply drape | | keep the draped shape as one undo step |
 | Refit | | move the draped garment to another body without opening a seam |
 | Compare solvers, Cloth positions | | for checking the solver |
+| Bend Folds as Drawn | | let the folds of a project saved before version 0.68 bend by their angles |
+
+## The toolbar of the 3D View
+
+One row holds everything for the 3D View, in four groups. Where the view is narrow, words give way to icons, the cloth tools fold into one menu, and what still does not fit is under the three dots.
+
+| Group | What is in it |
+| --- | --- |
+| Drape | Drape, Step and Reset; the drape setting (Fast, Light, Normal, Quality, Final); Apply; wind, refit and solver settings |
+| Cloth tools | Pin, Pin (Box), Pin (Lasso), Remove every pin, Pinch, Fold, Body tape |
+| View | Display (shading, lighting, statistics), Views (Front to Frame all, and your saved views), Maps, Measure, Stage |
+| Output | Capture, and Export with the schematic drawing and FormShot |
+
+- Drag the dots at its left end to move the toolbar. Near the top or the bottom edge it settles there. Double-click the dots to put it back. With the dots focused, the arrow keys and Home do the same.
+- Preferences, Viewport, 3D View toolbar sets whether it sits at the top or the bottom of the view.
+- A small dot on the drape setting means there is something to know: open it to read what. It shows when the design has pleats and the setting is too light to hold them, when values in Preferences, Drape differ from the setting, and when folds still bend as before version 0.68.
+
+## Pleats and older projects
+
+- Light and Fast let cloth pass through itself, so pleats slip and the garment rides up. When a design has pleats, FormFabric says so and offers Normal.
+- A project saved before version 0.68 drapes with its folds and pleats as they were then: a fold line at 180 pulls shut and pleats stay open. FormFabric says so when you open it. Bend as drawn turns every fold over to its angle, as one undo step; giving a single fold a new angle turns over that one.
 
 ## Steps: drape a hand-drafted garment
 
@@ -59,7 +80,7 @@ A drape needs three things: a body to dress, a fabric for each panel, and the pa
 4. Press Space. Watch the seams close; press Space again to stop.
 5. If cloth snags, Drape, Reset simulation and place again.
 
-Preferences, Drape holds substeps per frame, gravity and collision thickness; they apply as you change them. The GPU solver is opt-in and experimental, and not on Android ([[Draping-and-the-Solver]]).
+Preferences, Drape holds the drape setting, substeps per frame, collision thickness and gravity; they apply as you change them. Substeps and thickness show in grey what the setting brings. A number you type stays on top of any setting until you clear the field. The GPU solver is opt-in and experimental, and not on Android ([[Draping-and-the-Solver]]).
 
 ## Related
 

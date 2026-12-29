@@ -8,7 +8,7 @@ Analysis maps drawn on the draped garment, comparison between states, 3D measure
 | --- | --- |
 | `native/crates/ffb-commands/src/viz_cmds/` | maps, measures, stage, lights, schematic, capture |
 | `frontend/src/workspace/viz/` | the Visualization panel: maps, ramps, measure, stage, views, capture |
-| `frontend/src/workspace/view3d/` | the renderer: look, stage, fur, annotations, picking |
+| `frontend/src/workspace/view3d/` | the renderer: look, stage, fur, annotations, picking; `toolbar.ts`, the one row of tools |
 
 ## Maps
 
@@ -23,7 +23,7 @@ Analysis maps drawn on the draped garment, comparison between states, 3D measure
 
 `stage_set` (environment image, rotation, exposure in stops, ground, background; `background` may be `{image, fit}` with a local png, jpg, jpeg or webp path and `fit` `cover` or `contain`, and `image: null` clears it), `light_add`, `light_set`, `light_remove` (directional, point, spot or area, at most 16), `view_save` and `view_remove` (camera and display state by name), `fur_add`, `fur_set`, `fur_remove` (length, density, thickness, curl, colour). `viz_get` reads all of it. These are project data and undoable.
 
-When a project has no lights and no environment, the 3D view uses one of four built-in looks from the Lighting buttons in its toolbar: Studio (a grey cove with a key, fill and rim light), Dark studio, Outdoor and Plain. The look is a window preference, not project data. Materials use a cloth sheen, a procedural weave from the fabric name, ambient occlusion and the Khronos PBR Neutral tone map; snapshots use the same lighting without the occlusion pass.
+When a project has no lights and no environment, the 3D view uses one of four built-in looks from Lighting in the Display menu of its toolbar: Studio (a grey cove with a key, fill and rim light), Dark studio, Outdoor and Plain. The look is a window preference, not project data. Materials use a cloth sheen, a procedural weave from the fabric name, ambient occlusion and the Khronos PBR Neutral tone map; snapshots use the same lighting without the occlusion pass.
 
 ## Drawings and capture
 

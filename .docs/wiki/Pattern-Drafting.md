@@ -16,7 +16,7 @@ A garment is a list of panels. Each panel is an outline of points with optional 
 ## Drawing
 
 - `pattern_rectangle` (x, y, width, height), `pattern_ellipse`, and `pattern_draw_panel` with `points` in order around the outline. A point has a kind (corner, curve or smooth) and optional `h_in` and `h_out` handles as offsets. A segment is a cubic Bezier when either end has a handle, otherwise a straight line.
-- `pattern_inner_line` and `pattern_inner_shape` add darts, fold lines and guides. `pattern_set_inner` changes an inner line's role (fold angle, strength).
+- `pattern_inner_line` and `pattern_inner_shape` add darts, fold lines and guides. `pattern_set_inner` changes an inner line's role (fold angle, strength); [[Sewing]] says how the angles are measured.
 - Shape curves with `pattern_curvature` or `pattern_set_handle`; add detail with `pattern_add_point` or `pattern_split_line`; remove with `pattern_delete_point`; change a point's kind with `pattern_set_point_kind`; relax noise with `pattern_smooth`.
 - `pattern_move_point` moves one point (window key Z). `pattern_begin_drag` and `pattern_end_drag` group a mouse drag into one undo step.
 - `pattern_transform` moves, rotates, scales or mirrors panels (key A); `pattern_duplicate` (Mod+D), `pattern_delete` (Delete), `pattern_rename` (F2).

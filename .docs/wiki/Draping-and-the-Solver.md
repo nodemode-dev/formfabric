@@ -27,14 +27,19 @@ The drape runs the cloth simulation on the placed panels around the body. The Ru
 
 ## Presets
 
-`sim_settings` with `preset` sets the quality; with no fields it reads the settings. Settings are not saved in the document.
+`sim_settings` with `preset` sets the quality; with no fields it reads the settings. Settings are not saved in the document. A session starts with `light`. In the window the last choice in the 3D View is kept for the next start.
 
 | Preset | Block descent (substeps by iterations) | Implicit |
 | --- | --- | --- |
 | fast | 3 x 6 | 2 substeps |
-| normal | 3 x 8 | 3 substeps |
-| quality | 8 x 15, self contact on | 4 substeps, self contact on |
+| light | the same as normal | 3 substeps, tolerance 3e-3 |
+| normal | 3 x 8, self contact on | 4 substeps, tolerance 1e-3, self contact on |
+| quality | 8 x 15, self contact on | 5 substeps, self contact on |
 | final | 12 x 25, self contact on | 6 substeps, 3 Newton iterations, self contact on |
+
+`light` is what a session ran before v0.68.0 while its state said `normal`. On the sample garments `normal` takes 2.3 to 3.5 times as long. Choose it where cloth lies on cloth: a knife pleated skirt ended 112 mm above where it was placed with `light` and 35 mm with `normal`. `sim_state` says so itself: `pleats` is true when a crease is closed (fold angle within 20 degrees of 0 or 360), and with a preset that lets cloth pass through itself `pleats_loose` is true and `note` names what to change.
+
+Values given on top of a preset (`substeps`, `collision_thickness` and the others) make `preset` read `custom`; `base_preset` keeps the name it started from, and `preset_params` of `sim_settings` the values that preset has by itself. The window sends its preset and the person's own numbers in one call, so a change of preset does not drop them.
 
 Other fields: `time_step` (1/240 to 1/15 s), `gravity`, `friction`, `collision_thickness`, `skin_offset`, `air_damping`, `self_collision`, and the closing phase (`close_frames`, `close_gap`, `seam_boost`) that starts a drape with stiffened seams, reduced gravity and strong damping so seams shut before the cloth falls. Once a seam has closed (within `close_gap`, or 5 mm) it stays closed: after every substep and frame its sides are brought back together and the joined point is kept outside the body, so seams do not pull open when the figure moves.
 
@@ -45,7 +50,7 @@ Other fields: `time_step` (1/240 to 1/15 s), `gravity`, `friction`, `collision_t
 | Preset | Neural (substeps by iterations) |
 | --- | --- |
 | fast | 10 x 5 |
-| normal | 10 x 10 |
+| light, normal | 10 x 10 |
 | quality | 10 x 20, contact thickness 1.0 mm |
 | final | 10 x 30, contact thickness 0.8 mm |
 
@@ -61,7 +66,7 @@ Before v0.49.0 sewn garments used block descent, because the implicit solver at 
 
 ## Contact and self contact
 
-Contact reaches 40 mm per substep and clamps the approach to the body, with penetration at 0 mm on the sample garments in the recorded checks. Self contact is on in Quality and Final, off in Normal. Layer order comes from each panel's layer. `sim_compare` runs the interactive and reference solvers side by side and reports the vertex distance.
+Contact reaches 40 mm per substep and stops a point that would go more than 10 mm into the body, with penetration at 0 mm on the sample garments in the recorded checks, also after a sudden change of pose. Self contact is on in Normal, Quality and Final, off in Fast and Light. Layer order comes from each panel's layer. `sim_compare` runs the interactive and reference solvers side by side and reports the vertex distance.
 
 ## Pins, grab, wind
 
@@ -87,7 +92,7 @@ The `ffb-sim` feature `rayon` is on by default for non-wasm builds; `RAYON_NUM_T
 - GPU: wind direction, layered contact, self contact and real-hardware speed were open; no GPU was available for the 30 fps and 3 mm checks.
 - Untangle is an opt-in pass: `sim_settings` with `untangle` `normal` or `flipped` (default `off`) separates intersecting pairs that began intersecting this frame along the triangle normal, by at most 2 mm per vertex per frame, never moving seam-near or pinned vertices; pairs of different layers are always handled, with the higher layer outside for `normal` and inside for `flipped`. It did not reliably cut the pairs on a T-shirt walk (84 to 37 on a hard walk, 23 to 65 on a gentler one), so it stays off by default and zero pairs is not reached.
 - Refit ended 0.0 mm inside the target body on the drafted T-shirt at v0.22.0; see [[3D-Editing]].
-- Contact bands of tight panels ([[Pattern-Drafting]]) soften on the CPU solvers only; the GPU path reads the band material as ordinary cloth. Tight tubes need the `final` or `quality` preset: on `fast` and `normal` a tube under tension pushed through the leg in about a second. A settled stocking still showed one local strain peak of several hundred percent (mean about 43).
+- Contact bands of tight panels ([[Pattern-Drafting]]) soften on the CPU solvers only; the GPU path reads the band material as ordinary cloth. Tight tubes need the `final` or `quality` preset: on `fast`, `light` and `normal` a tube under tension pushed through the leg in about a second. A settled stocking still showed one local strain peak of several hundred percent (mean about 43).
 
 ## Contract for new solver work
 
