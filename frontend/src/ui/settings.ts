@@ -2,12 +2,14 @@ import { Dialog, confirmAction } from './dialogs';
 import { el, q, setAttr, setClass, setHidden, setText, setValue } from './dom';
 import { icon } from './icons';
 import { language, languages, onLanguage, setLanguage, t, type Lang } from './i18n';
-import { DEFAULT_PREFS, FONT_SIZES, LAYOUTS, UNITS, loadPrefs, resetPrefs, updatePrefs, type Prefs } from './prefs';
+import { DEFAULT_PREFS, DRAPE_PRESETS, FONT_SIZES, LAYOUTS, UNITS, loadPrefs, resetPrefs, updatePrefs, type Prefs } from './prefs';
 import { OWN_THEMES, THEMES, readChoice, setAccent, setIntensity, setTheme, themeList } from './themes';
 import { onAndroid } from './android';
 import { canChooseTitlebar } from './caption-buttons';
-import { checkOf, numberRow, selectRow, sliderRow, toggleRow, type Row } from './controls';
-import { serviceUrl } from '../engine/service';
+import { checkOf, numberRow, ownNumberRow, selectRow, sliderRow, toggleRow, type Row } from './controls';
+import { DRAPE_SETTINGS_EVENT, drapeName, type DrapePreset, type DrapeSettings } from './drape-presets';
+import { enhanceSelect } from './dropdown';
+import { call, serviceUrl } from '../engine/service';
 import { providerSettings } from './providers';
 import { onDesktopEntry, setDesktopEntry } from '../shell/desktop-entry';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
@@ -29,6 +31,22 @@ function stored(key: string): boolean {
 
 function store(key: string, on: boolean): void {
   try { localStorage.setItem(key, on ? '1' : '0'); } catch { return; }
+}
+
+function drapeRow(onChange: (v: DrapePreset) => void): Row<string> {
+  const root = el('<label class="cv-field" data-no-i18n><span></span><select class="cv-input" data-no-i18n></select></label>');
+  const select = q<HTMLSelectElement>(root, 'select');
+  for (const id of DRAPE_PRESETS) select.append(new Option('', id));
+  const paint = (): void => {
+    setText(q(root, 'span'), t('Drape setting'));
+    setAttr(select, 'aria-label', t('Drape setting'));
+    for (const o of Array.from(select.options)) setText(o, drapeName(o.value as DrapePreset));
+  };
+  paint();
+  onLanguage(paint);
+  select.addEventListener('change', () => onChange(select.value as DrapePreset));
+  enhanceSelect(select);
+  return { el: root, set: (v) => { if (select.value !== v) select.value = v; }, disable: (on) => { select.disabled = on; } };
 }
 
 export class SettingsDialog extends Dialog {
@@ -188,16 +206,19 @@ export class SettingsDialog extends Dialog {
       grp('Grid and Snapping', num('gridSize', 'Grid size (mm)', 1, 1000, 1).el, toggle('snapGrid', 'Snap to the grid').el, toggle('snapPoints', 'Snap to points').el, toggle('snapEdges', 'Snap to edges').el),
       grp('Sewing', num('seamAllowance', 'Default seam allowance (mm)', 0, 50, 0.5).el));
 
-    const drape = [
-      num('simSubsteps', 'Substeps per frame', 1, 64, 1),
-      num('simGravity', 'Gravity (m/s2)', 0, 30, 0.01),
-      num('simThickness', 'Collision thickness (mm)', 0.1, 20, 0.1),
-      pickRow('simDevice', 'Solver device', [['auto', 'Automatic'], ['cpu', 'Processor'], ['gpu', 'Graphics processor']]),
-    ];
-    drape[3].disable(true);
-    add('Drape', grp('Simulation', ...drape.map((r) => r.el), soon(), note('Changes apply to the simulation as you make them.')));
+    const setting = this.keep('simPreset', drapeRow((v) => this.change({ simPreset: v })));
+    const substeps = this.keep('drapeSubsteps', ownNumberRow('Substeps per frame', 1, 40, 1, (v) => this.change({ drapeSubsteps: v })));
+    const thickness = this.keep('drapeThickness', ownNumberRow('Collision thickness (mm)', 0.1, 20, 0.1, (v) => this.change({ drapeThickness: v })));
+    this.followDrape = (s): void => {
+      substeps.follow(s.preset_params?.substeps);
+      thickness.follow(s.preset_params?.collision_thickness);
+    };
+    document.addEventListener(DRAPE_SETTINGS_EVENT, (e) => this.followDrape((e as CustomEvent<DrapeSettings>).detail));
+    add('Drape', grp('Simulation', setting.el, substeps.el, thickness.el, note('Grey numbers come with the drape setting. Type your own, or clear the field to go back.'), num('drapeGravity', 'Gravity (m/s2)', 0, 30, 0.01).el,
+      later(pickRow('simDevice', 'Solver device', [['auto', 'Automatic'], ['cpu', 'Processor'], ['gpu', 'Graphics processor']])), soon(), note('Changes apply to the simulation as you make them.')));
 
     add('Viewport',
+      grp('Layout', pickRow('viewToolbar', '3D View toolbar', [['top', 'Top of the view'], ['bottom', 'Bottom of the view']]).el, note('Drag to move the toolbar. Double-click to put it back.')),
       grp('Renderer', later(pickRow('renderer', 'Renderer', [['auto', 'Automatic'], ['webgpu', 'WebGPU'], ['webgl', 'WebGL']])),
         later(pickRow('vpAntialias', 'Antialiasing', [['0', 'Off'], ['2', '2x'], ['4', '4x']], Number)), soon()),
       grp('Scene', later(toggle('vpShadows', 'Shadows')), later(toggle('vpFloor', 'Show the floor')),
@@ -285,9 +306,10 @@ export class SettingsDialog extends Dialog {
   private intensity!: Row<number>;
   private nodemode!: HTMLInputElement;
   private syncScale: () => void = () => undefined;
+  private followDrape: (s: DrapeSettings) => void = () => undefined;
   private titleRow: Row<boolean> | null = null;
 
-  private keep<T>(key: keyof Prefs, row: Row<T>): Row<T> {
+  private keep<R extends Row<never>>(key: keyof Prefs, row: R): R {
     this.rows.set(key, row as unknown as Row<never>);
     return row;
   }
@@ -304,6 +326,7 @@ export class SettingsDialog extends Dialog {
     this.syncScale();
     this.titleRow?.set(document.documentElement.classList.contains('has-desktop-titlebar'));
     setValue(this.nodemode, this.prefs.nodemodeUrl);
+    void call<DrapeSettings>('sim.settings').then((s) => this.followDrape(s)).catch(() => undefined);
     this.paintSeal();
     void fetch(serviceUrl('/api/mcp/status'), { cache: 'no-store' })
       .then((r): Promise<SealState> | SealState => (r.ok ? r.json() as Promise<SealState> : {}))

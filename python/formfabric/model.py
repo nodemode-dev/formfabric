@@ -6,7 +6,7 @@ from typing import Any, Sequence
 from .client import Client, default_client
 
 SAMPLES = ("tshirt", "skirt", "dress")
-QUALITY = ("fast", "normal", "quality", "final")
+QUALITY = ("fast", "light", "normal", "quality", "final")
 
 
 class Panel:

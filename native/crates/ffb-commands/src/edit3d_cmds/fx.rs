@@ -36,17 +36,22 @@ pub(crate) struct LineFx {
     pub width: f64,
     pub fold_angle: f64,
     pub fold_strength: f64,
+    pub earlier: bool,
 }
 
 impl Default for LineFx {
     fn default() -> Self {
-        LineFx { mode: Mode::None, stiffen: 8.0, width: 12.0, fold_angle: 150.0, fold_strength: 0.5 }
+        LineFx { mode: Mode::None, stiffen: 8.0, width: 12.0, fold_angle: 150.0, fold_strength: 0.5, earlier: false }
     }
 }
 
 impl LineFx {
     pub(crate) fn to_json(self) -> Value {
-        json!({"mode": self.mode.name(), "stiffen": self.stiffen, "width": self.width, "fold_angle": self.fold_angle, "fold_strength": self.fold_strength})
+        let mut out = json!({"mode": self.mode.name(), "stiffen": self.stiffen, "width": self.width, "fold_angle": self.fold_angle, "fold_strength": self.fold_strength});
+        if self.earlier {
+            out["earlier_fold"] = json!(true);
+        }
+        out
     }
 
     pub(crate) fn from_json(v: &Value) -> LineFx {
@@ -58,6 +63,7 @@ impl LineFx {
             width: num("width", d.width),
             fold_angle: num("fold_angle", d.fold_angle),
             fold_strength: num("fold_strength", d.fold_strength),
+            earlier: v.get("earlier_fold").and_then(Value::as_bool).unwrap_or(false),
         }
     }
 }
@@ -68,6 +74,21 @@ fn get<'a>(g: &'a Garment, section: &str, key: &str) -> Option<&'a Value> {
 
 pub(crate) fn line_fx(g: &Garment, id: u32) -> LineFx {
     get(g, "lines", &id.to_string()).map(LineFx::from_json).unwrap_or_default()
+}
+
+pub(crate) fn earlier_lines(g: &Garment) -> usize {
+    g.style_lines.iter().map(|l| line_fx(g, l.id)).filter(|f| f.mode == Mode::Fold && f.earlier).count()
+}
+
+pub(crate) fn mark_earlier(g: &mut Garment, choose: impl Fn(&LineFx) -> bool) {
+    let ids: Vec<u32> = g.style_lines.iter().map(|l| l.id).collect();
+    for id in ids {
+        let had = line_fx(g, id);
+        let next = LineFx { earlier: had.mode == Mode::Fold && choose(&had), ..had };
+        if next != had {
+            put(g, "lines", &id.to_string(), Some(next.to_json()));
+        }
+    }
 }
 
 pub(crate) fn shell_of(g: &Garment, body: u32) -> Option<(f64, bool)> {

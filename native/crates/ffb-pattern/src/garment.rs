@@ -15,7 +15,7 @@ impl Garment {
 
 impl Panel {
     pub fn same_mesh_shape(&self, other: &Panel) -> bool {
-        self.outline == other.outline && self.inner == other.inner && self.particle_distance == other.particle_distance && self.mirror == other.mirror && self.lattice() == other.lattice()
+        self.outline == other.outline && self.inner.len() == other.inner.len() && self.inner.iter().zip(&other.inner).all(|(a, b)| a.same_line(b)) && self.particle_distance == other.particle_distance && self.mirror == other.mirror && self.lattice() == other.lattice()
     }
 
     pub fn path(&self, inner: Option<u32>) -> Option<(&Vec<Point>, bool)> {

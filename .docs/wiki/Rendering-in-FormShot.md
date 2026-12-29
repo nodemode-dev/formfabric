@@ -7,12 +7,12 @@ FormShot is the nodemode-dev path tracer for product renders. formfabric does no
 | Path | Holds |
 | --- | --- |
 | `native/crates/ffb-commands/src/formshot_cmds.rs` | `formshot.send`, `formshot.stop`, `formshot.status`; the scripting channel client; the follow thread |
-| `frontend/src/workspace/viz/formshot.ts` | the FormShot menu in the 3D View's toolbar |
+| `frontend/src/workspace/viz/formshot.ts` | the FormShot part of the Export menu in the 3D View's toolbar |
 
 ## Using it
 
 1. Start FormShot (the app, or `./formshot serve --headless`) with its scripting channel on (the default).
-2. In the 3D View, open FormShot in the toolbar. The first line says whether FormShot is running.
+2. In the 3D View, open Export in the toolbar (under the three dots where the view is narrow). The line under FormShot says whether it is running.
 3. Send to FormShot sends the garment, the visible figures and the current view's camera. Keep in step keeps sending while you edit and simulate; click it again to stop.
 
 In FormShot the parts arrive in one group per formfabric document. Light them, pick materials and render there: FormShot keeps everything set on its side, and formfabric only updates shapes and placement.

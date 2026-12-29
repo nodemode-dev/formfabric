@@ -16,8 +16,8 @@ Edit, Preferences... (Ctrl+, , Cmd+, on a Mac), or Edit, Preferences and a secti
 | Performance | Graphics: Use the graphics processor, Frame pacing. Threads: Worker threads | all **not available yet** |
 | History & Cache | Undo: History steps kept, History kept in projects | **not available yet** |
 | Pattern | Units; Grid and Snapping: Grid size (mm), Snap to the grid, Snap to points, Snap to edges; Sewing: Default seam allowance (mm) | lengths are always stored in millimetres |
-| Drape | Simulation: Substeps per frame, Gravity, Collision thickness (mm) | Solver device is **not available yet**. Changes apply to the simulation as you make them |
-| Viewport | Renderer, Antialiasing; Scene: Shadows, Show the floor, Background | all **not available yet** |
+| Drape | Simulation: Drape setting, Substeps per frame, Collision thickness (mm), Gravity | Grey numbers come with the drape setting; type your own, or clear the field to go back. Solver device is **not available yet**. Changes apply to the simulation as you make them |
+| Viewport | Layout: 3D View toolbar (Top of the view, Bottom of the view). Renderer, Antialiasing; Scene: Shadows, Show the floor, Background | all but the toolbar are **not available yet** |
 | Providers | Model Assistant: the provider, address, model, key and the switch ([[Manual-Library-and-Assistants]]) | |
 | Plugins | Connected Apps: Allow outside agents, the agent address, the NodeMode address. Plugins | "No plugins are installed."; the NodeMode address is **not available yet** |
 

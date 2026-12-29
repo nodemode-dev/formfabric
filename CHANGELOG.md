@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.68.0 · 2026-12-29
+
+Folds, pleats and sleeves drape the way they are drawn, you choose how finely the cloth is solved, and the 3D View has one tidy row of tools.
+
+### New
+
+- 3D View: one toolbar in one row, in four groups: drape, cloth tools, view and output. Where the view is narrow, words give way to icons and the rest moves under the three dots. Drag it by the dots at its left end to put it anywhere; double-click them to put it back. Preferences, Viewport sets whether it sits at the top or the bottom.
+- When a design has pleats and the drape setting is too light to hold them, FormFabric says so and offers Normal.
+- 3D View: Light and Normal. Light is the setting every drape started with until now, under its own name, and it stays the one a new session starts with. Normal solves the cloth more finely and keeps it from passing through itself, and takes two to three and a half times as long. Your choice is kept for the next start.
+- Agents and Python: `sim_settings` and `Sim.preset` take `light`.
+
+### Fixed
+
+- A fold line set to 180 stays flat. It used to fold itself shut. Lines set to other angles now bend as far as the number says, to the front below 180 and to the back above it.
+- Pleats fold. The creases of knife and box pleats, made on a panel or by the skirt generator, used to be held flat, so the pleats bulged and the skirt rode up.
+- Garments with sleeves stay where they are put on. The sample T-shirt used to climb up the body while it draped, by about 30 cm in four seconds.
+- A binding wraps over the edge it finishes. The strip used to stand off at a shallow angle.
+- A welded seam with a custom fold angle bends to it. The setting did nothing in 3D before.
+- A seam with a stitch rule is sewn stitch to stitch where the corners of its two sides do not meet, as on an armhole.
+- Preferences, Drape shows the numbers the simulation runs with. It used to show 8 substeps and 2 mm of thickness while the solver ran 3 and 1.5. A number you type stays when you choose another setting; clear the field to go back.
+- 3D View: a map or a measure that is on stays marked in the toolbar after its menu closes.
+- 3D View: the word for the Normal setting is no longer the one for a surface normal in Vietnamese, Japanese, Russian and other languages.
+
+### Changed
+
+- Projects saved with an earlier version keep their folds and pleats as they were, also when you simulate them again. FormFabric says so when you open one, and Bend as drawn turns them over to their angles. Only the climbing of sleeves is gone from older projects too.
+- A skirt pleated all round still ends higher than it was placed: 7 to 11 cm with Light, about 3 cm with Normal. It used to be 19 to 23 cm. Choose Normal for pleats.
+
 ## v0.67.3 · 2026-12-25
 
 A fix release: more of your work comes back after a crash, and grade rules stay on the points you chose.

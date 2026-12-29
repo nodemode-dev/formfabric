@@ -1,36 +1,24 @@
-import { call, catalogue, onEngineLink } from '../../engine/service';
+import { call, catalogue, onEngineChanged, onEngineLink } from '../../engine/service';
 import { setClass, setDisabled, setHidden, setText, setTitle } from '../../ui/dom';
+import { DRAPE_SETTINGS_EVENT, drapeAbout, drapeName, type DrapePreset, type DrapeSettings } from '../../ui/drape-presets';
 import { onLanguage, t } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
-import { DEFAULT_PREFS, PREFS_EVENT, loadPrefs } from '../../ui/prefs';
+import { DEFAULT_PREFS, DRAPE_PRESETS, PREFS_EVENT, loadPrefs, updatePrefs } from '../../ui/prefs';
 import { toast } from '../../ui/toast';
+import type { Toolbar } from '../view3d/toolbar';
+import type { Pop } from '../viz/pop';
 import { PanelStrip } from './panelstate';
 import { seamLines, type MeshInfo, type SeamJson } from './seams';
 import { SimPanel } from './simpanel';
-import { Tools } from './tools';
+import { DEFS, Tools } from './tools';
 import type { DrapeHost, PanelStateJson, PinMark, SeamLine, SimState, TapeMark, Tool, WindJson } from './types';
 
 export type { DrapeHost, PinMark, SeamLine } from './types';
 
-const CSS = `
-.ffd-group{display:flex;pointer-events:auto;overflow:hidden;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--bg-secondary) 88%,transparent)}
-.ffd-group .ff3-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.ffd-group .ff3-btn:disabled{opacity:.4;cursor:default;pointer-events:none}
-.ffd-group .ff3-btn svg{flex:none;display:block}
-.ffd-run.is-on{background:var(--accent-color);color:var(--accent-contrast)}
-.ffd-run.is-on:hover{background:var(--accent-color);color:var(--accent-contrast)}
-.ffd-read{display:flex;align-items:center;justify-content:flex-end;box-sizing:border-box;width:17ch;height:24px;padding:0 6px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--bg-secondary) 88%,transparent);color:var(--text-secondary);font:500 var(--fs-11)/1 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none}
-.ffd-read.is-empty{visibility:hidden}
-`;
-
-const PRESETS: Array<[string, string]> = [
-  ['fast', 'Fast'],
-  ['normal', 'Normal'],
-  ['quality', 'Quality'],
-  ['final', 'Final'],
-];
-
-const SYNC_KEYS = ['simSubsteps', 'simGravity', 'simThickness'] as const;
+const SOLVE_KEYS = ['simPreset', 'drapeSubsteps', 'drapeThickness'] as const;
+const SYNC_KEYS = [...SOLVE_KEYS, 'drapeGravity'] as const;
+const NEW_DOCUMENT = /^(file\.(new|open)|sample\.load)$/;
+const NOTICE_MS = 20000;
 const POLL_RUN_MS = 350;
 const POLL_IDLE_MS = 2000;
 const OVERLAY_MS = 200;
@@ -79,7 +67,8 @@ interface TapeReply {
 }
 
 export class Drape {
-  readonly state: SimState = { running: false, frame: 0, vertices: 0, ms: 0, preset: 'normal', panels: 0 };
+  readonly state: SimState = { running: false, frame: 0, vertices: 0, ms: 0, preset: DEFAULT_PREFS.simPreset, base: DEFAULT_PREFS.simPreset, panels: 0, loose: false, earlier: 0 };
+  private readonly told = new Set<'pleats' | 'folds'>();
   private pinOn = false;
   private caps: Caps = { sim: false, pin: false, sew: false, mesh: false, apply: false, state: false, wind: false, refit: false, settings: false, shell: false };
   readonly tools: Tools;
@@ -97,8 +86,12 @@ export class Drape {
   private readonly applyBtn: HTMLButtonElement;
   private readonly pinBtn: HTMLButtonElement;
   private readonly clearBtn: HTMLButtonElement;
-  private readonly presetBtns = new Map<string, HTMLButtonElement>();
-  private readonly read: HTMLElement;
+  private readonly presetBtns = new Map<DrapePreset, HTMLButtonElement>();
+  private readonly quality: Pop;
+  private readonly showPreset: (id: string) => void;
+  private readonly mark = document.createElement('i');
+  private readonly notes: { changed: HTMLElement; pleats: HTMLElement; folds: HTMLElement; bend: HTMLButtonElement };
+  private readonly cloth: Pop;
   private readonly meshes = new Map<number, MeshInfo>();
   private pollTimer = 0;
   private overlayTimer = 0;
@@ -107,18 +100,7 @@ export class Drape {
   private grab: GrabState | null = null;
   private busy = false;
 
-  constructor(bar: HTMLElement, private readonly host: DrapeHost) {
-    if (!document.getElementById('ffd-style')) {
-      const style = document.createElement('style');
-      style.id = 'ffd-style';
-      style.textContent = CSS;
-      document.head.appendChild(style);
-    }
-    const group = (): HTMLElement => {
-      const g = document.createElement('div');
-      g.className = 'ffd-group';
-      return g;
-    };
+  constructor(private readonly bar: Toolbar, private readonly host: DrapeHost) {
     const button = (html: string, onClick: () => void): HTMLButtonElement => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -128,39 +110,54 @@ export class Drape {
       b.addEventListener('click', (e) => { onClick(); if (e.detail > 0) b.blur(); });
       return b;
     };
-    const run = group();
-    this.toggleBtn = button(`<span class="ffd-i-play">${icon('simPlay', 13)}</span><span class="ffd-i-pause" hidden>${icon('simPause', 13)}</span><span class="ffd-l"></span>`, () => void this.toggle());
+    this.toggleBtn = button(`<span class="ffd-i-play">${icon('simPlay', 13)}</span><span class="ffd-i-pause" hidden>${icon('simPause', 13)}</span><span class="ff3-l"></span>`, () => void this.toggle());
     this.toggleBtn.classList.add('ffd-run');
     this.playIcon = this.toggleBtn.querySelector('.ffd-i-play') as HTMLElement;
     this.pauseIcon = this.toggleBtn.querySelector('.ffd-i-pause') as HTMLElement;
     this.stepBtn = button(icon('simStep', 14), () => void this.command('sim.step', { frames: 1 }));
     this.resetBtn = button(icon('simReset', 14), () => void this.command('sim.reset'));
-    run.append(this.toggleBtn, this.stepBtn, this.resetBtn);
-    const quality = group();
-    for (const [id, label] of PRESETS) {
-      const b = button('', () => void this.setPreset(id));
-      b.textContent = t(label);
-      quality.appendChild(b);
-      this.presetBtns.set(id, b);
-    }
-    const tools = group();
     this.applyBtn = button('', () => void this.command('sim.apply'));
     this.pinBtn = button(icon('pinTool', 14), () => this.setPinTool(!this.pinOn));
     this.clearBtn = button(icon('pinClear', 14), () => void this.command('pin.clear'));
-    tools.append(this.applyBtn, this.pinBtn, this.clearBtn);
-    this.read = document.createElement('div');
-    this.read.className = 'ffd-read';
-    this.tools = new Tools((tool) => this.toolChanged(tool), () => host.active());
-    const settings = group();
-    this.gearBtn = button(icon('settings', 14), () => { this.panel.toggle(this.gearBtn); this.paint(); });
-    settings.appendChild(this.gearBtn);
-    const pane = (bar.parentElement ?? bar) as HTMLElement;
-    this.strip = new PanelStrip(pane);
-    this.panel = new SimPanel(pane, { target: () => host.target() });
-    bar.append(run, quality, tools, ...this.tools.root, settings, this.read);
+    this.gearBtn = button(icon('settings', 14), () => { this.panel.toggle(bar.anchor('gear')); this.paint(); });
+    bar.button('drape', 'drape', this.toggleBtn, 'simPlay', 'Drape');
+    bar.button('drape', 'step', this.stepBtn, 'simStep', 'Step');
+    bar.button('drape', 'reset', this.resetBtn, 'simReset', 'Reset');
+    const quality = bar.menu('drape', 'quality', null, 'Drape setting');
+    this.quality = quality;
+    quality.slot.dataset.noI18n = '';
+    quality.panel.dataset.noI18n = '';
+    this.showPreset = quality.choices(DRAPE_PRESETS.map((id) => [id, () => drapeName(id)] as const));
+    this.mark.className = 'ff3-mark';
+    this.mark.hidden = true;
+    quality.button.append(this.mark);
+    quality.head('Drape setting');
+    for (const id of DRAPE_PRESETS) this.presetBtns.set(id, quality.item(() => drapeName(id), () => { quality.close(); updatePrefs({ simPreset: id }); }));
+    const note = (english: string): HTMLElement => { const n = quality.note(english); n.classList.add('is-long'); n.hidden = true; return n; };
+    this.notes = {
+      pleats: note('This design has pleats. They hold their place better with Normal.'),
+      changed: note('Some values differ from this setting. They are in Preferences, Drape.'),
+      folds: note('This project was saved before version 0.68. Its folds and pleats bend as they did then.'),
+      bend: quality.item('Bend as drawn', () => { quality.close(); void this.command('fold.as_drawn'); }, 'foldTool'),
+    };
+    this.notes.bend.hidden = true;
+    bar.button('drape', 'apply', this.applyBtn, 'check', 'Apply');
+    bar.button('drape', 'gear', this.gearBtn, 'settings', 'Wind, refit and solver settings');
+    this.tools = new Tools(bar.under, (tool) => this.toolChanged(tool), () => host.active());
+    const row = document.createElement('div');
+    row.className = 'ff3-set';
+    const made = DEFS.map((d) => [this.tools.buttons.get(d.tool) as HTMLButtonElement, d.icon, d.label] as const);
+    const pins = made.filter(([, sign]) => sign.startsWith('pin') && sign !== 'pinchTool');
+    const set = [[this.pinBtn, 'pinTool', 'Pin'] as const, ...pins, [this.clearBtn, 'pinClear', 'Remove every pin'] as const, ...made.filter((m) => !pins.includes(m))];
+    row.append(...set.map((s) => s[0]));
+    this.cloth = bar.tools('cloth', 'cloth', row, 'pinTool', 'Cloth tools', set);
+    this.strip = new PanelStrip(bar.pane);
+    this.panel = new SimPanel(bar.pane, { target: () => host.target() });
+    bar.onMoved(() => this.panel.place(bar.anchor('gear')));
     this.labels();
     this.paint();
     onLanguage(() => this.labels());
+    onEngineChanged((e) => { if (NEW_DOCUMENT.test(e.name)) { this.told.clear(); this.schedule(OVERLAY_MS); } });
     onEngineLink((state) => {
       if (state !== 'up') return;
       void this.refreshCaps();
@@ -186,6 +183,7 @@ export class Drape {
 
   private toolChanged(tool: Tool): void {
     if (tool !== 'none' && this.pinOn) this.setPinTool(false);
+    this.paint();
     this.host.redraw();
   }
 
@@ -194,7 +192,7 @@ export class Drape {
   }
 
   private labels(): void {
-    setText(this.toggleBtn.querySelector('.ffd-l'), t('Drape'));
+    setText(this.toggleBtn.querySelector('.ff3-l'), t('Drape'));
     setTitle(this.toggleBtn, t('Drape on or off (Space)'));
     setTitle(this.stepBtn, t('Step'));
     setTitle(this.resetBtn, `${t('Reset')} - ${t('Back to the placed state')}`);
@@ -203,11 +201,24 @@ export class Drape {
     setTitle(this.pinBtn, t('Pin tool (P)'));
     setTitle(this.clearBtn, t('Remove every pin'));
     setTitle(this.gearBtn, t('Wind, refit and solver settings'));
-    for (const [id, label] of PRESETS) {
-      const b = this.presetBtns.get(id) as HTMLButtonElement;
-      setText(b, t(label));
-      setTitle(b, t(label));
-    }
+    for (const [id, b] of this.presetBtns) setTitle(b, drapeAbout(id));
+    this.paintQuality();
+  }
+
+  private paintQuality(): void {
+    const s = this.state;
+    const base = DRAPE_PRESETS.find((id) => id === s.base);
+    const changed = s.preset === 'custom';
+    this.showPreset(s.base);
+    for (const [id, b] of this.presetBtns) setClass(b, 'is-on', id === s.base);
+    setHidden(this.notes.pleats, !s.loose);
+    setHidden(this.notes.changed, !changed);
+    setHidden(this.notes.folds, s.earlier === 0);
+    setHidden(this.notes.bend, s.earlier === 0);
+    setHidden(this.mark, !(s.loose || changed || s.earlier > 0));
+    const about = [base ? `${t('Drape setting')}: ${drapeName(base)}` : t('Drape setting')];
+    for (const n of [this.notes.pleats, this.notes.changed, this.notes.folds]) if (!n.hidden) about.push(n.textContent ?? '');
+    setTitle(this.quality.button, about.join('\n'));
   }
 
   private paint(): void {
@@ -225,12 +236,23 @@ export class Drape {
     setDisabled(this.gearBtn, !(c.wind || c.refit || c.settings || c.shell));
     setClass(this.pinBtn, 'is-on', this.pinOn);
     setClass(this.gearBtn, 'is-on', this.panel.open);
-    for (const [id, b] of this.presetBtns) {
-      setDisabled(b, !c.sim);
-      setClass(b, 'is-on', id === s.preset);
+    this.cloth.setActive(this.pinOn || this.tools.active !== 'none');
+    setDisabled(this.quality.button, !c.sim);
+    this.paintQuality();
+    setText(this.bar.read, s.vertices > 0 ? `${s.ms.toFixed(0)} ms  ${s.vertices} v` : '');
+    setClass(this.bar.read, 'is-empty', s.vertices === 0);
+  }
+
+  private tell(): void {
+    const s = this.state;
+    if (s.earlier > 0 && !this.told.has('folds')) {
+      this.told.add('folds');
+      toast(t('This project was saved before version 0.68. Its folds and pleats bend as they did then.'), 'info', { ms: NOTICE_MS, actions: [{ label: t('Bend as drawn'), run: () => void this.command('fold.as_drawn') }] });
     }
-    setText(this.read, s.vertices > 0 ? `${s.ms.toFixed(0)} ms  ${s.vertices} v` : '');
-    setClass(this.read, 'is-empty', s.vertices === 0);
+    if (s.loose && !this.told.has('pleats')) {
+      this.told.add('pleats');
+      toast(t('This design has pleats. They hold their place better with Normal.'), 'info', { ms: NOTICE_MS, actions: [{ label: t('Use Normal'), run: () => { updatePrefs({ simPreset: 'normal' }); } }] });
+    }
   }
 
   private async refreshCaps(): Promise<void> {
@@ -267,9 +289,13 @@ export class Drape {
       this.state.frame = Number(r.frame ?? 0);
       this.state.vertices = Number(r.vertices ?? 0);
       this.state.ms = Number(last.ms ?? 0);
-      this.state.preset = String(r.preset ?? 'normal');
+      this.state.preset = String(r.preset ?? DEFAULT_PREFS.simPreset);
+      this.state.base = String(r.base_preset ?? this.state.preset);
       this.state.panels = Number(r.panels ?? 0);
+      this.state.loose = r.pleats_loose === true;
+      this.state.earlier = Number(r.earlier_folds ?? 0);
       this.paint();
+      this.tell();
       if (changed) {
         this.host.redraw();
         if (!running) this.docChanged();
@@ -291,29 +317,25 @@ export class Drape {
     await this.poll();
   }
 
-  private async setPreset(id: string): Promise<void> {
-    try {
-      const r = await call<{ preset?: string }>('sim.settings', { preset: id });
-      this.state.preset = r.preset ?? id;
-      this.paint();
-    } catch (err) {
-      toast(err instanceof Error ? err.message : String(err), 'error');
-    }
-  }
-
   private async pushPrefs(keys: string[] | null): Promise<void> {
     if (!this.caps.sim) return;
     const p = loadPrefs();
     const want = (k: (typeof SYNC_KEYS)[number]): boolean => (keys ? keys.includes(k) : p[k] !== DEFAULT_PREFS[k]);
     const args: Record<string, unknown> = {};
-    if (want('simSubsteps')) args.substeps = Math.min(40, Math.round(p.simSubsteps));
-    if (want('simGravity')) args.gravity = [0, -p.simGravity * 1000, 0];
-    if (want('simThickness')) args.collision_thickness = p.simThickness;
+    if (SOLVE_KEYS.some(want)) {
+      args.preset = p.simPreset;
+      if (p.drapeSubsteps !== null) args.substeps = Math.round(p.drapeSubsteps);
+      if (p.drapeThickness !== null) args.collision_thickness = p.drapeThickness;
+    }
+    if (want('drapeGravity')) args.gravity = [0, -p.drapeGravity * 1000, 0];
     if (Object.keys(args).length === 0) return;
     try {
-      const r = await call<{ preset?: string }>('sim.settings', args);
+      const r = await call<DrapeSettings>('sim.settings', args);
       this.state.preset = r.preset ?? 'custom';
+      this.state.base = r.base_preset ?? this.state.preset;
       this.paint();
+      document.dispatchEvent(new CustomEvent(DRAPE_SETTINGS_EVENT, { detail: r }));
+      this.schedule(OVERLAY_MS);
     } catch (err) {
       toast(err instanceof Error ? err.message : String(err), 'error');
     }

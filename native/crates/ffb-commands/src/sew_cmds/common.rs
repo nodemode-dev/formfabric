@@ -175,6 +175,7 @@ pub fn side_of(a: &Value) -> Result<Option<SeamSide>, CommandError> {
 }
 
 pub fn apply_fields(seam: &mut Seam, a: &Value) -> Result<(), CommandError> {
+    let had = (seam.fold, seam.fold_angle);
     if let Some(v) = flag(a, "reversed") {
         seam.reversed = v;
     }
@@ -192,6 +193,7 @@ pub fn apply_fields(seam: &mut Seam, a: &Value) -> Result<(), CommandError> {
         seam.fold_angle = 180.0;
         seam.fold_strength = 0.0;
     }
+    seam.earlier_fold &= had == (seam.fold, seam.fold_angle);
     Ok(())
 }
 

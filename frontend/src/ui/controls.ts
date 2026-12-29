@@ -70,6 +70,25 @@ export function numberRow(label: string, min: number, max: number, step: number,
   return { el: root, set(v) { setValue(input, fmt(v)); }, disable(on) { lock(root, on); } };
 }
 
+export function ownNumberRow(label: string, min: number, max: number, step: number, onChange: (v: number | null) => void): Row<number | null> & { follow(v: number | undefined): void } {
+  const root = el(`<label class="cv-field"><span></span><input class="cv-input" type="number" min="${min}" max="${max}" step="${step}" data-empty></label>`);
+  setText(q(root, 'span'), label);
+  const input = q<HTMLInputElement>(root, 'input');
+  input.setAttribute('aria-label', label);
+  input.addEventListener('change', () => {
+    if (input.validity.badInput) return;
+    const v = input.value === '' ? null : clamp(input.valueAsNumber, min, max);
+    if (v !== null) input.value = fmt(v);
+    onChange(v);
+  });
+  return {
+    el: root,
+    set(v) { setValue(input, v === null ? '' : fmt(v)); },
+    disable(on) { lock(root, on); },
+    follow(v) { const next = v === undefined ? '' : fmt(v); if (input.placeholder !== next) input.placeholder = next; },
+  };
+}
+
 export function colorRow(label: string, onChange: (hex: string) => void): Row<string> {
   const root = el('<label class="cv-field"><span></span><input class="cv-input cv-color" type="color"></label>');
   setText(q(root, 'span'), label);

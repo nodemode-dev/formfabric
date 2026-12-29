@@ -99,7 +99,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Replace the current garment with the one in a .ffbrc project file and clear the history. Unsaved work is lost. With the form3d body pack installed, a library body the project carries as its bundled file (MPFB2 Female or Male, not made from the pack) is replaced by the pack's body of the same name, so the shape, stance, tissue and accessory commands work on it; bodies_from_pack lists their ids.",
+   "description": "Replace the current garment with the one in a .ffbrc project file and clear the history. Unsaved work is lost. With the form3d body pack installed, a library body the project carries as its bundled file (MPFB2 Female or Male, not made from the pack) is replaced by the pack's body of the same name, so the shape, stance, tissue and accessory commands work on it; bodies_from_pack lists their ids. Folds of a project saved before 0.68.0 keep bending as they did then; earlier_folds counts them and fold_as_drawn turns them over to their angles.",
    "group": "file",
    "id": "file.open",
    "inputSchema": {
@@ -7600,7 +7600,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Get or set the solver parameters and the quality preset (fast, normal, quality, final). Settings are not saved in the document.",
+   "description": "Get or set the solver parameters and the quality preset (fast, light, normal, quality, final; a new session starts with light). Settings are not saved in the document.",
    "group": "sim",
    "id": "sim.settings",
    "inputSchema": {
@@ -7687,9 +7687,10 @@
       "type": "integer"
      },
      "preset": {
-      "description": "Implicit method: fast 2 substeps, normal 3, quality 4 with self contact, final 6 with 3 Newton iterations and self contact. Block descent: fast 3x6, normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), the last two with self contact. Leave out every field to read the settings.",
+      "description": "How finely the cloth is solved. Implicit method: fast 2 substeps, light 3 (what a new session starts with; cloth can pass through itself), normal 4 at a finer tolerance, quality 5, final 6 with 3 Newton iterations; normal, quality and final keep cloth off itself. Block descent: fast 3x6, light and normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), all but fast with self contact. Leave out every field to read the settings.",
       "enum": [
        "fast",
+       "light",
        "normal",
        "quality",
        "final"
@@ -7747,7 +7748,7 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
-   "description": "Read whether the simulation runs, the frame, the vertex count, the last step statistics and the preset.",
+   "description": "Read whether the simulation runs, the frame, the vertex count, the last step statistics and the preset (base_preset names the one it started from when values were changed on top). pleats says whether the garment has pleat creases, note what to change when the preset is too light to hold them, and earlier_folds how many folds still bend as before version 0.68.0 (see fold_as_drawn).",
    "group": "sim",
    "id": "sim.state",
    "inputSchema": {
@@ -8534,6 +8535,26 @@
    "keys": [],
    "label": "Conform Drape",
    "name": "drape_conform"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Let every fold of a project saved before version 0.68.0 bend by its angle: 180 flat, lower to the front, higher to the back, 0 and 360 closed. Until then such folds keep bending as they did when the project was saved (a line at 180 pulls shut, pleats stay open), so the garment drapes as before; giving one fold a new angle turns over that fold alone. sim_state counts them in earlier_folds. Drape again to see the change.",
+   "group": "sim",
+   "id": "fold.as_drawn",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Bend Folds as Drawn",
+   "name": "fold_as_drawn"
   },
   {
    "annotations": {
@@ -16920,5 +16941,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.67.3"
+ "version": "0.68.0"
 }

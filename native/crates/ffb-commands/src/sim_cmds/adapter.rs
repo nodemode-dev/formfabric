@@ -137,12 +137,14 @@ pub(crate) fn gpu_available() -> bool {
     false
 }
 
+pub(crate) const PRESETS: [&str; 5] = ["fast", "light", "normal", "quality", "final"];
+
 pub(crate) fn preset(name: &str, base: Params) -> Option<Params> {
     let made = Params::preset(name, base.method)?;
-    let light = name == "normal";
+    let keeps_off_itself = name == "normal" || (name == "light" && base.method != Method::Implicit);
     Some(Params {
-        self_collision: made.self_collision || light,
-        collision_thickness: if light { 1.0 } else { made.collision_thickness },
+        self_collision: made.self_collision || keeps_off_itself,
+        collision_thickness: if keeps_off_itself { 1.0 } else { made.collision_thickness },
         time_step: base.time_step,
         gravity: base.gravity,
         air_damping: base.air_damping,

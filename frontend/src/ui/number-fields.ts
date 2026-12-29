@@ -82,8 +82,10 @@ function parse(f: HTMLInputElement): number | null {
 function leave(f: HTMLInputElement, keep: boolean): void {
   if (f.type !== 'text') return;
   const before = originals.get(f) ?? '', v = keep ? parse(f) : null;
+  const cleared = keep && before !== '' && f.value.trim() === '' && f.hasAttribute('data-empty');
   f.type = 'number';
   f.removeAttribute('data-numtext');
+  if (cleared) { f.value = ''; fire(f, ['input', 'change']); return; }
   if (v === null) { f.value = before; return; }
   const { lo, hi } = limits(f);
   const text = tidy(clampTo(v, lo, hi));
@@ -122,7 +124,7 @@ const popParts = (): { box: HTMLElement; fill: HTMLElement; thumb: HTMLElement }
 function paintPop(f: HTMLInputElement): void {
   const { lo, hi } = limits(f);
   if (lo === null || hi === null || hi <= lo) return;
-  const v = parse(f) ?? Number(originals.get(f) ?? lo), at = clampTo((v - lo) / (hi - lo), 0, 1) * 100, { fill, thumb } = popParts();
+  const v = parse(f) ?? Number(originals.get(f) || f.placeholder || lo), at = clampTo((v - lo) / (hi - lo), 0, 1) * 100, { fill, thumb } = popParts();
   fill.style.width = `${at}%`;
   thumb.style.left = `${at}%`;
 }
@@ -182,6 +184,7 @@ export function installNumberFields(): void {
     if (e.key === 'Enter') {
       const v = parse(f);
       if (v !== null) put(f, v, ['input', 'change'], true);
+      else if (f.value.trim() === '' && f.hasAttribute('data-empty')) fire(f, ['input', 'change']);
       else f.value = originals.get(f) ?? f.value;
       originals.set(f, f.value);
       f.select();
@@ -191,7 +194,7 @@ export function installNumberFields(): void {
       f.value = originals.get(f) ?? f.value;
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
-      const { step } = limits(f), now = parse(f) ?? Number(originals.get(f) ?? 0);
+      const { step } = limits(f), now = parse(f) ?? Number(originals.get(f) || f.placeholder || 0);
       put(f, (Number.isFinite(now) ? now : 0) + (e.key === 'ArrowUp' ? 1 : -1) * step * (e.shiftKey ? 10 : 1), ['input', 'change'], true, true);
       originals.set(f, f.value);
       f.select();
@@ -222,7 +225,7 @@ export function installNumberFields(): void {
     if (e.button !== 0) return;
     const l = labelOf(e.target);
     if (!l || l.f.disabled) return;
-    const v = Number(l.f.value);
+    const v = Number(l.f.value || l.f.placeholder);
     scrub = { f: l.f, x: e.clientX, v: Number.isFinite(v) ? v : 0, id: e.pointerId, on: false, span: l.span };
   }, true);
   document.addEventListener('pointermove', (e) => {

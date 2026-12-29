@@ -21,9 +21,7 @@ export class FormShot {
   private busy = false;
 
   constructor(private readonly host: VizHost, private readonly pop: Pop) {
-    pop.setLabel('FormShot');
     this.state = pop.note('FormShot is not running');
-    pop.separator();
     this.send = pop.item('Send to FormShot', () => void this.push(false), 'upload');
     this.keep = pop.item('Keep in step', () => void this.toggle(), 'refresh');
     pop.onOpen = () => void this.refresh();
@@ -33,7 +31,7 @@ export class FormShot {
     const ok = hasCommand('formshot.send');
     setDisabled(this.send, !ok);
     setDisabled(this.keep, !ok);
-    setTitle(this.pop.button, ok ? t('Render in FormShot, the photoreal renderer') : missing('formshot.send'));
+    setTitle(this.send, ok ? t('Render in FormShot, the photoreal renderer') : missing('formshot.send'));
   }
 
   private camera(): Record<string, unknown> {

@@ -1,18 +1,18 @@
 import type { ScalarsFrame } from '../../engine/stream';
 import { onEngineChanged } from '../../engine/service';
 import { promptName } from '../../ui/dialogs';
-import { setDisabled, setTitle } from '../../ui/dom';
+import { setDisabled, setText, setTitle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { onLanguage, t } from '../../ui/i18n';
 import type { Frame } from '../view3d/frame';
 import type { Scene } from '../view3d/scene';
+import type { Section, Toolbar } from '../view3d/toolbar';
 import { hasCommand, missing, onCommands, refreshCommands, run } from './api';
 import { Capture } from './capture';
 import { FormShot } from './formshot';
 import type { VizHost, WorldHit } from './host';
 import { Maps } from './maps';
 import { Measure } from './measure';
-import { Pop } from './pop';
 import { StageDrawer } from './stage';
 import { Views } from './views';
 import './viz.css';
@@ -21,19 +21,16 @@ export type { VizHost, WorldHit } from './host';
 
 const SCHEMATIC_KEY = 'formfabric.schematic.path';
 
-function button(group: HTMLElement, iconName: string, english: string): HTMLButtonElement {
-  const slot = document.createElement('div');
-  slot.className = 'ffz-slot';
+function button(bar: Toolbar, section: Section, id: string, iconName: string, english: string): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'ff3-btn';
-  b.innerHTML = `${icon(iconName, 14)}<span></span>`;
-  const span = b.querySelector('span:not(.icon)') as HTMLElement;
-  const paint = (): void => { const s = t(english); if (span.textContent !== s) span.textContent = s; };
+  b.innerHTML = `${icon(iconName, 14)}<span class="ff3-l"></span>`;
+  const span = b.querySelector('.ff3-l');
+  const paint = (): void => setText(span, t(english));
   paint();
   onLanguage(paint);
-  slot.appendChild(b);
-  group.appendChild(slot);
+  bar.button(section, id, b, iconName, english);
   return b;
 }
 
@@ -49,20 +46,20 @@ export class VizUi {
   private readonly formshot: FormShot;
 
   constructor(private readonly host: VizHost) {
-    const group = document.createElement('div');
-    group.className = 'ffz-group';
-    host.bar.appendChild(group);
-    this.maps = new Maps(host, new Pop(group, 'layers', 'Maps'));
-    this.views = new Views(host, new Pop(group, 'eye', 'Views'));
-    this.measure = new Measure(host, new Pop(group, 'ruler', 'Measure'));
-    this.stageButton = button(group, 'sun', 'Stage');
-    this.captureButton = button(group, 'image', 'Capture');
-    this.schematic = button(group, 'download', 'Schematic');
-    this.formshot = new FormShot(host, new Pop(group, 'upload', 'FormShot'));
+    const bar = host.toolbar;
+    this.views = new Views(host, host.viewsMenu);
+    this.maps = new Maps(host, bar.menu('view', 'maps', 'layers', 'Maps'));
+    this.measure = new Measure(host, bar.menu('view', 'measure', 'ruler', 'Measure'));
+    this.stageButton = button(bar, 'view', 'stage', 'sun', 'Stage');
+    this.captureButton = button(bar, 'output', 'capture', 'image', 'Capture');
+    const out = bar.menu('output', 'export', 'exportFile', 'Export');
+    this.schematic = out.item('Schematic', () => { out.close(); void this.exportSchematic(); }, 'download');
+    out.separator();
+    out.head('FormShot');
+    this.formshot = new FormShot(host, out);
     this.stage = new StageDrawer(host, this.stageButton);
     this.capture = new Capture(host);
     this.captureButton.addEventListener('click', (e) => { this.capture.open(); if (e.detail > 0) this.captureButton.blur(); });
-    this.schematic.addEventListener('click', (e) => { void this.exportSchematic(); if (e.detail > 0) this.schematic.blur(); });
     setTitle(this.stageButton, t('Lights, environment and ground'));
     setTitle(this.captureButton, t('Snapshot, video and turntable'));
     onCommands(() => this.available());

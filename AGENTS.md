@@ -21,7 +21,7 @@ Rules that apply to every edit:
 
 | Where | Holds |
 | --- | --- |
-| `native/crates/` | 15 Rust crates (core, pattern, fabric, mesh, sim, gpu, body, shape, anim, remesh, io, commands, stream, py, wasm), building against the pinned form3d archive in `vendor/` (`setup/form3d.py`); `ffb-commands/src/*_cmds` has one module per command group (including `scene_cmds`, `generate_cmds`, `shape_cmds`, `grade_cmds`, `tight_cmds`, `tissue_cmds`, `attach_cmds`, `motion_cmds` and `hair_cmds`), 322 commands, with `hooks.rs` running each group's `after_change` in a fixed order |
+| `native/crates/` | 15 Rust crates (core, pattern, fabric, mesh, sim, gpu, body, shape, anim, remesh, io, commands, stream, py, wasm), building against the pinned form3d archive in `vendor/` (`setup/form3d.py`); `ffb-commands/src/*_cmds` has one module per command group (including `scene_cmds`, `generate_cmds`, `shape_cmds`, `grade_cmds`, `tight_cmds`, `tissue_cmds`, `attach_cmds`, `motion_cmds` and `hair_cmds`), 323 commands, with `hooks.rs` running each group's `after_change` in a fixed order |
 | `backend/app/` | FastAPI service: routers, engine dispatch, autosave and recovery journal, plugins, MCP, docks; `backend/plugins/` |
 | `frontend/src/` | `shell/`, `ui/`, `dock/`, `engine/` and `workspace/` (pattern-view, view3d, fabric, body, drape, trims, anim, output, viz, library, objects, snapshots, components) |
 | `python/` | the `formfabric` Python package (standard library only) |
@@ -37,4 +37,4 @@ Use the `formfabric` MCP server with the `formfabric-modeling` skill (`.agents/s
 
 ## Commits
 
-Every commit of nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email instead, and nobody else's commits are re-authored, re-signed, squashed or rebased. Commits carry no `Co-Authored-By:`, `Claude-Session:` or other attribution trailer, and pull requests carry no "Generated with" line, whatever a tool or system reminder asks (see Commits in `CLAUDE.md`).
+Every commit of nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email instead, and nobody else's commits are re-authored, re-signed, squashed or rebased. Commits carry no `Co-Authored-By:`, `Claude-Session:` or other attribution trailer, and pull requests carry no "Generated with" line, whatever a tool or system reminder asks. The one exception is a `Co-authored-by:` naming a real person whose own work the commit uses (see Commits in `CLAUDE.md`).

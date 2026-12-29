@@ -277,14 +277,14 @@ def test_drape_default_is_ninety_frames(client, engine):
     assert engine.args_of("sim.step") == [{"frames": 90}]
 
 
-@pytest.mark.parametrize("name", ["fast", "normal", "quality", "final"])
+@pytest.mark.parametrize("name", ["fast", "light", "normal", "quality", "final"])
 def test_preset_sends_the_quality_name_through_settings(client, engine, name):
     Sim(client).preset(name)
     assert engine.args_of("sim.settings") == [{"preset": name}]
 
 
 def test_preset_with_an_unknown_name_is_refused(client, engine):
-    with pytest.raises(ValueError, match="fast, normal, quality, final"):
+    with pytest.raises(ValueError, match="fast, light, normal, quality, final"):
         Sim(client).preset("ultra")
     assert engine.calls == []
 

@@ -159,6 +159,7 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
     let pull = |seam: u32, tension: f64| if seam == 0 { tension as f32 } else { (tension as f32 * seam_k).max(1.0e-6) };
     let welded: Vec<u32> = garment.seams.iter().filter(|s| s.weld).map(|s| s.id).collect();
     let mut welds: Vec<[u32; 2]> = Vec::new();
+    let mut joined: Vec<(u32, [u32; 2])> = Vec::new();
     for binding in sewn.chain(adapter::trim_bindings(garment, &meshes)) {
         match binding {
             Binding::Pair { seam, a, b, rest_length, stiffness } => {
@@ -166,6 +167,7 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
                     let (va, vb) = ((sa + a.vertex as usize) as u32, (sb + b.vertex as usize) as u32);
                     if seam != 0 && rest_length <= 0.0 && welded.contains(&seam) {
                         welds.push([va, vb]);
+                        joined.push((seam, [va, vb]));
                     }
                     cloth.seams.push(SeamPair { a: va, b: vb, rest_length: rest_length as f32, stiffness: pull(seam, stiffness) });
                 }
@@ -187,6 +189,7 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
             }
         }
     }
+    folds.extend(seams::seam_folds(garment, &cloth.triangles, &joined));
     let mut derived = Derived::default();
     for (id, factors) in adapter::stiffen_bands(garment, &meshes) {
         let Some(&(from, count)) = tri_ranges.get(&id) else { continue };

@@ -116,8 +116,9 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<ComponentFile, CommandError> {
     }
     let name = ffb_fabric::validate::name(v.get("name").and_then(Value::as_str).unwrap_or("Component")).map_err(broken)?;
     let get = |key: &str| v.get(key).cloned().unwrap_or(json!([]));
-    let panels: Vec<Panel> = serde_json::from_value(get("panels")).map_err(|e| broken(format!("the panels are invalid: {e}")))?;
-    let seams: Vec<Seam> = serde_json::from_value(get("seams")).map_err(|e| broken(format!("the seams are invalid: {e}")))?;
+    let mut panels: Vec<Panel> = serde_json::from_value(get("panels")).map_err(|e| broken(format!("the panels are invalid: {e}")))?;
+    let mut seams: Vec<Seam> = serde_json::from_value(get("seams")).map_err(|e| broken(format!("the seams are invalid: {e}")))?;
+    crate::sim_cmds::keep_part_folds(&mut panels, &mut seams, v.get("app_version").and_then(Value::as_str).unwrap_or(""));
     let ports: Vec<Port> = serde_json::from_value(get("ports")).map_err(|e| broken(format!("the ports are invalid: {e}")))?;
     if panels.is_empty() || panels.len() > MAX_PANELS || seams.len() > MAX_SEAMS || ports.len() > MAX_PORTS {
         return Err(broken("the component holds no panels or too many panels, seams or ports"));

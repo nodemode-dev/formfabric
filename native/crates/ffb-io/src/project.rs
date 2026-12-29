@@ -17,6 +17,7 @@ pub struct Project {
     pub garment: Garment,
     pub unknown: Vec<(String, Vec<u8>)>,
     pub bodies: Vec<ffb_body::Body>,
+    pub app_version: String,
 }
 
 fn options() -> SimpleFileOptions {
@@ -132,5 +133,6 @@ pub fn open(bytes: Vec<u8>) -> Result<Project, String> {
         }
         bodies.push(body);
     }
-    Ok(Project { garment, unknown, bodies })
+    let app_version = manifest.get("app_version").and_then(Value::as_str).unwrap_or("").to_string();
+    Ok(Project { garment, unknown, bodies, app_version })
 }

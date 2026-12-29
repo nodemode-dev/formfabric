@@ -1,0 +1,27 @@
+.ff3-overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
+.ff3-dock { position: absolute; left: 8px; top: 8px; z-index: var(--z-raised); width: max-content; pointer-events: none; }
+.ff3-pops { position: absolute; inset: 0; z-index: var(--z-menu); pointer-events: none; }
+.ff3-pops > * { pointer-events: auto; }
+.ff3-tools { display: flex; align-items: center; box-sizing: border-box; width: max-content; height: 34px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: color-mix(in srgb, var(--bg-secondary) 92%, transparent); color: var(--text-secondary); font: 500 var(--fs-11)/1 var(--font-ui); white-space: nowrap; pointer-events: auto; user-select: none; }
+.ff3-dock [hidden] { display: none; }
+.ff3-grip { display: flex; align-items: center; justify-content: center; align-self: stretch; width: 18px; padding: 0; border: 0; border-start-start-radius: var(--radius-md); border-end-start-radius: var(--radius-md); background: transparent; color: var(--text-muted); cursor: grab; touch-action: none; }
+.ff3-grip:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ff3-dock.is-drag .ff3-grip { cursor: grabbing; }
+.ff3-sec { display: flex; align-items: center; gap: 2px; padding: 0 4px; border-inline-start: 1px solid var(--border-color); }
+.ff3-set { display: flex; align-items: center; gap: 2px; }
+.ff3-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 24px; min-width: 26px; padding: 0 7px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.ff3-btn svg { flex: none; display: block; }
+.ff3-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ff3-btn.is-on { background: var(--accent-color-dim); color: var(--accent-color); }
+.ff3-btn.ffd-run.is-on { background: var(--accent-color); color: var(--accent-contrast); }
+.ff3-btn:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
+.ff3-btn .is-choice { display: grid; justify-items: start; }
+.ff3-btn .is-choice > span { grid-area: 1 / 1; visibility: hidden; }
+.ff3-btn .is-choice > .is-shown { visibility: visible; }
+.is-icon .ff3-l { display: none; }
+.is-icon > .ff3-btn, .ff3-btn.is-icon { padding: 0 5px; }
+.ff3-mark { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-color); }
+.ff3-under { position: absolute; top: calc(100% + 6px); left: 0; width: max-content; max-width: var(--ff3-room, 100%); }
+.ff3-dock.is-up .ff3-under { top: auto; bottom: calc(100% + 6px); }
+.ff3-read { position: absolute; top: 5px; left: calc(100% + 6px); display: flex; align-items: center; justify-content: flex-end; box-sizing: border-box; width: 17ch; height: 24px; padding: 0 6px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--bg-secondary) 88%, transparent); color: var(--text-secondary); font: 500 var(--fs-11)/1 ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: pre; }
+.ff3-read.is-empty { visibility: hidden; }

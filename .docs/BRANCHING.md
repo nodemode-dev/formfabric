@@ -15,7 +15,7 @@ Pull requests merge into `main` with a merge commit, through the owner's `fpush`
 
 ## Commits and pull requests
 
-Every commit of nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email instead, and nobody else's commits are re-authored, re-signed, squashed or rebased. Commits carry no `Co-Authored-By`, `Claude-Session` or other attribution trailer, and pull requests carry no "Generated with" line. The release commit is the last of its series and reads `chore(release): X.Y.Z` (for example `chore(release): 0.48.1`). A change to a command, setting or screen updates its wiki page and the changelog in the same pull request.
+Every commit of nodemode-ai's own work has one author and committer, `nodemode-ai <mackin@nodemode.ai>`. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email instead, and nobody else's commits are re-authored, re-signed, squashed or rebased. Commits carry no `Co-Authored-By`, `Claude-Session` or other attribution trailer, except a `Co-authored-by:` naming a real person whose own work the commit uses, and pull requests carry no "Generated with" line. The release commit is the last of its series and reads `chore(release): X.Y.Z` (for example `chore(release): 0.48.1`). A change to a command, setting or screen updates its wiki page and the changelog in the same pull request.
 
 ## Release and tagging
 

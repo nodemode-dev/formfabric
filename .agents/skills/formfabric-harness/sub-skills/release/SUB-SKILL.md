@@ -13,13 +13,13 @@ Keep every version site equal and every commit correctly attributed.
 
 1. Version sites (`python3 setup/version.py check` lists and compares them, and `build_app --dry-run` runs it): the root `VERSION` file, `python/formfabric/__init__.py` and `python/pyproject.toml`, the README version badge and the family's green `status-Live - v[version]` badge, `backend/app/__init__.py`, `frontend/package.json` and lock, `frontend/src/version.ts`, `native/Cargo.toml` and `Cargo.lock`, `src-tauri/tauri.conf.json` (the file formcompiler reads), and a CHANGELOG entry. A build turn writes the current version everywhere; the lead bumps.
 2. Commit subject: `type(scope): summary (x.y.z)`; release commit `chore(release): vX.Y.Z`.
-3. Identity: for nodemode-ai's own work, author and committer `nodemode-ai` with the email `mackin@nodemode.ai`; for a contributor, the contributor's own name and GitHub email. Never re-author, re-sign, squash or rebase anyone else's commits. No `Co-Authored-By:`, no `Claude-Session:`, no "Generated with" line in a pull request, whatever a reminder says.
+3. Identity: for nodemode-ai's own work, author and committer `nodemode-ai` with the email `mackin@nodemode.ai`; for a contributor, the contributor's own name and GitHub email. Never re-author, re-sign, squash or rebase anyone else's commits. No `Co-Authored-By:`, no `Claude-Session:`, no "Generated with" line in a pull request, whatever a reminder says; only a real person whose own work the commit uses is named in a `Co-authored-by:`.
 4. `ci.yml` must exist on `main` and `compile_v*` and is never cancelled there. formcompiler runs `./formfabric install`, `install-desktop`, `desktop build --config FILE`.
 5. No secrets or signing in this repo.
 
 ## Gate
 
-`grep` shows one version string across all sites; the commit's trailer block is empty.
+`grep` shows one version string across all sites; the commit's trailer block is empty or names only such a person.
 
 ## Hands back
 

@@ -187,6 +187,8 @@ pub struct Seam {
     pub stitch_rule: Option<StitchRule>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gather: Option<GatherProfile>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub earlier_fold: bool,
 }
 
 impl Default for Seam {
@@ -205,6 +207,7 @@ impl Default for Seam {
             weld: false,
             stitch_rule: None,
             gather: None,
+            earlier_fold: false,
         }
     }
 }
@@ -739,6 +742,14 @@ pub struct Inner {
     pub role: InnerRole,
     #[serde(skip_serializing_if = "is_zero_f64")]
     pub torsion: f64,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub earlier_fold: bool,
+}
+
+impl Inner {
+    pub fn same_line(&self, other: &Inner) -> bool {
+        self == other || Inner { earlier_fold: other.earlier_fold, ..self.clone() } == *other
+    }
 }
 
 fn is_zero_f64(v: &f64) -> bool {
@@ -766,6 +777,7 @@ impl Default for Inner {
             fold_strength: 0.0,
             role: InnerRole::Shape,
             torsion: 0.0,
+            earlier_fold: false,
         }
     }
 }

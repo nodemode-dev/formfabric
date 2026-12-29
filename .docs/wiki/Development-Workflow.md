@@ -14,7 +14,7 @@ How changes are made to formfabric: the rules in `CLAUDE.md`, the checks CI runs
 | Languages | a new interface string lands in every table under `frontend/src/ui/i18n/` in the same change |
 | No emoji, no em dash in Markdown | anywhere; `README.md` uses the house compression style, every other Markdown file full words |
 | Versions | `vX.Y.Z` with dots; bumps, the CHANGELOG and the HASHOUT current lines belong to the release lead; a feature change leaves the version sites alone |
-| Commits | nodemode-ai's own work as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, under the contributor's own name and GitHub email. Nobody else's commits are re-authored, re-signed, squashed or rebased; no attribution trailers |
+| Commits | nodemode-ai's own work as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, under the contributor's own name and GitHub email. Nobody else's commits are re-authored, re-signed, squashed or rebased; no attribution trailers, except a `Co-authored-by:` naming a real person whose own work the commit uses |
 | Licences | MIT, Apache-2.0, BSD, ISC, Zlib, OFL, Unicode or MPL-2.0 (file level); no GPL, LGPL or AGPL linked or copied; every new dependency in `NOTICE.md` in the same change |
 | Tests | added when the owner asks; a change in behaviour updates its tests in the same pull request |
 | formcompiler and formportal | GPL-3.0; met through contracts only, never by copying their code |

@@ -16,7 +16,7 @@ interface Def {
   hint: string;
 }
 
-const DEFS: Def[] = [
+export const DEFS: Def[] = [
   { tool: 'pinch', command: 'sim.pinch', icon: 'pinchTool', label: 'Pinch', hint: 'Pull the cloth while it drapes' },
   { tool: 'box', command: 'pin.box', icon: 'pinBox', label: 'Pin (Box)', hint: 'Pin the vertices inside a dragged box' },
   { tool: 'lasso', command: 'pin.lasso', icon: 'pinLasso', label: 'Pin (Lasso)', hint: 'Pin the vertices inside a drawn outline' },
@@ -26,18 +26,15 @@ const DEFS: Def[] = [
 
 export class Tools {
   readonly opts: ToolOpts = { radius: 50, falloff: 'bump', power: 0, distance: 'straight', angle: 90, side: 'left', length: 0 };
-  readonly root: HTMLElement[] = [];
   private current: Tool = 'none';
-  private readonly buttons = new Map<Tool, HTMLButtonElement>();
+  readonly buttons = new Map<Tool, HTMLButtonElement>();
   private readonly groups = new Map<Tool, HTMLElement>();
   private readonly keys = new Map<string, Tool>();
   private readonly shown = new Map<Tool, string>();
   private readonly have = new Set<Tool>();
 
-  constructor(private readonly change: (tool: Tool) => void, private readonly usable: () => boolean) {
+  constructor(private readonly under: HTMLElement, private readonly change: (tool: Tool) => void, private readonly usable: () => boolean) {
     ensureStyle();
-    const bar = document.createElement('div');
-    bar.className = 'ffd-group';
     for (const d of DEFS) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -45,10 +42,8 @@ export class Tools {
       b.innerHTML = icon(d.icon, 14);
       b.disabled = true;
       b.addEventListener('click', (e) => { this.set(this.current === d.tool ? 'none' : d.tool); if (e.detail > 0) b.blur(); });
-      bar.appendChild(b);
       this.buttons.set(d.tool, b);
     }
-    this.root.push(bar);
     const pinch = this.group('pinch');
     pinch.append(
       numberField('Radius', 1, 500, 1, this.opts.radius, (v) => { this.opts.radius = v; }).root,
@@ -75,7 +70,7 @@ export class Tools {
     g.className = 'ffd-opts';
     g.hidden = true;
     this.groups.set(tool, g);
-    this.root.push(g);
+    this.under.append(g);
     return g;
   }
 
