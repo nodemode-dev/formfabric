@@ -79,7 +79,7 @@ fn inner_source(panel: &Panel, inner: u32, mesh: &MeshView) -> Option<Source> {
     }
     let pos = run.iter().map(|v| mesh.positions.get(*v as usize).copied()).collect::<Option<Vec<_>>>()?;
     let mut top = 0.0f64;
-    let u = pos
+    let mut u: Vec<f64> = pos
         .iter()
         .map(|p| {
             let near = path::nearest(&shape.points, shape.closed, *p);
@@ -87,6 +87,9 @@ fn inner_source(panel: &Panel, inner: u32, mesh: &MeshView) -> Option<Source> {
             top
         })
         .collect();
+    if let (true, Some(end)) = (shape.closed && run.first() == run.last(), u.last_mut()) {
+        *end = path::seg_count(shape.points.len(), true) as f64;
+    }
     Some(Source { panel: panel.id, verts: run.clone(), u, pos })
 }
 
@@ -224,6 +227,15 @@ fn is_vertex(p: &Pt) -> bool {
     (p.s - p.s.round()).abs() < SNAP
 }
 
+fn mesh_edges_along(ctx: &Ctx, chain: &Chain) -> Option<Vec<[VertexRef; 2]>> {
+    let vertex = |p: &Pt| match ctx.at(p.src, p.s) {
+        Loc::Vertex(v) => Some(v),
+        Loc::Edge(..) => None,
+    };
+    let joined = chain.pts.windows(2).filter(|w| w[0].src == w[1].src && (w[0].s - w[1].s).abs() <= 1.0 + SNAP);
+    joined.map(|w| Some([vertex(&w[0])?, vertex(&w[1])?])).collect()
+}
+
 fn bind_seam(ctx: &mut Ctx, seam: &Seam, out: &mut Vec<Binding>) {
     let a = ctx.chain(&seam.a, false);
     let b = ctx.chain(&seam.b, seam.reversed);
@@ -253,6 +265,15 @@ fn bind_seam(ctx: &mut Ctx, seam: &Seam, out: &mut Vec<Binding>) {
             Loc::Edge(b0, b1, w) => Some(Binding::Edge { seam: seam.id, a: from, b0, b1, w, rest_length, stiffness }),
         }
     };
+    if let (true, Some(x), Some(y)) = (seam.stitch_rule.is_some(), mesh_edges_along(ctx, &a), mesh_edges_along(ctx, &b)) {
+        if x.len() == y.len() {
+            for (from, to) in x.into_iter().zip(y) {
+                emit(make(from[0], Loc::Vertex(to[0]), false), out);
+                emit(make(from[1], Loc::Vertex(to[1]), false), out);
+            }
+            return;
+        }
+    }
     for (k, p) in a.pts.iter().enumerate().filter(|(_, p)| is_vertex(p)) {
         let Loc::Vertex(from) = ctx.at(p.src, p.s) else { continue };
         let x = a.cum[k] / ta * tb;
