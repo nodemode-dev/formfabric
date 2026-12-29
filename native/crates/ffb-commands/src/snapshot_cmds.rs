@@ -96,7 +96,7 @@ fn save(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     };
     let created = now();
     let garment = serde_json::to_value(&s.garment).map_err(|e| CommandError::new("save_failed", e.to_string()))?;
-    let body = serde_json::to_vec(&json!({"format": FORMAT, "schema": 1, "id": id, "name": name, "created": created, "panels": s.garment.panels.len(), "garment": garment}))
+    let body = serde_json::to_vec(&json!({"format": FORMAT, "schema": 1, "app_version": ffb_core::ENGINE_VERSION, "id": id, "name": name, "created": created, "panels": s.garment.panels.len(), "garment": garment}))
         .map_err(|e| CommandError::new("save_failed", e.to_string()))?;
     if body.len() > MAX_ENTRY {
         return Err(CommandError::new("too_large", format!("the garment is {} MiB as JSON; a snapshot holds at most {} MiB", body.len() / 1024 / 1024, MAX_ENTRY / 1024 / 1024)));
@@ -171,6 +171,7 @@ fn restore(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let mut garment: Garment = serde_json::from_value(v.get("garment").cloned().ok_or_else(|| CommandError::new("open_failed", format!("snapshot {id} holds no garment")))?)
         .map_err(|e| CommandError::new("open_failed", format!("snapshot {id} is not a garment: {e}")))?;
     ffb_pattern::grade::adopt(&mut garment);
+    crate::sim_cmds::keep_saved_folds(&mut garment, v.get("app_version").and_then(Value::as_str).unwrap_or(""));
     let before = s.garment.clone();
     let changed = before != garment;
     if changed {

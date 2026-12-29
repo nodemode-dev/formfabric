@@ -187,6 +187,7 @@ fn set_props(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         if let Some(id) = inner {
             let panel_id = p.id;
             let target = p.inner.iter_mut().find(|n| n.id == id).ok_or_else(|| missing(format!("panel {panel_id} has no inner shape {id}")))?;
+            target.earlier_fold &= number_or(a, "fold_angle", target.fold_angle) == target.fold_angle;
             target.fold_angle = number_or(a, "fold_angle", target.fold_angle);
             target.fold_strength = number_or(a, "fold_strength", target.fold_strength);
         }

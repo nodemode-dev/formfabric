@@ -52,6 +52,7 @@ fn set_inner(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
                 (kind, _) => kind,
             };
         }
+        shape.earlier_fold &= number_or(a, "fold_angle", shape.fold_angle) == shape.fold_angle && role.unwrap_or(shape.role) == shape.role;
         shape.role = role.unwrap_or(shape.role);
         shape.fold_angle = number_or(a, "fold_angle", shape.fold_angle);
         shape.fold_strength = number_or(a, "fold_strength", shape.fold_strength);

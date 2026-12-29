@@ -6,6 +6,7 @@ mod build;
 mod conform;
 mod drape;
 mod drapetest;
+mod foldrule;
 mod gather;
 mod ops;
 mod packet;
@@ -33,6 +34,7 @@ pub(crate) use anchors::follow as follow_skin;
 pub(crate) use conform::{conform_to, reconstruct, write_poses};
 pub(crate) use pinch::current_positions;
 pub(crate) use drape::rigid_fit;
+pub(crate) use foldrule::{earlier_folds, keep_part_folds, keep_saved_folds};
 pub(crate) use pins::{keyed_vertices as keyed_pin_vertices, MAX_PINS};
 pub(crate) use seams::rest_angle;
 
@@ -44,6 +46,7 @@ pub struct SimState {
     pub(crate) conformed: HashMap<u64, conform::Poses>,
     pub(crate) tissue: HashMap<u32, ffb_shape::tissue::Live>,
     pub(crate) preset: String,
+    pub(crate) base_preset: String,
     pub(crate) device: String,
     pub(crate) auto_method: bool,
     pub(crate) params: Arc<Mutex<ffb_sim::Params>>,
@@ -65,6 +68,7 @@ impl Default for SimState {
             conformed: HashMap::new(),
             tissue: HashMap::new(),
             preset: "light".into(),
+            base_preset: "light".into(),
             device: "cpu".into(),
             auto_method: true,
         }
@@ -144,5 +148,6 @@ pub(crate) fn commands() -> Vec<Command> {
     all.extend(anchors::commands());
     all.extend(packet::commands());
     all.extend(conform::commands());
+    all.extend(foldrule::commands());
     all
 }

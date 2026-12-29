@@ -84,7 +84,9 @@ fn points_of(a: &Value) -> Result<Option<Vec<[f32; 2]>>, CommandError> {
 fn apply_fx(a: &Value, base: LineFx) -> Result<LineFx, CommandError> {
     let mut out = base;
     if let Some(m) = a.get("mode").filter(|v| !v.is_null()) {
-        out.mode = m.as_str().and_then(Mode::parse).ok_or_else(|| bad("mode must be none, stiffen or fold"))?;
+        let mode = m.as_str().and_then(Mode::parse).ok_or_else(|| bad("mode must be none, stiffen or fold"))?;
+        out.earlier &= mode == out.mode;
+        out.mode = mode;
     }
     if let Some(x) = ranged(a, "stiffen", 1.0, 1000.0)? {
         out.stiffen = x;
@@ -93,6 +95,7 @@ fn apply_fx(a: &Value, base: LineFx) -> Result<LineFx, CommandError> {
         out.width = x;
     }
     if let Some(x) = ranged(a, "fold_angle", 0.0, 360.0)? {
+        out.earlier &= x == out.fold_angle;
         out.fold_angle = x;
     }
     if let Some(x) = ranged(a, "fold_strength", 0.0, 1.0)? {

@@ -11,13 +11,15 @@ pub fn open_data(session: &mut Session, bytes: Vec<u8>) -> Result<Value, Command
     ffb_pattern::sew::prune(&mut project.garment);
     ffb_pattern::trim::prune(&mut project.garment);
     ffb_pattern::grade::adopt(&mut project.garment);
+    crate::sim_cmds::keep_saved_folds(&mut project.garment, &project.app_version);
+    let earlier_folds = crate::sim_cmds::earlier_folds(&project.garment);
     let panels = project.garment.panels.len();
     session.reset(project.garment);
     session.unknown = project.unknown;
     let bodies = project.bodies.len();
     session.bodies = project.bodies;
     let from_pack = crate::body_cmds::from_pack(session);
-    Ok(json!({"panels": panels, "bodies": bodies, "bodies_from_pack": from_pack, "units": session.garment.units.name()}))
+    Ok(json!({"panels": panels, "bodies": bodies, "bodies_from_pack": from_pack, "units": session.garment.units.name(), "earlier_folds": earlier_folds}))
 }
 
 fn path_schema() -> Value {
@@ -81,7 +83,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "file_open",
             group: Group::File,
             label: "Open Project",
-            description: "Replace the current garment with the one in a .ffbrc project file and clear the history. Unsaved work is lost. With the form3d body pack installed, a library body the project carries as its bundled file (MPFB2 Female or Male, not made from the pack) is replaced by the pack's body of the same name, so the shape, stance, tissue and accessory commands work on it; bodies_from_pack lists their ids.",
+            description: "Replace the current garment with the one in a .ffbrc project file and clear the history. Unsaved work is lost. With the form3d body pack installed, a library body the project carries as its bundled file (MPFB2 Female or Male, not made from the pack) is replaced by the pack's body of the same name, so the shape, stance, tissue and accessory commands work on it; bodies_from_pack lists their ids. Folds of a project saved before 0.68.0 keep bending as they did then; earlier_folds counts them and fold_as_drawn turns them over to their angles.",
             keys: &["Mod+O"],
             hints: DESTROY,
             schema: path_schema,

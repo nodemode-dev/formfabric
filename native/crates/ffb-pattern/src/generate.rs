@@ -251,6 +251,7 @@ fn fold_line(x: f64, length: f64, angle: f64, strength: f64, torsion: f64) -> In
         fold_strength: strength,
         role: InnerRole::Fold,
         torsion,
+        ..Inner::default()
     }
 }
 

@@ -19,7 +19,7 @@ pub(crate) use bands::{styleline_folds, styleline_stiffen};
 #[allow(unused_imports)]
 pub(crate) use fitshell::{fit_shell_active, fit_shell_collider};
 #[allow(unused_imports)]
-pub(crate) use fx::signature as fit_and_style_signature;
+pub(crate) use fx::{earlier_lines, mark_earlier, signature as fit_and_style_signature};
 
 use crate::{Command, Session};
 

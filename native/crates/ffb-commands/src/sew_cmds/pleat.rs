@@ -39,6 +39,7 @@ fn crease(points: [[f64; 2]; 2], angle: f64, strength: f64, role: InnerRole, tor
         fold_strength: strength,
         role,
         torsion,
+        ..Inner::default()
     }
 }
 
