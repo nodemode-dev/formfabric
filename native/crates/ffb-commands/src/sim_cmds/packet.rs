@@ -76,7 +76,7 @@ fn export(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         panels.push(json!({"id": sl.id, "start": sl.start, "count": sl.count}));
     }
     let pins: Vec<Value> = c.pins.iter().filter(|p| inside(p.vertex)).map(|p| json!({"vertex": p.vertex, "target": p.target})).collect();
-    let folds: Vec<Value> = c.base.folds.iter().filter(|f| f.edge.iter().chain(&f.opposite).all(|v| inside(*v))).map(|f| json!([f.edge[0], f.edge[1], f.opposite[0], f.opposite[1], f.angle.to_degrees(), f.strength])).collect();
+    let folds: Vec<Value> = c.base.folds.iter().filter(|f| f.edge.iter().chain(&f.opposite).all(|v| inside(*v))).map(|f| json!([f.edge[0], f.edge[1], f.opposite[0], f.opposite[1], super::seams::document_angle(f.angle), f.strength])).collect();
     let links: Vec<Value> = c.base.seams.iter().filter(|l| inside(l.a) && inside(l.b)).map(|l| json!([l.a, l.b, l.rest_length, l.stiffness])).collect();
     let bodies: Vec<Value> = c
         .colliders

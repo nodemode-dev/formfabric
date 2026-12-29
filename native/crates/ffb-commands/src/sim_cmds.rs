@@ -34,6 +34,7 @@ pub(crate) use conform::{conform_to, reconstruct, write_poses};
 pub(crate) use pinch::current_positions;
 pub(crate) use drape::rigid_fit;
 pub(crate) use pins::{keyed_vertices as keyed_pin_vertices, MAX_PINS};
+pub(crate) use seams::rest_angle;
 
 pub struct SimState {
     pub(crate) core: Arc<Mutex<runtime::Core>>,
