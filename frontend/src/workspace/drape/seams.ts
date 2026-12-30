@@ -62,11 +62,12 @@ export function seamLines(seams: SeamJson[], meshes: Map<number, MeshInfo>): Sea
     let b = sideVertices(seam.b, meshes);
     if (a.length === 0 || b.length === 0) continue;
     if (seam.reversed !== false) b = b.slice().reverse();
+    const size = (panel: number): number => meshes.get(panel)?.positions.length ?? 0;
     const n = a.length;
     const m = b.length;
     for (let k = 0; k < n; k++) {
       const j = n === 1 ? 0 : Math.round((k * (m - 1)) / (n - 1));
-      lines.push({ pa: a[k][0], va: a[k][1], pb: b[j][0], vb: b[j][1] });
+      lines.push({ pa: a[k][0], va: a[k][1], na: size(a[k][0]), pb: b[j][0], vb: b[j][1], nb: size(b[j][0]) });
       if (lines.length >= MAX_LINES) return lines;
     }
   }

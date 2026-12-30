@@ -134,6 +134,7 @@ export class Post {
   private w = 0;
   private h = 0;
   private samples = 1;
+  private whole = false;
   strength = 0.75;
   radius = 90;
 
@@ -204,15 +205,23 @@ export class Post {
     const hh = Math.max(1, h >> 1);
     this.aoA = this.target(hw, hh);
     this.aoB = this.target(hw, hh);
+    this.whole = [this.msFbo, this.color.fbo, this.depthFbo, this.aoA.fbo, this.aoB.fbo].every((f) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      return gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    });
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D, null);
     gl.bindRenderbuffer(gl.RENDERBUFFER, null);
   }
 
-  /** Points drawing at the offscreen buffer; the caller draws the world as usual, then calls finish. */
-  begin(w: number, h: number): void {
+  /**
+   * Points drawing at the offscreen buffer; the caller draws the world as usual, then calls finish. Answers false when
+   * the card could not make buffers of this size; the world is then drawn straight onto the canvas.
+   */
+  begin(w: number, h: number): boolean {
     this.ensure(w, h);
-    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, this.msFbo);
+    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, this.whole ? this.msFbo : null);
+    return this.whole;
   }
 
   finish(f: Frame): void {

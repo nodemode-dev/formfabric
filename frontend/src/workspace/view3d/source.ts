@@ -1,5 +1,5 @@
 import { call, catalogue, onEngineChanged, onEngineLink } from '../../engine/service';
-import { connectStream, subscribe, type ScalarsFrame, type StreamFrame } from '../../engine/stream';
+import { connectStream, streamForget, streamWaits, subscribe, type ScalarsFrame, type StreamFrame } from '../../engine/stream';
 import { linear, lookOf } from './look';
 import { installScalarDecoder } from './scalars';
 import type { GarmentFull, MeshData, PanelFull } from './model';
@@ -9,6 +9,7 @@ import { outlineMesh } from './triangulate';
 
 const FETCH_DELAY_MS = 200;
 const FETCH_PARALLEL = 4;
+const HOLD_MS = 250;
 const STREAM_RETRY_MS = [1500, 3000, 6000, 12000, 24000];
 const BODY_BASE = 1_000_000;
 const BODY_SLOTS = 16;
@@ -71,6 +72,9 @@ export class MeshFeed {
   private readonly subs = new Map<number, () => void>();
   private readonly waiting = new Map<number, Waiting>();
   private readonly want = new Set<number>();
+  private readonly stale = new Set<number>();
+  private arrivals: Array<() => void> = [];
+  private readonly reshaping = new Map<number, Promise<void>>();
   private queue: number[] = [];
   private inflight = 0;
   private timer = 0;
@@ -136,6 +140,7 @@ export class MeshFeed {
   sync(g: GarmentFull): void {
     this.garment = g;
     const ids = new Set<number>();
+    const fresh: Array<Promise<void>> = [];
     for (const p of g.panels) {
       ids.add(p.id);
       const created = !this.scene.get(p.id);
@@ -145,8 +150,14 @@ export class MeshFeed {
         this.want.add(p.id);
       }
       b.setLook(lookOf(g, p));
-      if (b.source === 'stream' || b.source === 'feed') continue;
+      const coming = this.reshaping.get(p.id);
+      if (created && coming) fresh.push(coming);
       const shapeKey = JSON.stringify([p.outline, p.inner, p.particle_distance, p.mirror]);
+      if (b.source === 'stream' && shapeKey !== b.shapeKey) {
+        b.shapeKey = shapeKey;
+        this.stale.add(p.id);
+      }
+      if (b.source === 'stream' || b.source === 'feed' || coming) continue;
       const placeKey = JSON.stringify([p.position, p.rotation, p.mirror, p.place3d ?? null]);
       if (shapeKey !== b.shapeKey || !b.local) {
         b.shapeKey = shapeKey;
@@ -164,8 +175,14 @@ export class MeshFeed {
       this.subs.get(b.id)?.();
       this.subs.delete(b.id);
       this.want.delete(b.id);
+      this.stale.delete(b.id);
+      this.waiting.delete(b.id);
       this.scene.remove(b.id);
     }
+    streamForget();
+    const heard = this.arrivals;
+    this.arrivals = [];
+    void Promise.all(fresh).then(() => heard.forEach((go) => go()));
     this.scene.touch();
     if (this.meshGet && this.want.size) this.schedule();
     this.changed();
@@ -295,12 +312,54 @@ export class MeshFeed {
       return;
     }
     if (b.pending && b.pending.vcount === f.vertexCount) {
-      this.scene.setTopology(b, b.pending.indices, b.pending.vcount);
-      this.scene.setUv(b, b.local);
+      this.waiting.set(id, { indices: b.pending.indices, vcount: b.pending.vcount, positions: f.positions });
       b.pending = null;
-      b.source = 'stream';
-    } else if (b.source !== 'stream' || f.vertexCount !== b.vcount) return;
+      if (!this.reshaping.has(id)) this.reshaping.set(id, this.reshape(b).finally(() => this.reshaping.delete(id)));
+      return;
+    }
+    const held = this.waiting.get(id);
+    if (held && held.vcount === f.vertexCount) {
+      held.positions = f.positions;
+      return;
+    }
+    if (b.source !== 'stream' || f.vertexCount !== b.vcount) return;
     this.scene.setPositions(b, f.positions);
+    this.changed();
+  }
+
+  /** A panel whose mesh changed is swapped in with its place on the cloth, and together with panels that are new. */
+  private async reshape(b: PanelBuf): Promise<void> {
+    let over = false;
+    const late = window.setTimeout(() => { over = true; this.lay(b, null); }, HOLD_MS);
+    while (this.waiting.has(b.id) && this.scene.get(b.id) === b) {
+      const m = this.meshGet ? parseMesh(await call<unknown>('mesh.get', { panel: b.id }).catch(() => null)) : null;
+      if (streamWaits(BODY_BASE)) await Promise.race([new Promise<void>((go) => this.arrivals.push(go)), new Promise<void>((go) => window.setTimeout(go, HOLD_MS))]);
+      const next = this.waiting.get(b.id);
+      if (!next) this.clothe(b, m);
+      else if (m?.local.length === next.vcount * 2) this.lay(b, m);
+      else if (!m || over) this.lay(b, null);
+    }
+    window.clearTimeout(late);
+  }
+
+  private lay(b: PanelBuf, m: MeshData | null): void {
+    const next = this.waiting.get(b.id);
+    if (!next || this.scene.get(b.id) !== b) return;
+    this.waiting.delete(b.id);
+    this.scene.setTopology(b, next.indices, next.vcount);
+    if (m) b.local = m.local;
+    this.scene.setUv(b, b.local);
+    b.source = 'stream';
+    this.scene.setPositions(b, next.positions);
+    this.scene.touch();
+    this.changed();
+  }
+
+  private clothe(b: PanelBuf, m: MeshData | null): void {
+    if (!m || this.scene.get(b.id) !== b || m.local.length !== b.vcount * 2 || sameLocal(b.local, m.local)) return;
+    b.local = m.local;
+    this.scene.setUv(b, m.local);
+    this.scene.touch();
     this.changed();
   }
 
@@ -341,11 +400,12 @@ export class MeshFeed {
     while (this.inflight < FETCH_PARALLEL && this.queue.length) {
       const id = this.queue.shift() as number;
       const b = this.scene.get(id);
-      if (!b || b.source === 'stream' || b.source === 'feed') continue;
+      if (!b || (b.source === 'stream' && !this.stale.delete(id)) || b.source === 'feed') continue;
       const key = b.shapeKey;
       this.inflight++;
       call<unknown>('mesh.get', { panel: id }).then((r) => {
         const cur = this.scene.get(id);
+        if (cur?.source === 'stream' && !this.waiting.has(id)) this.clothe(cur, parseMesh(r));
         if (!cur || cur.source === 'stream' || cur.source === 'feed' || cur.shapeKey !== key) return;
         const p = this.garment.panels.find((x) => x.id === id);
         const m = parseMesh(r);

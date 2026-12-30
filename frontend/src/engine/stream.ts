@@ -107,6 +107,7 @@ export class EngineStream {
   private socket: WebSocket | null = null;
   private listeners = new Map<number, Set<StreamCallback>>();
   private topologies = new Map<number, TopologyFrame>();
+  private unheard = new Map<number, StreamFrame>();
   private closed = false;
   private stateListeners = new Set<(state: StreamState) => void>();
   private retryTimer = 0;
@@ -137,6 +138,10 @@ export class EngineStream {
       let frame: StreamFrame;
       try { frame = decodeFrame(event.data); } catch { return; }
       if (frame.kind === 'topology') this.topologies.set(frame.object, frame);
+      if (!this.listeners.has(frame.object)) {
+        if (frame.kind === 'positions') this.unheard.set(frame.object, frame);
+        else if (frame.kind === 'topology') this.unheard.delete(frame.object);
+      }
       this.dispatch(frame);
     };
     socket.onclose = () => {
@@ -162,12 +167,27 @@ export class EngineStream {
     set.add(cb);
     const known = this.topologies.get(objectId);
     if (known) cb(known);
+    const last = this.unheard.get(objectId);
+    if (last) {
+      this.unheard.delete(objectId);
+      cb(last);
+    }
     return () => {
       const current = this.listeners.get(objectId);
       if (!current) return;
       current.delete(cb);
       if (current.size === 0) this.listeners.delete(objectId);
     };
+  }
+
+  /** Whether an object below this id has been sent that nobody listens to yet. */
+  waits(below: number): boolean {
+    for (const id of this.unheard.keys()) if (id < below) return true;
+    return false;
+  }
+
+  forget(): void {
+    this.unheard.clear();
   }
 
   onState(cb: (state: StreamState) => void): () => void {
@@ -188,6 +208,7 @@ export class EngineStream {
       socket.close(1000);
     }
     this.topologies.clear();
+    this.unheard.clear();
     this.setState('closed');
   }
 
@@ -213,6 +234,9 @@ export function connectStream(): Promise<void> {
 export function subscribe(objectId: number, cb: StreamCallback): () => void {
   return shared.subscribe(objectId, cb);
 }
+
+export const streamWaits = (below: number): boolean => shared.waits(below);
+export const streamForget = (): void => shared.forget();
 
 export function closeStream(): void {
   shared.close();

@@ -34,8 +34,10 @@ export interface View3DLinks {
   doc: DocLike;
   sel: Selection;
   selected(): void;
+  graphics?(up: boolean): void;
 }
 
+const LOST_NOTE_MS = 400;
 const STYLE_KEY = 'formfabric.view3d.style';
 const STATS_KEY = 'formfabric.view3d.stats';
 const LOOK_KEY = 'formfabric.view3d.look';
@@ -120,6 +122,8 @@ export class View3D {
   private h = 0;
   private dpr = 1;
   private lost = false;
+  private lostTimer = 0;
+  private readonly onGraphics: (up: boolean) => void;
   private queued = false;
   private drag: { x: number; y: number; sx: number; sy: number; left: number; top: number; mode: 'orbit' | 'pan' | 'gizmo' | 'grab' | 'tool' | 'pose'; moved: boolean; shift: boolean; button: number } | null = null;
   private grabPlane: { panel: number; p: Float64Array } | null = null;
@@ -190,6 +194,7 @@ export class View3D {
     this.doc = links?.doc ?? new StandaloneDoc();
     this.sel = links?.sel ?? new Selection();
     this.onSelected = links?.selected ?? ((): void => undefined);
+    this.onGraphics = links?.graphics ?? ((): void => undefined);
     const savedStyle = localStorage.getItem(STYLE_KEY) as ViewStyle | null;
     this.style = savedStyle && VIEW_STYLES.includes(savedStyle) ? savedStyle : 'shaded';
     this.statsOn = localStorage.getItem(STATS_KEY) === '1';
@@ -256,8 +261,14 @@ export class View3D {
     canvas.addEventListener('pointercancel', (e) => this.onUp(e));
     canvas.addEventListener('pointerleave', () => this.leave());
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
-    canvas.addEventListener('webglcontextrestored', () => this.restore());
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.lost = true;
+      window.clearTimeout(this.lostTimer);
+      this.lostTimer = window.setTimeout(() => { if (this.lost) this.onGraphics(false); }, LOST_NOTE_MS);
+    });
+    canvas.addEventListener('webglcontextrestored', () => this.revive());
+    window.addEventListener('focus', () => this.revive());
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.autoFrame = false; this.camera.zoom(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0012))); this.redraw(); }, { passive: false });
     canvas.addEventListener('dblclick', () => this.frameAll());
     pane.addEventListener('pointerenter', () => { this.pointerIn = true; });
@@ -504,6 +515,13 @@ export class View3D {
     this.stageGL.onLoaded = () => { this.viz?.hdriStatus(this.stageGL?.hdriState ?? 'none'); this.redraw(); };
     this.fur = new FurGL(gl, () => this.redraw());
     this.styleGL = new StyleGL(gl);
+  }
+
+  private revive(): void {
+    if (!this.lost || !this.gl || this.gl.isContextLost()) return;
+    try { this.restore(); } catch { return; }
+    window.clearTimeout(this.lostTimer);
+    this.onGraphics(true);
   }
 
   private restore(): void {
@@ -977,8 +995,7 @@ export class View3D {
     this.scene.upload(gl, this.style === 'shaded-mesh' || this.style === 'mesh');
     this.scene.recount();
     this.ensureFrame();
-    const post = this.post && !this.frame.ortho && this.style !== 'mesh' ? this.post : null;
-    post?.begin(this.canvas.width, this.canvas.height);
+    const post = this.post && !this.frame.ortho && this.style !== 'mesh' && this.post.begin(this.canvas.width, this.canvas.height) ? this.post : null;
     this.drawWorld(this.frame, this.canvas.width, this.canvas.height, this.sel.panels, this.hover, false, p);
     post?.finish(this.frame);
     const ms = performance.now() - t0;
