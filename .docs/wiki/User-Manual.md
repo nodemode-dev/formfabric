@@ -1,6 +1,6 @@
 # User Manual
 
-This is the FormFabric user manual: how to make a garment with the app, written for the person drafting and draping rather than for a developer. FormFabric drafts sewing patterns in 2D, sews the panels together, drapes them on a body with a cloth simulation, animates the result and exports it. It runs as a desktop app on macOS, Windows and Linux, in a browser from a checkout, and (in testing) on Android.
+This is the FormFabric user manual: how to make a garment with the app, written for the person drafting and draping rather than for a developer. FormFabric drafts sewing patterns in 2D, sews the panels together, drapes them on a body with a cloth simulation, animates the result and exports it. It runs as a desktop app on macOS, Windows and Linux, in a browser from a checkout, and on Android.
 
 These pages are checked against the menu list (`frontend/src/shell/menus.ts`), the window's commands (`frontend/src/shell/window-commands.ts`), Preferences (`frontend/src/ui/settings.ts`) and the engine's command catalogue (`python/formfabric/catalogue.json`, 262 commands) at v0.48.2. The subsystem pages ([[Pattern-Drafting]], [[Sewing]], [[Draping-and-the-Solver]] and the rest) go deeper on each area.
 

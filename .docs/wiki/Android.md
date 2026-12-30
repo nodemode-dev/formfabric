@@ -1,6 +1,6 @@
 # Android
 
-FormFabric for Android (from v0.48.0, `ai.nodemode.formfabric`) is FormPDF's Android frame with FormFabric's names: a Kotlin app whose WebView shows FormFabric's own window, served by FormFabric's own service running inside the app through Chaquopy on 127.0.0.1, with the Rust engine built as a Python module for Android (without the optional wgpu solver). It needs Android 14 or later on 64-bit Arm. **In testing:** v0.48.0's checks did not build or run it, v0.48.1 fixed its build (Python's Android runtime fetched from Google's mirror when Maven Central refuses, pinned by fingerprint; the maturin version pydantic-core needs), and the release index lists `formfabric-0.48.1-android-arm64.apk`; nobody has run it on a device. `android/README.md` and `android/HASHOUT_LOG.md` are the shell's own notes.
+FormFabric for Android (from v0.48.0, `ai.nodemode.formfabric`) is FormPDF's Android frame with FormFabric's names: a Kotlin app whose WebView shows FormFabric's own window, served by FormFabric's own service running inside the app through Chaquopy on 127.0.0.1, with the Rust engine built as a Python module for Android (without the optional wgpu solver). It needs Android 14 or later on 64-bit Arm. It has been run on a real device. v0.48.1 fixed its build (Python's Android runtime fetched from Google's mirror when Maven Central refuses, pinned by fingerprint; the maturin version pydantic-core needs), so use v0.48.1 or later. `android/README.md` and `android/HASHOUT_LOG.md` are the shell's own notes.
 
 ## Layout
 
@@ -29,7 +29,7 @@ In a release, formcompiler's `android` extra (experimental) runs `setup/build_an
 
 ## What works and what does not
 
-| Works (as written; untested on a device) | Desktop only |
+| Works | Desktop only |
 | --- | --- |
 | The whole window and garment engine: drafting, sewing, fabrics, bodies, the CPU solvers, animation, export | the GPU solver (the module is built without the `gpu` feature) |
 | Opening `.ffbrc` and DXF from Files or Share | the terminal tab and Claude Code's chat |
