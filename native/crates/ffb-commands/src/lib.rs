@@ -174,25 +174,28 @@ impl Session {
         match edit {
             Edit::Panel { before: Some(before), after: Some(after), .. } => {
                 if stale_pose(before, after) {
-                    clear_pose(after);
-                    if let Some(live) = self.garment.panels.iter_mut().find(|p| p.id == after.id) {
-                        clear_pose(live);
-                    }
+                    self.carry_pose(before, after);
                 }
             }
             Edit::Garment { before, after, .. } => {
                 for panel in after.panels.iter_mut() {
                     let Some(old) = before.panels.iter().find(|p| p.id == panel.id) else { continue };
                     if stale_pose(old, panel) {
-                        clear_pose(panel);
-                        if let Some(live) = self.garment.panels.iter_mut().find(|p| p.id == panel.id) {
-                            clear_pose(live);
-                        }
+                        self.carry_pose(old, panel);
                     }
                 }
             }
             Edit::Many { edits, .. } => edits.iter_mut().for_each(|e| self.drop_stale_poses(e)),
             _ => {}
+        }
+    }
+
+    fn carry_pose(&mut self, before: &ffb_pattern::Panel, after: &mut ffb_pattern::Panel) {
+        if cfg!(target_arch = "wasm32") || !sim_cmds::carry::follow(self, before, after) {
+            clear_pose(after);
+        }
+        if let Some(live) = self.garment.panels.iter_mut().find(|p| p.id == after.id) {
+            live.place3d.clone_from(&after.place3d);
         }
     }
 }

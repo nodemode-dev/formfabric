@@ -21,7 +21,7 @@ A garment is a list of panels. Each panel is an outline of points with optional 
 - `pattern_move_point` moves one point (window key Z). `pattern_begin_drag` and `pattern_end_drag` group a mouse drag into one undo step.
 - `pattern_transform` moves, rotates, scales or mirrors panels (key A); `pattern_duplicate` (Mod+D), `pattern_delete` (Delete), `pattern_rename` (F2).
 - `pattern_set_props` sets particle distance (the mesh edge length), mesh style, layer, inflation pressure and grain angle; the Inspector has a field for each. `pattern_grain_line` places the grain line. Mesh style delaunay is the refined constrained Delaunay mesh; lattice keeps the regular triangular lattice at the particle distance and refines only slivers where it meets the outline (12 degree floor); auto picks lattice for panels with creases that carry torsion.
-- `pattern_cut` cuts a panel in two along a straight line; the new piece moves 20 mm away on the paper. Seams, tacks, pins and pleat stitches on the cut panel are removed, as their segments no longer exist.
+- `pattern_cut` cuts a panel in two along a straight line; the new piece moves 20 mm away on the paper. Seams stay on their lines: where the cut crosses one, its side runs over both pieces. In 3D both pieces stay where the panel was, draped if it was draped. The cut edges are not sewn. Tacks, pins, pleat stitches and notches on the cut panel are removed.
 - `pattern_validate` checks the whole garment without changing it (outlines, coordinates within 50,000 mm, names, particle distances, seam ends, stitch rules, welds, gather profiles, tacks, pleat stitches, hems) and lists each issue as an error or a warning.
 
 ## Skirt generators

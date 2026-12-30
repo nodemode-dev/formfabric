@@ -2,6 +2,7 @@ import { nativeDialogs } from '../../shell/file-dialog';
 import { el, q, setDisabled, setHidden } from '../../ui/dom';
 import { t } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
+import { choice, word } from '../../ui/words';
 import type { AnimStore } from './store';
 import { bodyRows } from './types';
 import { checkRow, label, numRow, repaint, selRow, textRow, titled, type Field, type SelRow } from './widgets';
@@ -106,12 +107,12 @@ export class MotionPanel {
     const add = (where: 'import' | 'retarget', key: string, prop: Record<string, unknown>): void => {
       const type = Array.isArray(prop.type) ? String(prop.type[0]) : String(prop.type ?? 'string');
       const en = Array.isArray(prop.enum) ? (prop.enum as Array<string | number>) : null;
-      const title = key.replace(/_/g, ' ');
+      const title = word(key.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()), 'field');
       let field: Field<unknown> | SelRow;
       let read: () => unknown;
       let touched = false;
       if (en) {
-        const s = selRow(title, false, en.map((v) => [String(v), String(v)] as const), false);
+        const s = selRow(title, false, en.map((v) => [String(v), choice(v, en)] as const), false);
         field = s;
         s.select.addEventListener('change', () => { touched = true; });
         read = () => { const v = s.get(); return touched ? en.find((x) => String(x) === v) ?? v : undefined; };

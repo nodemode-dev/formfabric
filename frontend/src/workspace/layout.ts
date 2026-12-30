@@ -193,14 +193,15 @@ export function assemble(host: HTMLElement, deps: ShellDeps): void {
     localStorage.setItem(RATIO_KEY, String(ratio));
   });
 
-  const view3d = new View3D(pane3d, q(root, '[data-k="canvas3d"]'), { doc, sel, selected: () => { inspector.update(); view.redraw(); } });
   const noGl = q(root, '[data-k="nogl"]');
-  if (!view3d.available) {
-    noGl.hidden = false;
-    const paintGl = (): void => setText(noGl, t('WebGL2 is not available'));
-    paintGl();
-    onLanguage(paintGl);
-  }
+  let graphics = true;
+  const paintGl = (): void => {
+    setText(noGl, t(view3d.available ? 'The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.' : 'WebGL2 is not available'));
+    setHidden(noGl, view3d.available && graphics);
+  };
+  const view3d = new View3D(pane3d, q(root, '[data-k="canvas3d"]'), { doc, sel, selected: () => { inspector.update(); view.redraw(); }, graphics: (up) => { graphics = up; paintGl(); } });
+  paintGl();
+  onLanguage(paintGl);
   const empty2d = q(root, '[data-k="empty2d"]');
   const paintEmpty = (): void => {
     const off = engineDown();

@@ -5,6 +5,7 @@ use ffb_mesh::layout;
 use ffb_pattern::{Garment, Panel};
 
 use super::state::{MeshState, Sent};
+use crate::sim_cmds::{carry::seen, SimState};
 use crate::{FrameSink, Session};
 
 const EMPTY: u64 = 1;
@@ -28,7 +29,7 @@ fn placement_signature(panel: &Panel) -> u64 {
     h.finish()
 }
 
-pub(super) fn sync_panel(panel: &Panel, mesh: &mut MeshState, sink: &dyn FrameSink, full: bool) {
+pub(super) fn sync_panel(panel: &Panel, mesh: &mut MeshState, sim: &SimState, sink: &dyn FrameSink, full: bool) {
     let ensured = mesh.ensure(panel, false);
     let previous = mesh.sent.get(&panel.id).copied();
     match ensured.built {
@@ -50,14 +51,15 @@ pub(super) fn sync_panel(panel: &Panel, mesh: &mut MeshState, sink: &dyn FrameSi
                 sink.topology(panel.id, &layout::indices(&built.mesh, flip), &layout::panel_ids(&built.mesh));
             }
             if new_topology || previous.map(|s| s.positions) != Some(positions) {
-                sink.positions(panel.id, &layout::positions_3d(&built.mesh, panel));
+                let points = seen(sim, panel, ensured.key, built.mesh.positions.len()).unwrap_or_else(|| layout::positions_3d(&built.mesh, panel));
+                sink.positions(panel.id, &points);
             }
             mesh.sent.insert(panel.id, Sent { topology, positions });
         }
     }
 }
 
-fn sync(garment: &Garment, mesh: &mut MeshState, sink: &dyn FrameSink, full: bool) {
+fn sync(garment: &Garment, mesh: &mut MeshState, sim: &SimState, sink: &dyn FrameSink, full: bool) {
     let live: HashSet<u32> = garment.panels.iter().map(|p| p.id).collect();
     let gone: Vec<u32> = mesh.sent.keys().filter(|id| !live.contains(id)).copied().collect();
     for id in gone {
@@ -65,25 +67,25 @@ fn sync(garment: &Garment, mesh: &mut MeshState, sink: &dyn FrameSink, full: boo
         mesh.sent.remove(&id);
     }
     for panel in &garment.panels {
-        sync_panel(panel, mesh, sink, full);
+        sync_panel(panel, mesh, sim, sink, full);
     }
 }
 
 pub(super) fn on_change(session: &mut Session) {
-    let Session { garment, mesh, sink, .. } = session;
+    let Session { garment, mesh, sim, sink, .. } = session;
     let live: HashSet<u32> = garment.panels.iter().map(|p| p.id).collect();
     mesh.forget_missing(&live);
     match sink.clone() {
-        Some(sink) => sync(garment, mesh, sink.as_ref(), false),
+        Some(sink) => sync(garment, mesh, sim, sink.as_ref(), false),
         None => mesh.sent.clear(),
     }
 }
 
 pub(super) fn full(session: &mut Session) {
-    let Session { garment, mesh, sink, .. } = session;
+    let Session { garment, mesh, sim, sink, .. } = session;
     let live: HashSet<u32> = garment.panels.iter().map(|p| p.id).collect();
     mesh.forget_missing(&live);
     if let Some(sink) = sink.clone() {
-        sync(garment, mesh, sink.as_ref(), true);
+        sync(garment, mesh, sim, sink.as_ref(), true);
     }
 }

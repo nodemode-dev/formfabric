@@ -219,7 +219,7 @@ export class Extras {
       const l = lines[i];
       const a = scene.get(l.pa);
       const b = scene.get(l.pb);
-      if (!a || !b || !a.ready || !b.ready || l.va * 3 + 2 >= a.pos.length || l.vb * 3 + 2 >= b.pos.length) continue;
+      if (!a || !b || !a.ready || !b.ready || a.vcount !== l.na || b.vcount !== l.nb) continue;
       s[n++] = a.pos[l.va * 3];
       s[n++] = a.pos[l.va * 3 + 1];
       s[n++] = a.pos[l.va * 3 + 2];

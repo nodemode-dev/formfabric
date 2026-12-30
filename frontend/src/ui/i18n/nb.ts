@@ -1383,4 +1383,11 @@ export const nb: Record<string, string> = {
   "Collides": "Kolliderer",
   "across": "på tvers",
   "lengthwise": "på langs",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Grafikkdriveren stoppet 3D-visningen. Den kommer tilbake av seg selv om et øyeblikk. Hvis ikke, lagre plagget og åpne FormFabric på nytt.",
+  "Back#step": "Tilbake",
+  "Box pleat": "Motlegg",
+  "Knife pleat": "Knivlegg",
+  "draw a front bodice panel 40 cm wide": "tegn et 40 cm bredt forstykke til overdelen",
+  "favorite, right-click to remove": "favoritt, høyreklikk for å fjerne",
+  "right-click to add to favorites": "høyreklikk for å legge til i favoritter",
 };

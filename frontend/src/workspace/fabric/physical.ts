@@ -1,4 +1,5 @@
 import { el, q, setValue } from '../../ui/dom';
+import { t } from '../../ui/i18n';
 import type { Ctx } from './ctx';
 import { flagBad, label, numField, type NumField } from './widgets';
 import type { PhysicalKey } from './types';
@@ -63,7 +64,7 @@ export class PhysicalSection {
       for (const d of defs) {
         const field = this.fields.get(d.key);
         if (!field) continue;
-        const tip = `${d.description} (${d.min} - ${d.max} ${d.unit})`;
+        const tip = `${t(d.description)} (${d.min} - ${d.max} ${d.unit})`;
         field.el.title = tip;
       }
     }

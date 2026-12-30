@@ -4,6 +4,7 @@ import { el, q, setText } from './dom';
 import { t } from './i18n';
 import { evalExpr } from './number-fields';
 import { loadPrefs } from './prefs';
+import { choice, word } from './words';
 
 const UNIT_MM: Record<string, number> = { mm: 1, cm: 10, in: 25.4 };
 
@@ -54,13 +55,14 @@ export class ExactInputDialog extends Dialog {
     const type = typeOf(s);
     const node = el('<label class="cv-field"><span></span></label>');
     const unit = loadPrefs().units;
-    setText(q(node, 'span'), s.unit === 'mm' ? `${t(label(name))} (${type === 'number' ? unit : 'mm'})` : label(name));
+    const shown = word(label(name), 'field');
+    setText(q(node, 'span'), s.unit === 'mm' ? `${shown} (${type === 'number' ? unit : 'mm'})` : shown);
     if (s.description) node.title = s.description;
     let control: HTMLElement;
     let read: Read;
     if (s.enum) {
-      const sel = el<HTMLSelectElement>('<select class="cv-input"></select>');
-      for (const v of s.enum) sel.append(new Option(String(v), String(v)));
+      const sel = el<HTMLSelectElement>('<select class="cv-input" data-no-i18n></select>');
+      for (const v of s.enum) sel.append(new Option(choice(v, s.enum), String(v)));
       if (value !== undefined) sel.value = String(value);
       control = sel;
       read = () => (typeof s.enum?.[0] === 'number' ? Number(sel.value) : sel.value);
@@ -101,10 +103,11 @@ export class ExactInputDialog extends Dialog {
     const out: Values = {};
     for (const r of this.readers) {
       let v: unknown;
-      try { v = r.read(); } catch { return this.fail(`${label(r.name)}: ${t('is not valid JSON')}`); }
-      if (typeof v === 'number' && !Number.isFinite(v)) return this.fail(`${label(r.name)}: ${t('is not a number')}`);
+      const field = word(label(r.name), 'field');
+      try { v = r.read(); } catch { return this.fail(`${field}: ${t('is not valid JSON')}`); }
+      if (typeof v === 'number' && !Number.isFinite(v)) return this.fail(`${field}: ${t('is not a number')}`);
       if (v === undefined) {
-        if (r.required) return this.fail(`${label(r.name)}: ${t('is required')}`);
+        if (r.required) return this.fail(`${field}: ${t('is required')}`);
         continue;
       }
       out[r.name] = v;

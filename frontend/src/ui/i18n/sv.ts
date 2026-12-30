@@ -1383,4 +1383,11 @@ export const sv: Record<string, string> = {
   "Collides": "Kolliderar",
   "across": "på tvären",
   "lengthwise": "på längden",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Grafikdrivrutinen stoppade 3D-vyn. Den kommer tillbaka av sig själv om ett ögonblick. Om inte, spara plagget och öppna FormFabric igen.",
+  "Back#step": "Tillbaka",
+  "Box pleat": "Motveck",
+  "Knife pleat": "Knivveck",
+  "draw a front bodice panel 40 cm wide": "rita ett 40 cm brett framstycke till livet",
+  "favorite, right-click to remove": "favorit, högerklicka för att ta bort",
+  "right-click to add to favorites": "högerklicka för att lägga till i favoriter",
 };

@@ -9,6 +9,7 @@ import { anyDialogOpen } from './ui/dialogs';
 import { MODEL_ASSISTANT_LABEL, mountModelAssistant } from './ui/model-assistant';
 import { mountOllama, OLLAMA_LABEL } from './ui/ollama';
 import { mountTermux, TERMUX_LABEL } from './ui/termux';
+import { word } from './ui/words';
 
 export type FabricKind = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 type Terminal = DockTerminal<FabricKind>;
@@ -68,7 +69,7 @@ export function formfabricDock(deps: DockDeps, openSettings: () => void, openPro
   const termuxTab = { id: 'termux', label: deps.t(TERMUX_LABEL), icon: deps.icons.icon('terminal', 14), mount: mountTermux };
   const ollamaTab = { id: 'ollama', label: OLLAMA_LABEL, icon: deps.icons.icon('agent', 14), mount: mountOllama };
   const adapter: DockAdapter<FabricKind> = {
-    words: { app: 'formfabric', noun: 'garment', lead: LEAD, example: 'draw a front bodice panel 40 cm wide', start: './formfabric' },
+    words: { app: 'formfabric', get noun() { return word('garment', 'noun'); }, lead: LEAD, get example() { return deps.t('draw a front bodice panel 40 cm wide'); }, start: './formfabric' },
     strings: { grok: 'Grok Build', tourClose: 'Skip' },
     firstRun: () => {
       if (onAndroid() || anyDialogOpen() || !document.querySelector('.cv-home')?.hasAttribute('hidden')) return false;
@@ -82,7 +83,7 @@ export function formfabricDock(deps: DockDeps, openSettings: () => void, openPro
     },
     tabs: () => (onAndroid() ? { builtin: [], own: [assistantTab, ollamaTab, termuxTab] } : { builtin: ['chat', 'shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'], own: [assistantTab] }),
     classes: { iconButton: 'ff-tt-btn', button: 'ff-btn', primaryButton: 'ff-btn is-primary', input: 'ff-input', select: 'ff-input', note: 'ff-note' },
-    t: (_key, english) => deps.t(english),
+    t: (key, english) => (key === 'tourBack' ? word(english, 'step') : deps.t(english)),
     onTheme: (handler) => { document.addEventListener('nm:ui-settings-changed', handler); },
     errors: { message: (err) => (err instanceof ServiceError ? err.message : null), kind: errorKind },
     terminal: {

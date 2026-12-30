@@ -61,7 +61,7 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.68.0) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.69.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
@@ -562,7 +562,7 @@ Note: read-only.
 
 ### pattern_cut
 
-Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Notches, 3D placement, and every seam, tack, pin and pleat stitch on the panel are removed, since their segments no longer exist, and its grade rules are marked as no longer fitting. One undo step.
+Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Seams stay on the lines they were on, and in 3D both pieces stay where the panel was, draped if it was draped; the cut itself is left open. Notches, tacks, pins and pleat stitches on the panel are removed, and its grade rules are marked as no longer fitting. One undo step.
 
 - `from`: array of number; required; A point on the cut line.
 - `gap`: number; default 20.0; range 0.0 to 10000.0; How far the new piece is moved away from the cut on the pattern plane.

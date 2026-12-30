@@ -21,7 +21,7 @@ Edit, Preferences... (Ctrl+, , Cmd+, on a Mac), or Edit, Preferences and a secti
 | Providers | Model Assistant: the provider, address, model, key and the switch ([[Manual-Library-and-Assistants]]) | |
 | Plugins | Connected Apps: Allow outside agents, the agent address, the NodeMode address. Plugins | "No plugins are installed."; the NodeMode address is **not available yet** |
 
-Interface languages: the window ships in many languages (one table per language in `frontend/src/ui/i18n/`); pick one in Interface, Language.
+Interface languages: the window ships in many languages (one table per language in `frontend/src/ui/i18n/`); pick one in Interface, Language. German covers the names of all commands, fields and choices too; in the other languages some command names, and the fields of Exact Input, still show in English. The longer help for a field, messages from the engine and the answers of the assistant are English in every language.
 
 ## Themes and the titlebar
 

@@ -362,7 +362,7 @@ export class SettingsDialog extends Dialog {
       setClass(b, 'is-fav', fav);
       const order = fav ? '-1' : '0';
       if (b.style.order !== order) b.style.order = order;
-      const title = `${THEMES[id]?.label ?? id} (${fav ? 'favorite, right-click to remove' : 'right-click to add to favorites'})`;
+      const title = `${t(THEMES[id]?.label ?? id)} (${fav ? t('favorite, right-click to remove') : t('right-click to add to favorites')})`;
       if (b.title !== title) b.title = title;
       const border = active ? c.accentColor : THEMES[id]?.vars['--border-color'] ?? '';
       if (b.dataset.border !== border) { b.dataset.border = border; b.style.borderColor = border; }

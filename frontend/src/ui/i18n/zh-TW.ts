@@ -1383,4 +1383,11 @@ export const zhTW: Record<string, string> = {
   "Collides": "參與碰撞",
   "across": "橫向",
   "lengthwise": "縱向",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "顯示卡驅動程式停止了 3D 檢視。它稍後會自行恢復。若沒有恢復，請儲存服裝並重新開啟 FormFabric。",
+  "Back#step": "上一步",
+  "Box pleat": "箱形褶",
+  "Knife pleat": "順風褶",
+  "draw a front bodice panel 40 cm wide": "畫一個 40 cm 寬的前片上身裁片",
+  "favorite, right-click to remove": "已加入最愛，按右鍵可移除",
+  "right-click to add to favorites": "按右鍵可加入最愛",
 };

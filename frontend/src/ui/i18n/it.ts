@@ -1383,4 +1383,11 @@ export const it: Record<string, string> = {
   "Collides": "Collide",
   "across": "in larghezza",
   "lengthwise": "in lunghezza",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Il driver grafico ha interrotto la vista 3D. Tornerà da sola tra un momento. In caso contrario, salva il capo e riapri FormFabric.",
+  "Back#step": "Indietro",
+  "Box pleat": "Cannone",
+  "Knife pleat": "Piega a coltello",
+  "draw a front bodice panel 40 cm wide": "disegna un pezzo di corpino davanti largo 40 cm",
+  "favorite, right-click to remove": "preferito, clic destro per rimuoverlo",
+  "right-click to add to favorites": "clic destro per aggiungere ai preferiti",
 };

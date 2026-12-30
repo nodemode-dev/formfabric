@@ -6,8 +6,14 @@
 English is the source and the key. Each table frontend/src/ui/i18n/<code>.ts is a TypeScript object literal
 mapping an English string to its translation. es-MX and fr-CA are regional delta tables over es and fr: they are
 checked for placeholders only. t() looks a key up without its trailing '...' or ':' first, and so does check.
+
+The window also shows words that no t('...') call spells out: the command names, field names and choices of the
+engine, read here from python/formfabric/catalogue.json. A table in WITH_ENGINE_WORDS must carry them all; for the
+others check prints how many are still in English. A field may have its own sense as 'Name#field', a choice as
+'value#choice'.
 """
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -15,6 +21,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "frontend" / "src"
 TABLES = SRC / "ui" / "i18n"
+CATALOGUE = ROOT / "python" / "formfabric" / "catalogue.json"
+WITH_ENGINE_WORDS = {"de"}
+SAME_EVERYWHERE = frozenset("""
+    x y z -x -y -z m cm mm ft f32 base64 json svg png gif pdf webm mp4 obj glb gltf fbx usd abc aama mdd pc2 uv
+    cpu gpu vbd mpfb2 basemeshes mhr-lod0 mhr-lod1
+""".split())
 REGIONAL = {"es-MX", "fr-CA"}
 NOT_TABLES = {"langs"}
 
@@ -48,6 +60,17 @@ def extract_keys() -> list[str]:
     return sorted((k for k in found if k and has_text(k)), key=str.lower)
 
 
+def engine_words() -> list[tuple[str, str]]:
+    found: set[tuple[str, str]] = set()
+    for c in json.loads(CATALOGUE.read_text(encoding="utf-8"))["commands"]:
+        found.add((c["label"], ""))
+        for name, prop in c["inputSchema"].get("properties", {}).items():
+            label = name.replace("_", " ")
+            found.add((label[:1].upper() + label[1:], "#field"))
+            found.update((v, "#choice") for v in prop.get("enum", []) if isinstance(v, str) and v not in SAME_EVERYWHERE)
+    return sorted(w for w in found if len(w[0]) > 1 or w[1] != "#field")
+
+
 def load_table(path: Path) -> dict[str, str]:
     table: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -77,6 +100,7 @@ def extract() -> int:
 
 def check() -> int:
     keys = extract_keys()
+    words = engine_words()
     bad = 0
     for path in sorted(TABLES.glob("*.ts")):
         code = path.stem
@@ -95,7 +119,10 @@ def check() -> int:
             print(f"  {code:7} regional overrides ({len(table)})")
             continue
         missing = [k for k in keys if not known(table, k)]
-        print(f"  {code:7} {len(keys) - len(missing)}/{len(keys)}")
+        english = [w + kind for w, kind in words if w + kind not in table and not known(table, w)]
+        print(f"  {code:7} {len(keys) - len(missing)}/{len(keys)}, engine words {len(words) - len(english)}/{len(words)}")
+        if code in WITH_ENGINE_WORDS:
+            missing += english
         for k in missing[:5]:
             print(f"          missing {k!r}")
         if missing:

@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.69.0 · 2026-12-30
+
+Change the pattern with the garment on: it stays on the body and takes on the new shape. And German is German all the way through.
+
+### New
+
+- Edit a pattern while it is draped. Move a point, lengthen a hem, add a point, split a line or change the particle distance, and the garment stays on and follows, also while the simulation runs. Undo keeps it on too.
+- Cut Panel keeps both pieces on the body, and they stay sewn where they were. Only the cut itself is open.
+- When the graphics driver stops the 3D View, it says so and comes back by itself.
+
+### Improved
+
+- German: the names of all 323 commands, the fields and choices of Exact Input, the agent dock and its guide, fabrics and their help, size systems, placement points and joints. About 260 commands were still in English.
+- German: one form of address throughout, and words that had the wrong meaning are corrected, such as Rendern, Schatten, Schnitt and Fadenlauf.
+- The label beside a pleat you are drawing, the kinds of file in the desktop app's dialogs and the tips on the themes follow your language.
+
+### Fixed
+
+- The garment no longer falls to the floor, or goes from the split view, after you change or cut its pattern.
+- The weave of the fabric, its picture and its prints stay in the 3D View after an edit. They used to go until the project was opened again.
+- Seam lines no longer shoot across the 3D View for a moment after an edit.
+- The 3D View also draws on graphics cards that cannot make its larger buffers, without the soft contact shadows.
+
+### Changed
+
+- `pattern_cut` for agents and Python keeps the seams and the 3D placement. Tacks, pins, pleat stitches and notches of the cut panel are still removed.
+
 ## v0.68.0 · 2026-12-29
 
 Folds, pleats and sleeves drape the way they are drawn, you choose how finely the cloth is solved, and the 3D View has one tidy row of tools.

@@ -1383,4 +1383,11 @@ export const id: Record<string, string> = {
   "Collides": "Bertabrakan",
   "across": "melintang",
   "lengthwise": "memanjang",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Driver grafis menghentikan Tampilan 3D. Tampilan akan kembali sendiri sebentar lagi. Jika tidak, simpan pakaian Anda dan buka FormFabric lagi.",
+  "Back#step": "Kembali",
+  "Box pleat": "Lipit hadap",
+  "Knife pleat": "Lipit searah",
+  "draw a front bodice panel 40 cm wide": "gambar panel badan depan selebar 40 cm",
+  "favorite, right-click to remove": "favorit, klik kanan untuk menghapus",
+  "right-click to add to favorites": "klik kanan untuk menambahkan ke favorit",
 };

@@ -1383,4 +1383,11 @@ export const fi: Record<string, string> = {
   "Collides": "Törmää",
   "across": "poikittain",
   "lengthwise": "pitkittäin",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Näytönohjaimen ajuri pysäytti 3D-näkymän. Se palaa hetken kuluttua itsestään. Jos ei palaa, tallenna vaatteesi ja avaa FormFabric uudelleen.",
+  "Back#step": "Takaisin",
+  "Box pleat": "Vastalaskos",
+  "Knife pleat": "Yksisuuntainen laskos",
+  "draw a front bodice panel 40 cm wide": "piirrä 40 cm leveä yläosan etukappale",
+  "favorite, right-click to remove": "suosikki, poista hiiren kakkospainikkeella",
+  "right-click to add to favorites": "lisää suosikkeihin hiiren kakkospainikkeella",
 };

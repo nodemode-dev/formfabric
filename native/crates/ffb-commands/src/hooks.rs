@@ -10,6 +10,7 @@ pub(crate) fn after_change(session: &mut Session, command: &str) {
     crate::place_cmds::after_change(session, command);
     crate::trim_cmds::after_change(session, command);
     crate::edit3d_cmds::after_change(session, command);
+    crate::sim_cmds::carry::after_change(session, command);
     crate::mesh_cmds::after_change(session, command);
     crate::sim_cmds::after_change(session, command);
     crate::anim_cmds::after_change(session, command);

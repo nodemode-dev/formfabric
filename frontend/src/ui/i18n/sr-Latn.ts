@@ -1383,4 +1383,11 @@ export const srLatn: Record<string, string> = {
   "Collides": "Sudara se",
   "across": "popreko",
   "lengthwise": "uzduž",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Grafički drajver je zaustavio 3D prikaz. Vratiće se sam za koji trenutak. Ako se ne vrati, sačuvajte odevni predmet i ponovo otvorite FormFabric.",
+  "Back#step": "Nazad",
+  "Box pleat": "Dupla falta",
+  "Knife pleat": "Jednostrana falta",
+  "draw a front bodice panel 40 cm wide": "nacrtaj prednji deo gornjeg dela širine 40 cm",
+  "favorite, right-click to remove": "omiljeno, desni klik za uklanjanje",
+  "right-click to add to favorites": "desni klik za dodavanje u omiljene",
 };

@@ -27,6 +27,9 @@ pub(crate) struct Slice {
     pub start: usize,
     pub count: usize,
     pub sig: u64,
+    pub key: u64,
+    pub place: u64,
+    pub flip: bool,
 }
 
 pub(crate) struct Assembled {
@@ -135,7 +138,7 @@ pub(crate) fn assemble(garment: &Garment, mesh: &mut MeshState, bodies: &[ffb_bo
         cloth.vertex_panel.resize(cloth.positions.len(), panel.id);
         cloth.vertex_layer.resize(cloth.positions.len(), panel.layer);
         folds.extend(seams::inner_folds(panel, m, base));
-        slices.push(Slice { id: panel.id, start, count: m.positions.len(), sig: h.finish() });
+        slices.push(Slice { id: panel.id, start, count: m.positions.len(), sig: h.finish(), key: ensured.key, place: place_sig, flip });
         if state.frozen {
             extras.frozen.push((start, m.positions.len()));
         } else if state.hold_shape {

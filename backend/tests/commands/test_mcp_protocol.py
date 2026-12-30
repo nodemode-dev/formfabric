@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 BACKEND = Path(__file__).resolve().parents[2]
-VERSION = "0.68.0"
+VERSION = "0.69.0"
 
 
 def well_formed(body, req_id):

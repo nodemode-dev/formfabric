@@ -124,7 +124,7 @@ export class FabricsSection {
     } else if (!relabel) return;
     Array.from(this.select.options).slice(1).forEach((o, i) => {
       const p = presets[i];
-      const text = p.provisional ? `${p.name} (${t('provisional')})` : p.name;
+      const text = p.provisional ? `${t(p.name)} (${t('provisional')})` : t(p.name);
       if (o.textContent !== text) o.textContent = text;
     });
     this.filled = presets.length;
@@ -133,7 +133,7 @@ export class FabricsSection {
   private showNote(id: string | null): void {
     const p = id ? this.ctx.store.presets?.presets.find((x) => x.id === id) : undefined;
     if (!p) { setText(this.note, ''); return; }
-    setText(this.note, p.provisional ? `${p.description} ${t('Provisional preset: values are derived or estimated. Measure your cloth in Fabric Lab.')}` : p.description);
+    setText(this.note, p.provisional ? `${t(p.description)} ${t('Provisional preset: values are derived or estimated. Measure your cloth in Fabric Lab.')}` : t(p.description));
   }
 
   private async create(preset: string): Promise<void> {

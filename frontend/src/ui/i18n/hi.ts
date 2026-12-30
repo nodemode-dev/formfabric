@@ -1383,4 +1383,11 @@ export const hi: Record<string, string> = {
   "Collides": "टकराता है",
   "across": "चौड़ाई में",
   "lengthwise": "लंबाई में",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "ग्राफ़िक्स ड्राइवर ने 3D व्यू रोक दिया। यह कुछ ही पल में अपने आप लौट आएगा। यदि न लौटे, तो अपना परिधान सहेजें और FormFabric फिर से खोलें।",
+  "Back#step": "वापस",
+  "Box pleat": "बॉक्स प्लीट",
+  "Knife pleat": "नाइफ़ प्लीट",
+  "draw a front bodice panel 40 cm wide": "40 सेमी चौड़ा सामने का बॉडिस पैनल बनाएँ",
+  "favorite, right-click to remove": "पसंदीदा, हटाने के लिए राइट-क्लिक करें",
+  "right-click to add to favorites": "पसंदीदा में जोड़ने के लिए राइट-क्लिक करें",
 };

@@ -1383,4 +1383,11 @@ export const nl: Record<string, string> = {
   "Collides": "Botst",
   "across": "in de breedte",
   "lengthwise": "in de lengte",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Het grafische stuurprogramma heeft de 3D-weergave gestopt. Die komt zo vanzelf terug. Zo niet, sla dan je kledingstuk op en open FormFabric opnieuw.",
+  "Back#step": "Terug",
+  "Box pleat": "Stolpplooi",
+  "Knife pleat": "Platte plooi",
+  "draw a front bodice panel 40 cm wide": "teken een voorpand voor het lijfje van 40 cm breed",
+  "favorite, right-click to remove": "favoriet, klik met rechts om te verwijderen",
+  "right-click to add to favorites": "klik met rechts om aan favorieten toe te voegen",
 };

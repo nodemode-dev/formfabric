@@ -1383,4 +1383,11 @@ export const vi: Record<string, string> = {
   "Collides": "Va chạm",
   "across": "theo chiều ngang",
   "lengthwise": "theo chiều dọc",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Trình điều khiển đồ họa đã dừng Chế độ xem 3D. Chế độ xem sẽ tự trở lại sau giây lát. Nếu không, hãy lưu trang phục và mở lại FormFabric.",
+  "Back#step": "Quay lại",
+  "Box pleat": "Ly hộp",
+  "Knife pleat": "Ly một chiều",
+  "draw a front bodice panel 40 cm wide": "vẽ mảnh thân trước rộng 40 cm",
+  "favorite, right-click to remove": "yêu thích, nhấp chuột phải để gỡ",
+  "right-click to add to favorites": "nhấp chuột phải để thêm vào mục yêu thích",
 };

@@ -1,8 +1,10 @@
 export interface SeamLine {
   pa: number;
   va: number;
+  na: number;
   pb: number;
   vb: number;
+  nb: number;
 }
 
 export interface PinMark {

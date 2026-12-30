@@ -1383,4 +1383,11 @@ export const ar: Record<string, string> = {
   "Collides": "يتصادم",
   "across": "بالعرض",
   "lengthwise": "بالطول",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "أوقف برنامج تشغيل الرسومات العرض ثلاثي الأبعاد. سيعود تلقائيًا بعد لحظات. إذا لم يعد، فاحفظ قطعة الملابس وافتح FormFabric من جديد.",
+  "Back#step": "السابق",
+  "Box pleat": "ثنية صندوقية",
+  "Knife pleat": "ثنية جانبية",
+  "draw a front bodice panel 40 cm wide": "ارسم قطعة صدر أمامية بعرض 40 سم",
+  "favorite, right-click to remove": "مفضّل، انقر بالزر الأيمن للإزالة",
+  "right-click to add to favorites": "انقر بالزر الأيمن للإضافة إلى المفضلة",
 };

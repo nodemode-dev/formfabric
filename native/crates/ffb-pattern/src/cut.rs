@@ -1,5 +1,5 @@
 use crate::geom::*;
-use crate::{path, polygon, Point, PointKind};
+use crate::{path, polygon, Point, PointKind, SeamEnd};
 
 const STEPS: usize = 64;
 const TOL: f64 = 0.1;
@@ -40,10 +40,39 @@ fn hits(points: &[Point], origin: V2, dir: V2) -> Vec<Hit> {
     out
 }
 
+/// The part of a segment of the whole outline that a segment of a piece is; None is the cut edge.
+type Part = Option<(usize, f64, f64)>;
+
 pub struct Cut {
     pub first: Vec<Point>,
     pub second: Vec<Point>,
     pub length: f64,
+    parts: [Vec<Part>; 2],
+}
+
+impl Cut {
+    /// Where a seam end on the whole outline lies on the pieces with these panel ids, in the direction it ran.
+    pub fn ends(&self, end: &SeamEnd, panels: [u32; 2]) -> Vec<SeamEnd> {
+        let (lo, hi) = (end.t0.min(end.t1), end.t0.max(end.t1));
+        let mut out: Vec<(f64, SeamEnd)> = Vec::new();
+        for (parts, panel) in self.parts.iter().zip(panels) {
+            for (segment, part) in parts.iter().enumerate() {
+                let Some((_, u0, u1)) = part.filter(|p| p.0 == end.segment) else { continue };
+                let (a, b) = (lo.max(u0), hi.min(u1));
+                if b - a > 1e-6 {
+                    let at = |t: f64| ((t - u0) / (u1 - u0)).clamp(0.0, 1.0);
+                    out.push((a, SeamEnd { panel, inner: None, segment, t0: at(a), t1: at(b) }));
+                }
+            }
+        }
+        out.sort_by(|x, y| x.0.total_cmp(&y.0));
+        let ends = out.into_iter().map(|(_, e)| e);
+        if end.t0 <= end.t1 {
+            ends.collect()
+        } else {
+            ends.rev().map(|e| SeamEnd { t0: e.t1, t1: e.t0, ..e }).collect()
+        }
+    }
 }
 
 pub fn cut(outline: &[Point], from: V2, to: V2) -> Result<Cut, String> {
@@ -70,12 +99,18 @@ pub fn cut(outline: &[Point], from: V2, to: V2) -> Result<Cut, String> {
     let (k, _) = best.ok_or("the line does not cross the panel")?;
     let (h0, h1) = (found[k], found[k + 1]);
     let mut pts = outline.to_vec();
-    let place = |pts: &mut Vec<Point>, h: Hit| -> usize {
+    let mut parts: Vec<Part> = (0..pts.len()).map(|k| Some((k, 0.0, 1.0))).collect();
+    let mut place = |pts: &mut Vec<Point>, h: Hit| -> usize {
         if h.t < 1e-6 {
             h.seg
         } else if h.t > 1.0 - 1e-6 {
             (h.seg + 1) % pts.len()
         } else {
+            if let Some((k, a, b)) = parts[h.seg] {
+                let m = a + (b - a) * h.t;
+                parts[h.seg] = Some((k, a, m));
+                parts.insert(h.seg + 1, Some((k, m, b)));
+            }
             path::split_at(pts, h.seg, h.t)
         }
     };
@@ -91,6 +126,10 @@ pub fn cut(outline: &[Point], from: V2, to: V2) -> Result<Cut, String> {
     let (i, j) = (i.min(j), i.max(j));
     let mut first: Vec<Point> = pts[i..=j].to_vec();
     let mut second: Vec<Point> = pts[j..].iter().chain(pts[..=i].iter()).cloned().collect();
+    let parts = [
+        parts[i..j].iter().copied().chain([None]).collect(),
+        parts[j..].iter().chain(&parts[..i]).copied().chain([None]).collect(),
+    ];
     for piece in [&mut first, &mut second] {
         if let Some(last) = piece.last_mut() {
             last.h_out = None;
@@ -104,5 +143,5 @@ pub fn cut(outline: &[Point], from: V2, to: V2) -> Result<Cut, String> {
     if first.len() < 3 || second.len() < 3 || n < 4 {
         return Err("the cut leaves a piece with fewer than 3 points".into());
     }
-    Ok(Cut { first, second, length: h1.s - h0.s })
+    Ok(Cut { first, second, length: h1.s - h0.s, parts })
 }

@@ -1,5 +1,6 @@
 import { el, q, setDisabled, setHidden, setText } from '../../ui/dom';
 import { icon } from '../../ui/icons';
+import { sided } from '../../ui/words';
 import type { Ctx } from './ctx';
 import { label, patchKeyed, selectRow, slideRow, titled, toggleField, type SelectRow, type SlideRow, type ToggleField } from './widgets';
 import type { Proposal } from './types';
@@ -175,7 +176,7 @@ export class PlaceSection {
     const sig = items.map((i) => i.key).join('|');
     if (sig !== this.keys) {
       this.keys = sig;
-      this.point.options(items.length ? items.map((i) => [i.key, i.name] as const) : [['', '-']], false);
+      this.point.options(items.length ? items.map((i) => [i.key, sided(i.name, 'point')] as const) : [['', '-']], false);
     }
     setHidden(this.group, !(store.has('place.points') && store.has('place.panel')));
     setHidden(this.seams, !store.has('sew.auto'));

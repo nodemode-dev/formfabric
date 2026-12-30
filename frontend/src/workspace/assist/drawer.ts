@@ -220,8 +220,8 @@ export class AssistDrawer {
       s.replaceChildren(...items.map(([v, txt]) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; return o; }));
       setValue(s, items.some(([v]) => v === value) ? value : items[0]?.[0] ?? '');
     };
-    const cats = c.categories.map((x) => [x.id, x.name ?? x.id] as [string, string]);
-    const systems = c.systems.map((x) => [x.id, `${x.id} · ${x.name ?? ''}`] as [string, string]);
+    const cats = c.categories.map((x) => [x.id, t(x.name ?? x.id)] as [string, string]);
+    const systems = c.systems.map((x) => [x.id, `${x.id} · ${t(x.name ?? '')}`] as [string, string]);
     put(this.f.sizeCategory as HTMLSelectElement, cats, 'women_tops');
     put(this.f.chartCategory as HTMLSelectElement, cats, 'women_tops');
     put(this.f.sizeSystem as HTMLSelectElement, systems, 'INT');
