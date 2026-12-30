@@ -113,6 +113,21 @@ The agent dock (Ctrl+J, Cmd+J on a Mac) holds a shell, Chat & tabs that run the 
 - **Android:** the same window & engine in a Kotlin app, Chaquopy running the engine on 127.0.0.1 (see [Android](#android))
 - **Scripting:** a standard-library Python package, plus a Live Link that streams a USD layer to Unreal
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formfabric/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formfabric/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formfabric/score.svg" alt="FormFabric's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormFabric compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formfabric](https://formai.tools/benchmarks/formfabric/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
