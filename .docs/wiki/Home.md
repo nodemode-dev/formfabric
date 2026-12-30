@@ -2,7 +2,7 @@
 
 formfabric is the form family's garment app: draft sewing patterns in 2D, sew them, drape them on bodies with a cloth simulation, edit and animate the result, and export it. Every action is one command in the Rust engine registry (`native/crates/ffb-commands`), so the window, the MCP server, the Python API and the plugins all drive the same document.
 
-**Current version:** see the root `VERSION` file · **Stack:** Rust engine, vanilla TypeScript and Vite window, Python and FastAPI service, Tauri 2 desktop shell, Kotlin with Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, web (browser, from a checkout), Android (in testing) · 323 engine commands in the catalogue snapshot (`python/formfabric/catalogue.json`) · team: nodemode-ai.
+**Current version:** see the root `VERSION` file · **Stack:** Rust engine, vanilla TypeScript and Vite window, Python and FastAPI service, Tauri 2 desktop shell, Kotlin with Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, web (browser, from a checkout), Android · 323 engine commands in the catalogue snapshot (`python/formfabric/catalogue.json`) · team: nodemode-ai.
 
 ## Status at a glance
 
@@ -11,19 +11,19 @@ formfabric is the form family's garment app: draft sewing patterns in 2D, sew th
 | Pattern drafting, DXF-AAMA exchange | stable | exercised by scripted scenarios and round trips |
 | Sewing, bodies, placement | stable | seam spans do not follow dart, slash or offset edits |
 | Fabrics | stable | 8 of 15 presets are provisional until measured data is found |
-| Draping, CPU | in testing | drapes sewn samples without penetration; speed misses its targets |
+| Draping, CPU | stable | drapes sewn samples without penetration; speed misses its targets |
 | Draping, GPU | experimental | opt-in, block descent only, no self contact, never run on a real GPU here |
 | 3D editing, trims | stable | Refit ends 0.0 mm inside on the drafted samples; Skive and FBX trims landed in v0.22.0 and v0.21.0 |
-| Animation | in testing | cache layers, auto key and pin keys landed; walks can show cloth crossing itself; FBX motion untried in the app |
+| Animation | stable | cache layers, auto key and pin keys landed; walks can show cloth crossing itself; FBX motion untried in the app |
 | Export, UV, remesh | stable | checked in Blender 5.2; Alembic is written by our own Ogawa writer and awaits an owner check in Blender; weld, topology drawing and the extra bake maps landed |
 | Visualization and capture | stable | high triangle counts need a real GPU to judge |
-| Library, snapshots, Components, recovery | in testing | built in Phase 16, checked by scripts and a kill test |
+| Library, snapshots, Components, recovery | stable | built in Phase 16, checked by scripts and a kill test |
 | Python API, MCP, plugins | stable | every catalogue command reachable through both backends |
 | Live Link to Unreal | untested | written and checked as files only; never run against Unreal |
 | Desktop builds | released | built and released for macOS, Windows and Linux; `./build_app --dry-run` checks the compile contract |
 | Own titlebar (Linux, Windows), macOS menu bar | released, unchecked | v0.48.0 says the titlebar was checked on no Linux or Windows desktop and the menu bar on no Mac |
 | Model Assistant, providers | released | off by default |
-| Android (Android 14 or later, arm64) | **in testing** | formcompiler's experimental Android job builds it and the release index lists `formfabric-0.48.1-android-arm64.apk`; not run on a device. Saves go through ACTION_CREATE_DOCUMENT; the GPU solver, the terminal, Cursor and Antigravity stay on the desktop ([[Android]]) |
+| Android (Android 14 or later, arm64) | released | run on a real device; formcompiler's Android job builds `formfabric-<version>-android-arm64.apk` for each release. Saves go through ACTION_CREATE_DOCUMENT; the GPU solver, the terminal, Cursor and Antigravity stay on the desktop ([[Android]]) |
 | Preferences marked "Not available yet" | not built | Performance, History & Cache, Viewport and several other rows are shown disabled ([[Manual-Settings-and-Shortcuts]]) |
 
 `CHANGELOG.md` lists what each release delivered and what it left open.

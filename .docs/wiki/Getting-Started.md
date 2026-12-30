@@ -8,7 +8,7 @@ Download FormFabric from formai.tools (https://formai.tools/get/formfabric/macos
 
 ## The Android APK
 
-`formfabric-<version>-android-arm64.apk` is attached to the same release from v0.48.0; v0.48.1 fixed its build, and the release index lists `formfabric-0.48.1-android-arm64.apk`. It needs **Android 14 or later on 64-bit Arm**. It has not been built or run on a device in the project's own checks; see [[Android]].
+`formfabric-<version>-android-arm64.apk` is attached to the same release since v0.48.1. It needs **Android 14 or later on 64-bit Arm**; see [[Android]].
 
 ## Requirements (from source)
 

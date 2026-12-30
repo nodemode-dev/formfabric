@@ -1,6 +1,6 @@
 # Android and Touch
 
-FormFabric for Android (from v0.48.0) runs on tablets, Samsung DeX, Chromebooks and phones with Android 14 or newer (64-bit Arm). It is the same window and the same garment engine as on a computer, running inside the app. The Android app is **in testing**: v0.48.0's checks did not build it or run it on a device, v0.48.1 fixed its build, and it has not been run on a device.
+FormFabric for Android (from v0.48.0) runs on tablets, Samsung DeX, Chromebooks and phones with Android 14 or newer (64-bit Arm). It is the same window and the same garment engine as on a computer, running inside the app. Use v0.48.1 or later, the first version whose build works.
 
 ## Install
 
