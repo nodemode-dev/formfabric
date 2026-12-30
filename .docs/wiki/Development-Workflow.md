@@ -11,7 +11,7 @@ How changes are made to formfabric: the rules in `CLAUDE.md`, the checks CI runs
 | HASHOUT logs | `frontend/HASHOUT_LOG.md`, `backend/HASHOUT_LOG.md`, `native/HASHOUT_LOG.md`, `setup/HASHOUT_LOG.md`, `android/HASHOUT_LOG.md`: read before editing that side, add to it in the same change |
 | Near-zero comments | the reasons live in the logs |
 | Tokens | every `z-index` from a `--z-*` token in `frontend/src/styles/tokens.css`; Vite binds localhost only; no icon libraries |
-| Languages | a new interface string lands in every table under `frontend/src/ui/i18n/` in the same change |
+| Languages | a new interface string lands in every table under `frontend/src/ui/i18n/` in the same change; a new command, field or choice of the engine lands in the tables that `WITH_ENGINE_WORDS` in `setup/i18n.py` names (German so far) |
 | No emoji, no em dash in Markdown | anywhere; `README.md` uses the house compression style, every other Markdown file full words |
 | Versions | `vX.Y.Z` with dots; bumps, the CHANGELOG and the HASHOUT current lines belong to the release lead; a feature change leaves the version sites alone |
 | Commits | nodemode-ai's own work as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, under the contributor's own name and GitHub email. Nobody else's commits are re-authored, re-signed, squashed or rebased; no attribution trailers, except a `Co-authored-by:` naming a real person whose own work the commit uses |
@@ -27,7 +27,7 @@ How changes are made to formfabric: the rules in `CLAUDE.md`, the checks CI runs
 ./formfabric engine wasm             # the preview engine
 ./formfabric agents sync --check     # the skill reference matches the catalogue
 cd frontend && npm run build         # type-check and build the window
-python3 setup/i18n.py check          # every language table complete
+python3 setup/i18n.py check          # every language table complete, German with the engine's words
 python3 setup/version.py check       # one version across every site and the CHANGELOG heading
 ./build_app --dry-run                # the compile contract
 ./formfabric test                    # unit (vitest) and engine (pytest)

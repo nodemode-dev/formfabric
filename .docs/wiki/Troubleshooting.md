@@ -15,6 +15,8 @@ Start with `./formfabric doctor`: it checks the toolchain, the installs and the 
 | Cloth crumples or seams stay open | seam lengths differ, or the wrong method | `sew_check`; leave `method` on `auto` (block descent for sewn garments); raise `close_frames` |
 | Cloth passes through itself at rest, or pleats ride up | the Light preset has no self contact | choose Normal in the 3D View; FormFabric offers it when a design has pleats |
 | A fold line at 180 pulls shut, or pleats stay open | the project was saved before v0.68.0 and keeps its folds as they were | Bend as drawn in the drape setting of the 3D View, or `fold_as_drawn` |
+| The garment fell to the floor after a change to the pattern | the project was edited in a version before v0.69.0, which dropped the drape on every edit | undo to before the edit, or Reset and drape again; from v0.69.0 the drape follows the edit |
+| The 3D View says that the graphics driver stopped it | the driver reset, or the computer slept with the view open | it comes back by itself, or when you click the window; if it does not, save and open FormFabric again, and update the graphics driver if it happens often |
 | Cloth passes through itself in motion | self contact limits | known open gap; use the Quality preset on short runs and read the cache validation numbers |
 | Drape is slow | CPU speed above a few thousand vertices | raise `particle distance` with `pattern_set_props`, use the Fast preset, or try `device` gpu if the build has the gpu feature |
 | `device` gpu reports unavailable | no adapter or no gpu feature | the simulation stays on the CPU; this is expected on machines without a GPU |

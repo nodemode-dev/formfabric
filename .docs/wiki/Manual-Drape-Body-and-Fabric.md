@@ -67,6 +67,12 @@ One row holds everything for the 3D View, in four groups. Where the view is narr
 - Preferences, Viewport, 3D View toolbar sets whether it sits at the top or the bottom of the view.
 - A small dot on the drape setting means there is something to know: open it to read what. It shows when the design has pleats and the setting is too light to hold them, when values in Preferences, Drape differ from the setting, and when folds still bend as before version 0.68.
 
+## Change the pattern while the garment is on
+
+You can go on drafting with the garment draped, side by side in the split view. Move a point, lengthen a hem, add a point or change the particle distance: the garment stays on the body and takes on the new shape, also while the simulation runs. Press Simulate to let it settle. Undo brings back the pattern from before, still draped.
+
+Cut Panel works the same way. Both pieces stay on the body and keep the seams they had; only the cut itself is open. Sew it with a Segment Seam if the two should hold together. Tacks, pins, pleat stitches and notches of the cut panel are removed.
+
 ## Pleats and older projects
 
 - Light and Fast let cloth pass through itself, so pleats slip and the garment rides up. When a design has pleats, FormFabric says so and offers Normal.
