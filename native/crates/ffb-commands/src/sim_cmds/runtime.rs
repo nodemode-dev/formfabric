@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering as AtomicOrdering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -6,6 +7,7 @@ use ffb_sim::{Cloth, Collider, Params, PinPoint};
 
 use super::adapter::{self, Stats, Stepper};
 use super::assemble::{Assembled, Slice};
+use super::carry::Worn;
 use super::pinch::Pinch;
 use super::states::{self, Extras};
 use super::wind;
@@ -41,7 +43,10 @@ pub(crate) struct Core {
     pub on_gpu: bool,
     pub pulse: Arc<Pulse>,
     pub welds: Vec<[u32; 2]>,
+    pub worn: HashMap<u32, Worn>,
 }
+
+pub(crate) type Sheet = (Vec<[f64; 2]>, Vec<[u32; 3]>, Vec<[f32; 3]>);
 
 #[derive(Default)]
 pub(crate) struct Pulse {
@@ -117,9 +122,12 @@ impl Core {
                 let kept = self.slices.iter().find(|o| o.id == s.id && (keep || o.sig == s.sig) && o.count == s.count);
                 if let Some(o) = kept.filter(|o| o.start + o.count <= x.len()) {
                     start.positions[s.start..s.start + s.count].copy_from_slice(&x[o.start..o.start + o.count]);
+                } else if let Some(w) = self.worn.get(&s.id).filter(|w| w.key == s.key && w.place == s.place && w.points.len() == s.count) {
+                    start.positions[s.start..s.start + s.count].copy_from_slice(&w.points);
                 }
             }
         }
+        self.worn.clear();
         self.solid = states::finish(&mut start, &extras);
         states::finish(&mut cloth, &extras);
         self.pins.clone_from(&start.pins);
@@ -137,6 +145,18 @@ impl Core {
         self.closing_done = 0;
         self.close_total = 0;
         self.closing_over = keep;
+    }
+
+    pub fn sheet(&self, panel: u32) -> Option<Sheet> {
+        let s = self.slices.iter().find(|s| s.id == panel)?;
+        let range = s.start..s.start + s.count;
+        let x = self.stepper.as_ref()?.positions().get(range.clone())?.to_vec();
+        let turn = if s.flip { -1.0 } else { 1.0 };
+        let rest = self.base.rest.get(range.clone())?.iter().map(|p| [turn * f64::from(p[0]), f64::from(p[1])]).collect();
+        let first = s.start as u32;
+        let inside = |v: u32| range.contains(&(v as usize));
+        let triangles = self.base.triangles.iter().filter(|t| t.iter().all(|v| inside(*v))).map(|t| t.map(|v| v - first)).collect();
+        Some((rest, triangles, x))
     }
 
     pub fn reset(&mut self) {

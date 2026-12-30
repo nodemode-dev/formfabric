@@ -1,5 +1,5 @@
 use ffb_pattern::sew::{end_valid, side_length};
-use ffb_pattern::{path, polygon, EdgeKind, Garment};
+use ffb_pattern::{path, polygon, EdgeKind, Garment, SeamEnd};
 use serde_json::{json, Value};
 
 use super::input::*;
@@ -128,7 +128,7 @@ fn cut(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let shift_local = ffb_pattern::geom::mul(normal, away * gap);
     let ring_b = path::flatten(&pieces.second, true, 0.5);
     let mut first = panel.clone();
-    first.outline = pieces.first;
+    first.outline = pieces.first.clone();
     first.notches.clear();
     first.place3d = None;
     let mut second = panel.clone();
@@ -146,9 +146,11 @@ fn cut(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         !polygon::contains(&ring_b, mid)
     });
     first.inner = keep_a;
+    let mut gone_over: Vec<(u32, u32)> = Vec::new();
     second.inner = keep_b
         .into_iter()
         .map(|mut inner| {
+            gone_over.push((inner.id, next));
             inner.id = next;
             next += 1;
             for q in inner.points.iter_mut() {
@@ -158,15 +160,26 @@ fn cut(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         })
         .collect();
     let second_id = second.id;
+    crate::sim_cmds::carry::part(s, &panel, [(&mut first, [0.0; 2]), (&mut second, shift_local)]);
     s.garment.panels[index] = first;
     s.garment.panels.insert(index + 1, second);
     let seams_before = s.garment.seams.len();
-    s.garment.seams.retain(|x| !x.a.iter().chain(&x.b).any(|e| e.panel == id));
+    let moved = |e: &SeamEnd| -> Vec<SeamEnd> {
+        match (e.panel == id, e.inner) {
+            (false, _) => vec![e.clone()],
+            (true, None) => pieces.ends(e, [id, second_id]),
+            (true, Some(line)) => vec![gone_over.iter().find(|g| g.0 == line).map_or_else(|| e.clone(), |g| SeamEnd { panel: second_id, inner: Some(g.1), ..e.clone() })],
+        }
+    };
+    for seam in &mut s.garment.seams {
+        seam.a = seam.a.iter().flat_map(moved).collect();
+        seam.b = seam.b.iter().flat_map(moved).collect();
+    }
     s.garment.tacks.retain(|t| t.a.panel != Some(id) && t.b.panel != Some(id));
     s.garment.pins.retain(|p| p.panel != id);
     s.garment.pleat_stitches.retain(|p| p.panel != id);
-    let seams_removed = seams_before - s.garment.seams.len();
     ffb_pattern::sew::prune(&mut s.garment);
+    let seams_removed = seams_before - s.garment.seams.len();
     ffb_pattern::trim::prune(&mut s.garment);
     ffb_pattern::sew::note_unfit(id, None, ffb_pattern::grade::Unfit::Cut);
     let after = s.garment.clone();
@@ -192,7 +205,7 @@ pub(super) fn commands() -> Vec<Command> {
             mcp: "pattern_cut",
             group: Group::Pattern,
             label: "Cut Panel",
-            description: "Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Notches, 3D placement, and every seam, tack, pin and pleat stitch on the panel are removed, since their segments no longer exist, and its grade rules are marked as no longer fitting. One undo step.",
+            description: "Cut a panel in two along the straight line through from and to, where that line crosses the panel nearest the middle of the two points. The panel keeps its id and one piece; the other piece becomes a new panel, moved gap mm away from the cut on the paper. Inner lines go to the piece holding their middle. Seams stay on the lines they were on, and in 3D both pieces stay where the panel was, draped if it was draped; the cut itself is left open. Notches, tacks, pins and pleat stitches on the panel are removed, and its grade rules are marked as no longer fitting. One undo step.",
             keys: &[],
             hints: WRITE,
             schema: cut_schema,

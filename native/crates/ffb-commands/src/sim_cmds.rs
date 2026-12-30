@@ -3,6 +3,7 @@ mod anchors;
 mod apply;
 mod assemble;
 mod build;
+pub(crate) mod carry;
 mod conform;
 mod drape;
 mod drapetest;
@@ -43,6 +44,7 @@ pub struct SimState {
     pub(crate) running: Arc<AtomicBool>,
     pub(crate) generation: Arc<AtomicU64>,
     pub(crate) seen: HashMap<u32, u64>,
+    pub(crate) carry: carry::Carry,
     pub(crate) conformed: HashMap<u64, conform::Poses>,
     pub(crate) tissue: HashMap<u32, ffb_shape::tissue::Live>,
     pub(crate) preset: String,
@@ -65,6 +67,7 @@ impl Default for SimState {
             running: Arc::new(AtomicBool::new(false)),
             generation: Arc::new(AtomicU64::new(0)),
             seen: HashMap::new(),
+            carry: carry::Carry::default(),
             conformed: HashMap::new(),
             tissue: HashMap::new(),
             preset: "light".into(),
@@ -94,13 +97,10 @@ fn overlay(session: &mut Session) {
         if previous == Some(sig) {
             continue;
         }
-        let Ok(built) = mesh.ensure(panel, false).built else { continue };
-        let posed = panel.place3d.as_ref().and_then(|p| p.pose.as_ref()).filter(|p| p.len() == built.mesh.positions.len());
-        match posed {
-            Some(pose) => {
-                let flat: Vec<f32> = pose.iter().flat_map(|p| p.iter().copied()).collect();
-                sink.positions(panel.id, &flat);
-            }
+        let ensured = mesh.ensure(panel, false);
+        let Ok(built) = ensured.built else { continue };
+        match carry::seen(sim, panel, ensured.key, built.mesh.positions.len()) {
+            Some(points) => sink.positions(panel.id, &points),
             None if previous.is_some() => sink.positions(panel.id, &ffb_mesh::layout::positions_3d(&built.mesh, panel)),
             None => {}
         }

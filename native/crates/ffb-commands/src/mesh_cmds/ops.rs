@@ -82,7 +82,7 @@ fn build_schema() -> Value {
 fn build(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let ids = selection(&s.garment, a)?;
     let force = a.get("force").and_then(Value::as_bool).unwrap_or(false);
-    let Session { garment, mesh, sink, .. } = s;
+    let Session { garment, mesh, sim, sink, .. } = s;
     if let Some(counts) = a.get("segment_counts").filter(|v| !v.is_null()) {
         let map = counts.as_object().ok_or_else(|| bad("segment_counts must be an object"))?;
         if ids.len() != 1 {
@@ -110,7 +110,7 @@ fn build(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         }
         rows.push(summary(*id, &ensured));
         if let Some(sink) = &sink {
-            sync_panel(panel, mesh, sink.as_ref(), false);
+            sync_panel(panel, mesh, sim, sink.as_ref(), false);
         }
     }
     Ok(json!({"panels": rows, "vertices": vertices, "triangles": triangles, "ms": round(now_ms() - start, 2), "published": sink.is_some()}))

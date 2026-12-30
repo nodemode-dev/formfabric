@@ -3,6 +3,7 @@ mod ops;
 mod publish;
 mod state;
 
+pub(crate) use state::Built;
 pub use state::MeshState;
 
 use crate::{Command, Session};
