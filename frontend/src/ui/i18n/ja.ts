@@ -1383,4 +1383,11 @@ export const ja: Record<string, string> = {
   "Collides": "衝突あり",
   "across": "横方向",
   "lengthwise": "縦方向",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "グラフィックスドライバーが3Dビューを停止しました。まもなく自動的に復帰します。復帰しない場合は、衣服を保存してFormFabricを開き直してください。",
+  "Back#step": "戻る",
+  "Box pleat": "ボックスプリーツ",
+  "Knife pleat": "片返しプリーツ",
+  "draw a front bodice panel 40 cm wide": "幅40 cmの前身頃パーツを描いて",
+  "favorite, right-click to remove": "お気に入り、右クリックで解除",
+  "right-click to add to favorites": "右クリックでお気に入りに追加",
 };

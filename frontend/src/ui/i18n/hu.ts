@@ -1383,4 +1383,11 @@ export const hu: Record<string, string> = {
   "Collides": "Ütközik",
   "across": "keresztben",
   "lengthwise": "hosszában",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "A grafikus illesztőprogram leállította a 3D nézetet. Egy pillanat múlva magától visszatér. Ha nem, mentsd el a ruhadarabot, és nyisd meg újra a FormFabricot.",
+  "Back#step": "Vissza",
+  "Box pleat": "Szembehajtás",
+  "Knife pleat": "Egyirányú hajtás",
+  "draw a front bodice panel 40 cm wide": "rajzolj egy 40 cm széles elülső felsőrész-darabot",
+  "favorite, right-click to remove": "kedvenc, jobb kattintással eltávolítható",
+  "right-click to add to favorites": "jobb kattintással a kedvencekhez adható",
 };

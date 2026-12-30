@@ -1,3 +1,4 @@
+import { t } from '../../ui/i18n';
 import { dist, nearestOnSeg, type PanelGeo } from '../geom';
 import { fmtLen } from '../state';
 import type { Vec } from '../types';
@@ -791,7 +792,7 @@ export class PleatTool extends SewBase {
     }
     g.restore();
     const e = this.ctx.toScreen(this.to);
-    worldLabel(g, `${this.set.count} × ${this.set.kind === 'box' ? 'Box' : 'Knife'} · ${fmtLen(this.set.depth, this.ctx.unit())}`, e[0] + 12, e[1] - 10, c);
+    worldLabel(g, `${this.set.count} × ${this.set.kind === 'box' ? t('Box pleat') : t('Knife pleat')} · ${fmtLen(this.set.depth, this.ctx.unit())}`, e[0] + 12, e[1] - 10, c);
   }
 }
 

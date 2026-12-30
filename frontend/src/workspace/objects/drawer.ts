@@ -3,6 +3,7 @@ import { promptName } from '../../ui/dialogs';
 import { el, q, setClass, setDisabled, setHidden, setText, setTitle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { t } from '../../ui/i18n';
+import { numbered } from '../../ui/words';
 import type { DocStore } from '../doc';
 import { label, patchKeyed, titled } from '../fabric/widgets';
 import { OFFLINE, engineDown, onEngineDown } from '../offline';
@@ -192,7 +193,7 @@ export class ObjectsDrawer {
         const sw = node.firstElementChild as HTMLElement;
         if (sw.dataset.empty !== (r.swatch ? '0' : '1')) sw.dataset.empty = r.swatch ? '0' : '1';
         if (sw.style.getPropertyValue('--sw') !== r.swatch) sw.style.setProperty('--sw', r.swatch);
-        setText(node.children[1], r.name);
+        setText(node.children[1], numbered(r.name));
         setText(node.children[2], this.tab === 'scene' ? t(SCENE_KINDS[r.sub] ?? r.sub) : r.sub);
         const on = this.picked.has(r.key);
         setClass(node, 'is-sel', on);

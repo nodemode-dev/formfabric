@@ -1383,4 +1383,11 @@ export const uk: Record<string, string> = {
   "Collides": "Зіштовхується",
   "across": "упоперек",
   "lengthwise": "уздовж",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Графічний драйвер зупинив 3D-вигляд. Він повернеться сам за мить. Якщо ні, збережіть виріб і відкрийте FormFabric знову.",
+  "Back#step": "Назад",
+  "Box pleat": "Бантова складка",
+  "Knife pleat": "Однобічна складка",
+  "draw a front bodice panel 40 cm wide": "намалюй передню деталь ліфа завширшки 40 см",
+  "favorite, right-click to remove": "в обраному, правий клік прибирає",
+  "right-click to add to favorites": "правий клік додає до обраного",
 };

@@ -1383,4 +1383,11 @@ export const ptBR: Record<string, string> = {
   "Collides": "Colide",
   "across": "na largura",
   "lengthwise": "no comprimento",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "O driver de vídeo interrompeu a Visualização 3D. Ela volta sozinha em instantes. Se não voltar, salve sua peça e abra o FormFabric novamente.",
+  "Back#step": "Voltar",
+  "Box pleat": "Prega macho",
+  "Knife pleat": "Prega faca",
+  "draw a front bodice panel 40 cm wide": "desenhe um painel frontal de corpete com 40 cm de largura",
+  "favorite, right-click to remove": "favorito, clique com o botão direito para remover",
+  "right-click to add to favorites": "clique com o botão direito para adicionar aos favoritos",
 };

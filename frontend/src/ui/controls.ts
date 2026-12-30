@@ -17,7 +17,7 @@ export function sliderRow(label: string, min: number, max: number, step: number,
   const range = q<HTMLInputElement>(root, 'input[type="range"]');
   const box = q<HTMLInputElement>(root, 'input.cv-num');
   range.setAttribute('aria-label', label);
-  box.setAttribute('aria-label', `${label} value`);
+  box.setAttribute('aria-label', label);
   const fill = (): void => { const span = max - min; range.style.setProperty('--pct', `${span > 0 ? clamp(((range.valueAsNumber - min) / span) * 100, 0, 100) : 0}%`); };
   range.addEventListener('input', () => { fill(); const v = range.valueAsNumber; box.value = fmt(v); onInput(v); });
   box.addEventListener('change', () => {

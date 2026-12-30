@@ -1383,4 +1383,11 @@ export const ko: Record<string, string> = {
   "Collides": "충돌함",
   "across": "가로",
   "lengthwise": "세로",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "그래픽 드라이버가 3D 뷰를 중지했습니다. 잠시 후 저절로 돌아옵니다. 돌아오지 않으면 의류를 저장하고 FormFabric을 다시 여세요.",
+  "Back#step": "뒤로",
+  "Box pleat": "박스 플리츠",
+  "Knife pleat": "나이프 플리츠",
+  "draw a front bodice panel 40 cm wide": "너비 40 cm의 앞판 보디스 패널을 그려 줘",
+  "favorite, right-click to remove": "즐겨찾기, 마우스 오른쪽 버튼으로 제거",
+  "right-click to add to favorites": "마우스 오른쪽 버튼으로 즐겨찾기에 추가",
 };

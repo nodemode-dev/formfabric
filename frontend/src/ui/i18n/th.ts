@@ -1383,4 +1383,11 @@ export const th: Record<string, string> = {
   "Collides": "ชนกัน",
   "across": "ตามแนวขวาง",
   "lengthwise": "ตามแนวยาว",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "ไดรเวอร์กราฟิกหยุดมุมมอง 3D แล้ว มุมมองจะกลับมาเองในอีกสักครู่ หากไม่กลับมา ให้บันทึกเสื้อผ้าของคุณแล้วเปิด FormFabric อีกครั้ง",
+  "Back#step": "ย้อนกลับ",
+  "Box pleat": "จีบกล่อง",
+  "Knife pleat": "จีบทางเดียว",
+  "draw a front bodice panel 40 cm wide": "วาดชิ้นตัวเสื้อด้านหน้ากว้าง 40 ซม.",
+  "favorite, right-click to remove": "รายการโปรด คลิกขวาเพื่อนำออก",
+  "right-click to add to favorites": "คลิกขวาเพื่อเพิ่มในรายการโปรด",
 };

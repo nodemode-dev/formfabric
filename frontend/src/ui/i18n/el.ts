@@ -1383,4 +1383,11 @@ export const el: Record<string, string> = {
   "Collides": "Συγκρούεται",
   "across": "εγκάρσια",
   "lengthwise": "κατά μήκος",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Το πρόγραμμα οδήγησης γραφικών σταμάτησε την τρισδιάστατη προβολή. Θα επανέλθει μόνη της σε λίγο. Αν όχι, αποθηκεύστε το ρούχο σας και ανοίξτε ξανά το FormFabric.",
+  "Back#step": "Πίσω",
+  "Box pleat": "Διπλή πιέτα",
+  "Knife pleat": "Απλή πιέτα",
+  "draw a front bodice panel 40 cm wide": "σχεδίασε ένα μπροστινό κομμάτι μπούστου πλάτους 40 εκ.",
+  "favorite, right-click to remove": "αγαπημένο, δεξί κλικ για αφαίρεση",
+  "right-click to add to favorites": "δεξί κλικ για προσθήκη στα αγαπημένα",
 };

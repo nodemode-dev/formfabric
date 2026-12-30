@@ -1383,4 +1383,11 @@ export const tr: Record<string, string> = {
   "Collides": "Çarpışır",
   "across": "enine",
   "lengthwise": "boyuna",
+  "The graphics driver stopped the 3D View. It comes back by itself in a moment. If it does not, save your garment and open FormFabric again.": "Grafik sürücüsü 3D Görünümü durdurdu. Birazdan kendiliğinden geri gelir. Gelmezse giysinizi kaydedin ve FormFabric'i yeniden açın.",
+  "Back#step": "Geri",
+  "Box pleat": "Kutu pili",
+  "Knife pleat": "Tek yönlü pili",
+  "draw a front bodice panel 40 cm wide": "40 cm genişliğinde bir ön beden parçası çiz",
+  "favorite, right-click to remove": "favori, kaldırmak için sağ tıklayın",
+  "right-click to add to favorites": "favorilere eklemek için sağ tıklayın",
 };

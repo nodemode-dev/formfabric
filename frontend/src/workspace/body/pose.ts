@@ -1,5 +1,6 @@
 import { el, q, setDisabled } from '../../ui/dom';
 import { icon } from '../../ui/icons';
+import { sided } from '../../ui/words';
 import type { Ctx } from './ctx';
 import { MAIN_JOINTS, type JointInfo } from './types';
 import { poseMode, setPoseMode } from './posemode';
@@ -118,7 +119,7 @@ export class PoseSection {
     if (names.length === 0) names = joints.slice(0, 24).map((j) => j.name);
     if (names.join('|') !== this.names.join('|')) {
       this.names = names;
-      this.joint.options(names.length ? names.map((n) => [n, n] as const) : [['', '-']], false);
+      this.joint.options(names.length ? names.map((n) => [n, sided(n, 'joint')] as const) : [['', '-']], false);
     }
     if (!names.includes(this.current)) this.current = names[0] ?? '';
     this.joint.set(this.current);
