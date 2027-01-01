@@ -1,5 +1,39 @@
 # Changelog
 
+## v0.71.0 · 2027-01-01
+
+Sample garments fit the body they are put on, the T-shirt comes in sizes, and cloth comes to rest.
+
+### New
+
+- T-shirt sizes: File, Open Sample, T-shirt lists XS to 3XL for the current body. A larger size hangs loose and a smaller one is tight, each with its own finished measurements.
+- Agents and Python: `sample_load` takes `size` (XXS to 5XL) and `size_chart` (women or men), and its reply gives the finished chest, length, shoulder, sleeve and upper arm.
+
+### Improved
+
+- Samples are put on hanging from the chest and shoulders, with their seams closed and the cloth clear of the skin, before you start the simulation.
+- The sample T-shirt is cotton jersey.
+- 3D View: a garment whose seams are closed takes its full weight almost at once. It used to hang nearly weightless for the first 50 frames.
+
+### Fixed
+
+- Sample garments no longer make the figure look massive. On bodies from the body pack the hands were taken for part of the torso, and the garment was laid around them.
+- The sample T-shirt no longer rides up, about 4 cm on a female body, or stands off the waist like a belly.
+- The body no longer shows through at the armpits when a sample opens.
+- The front and back shoulder seams of the samples are the same length. They differed by 2 to 4 cm.
+- Cloth comes to rest. With Light, Normal, Quality and Final it used to tremble for as long as the simulation ran.
+
+### Changed
+
+- Opening a sample takes longer, because it is fitted to the body first: about 6 seconds on two slow processor cores, where it took under one.
+- Normal takes about a tenth longer per frame.
+
+### Known issues
+
+- A size far too small for the body is stretched tight, and skin can show through at single points.
+- Soft tissue follows the pose and gravity, and garments lie on it, but a tight garment does not press it in.
+- When a body moves its hands onto its hips, the cloth they press into the waist can cross itself and show skin.
+
 ## v0.70.0 · 2027-01-01
 
 Another app on your computer can use FormFabric for a job you start there, without opening its window or touching the garment you have open.

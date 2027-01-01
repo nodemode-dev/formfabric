@@ -183,6 +183,30 @@
       "maximum": 40,
       "minimum": 4,
       "type": "number"
+     },
+     "size": {
+      "description": "Letter size to cut the T-shirt to, worn by the body as it is: a size larger than the body hangs loose, a smaller one is tight. Leave out to cut it to the body's own measurements. T-shirt only.",
+      "enum": [
+       "XXS",
+       "XS",
+       "S",
+       "M",
+       "L",
+       "XL",
+       "XXL",
+       "3XL",
+       "4XL",
+       "5XL"
+      ],
+      "type": "string"
+     },
+     "size_chart": {
+      "description": "Which size chart the letter is read from. Defaults to men for a body with Male in its name, else women.",
+      "enum": [
+       "women",
+       "men"
+      ],
+      "type": "string"
      }
     },
     "required": [
@@ -7681,13 +7705,13 @@
       "type": "string"
      },
      "newton": {
-      "description": "Newton iterations per substep (implicit method).",
+      "description": "Most Newton iterations per substep (implicit method). A substep ends sooner once no point moves by more than 0.005 mm.",
       "maximum": 10,
       "minimum": 1,
       "type": "integer"
      },
      "preset": {
-      "description": "How finely the cloth is solved. Implicit method: fast 2 substeps, light 3 (what a new session starts with; cloth can pass through itself), normal 4 at a finer tolerance, quality 5, final 6 with 3 Newton iterations; normal, quality and final keep cloth off itself. Block descent: fast 3x6, light and normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), all but fast with self contact. Leave out every field to read the settings.",
+      "description": "How finely the cloth is solved. Implicit method: fast 2 substeps, light 3 with up to 4 Newton iterations (what a new session starts with; cloth can pass through itself), normal 4 with up to 6 at a finer tolerance, quality 5 with 7, final 6 with 8; normal, quality and final keep cloth off itself. Block descent: fast 3x6, light and normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), all but fast with self contact. Leave out every field to read the settings.",
       "enum": [
        "fast",
        "light",
@@ -16941,5 +16965,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.70.0"
+ "version": "0.71.0"
 }
