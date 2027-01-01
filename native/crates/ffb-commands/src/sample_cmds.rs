@@ -1,7 +1,10 @@
 mod draft;
 mod fit;
+mod hang;
 mod info;
 mod legs;
+mod shoulder;
+mod size;
 
 use ffb_pattern::Place3D;
 use serde_json::{json, Value};
@@ -14,7 +17,7 @@ pub(crate) use info::Info;
 const NAMES: [(&str, &str, &str); 5] = [
     ("trousers", "Straight Trousers", "A front and a back per leg to the ankle, drafted from the body waist, hip and leg girths."),
     ("shorts", "Shorts", "A front and a back per leg to mid thigh, drafted from the body waist, hip and thigh."),
-    ("tshirt", "Basic T-Shirt", "Front, back and two set-in sleeves drafted from the body bust, hip, shoulder width, arm length and neck."),
+    ("tshirt", "Basic T-Shirt", "Front, back and two set-in sleeves in cotton jersey, drafted from the body bust, hip, shoulder line, arm length and neck, or cut to a letter size."),
     ("skirt", "A-Line Skirt", "Front and back panels with a waistband, drafted from the body waist and hip."),
     ("dress", "Sleeveless Dress", "Front and back dress panels with scooped armholes and neckline, fitted at the bust and flaring from the hip."),
 ];
@@ -34,6 +37,8 @@ fn load_schema() -> Value {
         "properties": {
             "name": {"type": "string", "enum": ["tshirt", "skirt", "dress", "trousers", "shorts"], "description": "Sample garment, as listed by sample.list."},
             "body": {"type": ["integer", "string"], "description": "Body id in the project, or the name of a library body to load (body.list shows them). Defaults to the first body, or when the project has none to the first library body: Blender Female with the base mesh pack installed, else MPFB2 Female."},
+            "size": {"type": "string", "enum": size::LETTERS, "description": "Letter size to cut the T-shirt to, worn by the body as it is: a size larger than the body hangs loose, a smaller one is tight. Leave out to cut it to the body's own measurements. T-shirt only."},
+            "size_chart": {"type": "string", "enum": ["women", "men"], "description": "Which size chart the letter is read from. Defaults to men for a body with Male in its name, else women."},
             "force": {"type": "boolean", "default": false, "description": "Replace a project that has unsaved edits. Without it the call fails with the code unsaved_changes so the caller can ask the user to confirm."},
             "particle_distance": {"type": "number", "minimum": 4, "maximum": 40, "description": "Simulation particle spacing of every panel in millimetres; default 22. Smaller gives finer folds and costs time (about four times the points at half the spacing)."}
         },
@@ -117,10 +122,19 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     if !force && !s.garment.panels.is_empty() && s.history.can_undo() {
         return Err(CommandError::new("unsaved_changes", "the open project has edits that a sample would replace together with its undo history; save it first, or call again with force true to replace it"));
     }
+    let letter = a.get("size").filter(|v| !v.is_null()).map(|v| v.as_str().filter(|l| size::LETTERS.contains(l)).ok_or_else(|| bad(format!("size must be one of {}", size::LETTERS.join(", "))))).transpose()?;
+    if letter.is_some() && name != "tshirt" {
+        return Err(bad("size works on the tshirt sample; the others are cut to the body"));
+    }
     let bi = pick_body(s, a)?;
     let info = info::Info::new(&s.bodies[bi]).ok_or_else(|| CommandError::new("invalid_geometry", "this body has no skeleton with arms and a neck, so a sample cannot be drafted on it"))?;
+    let men = match a.get("size_chart").and_then(Value::as_str) {
+        Some(chart) => chart == "men",
+        None => s.bodies[bi].name.to_lowercase().split(|c: char| !c.is_alphabetic()).any(|w| w == "male"),
+    };
+    let cut = letter.and_then(|l| size::Cut::letter(&info, l, men)).unwrap_or_else(|| size::Cut::body(&info));
     let draft = match name {
-        "tshirt" => draft::tshirt(&info),
+        "tshirt" => draft::tshirt(&info, &cut),
         "skirt" => draft::skirt(&info),
         "trousers" => legs::draft(&info, true),
         "shorts" => legs::draft(&info, false),
@@ -130,6 +144,11 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         None | Some(Value::Null) => None,
         Some(v) => Some(v.as_f64().filter(|x| (4.0..=40.0).contains(x)).ok_or_else(|| bad("particle_distance must be a number from 4 to 40"))?),
     };
+    if let Some(jersey) = (name == "tshirt").then(|| ffb_fabric::presets::find("cotton_jersey_knit")).flatten() {
+        let id = s.garment.fabrics.first().map_or(1, |f| f.id);
+        s.garment.fabrics = vec![ffb_fabric::presets::instantiate(&jersey, id, None)];
+        s.garment.default_fabric = Some(id);
+    }
     let mut ids: Vec<u32> = Vec::new();
     let mut origins: Vec<[f64; 2]> = Vec::new();
     for p in &draft.panels {
@@ -172,6 +191,12 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
             .collect();
         counts.push(json!({"id": id, "name": panel.name, "vertices": pose.len()}));
         s.garment.panels[index].place3d = Some(Place3D { origin: [0.0; 3], rotation: [0.0, 0.0, 0.0, 1.0], bend: 0.0, pose: Some(pose) });
+    }
+    for (id, flat) in crate::sim_cmds::ease(s).unwrap_or_default() {
+        let Some(index) = s.garment.index_of(id) else { continue };
+        if let Some(pose) = s.garment.panels[index].place3d.as_mut().and_then(|p| p.pose.as_mut()).filter(|p| p.len() * 3 == flat.len()) {
+            pose.copy_from_slice(flat.as_chunks::<3>().0);
+        }
     }
     let after = s.garment.clone();
     s.record(Edit::Garment { label: "Place Sample".into(), before: Box::new(before), after: Box::new(after) });

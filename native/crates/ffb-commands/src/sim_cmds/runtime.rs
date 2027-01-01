@@ -67,6 +67,8 @@ fn closing_links(u: f32, boost: f32) -> f64 {
     f64::from(1.0 + (boost - 1.0).max(0.0) * up * (1.0 - down))
 }
 
+/// The earliest share of the closing phase after which seams that have met let the garment take its weight.
+const CLOSED_FROM: f32 = 0.2;
 pub(crate) const MIN_TIME_STEP: f32 = 1.0 / 240.0;
 pub(crate) const MAX_TIME_STEP: f32 = 1.0 / 15.0;
 
@@ -217,7 +219,7 @@ impl Core {
                     self.closing_over = true;
                     stepper.set_params(base);
                     stepper.scale_links(1.0);
-                } else if self.close_total == 0 && (0.5..=0.6).contains(&u) && stepper.max_link_gap() < base.close_gap {
+                } else if self.close_total == 0 && (CLOSED_FROM..=0.6).contains(&u) && stepper.max_link_gap() < base.close_gap {
                     self.close_total = ((self.closing_done as f32 / 0.6).ceil() as u32).max(self.closing_done + 1);
                 }
             }

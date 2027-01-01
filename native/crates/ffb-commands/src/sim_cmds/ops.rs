@@ -244,7 +244,7 @@ fn settings_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "preset": {"type": "string", "enum": adapter::PRESETS, "description": "How finely the cloth is solved. Implicit method: fast 2 substeps, light 3 (what a new session starts with; cloth can pass through itself), normal 4 at a finer tolerance, quality 5, final 6 with 3 Newton iterations; normal, quality and final keep cloth off itself. Block descent: fast 3x6, light and normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), all but fast with self contact. Leave out every field to read the settings."},
+            "preset": {"type": "string", "enum": adapter::PRESETS, "description": "How finely the cloth is solved. Implicit method: fast 2 substeps, light 3 with up to 4 Newton iterations (what a new session starts with; cloth can pass through itself), normal 4 with up to 6 at a finer tolerance, quality 5 with 7, final 6 with 8; normal, quality and final keep cloth off itself. Block descent: fast 3x6, light and normal 3x8, quality 8x15 and final 12x25 (substeps x iterations), all but fast with self contact. Leave out every field to read the settings."},
             "time_step": {"type": "number", "minimum": 0.004, "maximum": 0.0667, "unit": "s", "description": "Seconds per frame, from 1/240 to 1/15. The run thread steps at 1 / time_step frames per second."},
             "substeps": {"type": "integer", "minimum": 1, "maximum": 40},
             "iterations": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Solver iterations per substep."},
@@ -255,7 +255,7 @@ fn settings_schema() -> Value {
             "friction": {"type": "number", "minimum": 0, "maximum": 5},
             "self_collision": {"type": "boolean"},
             "method": {"type": "string", "enum": ["auto", "vbd", "implicit", "neural"], "description": "Solver method: vbd is vertex block descent, implicit is implicit Euler with conjugate gradient, neural is the learned optimizer (NeDO) minimising the same implicit Euler step, with iterations per substep as its budget; it needs its model downloaded (model_download) and runs implicit until then. auto (the default) uses implicit, and vbd when the gpu device runs (the gpu solves vbd only). vbd is not stable on light, firm fabric at fine cloth (fabric_drape_test shows it), so choose it on the cpu only to compare. Naming a method pins the choice."},
-            "newton": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Newton iterations per substep (implicit method)."},
+            "newton": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Most Newton iterations per substep (implicit method). A substep ends sooner once no point moves by more than 0.005 mm."},
             "cg_iterations": {"type": "integer", "minimum": 1, "maximum": 2000, "description": "Conjugate gradient iterations per Newton iteration (implicit method)."},
             "cg_tolerance": {"type": "number", "minimum": 0.000001, "maximum": 0.1, "description": "Conjugate gradient relative tolerance (implicit method)."},
             "close_frames": {"type": "integer", "minimum": 0, "maximum": 600, "description": "Seam closing phase at the start of a drape: up to this many frames with stiffened seams, reduced gravity, strong damping and collisions on, then the normal simulation. 0 turns it off. Only applies when the garment has seams or links."},

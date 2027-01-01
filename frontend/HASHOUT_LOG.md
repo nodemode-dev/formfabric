@@ -2,6 +2,10 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.71.0 · 2027-01-01 · T-shirt sizes in the sample menu
+
+- `shell/window-commands.ts` :: `SAMPLE_SIZES`, `shell/menus.ts` · the sizes are for the current body, one entry each, so a size never loads another body. The labels are the word T-shirt and the letters, which no language translates; `setup/i18n.py` lists the letters under `SAME_EVERYWHERE` for the same reason.
+
 ## v0.69.0 · 2026-12-30 · German all the way through, a 3D View that comes back
 
 - `workspace/view3d/source.ts` :: `reshape`, `lay`, `clothe` · the stream carries triangles and positions but not where a point lies on the cloth. After any edit that changed a mesh the panel kept no such coordinates, so its weave, picture and prints were gone from the 3D View until the project was opened again. The mesh is asked for with `mesh.get` and swapped in together with the new shape, at the latest after `HOLD_MS` (250) without it. One request per panel at a time and the newest frame wins, so the view follows a drag. `stale` catches an edit that moves points and keeps the mesh.

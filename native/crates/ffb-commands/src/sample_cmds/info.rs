@@ -5,6 +5,8 @@ use ffb_body::measure::{self, Side, Slicer};
 use ffb_body::{skin, Body};
 use ffb_sim::collide::Prepared;
 
+use super::hang::loose;
+
 pub type V = [f64; 3];
 
 pub fn add(a: V, b: V) -> V {
@@ -42,6 +44,9 @@ fn v64(a: V3) -> V {
 
 pub const RING_N: usize = 256;
 const RING_STEP: f64 = 4.0;
+const ARM_BAND: f64 = 12.0;
+const ARM_GAP: f64 = 10.0;
+const NECK_OVER_SHOULDER: f64 = 25.0;
 
 #[derive(Clone)]
 pub struct Ring {
@@ -57,9 +62,23 @@ pub struct Arm {
     pub profile: Vec<f64>,
     pub down: V,
     pub front: V,
+    pub fore: V,
 }
 
 impl Arm {
+    /// The middle of the arm at a length from the shoulder, round the elbow and along the forearm, with the
+    /// directions down and to the front across it there.
+    pub fn along(&self, t: f64) -> (V, V, V) {
+        let past = (t - self.length).max(0.0);
+        let c = add(add(self.shoulder, mul(self.axis, t - past)), mul(self.fore, past));
+        if past <= 0.0 {
+            return (c, self.down, self.front);
+        }
+        let across = |v: V, n: V| sub(v, mul(n, dot(v, n)));
+        let down = unit(across(self.down, self.fore));
+        (c, down, unit(across(across(self.front, self.fore), down)))
+    }
+
     pub fn root_radius(&self) -> f64 {
         self.radius(6.0) + 14.0
     }
@@ -101,9 +120,14 @@ pub struct Info {
     ring_y0: f64,
     legs: [Vec<Ring>; 2],
     leg_y0: f64,
+    rooms: Vec<f64>,
+    pub(super) points: Vec<V>,
+    pub(super) triangles: Vec<[u32; 3]>,
+    pub(super) arm_points: Vec<bool>,
+    pub(super) y_cut: f64,
 }
 
-fn hull(points: &mut Vec<[f64; 2]>) -> Vec<[f64; 2]> {
+pub fn hull(points: &mut Vec<[f64; 2]>) -> Vec<[f64; 2]> {
     points.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
     points.dedup();
     if points.len() < 3 {
@@ -139,6 +163,12 @@ fn polar(poly: &[[f64; 2]]) -> Ring {
         cz += (p[1] + q[1]) * w;
     }
     let c = if a.abs() > 1e-6 { [cx / (3.0 * a), cz / (3.0 * a)] } else { poly[0] };
+    Ring { c, r: radii_about(poly, c) }
+}
+
+/// How far an outline lies from `c` in each of the ring's directions, the first one to the front.
+pub fn radii_about(poly: &[[f64; 2]], c: [f64; 2]) -> Vec<f64> {
+    let n = poly.len();
     let mut r = Vec::with_capacity(RING_N);
     for k in 0..RING_N {
         let th = std::f64::consts::TAU * k as f64 / RING_N as f64;
@@ -160,12 +190,30 @@ fn polar(poly: &[[f64; 2]]) -> Ring {
         }
         r.push(best);
     }
-    Ring { c, r }
+    r
 }
 
 fn is_arm(name: &str) -> bool {
     let n = name.to_lowercase();
     ["arm", "wrist", "hand", "finger", "metacarpal", "thumb"].iter().any(|k| n.contains(k))
+}
+
+/// The joints that carry an arm: everything that hangs from a shoulder joint, whatever its rig calls it (the
+/// body pack's fingers are `index_01_l`, `ring_01_l`), and the twist joints beside it that are named for an arm.
+fn arm_joints(body: &Body, chains: &[measure::ArmChain]) -> Vec<bool> {
+    (0..body.joints.len())
+        .map(|i| {
+            let mut at = Some(i);
+            for _ in 0..body.joints.len() {
+                let Some(j) = at.filter(|j| *j < body.joints.len()) else { break };
+                if chains.iter().any(|c| c.shoulder == j) {
+                    return true;
+                }
+                at = body.joints[j].parent.map(usize::from);
+            }
+            is_arm(&body.joints[i].name)
+        })
+        .collect()
 }
 
 impl Info {
@@ -207,12 +255,14 @@ impl Info {
                 y_sp = yy;
             }
         }
+        let y_neck = y_neck.max(y_sp + NECK_OVER_SHOULDER);
         let neck_girth = full.girth((y_neck + 25.0) as f32).map(f64::from).unwrap_or(330.0);
         let neck_r = neck_girth / std::f64::consts::TAU;
+        let on_arm = arm_joints(body, &chains);
         let mask: Vec<bool> = (0..pos.len())
             .map(|i| {
                 let w = &body.weights[i];
-                let s: f32 = w.iter().filter(|(j, _)| body.joints.get(usize::from(*j)).is_some_and(|jj| is_arm(&jj.name))).map(|(_, x)| *x).sum();
+                let s: f32 = w.iter().filter(|(j, _)| on_arm.get(usize::from(*j)).copied().unwrap_or(false)).map(|(_, x)| *x).sum();
                 s > 0.5
             })
             .collect();
@@ -277,7 +327,7 @@ impl Info {
                 .collect();
             let fz = unit(sub([0.0, 0.0, 1.0], mul(axis, axis[2])));
             let fz = unit(sub(fz, mul(down, dot(fz, down))));
-            arms.push(Arm { sign, shoulder, axis, length, profile: smooth, down, front: fz });
+            arms.push(Arm { sign, shoulder, axis, length, profile: smooth, down, front: fz, fore: unit(sub(v64(frames.pos[c.wrist]), elbow)) });
         }
         let y_cut = y_neck + 20.0;
         let y_lo = f64::from(lm.crotch) - 40.0;
@@ -370,6 +420,13 @@ impl Info {
             }
             out
         });
+        let rooms: Vec<f64> = (0..rings.len())
+            .map(|k| {
+                let y = y_lo + k as f64 * RING_STEP;
+                let near = pos.iter().zip(&mask).filter(|(p, arm)| **arm && (f64::from(p[1]) - y).abs() < ARM_BAND).map(|(p, _)| f64::from(p[0]).abs()).fold(f64::MAX, f64::min);
+                if near < f64::MAX { near - ARM_GAP } else { near }
+            })
+            .collect();
         let skin_offset = if body.skin_offset > 0.0 { body.skin_offset } else { 3.0 };
         Some(Info {
             name: body.name.clone(),
@@ -391,6 +448,11 @@ impl Info {
             ring_y0: y_lo,
             legs,
             leg_y0,
+            rooms,
+            points: pos.iter().map(|p| v64(*p)).collect(),
+            triangles: body.triangles.clone(),
+            arm_points: mask,
+            y_cut,
         })
     }
 
@@ -440,7 +502,7 @@ impl Info {
     }
 
     fn column_point(&self, y: f64, d: f64, arc: f64, back: bool) -> V {
-        let pts = self.ring_pts(y, d);
+        let pts = loose(&self.ring_pts(y, 0.0), self.ring(y).c, d, self.room(y));
         let a = at_arc(&pts, if back { RING_N / 2 } else { 0 }, arc);
         [a[0], y, a[1]]
     }
@@ -450,12 +512,12 @@ impl Info {
         let mut v = 0.0;
         let mut prev = self.column_point(yw, d_at(0.0), arc, back);
         while v < v_target - 1e-9 {
-            let step = (v_target - v).min(8.0);
+            let step = (v_target - v).min(6.0);
             let mut dy = step;
-            for _ in 0..3 {
+            for _ in 0..4 {
                 let p = self.column_point(yw + dy, d_at(v + step), arc, back);
                 let l = len(sub(p, prev)).max(1e-6);
-                dy = (dy * step / l).clamp(0.2 * step, 1.6 * step);
+                dy = (dy * step / l).clamp(0.01 * step, step);
             }
             prev = self.column_point(yw + dy, d_at(v + step), arc, back);
             yw += dy;
@@ -464,28 +526,14 @@ impl Info {
         yw
     }
 
-    pub fn march_len(&self, y0: f64, y1: f64, arc: f64, back: bool, d: f64) -> f64 {
-        let mut yw = y0;
-        let mut v = 0.0;
-        let mut prev = self.column_point(yw, d, arc, back);
-        let step = 6.0;
-        while yw < y1 && v < 1500.0 {
-            let mut dy = step;
-            for _ in 0..3 {
-                let p = self.column_point(yw + dy, d, arc, back);
-                let l = len(sub(p, prev)).max(1e-6);
-                dy = (dy * step / l).clamp(0.2 * step, 1.6 * step);
-            }
-            let next = self.column_point(yw + dy, d, arc, back);
-            if yw + dy >= y1 {
-                let t = (y1 - yw) / dy;
-                return v + step * t;
-            }
-            prev = next;
-            yw += dy;
-            v += step;
-        }
-        v
+    /// How far from the body's middle a garment can stand out at a height before it meets a hanging arm or hand.
+    pub fn room(&self, y: f64) -> f64 {
+        let k = (((y.min(self.y_armpit - ARM_BAND) - self.ring_y0) / RING_STEP).round().max(0.0) as usize).min(self.rooms.len() - 1);
+        self.rooms[k]
+    }
+
+    pub fn half_width(&self, y: f64) -> f64 {
+        self.ring_pts(y, 0.0).iter().map(|p| p[0].abs()).fold(0.0, f64::max)
     }
 
     pub fn ring_perimeter(&self, y: f64) -> f64 {
@@ -502,24 +550,30 @@ impl Info {
                 [ring.c[0] + ring.r[k] * th.sin(), ring.c[1] + ring.r[k] * th.cos()]
             })
             .collect();
-        if d.abs() < 1e-9 {
-            return base;
-        }
-        (0..n)
-            .map(|k| {
-                let a = base[(k + n - 2) % n];
-                let b = base[(k + 2) % n];
-                let t = [b[0] - a[0], b[1] - a[1]];
-                let l = (t[0] * t[0] + t[1] * t[1]).sqrt().max(1e-9);
-                let mut nrm = [t[1] / l, -t[0] / l];
-                let out = [base[k][0] - ring.c[0], base[k][1] - ring.c[1]];
-                if nrm[0] * out[0] + nrm[1] * out[1] < 0.0 {
-                    nrm = [-nrm[0], -nrm[1]];
-                }
-                [base[k][0] + nrm[0] * d, base[k][1] + nrm[1] * d]
-            })
-            .collect()
+        outset(&base, ring.c, d)
     }
+}
+
+/// An outline moved `d` outwards, away from `c`.
+pub fn outset(base: &[[f64; 2]], c: [f64; 2], d: f64) -> Vec<[f64; 2]> {
+    if d.abs() < 1e-9 {
+        return base.to_vec();
+    }
+    let n = base.len();
+    (0..n)
+        .map(|k| {
+            let a = base[(k + n - 2) % n];
+            let b = base[(k + 2) % n];
+            let t = [b[0] - a[0], b[1] - a[1]];
+            let l = (t[0] * t[0] + t[1] * t[1]).sqrt().max(1e-9);
+            let mut nrm = [t[1] / l, -t[0] / l];
+            let out = [base[k][0] - c[0], base[k][1] - c[1]];
+            if nrm[0] * out[0] + nrm[1] * out[1] < 0.0 {
+                nrm = [-nrm[0], -nrm[1]];
+            }
+            [base[k][0] + nrm[0] * d, base[k][1] + nrm[1] * d]
+        })
+        .collect()
 }
 
 pub fn arc_total(pts: &[[f64; 2]]) -> f64 {
@@ -552,22 +606,4 @@ pub fn at_arc(pts: &[[f64; 2]], start: usize, s: f64) -> [f64; 2] {
         left -= l;
         i += dir;
     }
-}
-
-pub fn arc_to_x(pts: &[[f64; 2]], start: usize, dir: isize, x: f64) -> f64 {
-    let n = pts.len();
-    let mut i = start as isize;
-    let mut acc = 0.0;
-    for _ in 0..n {
-        let a = pts[i.rem_euclid(n as isize) as usize];
-        let b = pts[(i + dir).rem_euclid(n as isize) as usize];
-        let l = dist2(a, b);
-        if (a[0] - x) * (b[0] - x) <= 0.0 && (a[0] - b[0]).abs() > 1e-12 {
-            let t = (x - a[0]) / (b[0] - a[0]);
-            return acc + l * t;
-        }
-        acc += l;
-        i += dir;
-    }
-    acc
 }

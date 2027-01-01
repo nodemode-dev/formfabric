@@ -21,6 +21,7 @@ const FIRST_LOOSE: f64 = 5.0;
 const COARSE_LEVELS: usize = 2;
 const COARSE_MAX_CONSTRAINED: usize = 12;
 const REMEET_MM: f64 = 1.0e-6;
+const CONVERGED_MM: f64 = 5.0e-3;
 
 #[derive(Debug, Clone)]
 pub struct State {
@@ -261,10 +262,13 @@ impl Solver {
                 st.cons.retain(|&i| kind[i as usize] != FREE);
                 its += Self::run_pcg(st, tk, floor, max_it);
             }
+            let mut largest: f64 = 0.0;
             for i in 0..n {
-                self.x[i] += DVec3::new(st.dx[3 * i], st.dx[3 * i + 1], st.dx[3 * i + 2]);
+                let d = DVec3::new(st.dx[3 * i], st.dx[3 * i + 1], st.dx[3 * i + 2]);
+                largest = largest.max(d.length_squared());
+                self.x[i] += d;
             }
-            if first == 0 {
+            if first == 0 || largest < CONVERGED_MM * CONVERGED_MM {
                 break;
             }
         }

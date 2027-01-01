@@ -1,6 +1,7 @@
 use glam::DVec3;
 
 use super::draft::{d2, Draft, Kind, PanelDraft, P2};
+use super::hang::{loose, Hang};
 use super::info::{add, at_arc, len, lerp, mul, sub, Info, V, RING_N};
 
 const SUPPORT: f64 = 90.0;
@@ -26,6 +27,7 @@ struct Loft {
 pub struct Fitter<'a> {
     info: &'a Info,
     draft: &'a Draft,
+    hangs: Vec<Option<Hang>>,
     corr: Vec<Vec<(P2, V)>>,
     lofts: Vec<Option<Loft>>,
 }
@@ -60,7 +62,15 @@ fn interp_table(xs: &[f64], ys: &[f64], x: f64) -> f64 {
 impl<'a> Fitter<'a> {
     pub fn new(info: &'a Info, draft: &'a Draft) -> Fitter<'a> {
         let n = draft.panels.len();
-        let mut f = Fitter { info, draft, corr: vec![Vec::new(); n], lofts: (0..n).map(|_| None).collect() };
+        let hangs = draft
+            .panels
+            .iter()
+            .map(|p| {
+                let bottom = p.pts.iter().map(|q| q.p[1]).fold(0.0, f64::min);
+                (!p.side_sum.is_empty() && matches!(p.kind, Kind::Bodice | Kind::Skirt)).then(|| Hang::new(info, p.y0, p.y0 + bottom))
+            })
+            .collect();
+        let mut f = Fitter { info, draft, hangs, corr: vec![Vec::new(); n], lofts: (0..n).map(|_| None).collect() };
         f.build_corrections();
         for i in 0..n {
             if draft.panels[i].kind == Kind::Sleeve {
@@ -74,21 +84,23 @@ impl<'a> Fitter<'a> {
         self.lofts[pi].as_ref().map(|l| l.cuff)
     }
 
+    fn girth(&self, p: &PanelDraft, y: f64) -> f64 {
+        let (ys, sums): (Vec<f64>, Vec<f64>) = p.side_sum.iter().copied().unzip();
+        2.0 * interp_table(&ys, &sums, y)
+    }
+
     fn d_at(&self, p: &PanelDraft, y: f64) -> f64 {
-        let table = &p.side_sum;
-        if table.is_empty() {
+        if p.side_sum.is_empty() {
             return MIN_D;
         }
-        let ys: Vec<f64> = table.iter().map(|t| t.0).collect();
         let at = |yy: f64| -> f64 {
-            let sum = interp_table(&ys, &table.iter().map(|t| t.1).collect::<Vec<_>>(), yy);
             let y_w = p.y0 + yy;
             let ring_y = match p.hip_clamp {
                 Some(c) if y_w < c => c,
                 _ => y_w,
             };
             let per = self.info.ring_perimeter(ring_y);
-            ((2.0 * sum - per) / std::f64::consts::TAU).clamp(MIN_D, 260.0)
+            ((self.girth(p, yy) - per) / std::f64::consts::TAU).clamp(MIN_D, 260.0)
         };
         if y <= 0.0 {
             at(y)
@@ -106,8 +118,10 @@ impl<'a> Fitter<'a> {
             Some(c) if y_w < c => c,
             _ => y_w,
         };
-        let d = self.d_at(p, q[1]);
-        let pts = self.info.ring_pts(ring_y, d);
+        let pts = match &self.hangs[pi] {
+            Some(h) if q[1] <= 0.0 => h.at(self.info, y_w, ring_y, self.girth(p, q[1])),
+            _ => loose(&self.info.ring_pts(ring_y, 0.0), self.info.ring(ring_y).c, self.d_at(p, q[1]), self.info.room(y_w)),
+        };
         let start = if p.back { RING_N / 2 } else { 0 };
         let a = at_arc(&pts, start, q[0]);
         [a[0], y_w, a[1]]
@@ -190,13 +204,18 @@ impl<'a> Fitter<'a> {
                 continue;
             }
             let (ia, ib) = (s.a[0].panel, s.b[0].panel);
+            let from_neck = pa[0][0].abs() < pa[pa.len() - 1][0].abs();
+            let ridge = s.ridge.and_then(|(sign, x, l)| self.info.ridge(sign, x, l).map(|r| (r, l)));
             let n = 16;
             for k in 0..=n {
                 let t = k as f64 / n as f64;
                 let qa = at_frac(&pa, t);
                 let qb = at_frac(&pb, 1.0 - t);
                 let (ma, mb) = (self.base(ia, qa), self.base(ib, qb));
-                let target = lerp(ma, mb, 0.5);
+                let target = match &ridge {
+                    Some((r, l)) => add(r.at(if from_neck { t } else { 1.0 - t } * l), [0.0, self.draft.panels[ia].d_top, 0.0]),
+                    None => lerp(ma, mb, 0.5),
+                };
                 self.corr[ia].push((qa, sub(target, ma)));
                 self.corr[ib].push((qb, sub(target, mb)));
             }
@@ -242,15 +261,17 @@ impl<'a> Fitter<'a> {
         let mut cap_x = Vec::new();
         let mut cap_y = Vec::new();
         let mut cap_f = Vec::new();
-        let total: f64 = sl.cap.windows(2).map(|w| d2(w[0], w[1])).sum();
-        let mut acc = 0.0;
+        let run = |part: &[P2]| -> f64 { part.windows(2).map(|w| d2(w[0], w[1])).sum::<f64>().max(1e-9) };
+        let top = sl.cap.len() / 2;
+        let (front_run, back_run) = (run(&sl.cap[..=top]), run(&sl.cap[top..]));
+        let mut f = 0.0;
         for (i, c) in sl.cap.iter().enumerate() {
             if i > 0 {
-                acc += d2(sl.cap[i - 1], *c);
+                f += 0.5 * d2(sl.cap[i - 1], *c) / if i <= top { front_run } else { back_run };
             }
             cap_x.push(c[0]);
             cap_y.push(c[1]);
-            cap_f.push(acc / total);
+            cap_f.push(f);
         }
         let n = 160;
         let mut table = Vec::with_capacity(n + 1);
@@ -274,12 +295,11 @@ impl<'a> Fitter<'a> {
                 table.push(self.torso(*bi, at_frac(&back, (f - 0.5) / 0.5)));
             }
         }
-        let (down, front_dir) = (arm.down, arm.front);
         let radius = sl.hw / std::f64::consts::TAU;
         let mut best = (f64::MAX, 100.0);
         let mut t = 60.0;
         while t < arm.length + 120.0 {
-            let c = add(arm.shoulder, mul(arm.axis, t));
+            let (c, down, front_dir) = arm.along(t);
             let mut err = 0.0;
             for (k, l) in table.iter().enumerate().step_by(4) {
                 let f = k as f64 / n as f64;
@@ -294,7 +314,7 @@ impl<'a> Fitter<'a> {
             }
             t += 2.0;
         }
-        let centre = add(arm.shoulder, mul(arm.axis, best.1));
+        let (centre, down, front_dir) = arm.along(best.1);
         Some(Loft { sign: sl.sign, table, centre, a: down, b: front_dir, radius, cap_x, cap_y, cap_f, bw: sl.bw, hw: sl.hw, ls: sl.ls, cuff: best.1 })
     }
 
