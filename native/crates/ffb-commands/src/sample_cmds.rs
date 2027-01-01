@@ -143,6 +143,11 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         None | Some(Value::Null) => None,
         Some(v) => Some(v.as_f64().filter(|x| (4.0..=40.0).contains(x)).ok_or_else(|| bad("particle_distance must be a number from 4 to 40"))?),
     };
+    if let Some(jersey) = (name == "tshirt").then(|| ffb_fabric::presets::find("cotton_jersey_knit")).flatten() {
+        let id = s.garment.fabrics.first().map_or(1, |f| f.id);
+        s.garment.fabrics = vec![ffb_fabric::presets::instantiate(&jersey, id, None)];
+        s.garment.default_fabric = Some(id);
+    }
     let mut ids: Vec<u32> = Vec::new();
     let mut origins: Vec<[f64; 2]> = Vec::new();
     for p in &draft.panels {

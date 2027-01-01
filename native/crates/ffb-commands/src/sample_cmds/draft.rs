@@ -313,6 +313,7 @@ const NECK_ROOM: f64 = 28.0;
 const NECK_DEPTH: f64 = 1.2;
 const SHOULDER_ROOM: f64 = 8.0;
 const SIDE_SHARE: f64 = 0.8;
+const FRONT_MORE: f64 = 40.0;
 
 /// Where the neck and shoulder points of one bodice lie on paper, the front first, then the back: the line
 /// between them is as long as the body's own shoulder line on both, and each point is as high over the chest
@@ -351,7 +352,9 @@ fn yoke(info: &Info, y0: f64, strap: Option<f64>, cut: &Cut, d_top: f64) -> Yoke
     let end = r.at(line);
     let x = (SIDE_SHARE * info.half_width(y0)).clamp(x_np + 10.0, end[0].abs().max(x_np + 10.0));
     let below = r.at(r.out_to(x))[1] - end[1];
-    let drop = [false, true].map(|back| (height[usize::from(back)] - (tape(x, back) - below)).clamp(0.15 * line, 0.7 * line));
+    let side = [tape(x, false) - below, tape(x, true) - below];
+    let point = [side[0].min(side[1] + FRONT_MORE), side[1]];
+    let drop = [0, 1].map(|k| (height[k] - point[k]).clamp(0.15 * line, 0.75 * line));
     Yoke { y0, x_np, line, height, drop }
 }
 
