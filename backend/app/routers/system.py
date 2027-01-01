@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from app.core import config, window_guard
+from app.core import config, window_guard, worker
 from app.core.window_guard import require_window, require_window_read
 from app.services import agent_programs, engine, recent, recovery
 
@@ -22,7 +22,8 @@ IMAGE_LIMIT = 20 * 1024 * 1024
 
 @router.get("/health")
 def health() -> dict:
-    return {"ok": True, "app": config.APP_NAME, "version": config.VERSION}
+    said = {"ok": True, "app": config.APP_NAME, "version": config.VERSION}
+    return {**said, "worker": True, "busy": worker.USE.busy()} if worker.on() else said
 
 
 @router.post("/window/key")

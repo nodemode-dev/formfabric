@@ -4,8 +4,18 @@ import math
 import unicodedata
 from pathlib import Path
 
+from app.core import worker
 from app.services import agent_paths, agents, assist, engine
 
+WORKER_INSTRUCTIONS = (
+    "This is a FormFabric worker: the garment pattern and 3D drape engine without a window, started by a program for one job. It holds a garment of "
+    "its own, empty at the start and gone when it stops; a garment open in the person's FormFabric window is another program's and is never changed here. "
+    "Start with file_open or sample_load, then pattern_get. Units are millimetres, x to the right and y up in the pattern plane. "
+    "Every change is one undoable step (history_undo) and runs without a question. "
+    "Files: give full absolute paths inside the worker's Agent folder or a folder it was started with; any other path is refused, and a file that "
+    "already exists is never replaced. Tools that need a window are not listed and say so when called. "
+    "GET /api/mcp/status with the same Authorization header reports the worker, and POST /api/worker/stop ends it."
+)
 INSTRUCTIONS = (
     "formfabric is a garment pattern and 3D drape app running on this computer; these tools change the garment its engine holds, "
     "which the formfabric window shows live when it is open. Start with pattern_get for the panels and "
@@ -57,6 +67,14 @@ def tools() -> list[dict]:
         for c in commands
     ]
     return [checked(t) for t in listed + assist.tools()]
+
+
+def offered() -> list[dict]:
+    return [t for t in tools() if not worker.hidden(command_of(t["name"]))] if worker.on() else tools()
+
+
+def instructions() -> str:
+    return WORKER_INSTRUCTIONS if worker.on() else INSTRUCTIONS
 
 
 def needs_engine(name) -> bool:
@@ -213,6 +231,8 @@ def _asks(tool: dict, plan, name: str, args: dict) -> bool:
 
 
 async def _asked(ask, name: str, said: str, outside: bool) -> str | None:
+    if worker.on():
+        return agents.switched_off()
     if len(said) > ASK_ARGS_MAX:
         return f"The arguments of this {name} call are too long to show the person in full ({len(said)} characters). Split the work into smaller calls."
     return await ask(name, said, outside) or agents.switched_off()
@@ -220,10 +240,10 @@ async def _asked(ask, name: str, said: str, outside: bool) -> str | None:
 
 async def call(name: str, args: dict, tool: dict, ask, who: str = "") -> dict:
     """The one path every agent call takes, over HTTP or stdio. ask(tool, question, outside) returns a refusal or None."""
-    problem = bad_args(name, args, tool)
+    problem = worker.refusal(command_of(name), name) or bad_args(name, args, tool)
     if problem:
         return refusal(problem)
-    off = agents.switched_off()
+    off =agents.switched_off()
     if off:
         return refusal(off)
     keys = path_keys(name, tool)
@@ -236,6 +256,8 @@ async def call(name: str, args: dict, tool: dict, ask, who: str = "") -> dict:
             plan = agent_paths.plan(command_of(name), args, keys)
     except agent_paths.Refused as exc:
         return refusal(str(exc))
+    if worker.on() and plan and plan.outside:
+        return refusal(worker.outside(name, plan.outside))
     title = tool.get("title") or name
     outside = bool(plan and plan.outside) or command_of(name) in agent_paths.STORED_WRITES
     if _asks(tool, plan, name, args):

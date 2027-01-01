@@ -3,7 +3,7 @@ import secrets
 import time
 import unicodedata
 
-from app.core import prefs
+from app.core import prefs, worker
 
 INAPP_HEADER = "x-formfabric-inapp"
 INAPP_TOKEN = secrets.token_urlsafe(24)
@@ -76,12 +76,16 @@ def pending() -> dict | None:
     return {k: first[k] for k in ("id", "tool", "who", "question", "always", "asked")}
 
 
+def _stored() -> dict:
+    return worker.prefs() if worker.on() else prefs.load()
+
+
 def switched_off() -> str | None:
-    return SWITCHED_OFF if prefs.load().get("agentsAllowed") is False else None
+    return SWITCHED_OFF if _stored().get("agentsAllowed") is False else None
 
 
 def status() -> dict:
-    stored = prefs.load()
+    stored = _stored()
     now = time.monotonic()
     return {"window": window_live(), "enabled": stored.get("agentsAllowed") is not False, "always": sorted(ALWAYS_TOOLS), "asking": bool(_queue),
             "waiting": len(_queue), "declined": sorted(t for t, until in _declined.items() if until > now), "seal": stored["seal"],

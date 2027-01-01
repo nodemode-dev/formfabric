@@ -27,7 +27,7 @@ pub fn command_line() -> Option<i32> {
     let first = args.next()?;
     let rest: Vec<OsString> = args.collect();
     match first.to_str()? {
-        "mcp" | "--mcp" | "agents" => Some(hand_over(first, rest)),
+        "mcp" | "--mcp" | "agents" | "worker" =>Some(hand_over(first, rest)),
         "run" if rest.first().is_some_and(|word| word == "mcp") => Some(hand_over(first, rest)),
         _ => None,
     }

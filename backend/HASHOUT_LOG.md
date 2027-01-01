@@ -2,6 +2,19 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.70.0 · 2027-01-01 · the worker
+
+- `worker_process.py`, `core/worker.py`, `routers/worker.py` · `formfabric-engine worker` is the engine with no window, for another program (FormCharacter first) to start, use and stop. The words, the ready line, the exit code and the ways to stop are FormSculpt's worker's, so FormCharacter needs one starter. It differs where FormFabric does: MCP is at `/api/mcp` (the ready line names it), a missing key answers 401 there as before, and the rules below on the person's data folder.
+- Why a command and not a variable · `core/worker.py` :: `start()` is the one thing that lets a change run without the person's yes, and only `worker_process.py` calls it. A variable would let whatever starts the app take the question out of the open window. `own_environment` also drops every `FFB_` variable, so a worker started from inside a FormFabric does not get its port, claim code or frontend.
+- `core/worker.py` :: `allows_agents` · the person's switch counts for a worker too, read from the `preferences.json` of their own FormFabric (`FORMFABRIC_DATA_DIR`, else the home folder's `Formfabric`) at the start and before every change. It is read without the keychain seal, since asking a Mac's keychain could raise a prompt with no window; only an off is taken from the file, so a file edited by hand can lock a worker out but gain it nothing it did not have.
+- `services/agent_paths.py` :: `granted`, `_of_the_person` · the worker's folders are its own `Agent` folder and the `--allow` ones, never the person's `agentFolders` list. The person's data folder stays closed even under an `--allow` that contains it, as it is for every other agent. Everything else (stages, no links, no hard links, never replacing a file) is the same code.
+- `services/mcp_tools.py` :: `_asked` · a worker passes the two questions, after the switch. The second one (a format that writes companion files) needs no check of its own: the files land beside the one that was named, in a folder that was allowed.
+- `core/worker.py` :: `NEEDS_WINDOW` · what plays in the 3D View, the picture of the window, the Live Link, the hand-over into the project open in FormShot, and the stored library folders. They leave `tools/list` but answer with a sentence when called.
+- `main.py` :: `lifespan` · a worker issues its key and starts nothing else: no journal, autosave, `window-link.json`, keychain read, terminal or claim. Every window route stays shut, because nobody is given the window key. It writes `worker.json`, not `window-link.json`, so a connector that looks for the window does not find a worker; 8380 is refused for the same reason.
+- `worker_process.py` :: `own_data` · a folder that holds `window-link.json`, `preferences.json` or `Garments` is a window's, wherever it is: claiming it could stop a left-over engine of the app.
+- `worker_process.py` :: `end_soon`, `_leave` · a long `sim_settle` runs in a thread that Python waits for at exit, so the process ends itself after `GRACE` seconds. uvicorn's own signal handling is off, because it raises the signal again after the shutdown and would skip the clean-up.
+- `core/worker.py` :: `CountUse` · only calls with the key stop the idle clock, so a stranger asking `/api/health` cannot keep a worker alive.
+
 ## v0.67.3 · 2026-12-25 · what a restore repeats, and whose file the garment is
 
 - `services/recovery.py` :: `REPLAY_PREFIXES` · the groups added since the list was written (`grade`, `generate`, `tight`, `drape`, `shape`, `tissue`, `attach`, `hair`, `pleat_stitch`, `mesh`) join. The set stays a list of what is repeated, not of what is not: a new command that reads the running simulation or a file would otherwise be run blindly in a restore. So a new group has to be added here, which the wiki's Recovery page now says.
