@@ -190,13 +190,18 @@ impl<'a> Fitter<'a> {
                 continue;
             }
             let (ia, ib) = (s.a[0].panel, s.b[0].panel);
+            let from_neck = pa[0][0].abs() < pa[pa.len() - 1][0].abs();
+            let ridge = s.ridge.and_then(|(sign, x, l)| self.info.ridge(sign, x, l).map(|r| (r, l)));
             let n = 16;
             for k in 0..=n {
                 let t = k as f64 / n as f64;
                 let qa = at_frac(&pa, t);
                 let qb = at_frac(&pb, 1.0 - t);
                 let (ma, mb) = (self.base(ia, qa), self.base(ib, qb));
-                let target = lerp(ma, mb, 0.5);
+                let target = match &ridge {
+                    Some((r, l)) => add(r.at(if from_neck { t } else { 1.0 - t } * l), [0.0, self.draft.panels[ia].d_top, 0.0]),
+                    None => lerp(ma, mb, 0.5),
+                };
                 self.corr[ia].push((qa, sub(target, ma)));
                 self.corr[ib].push((qb, sub(target, mb)));
             }
@@ -242,15 +247,17 @@ impl<'a> Fitter<'a> {
         let mut cap_x = Vec::new();
         let mut cap_y = Vec::new();
         let mut cap_f = Vec::new();
-        let total: f64 = sl.cap.windows(2).map(|w| d2(w[0], w[1])).sum();
-        let mut acc = 0.0;
+        let run = |part: &[P2]| -> f64 { part.windows(2).map(|w| d2(w[0], w[1])).sum::<f64>().max(1e-9) };
+        let top = sl.cap.len() / 2;
+        let (front_run, back_run) = (run(&sl.cap[..=top]), run(&sl.cap[top..]));
+        let mut f = 0.0;
         for (i, c) in sl.cap.iter().enumerate() {
             if i > 0 {
-                acc += d2(sl.cap[i - 1], *c);
+                f += 0.5 * d2(sl.cap[i - 1], *c) / if i <= top { front_run } else { back_run };
             }
             cap_x.push(c[0]);
             cap_y.push(c[1]);
-            cap_f.push(acc / total);
+            cap_f.push(f);
         }
         let n = 160;
         let mut table = Vec::with_capacity(n + 1);

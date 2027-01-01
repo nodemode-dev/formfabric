@@ -101,6 +101,10 @@ pub struct Info {
     ring_y0: f64,
     legs: [Vec<Ring>; 2],
     leg_y0: f64,
+    pub(super) points: Vec<V>,
+    pub(super) triangles: Vec<[u32; 3]>,
+    pub(super) arm_points: Vec<bool>,
+    pub(super) y_cut: f64,
 }
 
 fn hull(points: &mut Vec<[f64; 2]>) -> Vec<[f64; 2]> {
@@ -168,6 +172,24 @@ fn is_arm(name: &str) -> bool {
     ["arm", "wrist", "hand", "finger", "metacarpal", "thumb"].iter().any(|k| n.contains(k))
 }
 
+/// The joints that carry an arm: everything that hangs from a shoulder joint, whatever its rig calls it (the
+/// body pack's fingers are `index_01_l`, `ring_01_l`), and the twist joints beside it that are named for an arm.
+fn arm_joints(body: &Body, chains: &[measure::ArmChain]) -> Vec<bool> {
+    (0..body.joints.len())
+        .map(|i| {
+            let mut at = Some(i);
+            for _ in 0..body.joints.len() {
+                let Some(j) = at.filter(|j| *j < body.joints.len()) else { break };
+                if chains.iter().any(|c| c.shoulder == j) {
+                    return true;
+                }
+                at = body.joints[j].parent.map(usize::from);
+            }
+            is_arm(&body.joints[i].name)
+        })
+        .collect()
+}
+
 impl Info {
     pub fn new(body: &Body) -> Option<Info> {
         let pos = skin::posed_positions(body);
@@ -209,10 +231,11 @@ impl Info {
         }
         let neck_girth = full.girth((y_neck + 25.0) as f32).map(f64::from).unwrap_or(330.0);
         let neck_r = neck_girth / std::f64::consts::TAU;
+        let on_arm = arm_joints(body, &chains);
         let mask: Vec<bool> = (0..pos.len())
             .map(|i| {
                 let w = &body.weights[i];
-                let s: f32 = w.iter().filter(|(j, _)| body.joints.get(usize::from(*j)).is_some_and(|jj| is_arm(&jj.name))).map(|(_, x)| *x).sum();
+                let s: f32 = w.iter().filter(|(j, _)| on_arm.get(usize::from(*j)).copied().unwrap_or(false)).map(|(_, x)| *x).sum();
                 s > 0.5
             })
             .collect();
@@ -391,6 +414,10 @@ impl Info {
             ring_y0: y_lo,
             legs,
             leg_y0,
+            points: pos.iter().map(|p| v64(*p)).collect(),
+            triangles: body.triangles.clone(),
+            arm_points: mask,
+            y_cut,
         })
     }
 
@@ -450,12 +477,12 @@ impl Info {
         let mut v = 0.0;
         let mut prev = self.column_point(yw, d_at(0.0), arc, back);
         while v < v_target - 1e-9 {
-            let step = (v_target - v).min(8.0);
+            let step = (v_target - v).min(6.0);
             let mut dy = step;
-            for _ in 0..3 {
+            for _ in 0..4 {
                 let p = self.column_point(yw + dy, d_at(v + step), arc, back);
                 let l = len(sub(p, prev)).max(1e-6);
-                dy = (dy * step / l).clamp(0.2 * step, 1.6 * step);
+                dy = (dy * step / l).clamp(0.01 * step, step);
             }
             prev = self.column_point(yw + dy, d_at(v + step), arc, back);
             yw += dy;
@@ -464,28 +491,8 @@ impl Info {
         yw
     }
 
-    pub fn march_len(&self, y0: f64, y1: f64, arc: f64, back: bool, d: f64) -> f64 {
-        let mut yw = y0;
-        let mut v = 0.0;
-        let mut prev = self.column_point(yw, d, arc, back);
-        let step = 6.0;
-        while yw < y1 && v < 1500.0 {
-            let mut dy = step;
-            for _ in 0..3 {
-                let p = self.column_point(yw + dy, d, arc, back);
-                let l = len(sub(p, prev)).max(1e-6);
-                dy = (dy * step / l).clamp(0.2 * step, 1.6 * step);
-            }
-            let next = self.column_point(yw + dy, d, arc, back);
-            if yw + dy >= y1 {
-                let t = (y1 - yw) / dy;
-                return v + step * t;
-            }
-            prev = next;
-            yw += dy;
-            v += step;
-        }
-        v
+    pub fn half_width(&self, y: f64) -> f64 {
+        self.ring_pts(y, 0.0).iter().map(|p| p[0].abs()).fold(0.0, f64::max)
     }
 
     pub fn ring_perimeter(&self, y: f64) -> f64 {
@@ -552,22 +559,4 @@ pub fn at_arc(pts: &[[f64; 2]], start: usize, s: f64) -> [f64; 2] {
         left -= l;
         i += dir;
     }
-}
-
-pub fn arc_to_x(pts: &[[f64; 2]], start: usize, dir: isize, x: f64) -> f64 {
-    let n = pts.len();
-    let mut i = start as isize;
-    let mut acc = 0.0;
-    for _ in 0..n {
-        let a = pts[i.rem_euclid(n as isize) as usize];
-        let b = pts[(i + dir).rem_euclid(n as isize) as usize];
-        let l = dist2(a, b);
-        if (a[0] - x) * (b[0] - x) <= 0.0 && (a[0] - b[0]).abs() > 1e-12 {
-            let t = (x - a[0]) / (b[0] - a[0]);
-            return acc + l * t;
-        }
-        acc += l;
-        i += dir;
-    }
-    acc
 }

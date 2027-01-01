@@ -2,6 +2,8 @@ mod draft;
 mod fit;
 mod info;
 mod legs;
+mod shoulder;
+mod size;
 
 use ffb_pattern::Place3D;
 use serde_json::{json, Value};
@@ -34,6 +36,8 @@ fn load_schema() -> Value {
         "properties": {
             "name": {"type": "string", "enum": ["tshirt", "skirt", "dress", "trousers", "shorts"], "description": "Sample garment, as listed by sample.list."},
             "body": {"type": ["integer", "string"], "description": "Body id in the project, or the name of a library body to load (body.list shows them). Defaults to the first body, or when the project has none to the first library body: Blender Female with the base mesh pack installed, else MPFB2 Female."},
+            "size": {"type": "string", "enum": size::LETTERS, "description": "Letter size to cut the T-shirt to, worn by the body as it is: a size larger than the body hangs loose, a smaller one is tight. Leave out to cut it to the body's own measurements. T-shirt only."},
+            "size_chart": {"type": "string", "enum": ["women", "men"], "description": "Which size chart the letter is read from. Defaults to men for a body with Male in its name, else women."},
             "force": {"type": "boolean", "default": false, "description": "Replace a project that has unsaved edits. Without it the call fails with the code unsaved_changes so the caller can ask the user to confirm."},
             "particle_distance": {"type": "number", "minimum": 4, "maximum": 40, "description": "Simulation particle spacing of every panel in millimetres; default 22. Smaller gives finer folds and costs time (about four times the points at half the spacing)."}
         },
@@ -117,10 +121,19 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     if !force && !s.garment.panels.is_empty() && s.history.can_undo() {
         return Err(CommandError::new("unsaved_changes", "the open project has edits that a sample would replace together with its undo history; save it first, or call again with force true to replace it"));
     }
+    let letter = a.get("size").filter(|v| !v.is_null()).map(|v| v.as_str().filter(|l| size::LETTERS.contains(l)).ok_or_else(|| bad(format!("size must be one of {}", size::LETTERS.join(", "))))).transpose()?;
+    if letter.is_some() && name != "tshirt" {
+        return Err(bad("size works on the tshirt sample; the others are cut to the body"));
+    }
     let bi = pick_body(s, a)?;
     let info = info::Info::new(&s.bodies[bi]).ok_or_else(|| CommandError::new("invalid_geometry", "this body has no skeleton with arms and a neck, so a sample cannot be drafted on it"))?;
+    let men = match a.get("size_chart").and_then(Value::as_str) {
+        Some(chart) => chart == "men",
+        None => s.bodies[bi].name.to_lowercase().split(|c: char| !c.is_alphabetic()).any(|w| w == "male"),
+    };
+    let cut = letter.and_then(|l| size::Cut::letter(&info, l, men)).unwrap_or_else(|| size::Cut::body(&info));
     let draft = match name {
-        "tshirt" => draft::tshirt(&info),
+        "tshirt" => draft::tshirt(&info, &cut),
         "skirt" => draft::skirt(&info),
         "trousers" => legs::draft(&info, true),
         "shorts" => legs::draft(&info, false),

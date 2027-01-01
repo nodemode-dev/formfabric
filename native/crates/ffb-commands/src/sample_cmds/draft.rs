@@ -1,6 +1,7 @@
 use serde_json::{json, Value};
 
-use super::info::{arc_to_x, Info, RING_N};
+use super::info::Info;
+use super::size::Cut;
 
 pub type P2 = [f64; 2];
 
@@ -68,6 +69,8 @@ pub struct SeamDraft {
     pub a: Vec<SpanRef>,
     pub b: Vec<SpanRef>,
     pub fix: bool,
+    /// A shoulder seam lies on the body's shoulder line: its side, where it starts beside the neck, its length.
+    pub ridge: Option<(f64, f64, f64)>,
 }
 
 pub struct Draft {
@@ -83,7 +86,11 @@ pub(super) fn span(panel: usize, run: &str) -> SpanRef {
 }
 
 pub(super) fn seam(name: &str, a: Vec<SpanRef>, b: Vec<SpanRef>, fix: bool) -> SeamDraft {
-    SeamDraft { name: name.to_string(), a, b, fix }
+    SeamDraft { name: name.to_string(), a, b, fix, ridge: None }
+}
+
+fn shoulder_seam(name: &str, a: SpanRef, b: SpanRef, sign: f64, y: &Yoke) -> SeamDraft {
+    SeamDraft { name: name.to_string(), a: vec![a], b: vec![b], fix: true, ridge: Some((sign, y.x_np, y.line)) }
 }
 
 pub fn bez(p: [P2; 4], t: f64) -> P2 {
@@ -224,19 +231,10 @@ impl PanelDraft {
     }
 }
 
-fn arm_ring_arcs(info: &Info, y: f64, d: f64, x: f64) -> (f64, f64) {
-    let pts = info.ring_pts(y, d);
-    let xm = pts.iter().map(|p| p[0]).fold(f64::MIN, f64::max) - 1.0;
-    let x = x.min(xm);
-    (arc_to_x(&pts, 0, 1, x), arc_to_x(&pts, RING_N / 2, -1, x))
-}
-
 struct Bod {
     side: Vec<P2>,
-    ad_sp: f64,
-    ad_np: f64,
-    xsp: f64,
-    xnp: f64,
+    np: P2,
+    sp: P2,
     drop: f64,
     arm_in: f64,
     arm_lo: f64,
@@ -244,7 +242,7 @@ struct Bod {
 }
 
 fn armhole_curve(b: &Bod, ua: P2, sp: P2) -> Vec<P2> {
-    let ad = b.ad_sp;
+    let ad = sp[1];
     let dx = ua[0] - sp[0];
     let p1 = [sp[0] - b.arm_in, ad * 0.6];
     let p2 = [sp[0] + 0.50 * dx, ua[1] + b.arm_lo * ad];
@@ -255,8 +253,7 @@ fn armhole_curve(b: &Bod, ua: P2, sp: P2) -> Vec<P2> {
 fn bodice(b: &Bod) -> (Vec<DPt>, Vec<(String, usize, usize)>, Vec<P2>) {
     let last = *b.side.last().unwrap_or(&[200.0, -300.0]);
     let ua = b.side[0];
-    let sp = [b.xsp, b.ad_sp];
-    let np = [b.xnp, b.ad_np];
+    let (sp, np) = (b.sp, b.np);
     let mut bd = Builder::start([-last[0], last[1]]);
     bd.line_to("hem", [last[0], last[1]]);
     let right: Vec<P2> = b.side.iter().rev().copied().collect();
@@ -272,7 +269,7 @@ fn bodice(b: &Bod) -> (Vec<DPt>, Vec<(String, usize, usize)>, Vec<P2>) {
     let mut neck = Vec::new();
     for k in 0..=b.neck_steps {
         let a = std::f64::consts::PI * k as f64 / b.neck_steps as f64;
-        neck.push([np[0] * a.cos(), b.ad_np - b.drop * a.sin()]);
+        neck.push([np[0] * a.cos(), np[1] - b.drop * a.sin()]);
     }
     bd.curve("neck", &neck, false);
     bd.line_to("shoulder_l", [-sp[0], sp[1]]);
@@ -312,37 +309,68 @@ fn interp(poly: &[P2], y: f64) -> f64 {
     pts[pts.len() - 1][0]
 }
 
-fn shoulder_dims(info: &Info, y0: f64, strap: Option<f64>, d_top: f64) -> (f64, f64, f64, f64, f64, f64) {
-    let sw = info.measure("shoulder_width");
-    let x_np = info.neck_r + 14.0;
-    let y_np = info.y_neck + 6.0;
-    let (x_sp, y_sp) = match strap {
-        None => (sw * 0.5 + 8.0, info.y_sp - 3.0),
-        Some(w) => (x_np + w, info.y_neck - 12.0 - w * 0.12),
+const NECK_ROOM: f64 = 28.0;
+const NECK_DEPTH: f64 = 1.2;
+const SHOULDER_ROOM: f64 = 8.0;
+const SIDE_SHARE: f64 = 0.8;
+
+/// Where the neck and shoulder points of one bodice lie on paper, the front first, then the back: the line
+/// between them is as long as the body's own shoulder line on both, and each point is as high over the chest
+/// line as a tape over that side of the body says.
+#[derive(Clone, Copy)]
+struct Yoke {
+    y0: f64,
+    x_np: f64,
+    line: f64,
+    height: [f64; 2],
+    drop: [f64; 2],
+}
+
+impl Yoke {
+    fn neck(&self, back: bool) -> P2 {
+        [self.x_np, self.height[usize::from(back)]]
+    }
+
+    fn shoulder(&self, back: bool) -> P2 {
+        let k = usize::from(back);
+        [self.x_np + (self.line * self.line - self.drop[k] * self.drop[k]).sqrt(), self.height[k] - self.drop[k]]
+    }
+}
+
+fn yoke(info: &Info, y0: f64, strap: Option<f64>, cut: &Cut, d_top: f64) -> Yoke {
+    let x_np = info.neck_r + NECK_ROOM + cut.neck();
+    let wide = info.measure("shoulder_width") * 0.5 + SHOULDER_ROOM;
+    let plain = (wide - x_np).max(40.0);
+    let tape = |x: f64, back: bool| 0.5 * (info.over(x, y0, back, d_top) + info.over(-x, y0, back, d_top));
+    let height = [tape(x_np, false), tape(x_np, true)];
+    let Some(r) = info.ridge(1.0, x_np, strap.unwrap_or(plain * 1.3) + cut.shoulder().max(0.0) + 20.0) else {
+        let line = strap.unwrap_or(plain);
+        return Yoke { y0, x_np, line, height, drop: [0.35 * line; 2] };
     };
-    let (nf, nb) = arm_ring_arcs(info, y_np, d_top, x_np);
-    let (sf, sb) = arm_ring_arcs(info, y_sp, d_top, x_sp);
-    let ad_sp = 0.5 * (info.march_len(y0, y_sp, sf, false, d_top) + info.march_len(y0, y_sp, sb, true, d_top));
-    let ad_np = 0.5 * (info.march_len(y0, y_np, nf, false, d_top) + info.march_len(y0, y_np, nb, true, d_top));
-    (ad_sp, ad_np, nf, nb, sf, sb)
+    let line = (strap.unwrap_or_else(|| r.out_to(wide)) + cut.shoulder()).clamp(20.0, r.total());
+    let end = r.at(line);
+    let x = (SIDE_SHARE * info.half_width(y0)).clamp(x_np + 10.0, end[0].abs().max(x_np + 10.0));
+    let below = r.at(r.out_to(x))[1] - end[1];
+    let drop = [false, true].map(|back| (height[usize::from(back)] - (tape(x, back) - below)).clamp(0.15 * line, 0.7 * line));
+    Yoke { y0, x_np, line, height, drop }
 }
 
 fn armhole_target(info: &Info) -> f64 {
     std::f64::consts::PI * info.arms[0].root_radius() * 1.02
 }
 
-#[allow(clippy::type_complexity)]
-fn fit_armhole(info: &Info, cw: f64, strap: Option<f64>, d_top: f64) -> (f64, f64, f64, f64, f64, f64, f64) {
-    let target = armhole_target(info);
-    let mut delta = 12.0;
+fn fit_armhole(info: &Info, cw: f64, strap: Option<f64>, cut: &Cut, d_top: f64) -> Yoke {
+    let target = armhole_target(info) + 2.0 * cut.depth();
+    let mut delta = (12.0 + cut.depth()).max(4.0);
     loop {
-        let y0 = info.y_armpit - delta;
-        let (ad_sp, ad_np, nf, _nb, sf, _sb) = shoulder_dims(info, y0, strap, d_top);
-        let probe = Bod { side: vec![[cw, 0.0], [cw, -100.0]], ad_sp, ad_np, xsp: sf, xnp: nf, drop: 60.0, arm_in: if strap.is_some() { 16.0 } else { 4.0 }, arm_lo: if strap.is_some() { 0.16 } else { 0.10 }, neck_steps: 4 };
-        let len = poly_len(&armhole_curve(&probe, [cw, 0.0], [sf, ad_sp]));
-        if len >= target || delta > 90.0 {
-            let (a, b, c, d, e, f) = shoulder_dims(info, y0, strap, d_top);
-            return (y0, a, b, c, d, e, f);
+        let y = yoke(info, info.y_armpit - delta, strap, cut, d_top);
+        let hole = |back: bool| -> f64 {
+            let (np, sp) = (y.neck(back), y.shoulder(back));
+            let probe = Bod { side: vec![[cw, 0.0], [cw, -100.0]], np, sp, drop: 60.0, arm_in: if strap.is_some() { 16.0 } else { 4.0 }, arm_lo: if strap.is_some() { 0.16 } else { 0.10 }, neck_steps: 4 };
+            poly_len(&armhole_curve(&probe, [cw, 0.0], sp))
+        };
+        if 0.5 * (hole(false) + hole(true)) >= target || delta > 90.0 + cut.depth().max(0.0) {
+            return y;
         }
         delta += 3.0;
     }
@@ -352,36 +380,39 @@ pub(super) fn finish_panel(name: &str, kind: Kind, back: bool, built: (Vec<DPt>,
     PanelDraft { name: name.to_string(), kind, back, pts: built.0, runs: built.1, y0, side_sum, hip_clamp: None, ad: 200.0, d_top: 10.0, sleeve: None, leg: None, pd: 22.0, notches: Vec::new(), march: kind == Kind::Bodice }
 }
 
-fn sleeve_panel(info: &Info, arm_index: usize, ah_f: f64, ah_b: f64, name: &str) -> (PanelDraft, f64) {
+fn sleeve_panel(info: &Info, arm_index: usize, ah_f: f64, ah_b: f64, cut: &Cut, name: &str) -> (PanelDraft, f64) {
     let arm = &info.arms[arm_index];
-    let ls = (info.measure("arm_length") * 0.32).clamp(100.0, 260.0);
+    let ls = ((info.measure("arm_length") * 0.32).clamp(100.0, 260.0) + cut.sleeve()).max(80.0);
     let a_c0 = ls * 0.9 + 30.0;
     let tau = std::f64::consts::TAU;
-    let hw = tau * (arm.radius(a_c0) + 15.0);
-    let target = (ah_f + ah_b) * 0.5 * 1.02;
-    let bw = (tau * (arm.radius(60.0) + 14.0)).min(0.80 * (ah_f + ah_b)).max(hw * 1.05);
-    let h = bw * 0.5;
-    let half = |ch: f64| -> Vec<P2> { bez_poly([[0.0, 0.0], [0.30 * h, 0.10 * ch], [0.55 * h, 0.98 * ch], [h, ch]], 24) };
-    let (mut lo, mut hi) = (5.0, 400.0);
-    for _ in 0..60 {
-        let mid = 0.5 * (lo + hi);
-        if poly_len(&half(mid)) < target {
-            lo = mid;
-        } else {
-            hi = mid;
+    let hw = (tau * (arm.radius(a_c0) + 15.0) + 0.8 * cut.upper_arm()).max(tau * (arm.radius(a_c0) + 3.0));
+    let bw = (tau * (arm.radius(60.0) + 14.0) + cut.upper_arm()).max(tau * (arm.radius(60.0) + 3.0)).min(0.80 * (ah_f + ah_b)).max(hw * 1.05);
+    let half = |h: f64, ch: f64| -> Vec<P2> { bez_poly([[0.0, 0.0], [0.30 * h, 0.10 * ch], [0.55 * h, 0.98 * ch], [h, ch]], 24) };
+    let solve = |lo: f64, hi: f64, short: &dyn Fn(f64) -> bool| -> f64 {
+        let (mut lo, mut hi) = (lo, hi);
+        for _ in 0..60 {
+            let mid = 0.5 * (lo + hi);
+            if short(mid) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
         }
-    }
-    let ch = 0.5 * (lo + hi);
-    let left = half(ch);
+        0.5 * (lo + hi)
+    };
+    let high = |h: f64| solve(5.0, 400.0, &|ch| poly_len(&half(h, ch)) + poly_len(&half(bw - h, ch)) < (ah_f + ah_b) * 1.02);
+    let h = solve(0.3 * bw, 0.7 * bw, &|h| poly_len(&half(h, high(h))) < ah_f * 1.02);
+    let ch = high(h);
+    let (left, right) = (half(h, ch), half(bw - h, ch));
     let mut cap: Vec<P2> = left.clone();
-    for p in left.iter().rev().skip(1) {
+    for p in right.iter().rev().skip(1) {
         cap.push([bw - p[0], p[1]]);
     }
     let hl = (bw - hw) * 0.5;
     let mut bd = Builder::start([hl, -ls]);
     bd.line_to("hem", [hl + hw, -ls]);
     bd.line_to("side_r", [bw, 0.0]);
-    let sb: Vec<P2> = left.iter().step_by(4).map(|p| [bw - p[0], p[1]]).collect();
+    let sb: Vec<P2> = right.iter().step_by(4).map(|p| [bw - p[0], p[1]]).collect();
     let sf: Vec<P2> = left.iter().rev().step_by(4).copied().collect();
     bd.curve("cap_b", &sb, false);
     bd.curve("cap_f", &sf, false);
@@ -409,15 +440,15 @@ fn lens(pts: &[DPt], runs: &[(String, usize, usize)], name: &str) -> f64 {
 }
 
 #[allow(clippy::type_complexity)]
-pub fn tshirt(info: &Info) -> Draft {
-    let b = info.measure("bust").max(600.0);
-    let h = info.measure("hip").max(700.0);
+pub fn tshirt(info: &Info, cut: &Cut) -> Draft {
+    let (b, h) = (cut.bust, cut.hip);
     let ease = 100.0;
-    let hem_y = info.y_hip - 20.0;
+    let hem_y = info.y_hip - 20.0 - cut.length();
     let chest = b + ease;
     let hem = chest.max(h + 50.0);
     let d_top = 10.0;
-    let (y0, ad_sp, ad_np, nf, nb, sf, sb) = fit_armhole(info, chest / 4.0 + 5.0, None, d_top);
+    let yoke = fit_armhole(info, chest / 4.0 + 5.0, None, cut, d_top);
+    let y0 = yoke.y0;
     let lh = y0 - hem_y;
     let mk = |back: bool| -> (Vec<DPt>, Vec<(String, usize, usize)>, Vec<P2>) {
         let sgn = if back { -1.0 } else { 1.0 };
@@ -425,11 +456,9 @@ pub fn tshirt(info: &Info) -> Draft {
         let hwd = hem / 4.0 + 5.0 * sgn;
         bodice(&Bod {
             side: vec![[cw, 0.0], [hwd, -lh]],
-            ad_sp,
-            ad_np,
-            xsp: if back { sb } else { sf },
-            xnp: if back { nb } else { nf },
-            drop: if back { 22.0 } else { info.neck_r * 1.35 },
+            np: yoke.neck(back),
+            sp: yoke.shoulder(back),
+            drop: if back { 22.0 } else { yoke.x_np * NECK_DEPTH },
             arm_in: 4.0,
             arm_lo: 0.10,
             neck_steps: if back { 6 } else { 8 },
@@ -443,13 +472,14 @@ pub fn tshirt(info: &Info) -> Draft {
     );
     let mut front = finish_panel("T-Shirt Front", Kind::Bodice, false, (fp, fr), y0, sumt.clone());
     let mut back = finish_panel("T-Shirt Back", Kind::Bodice, true, (bp, br), y0, sumt);
-    front.ad = ad_sp;
-    back.ad = ad_sp;
+    front.ad = yoke.shoulder(false)[1];
+    back.ad = yoke.shoulder(true)[1];
     front.d_top = d_top;
     back.d_top = d_top;
     let ah_f = poly_len(&fah);
     let ah_b = poly_len(&bah);
-    let (sleeve_l, ch) = sleeve_panel(info, 0, ah_f, ah_b, "T-Shirt Sleeve L");
+    let (sleeve_l, ch) = sleeve_panel(info, 0, ah_f, ah_b, cut, "T-Shirt Sleeve L");
+    let (sleeve_length, sleeve_width) = sleeve_l.sleeve.as_ref().map_or((0.0, 0.0), |s| (s.ls + ch, s.bw));
     let cap_len = lens(&sleeve_l.pts, &sleeve_l.runs, "cap_f") + lens(&sleeve_l.pts, &sleeve_l.runs, "cap_b");
     let sleeve_r = mirrored_sleeve(sleeve_l.clone(), "T-Shirt Sleeve R");
     front.notches = vec![("shoulder_r".into(), 0.0), ("armhole_r".into(), 0.0)];
@@ -462,8 +492,8 @@ pub fn tshirt(info: &Info) -> Draft {
     let seams = vec![
         seam("side +x", vec![span(0, "side_r")], vec![span(1, "side_l")], true),
         seam("side -x", vec![span(0, "side_l")], vec![span(1, "side_r")], true),
-        seam("shoulder +x", vec![span(0, "shoulder_r")], vec![span(1, "shoulder_l")], true),
-        seam("shoulder -x", vec![span(0, "shoulder_l")], vec![span(1, "shoulder_r")], true),
+        shoulder_seam("shoulder +x", span(0, "shoulder_r"), span(1, "shoulder_l"), 1.0, &yoke),
+        shoulder_seam("shoulder -x", span(0, "shoulder_l"), span(1, "shoulder_r"), -1.0, &yoke),
         seam("sleeve tube +x", vec![span(2, "side_l")], vec![span(2, "side_r")], false),
         seam("sleeve tube -x", vec![span(3, "side_l")], vec![span(3, "side_r")], false),
         seam("cap front +x", vec![span(2, "cap_f")], vec![span(0, "armhole_r")], false),
@@ -474,7 +504,8 @@ pub fn tshirt(info: &Info) -> Draft {
     let report = json!({
         "bust": b, "hip": h, "chest_ease": ease, "armhole_front": ah_f, "armhole_back": ah_b, "cap_length": cap_len,
         "cap_ease_percent": (cap_len / (ah_f + ah_b) - 1.0) * 100.0, "cap_height": ch, "hem_y": hem_y, "chest_line_y": y0,
-        "shoulder_arcs": [sf, sb], "neck_arcs": [nf, nb]
+        "size": cut.size, "size_chart": cut.chart, "neck_width": 2.0 * yoke.x_np, "shoulder_seam": yoke.line,
+        "finished": {"chest": chest, "hem": hem, "length": yoke.neck(true)[1] + lh, "shoulder_width": 2.0 * yoke.shoulder(true)[0], "sleeve": sleeve_length, "upper_arm": sleeve_width}
     });
     Draft { title: "Basic T-Shirt".into(), panels, seams, report, circles: false }
 }
@@ -574,7 +605,8 @@ pub fn dress(info: &Info) -> Draft {
     let hem_y = info.y_knee + 45.0;
     let d_top = 10.0;
     let chest_half = (b + 60.0) / 4.0;
-    let (y0, ad_sp, ad_np, nf, nb, sf, sb) = fit_armhole(info, chest_half - 5.0, Some(48.0), d_top);
+    let yoke = fit_armhole(info, chest_half - 5.0, Some(48.0), &Cut::body(info), d_top);
+    let y0 = yoke.y0;
     let waist_drop = (info.y_waist - y0).min(-120.0);
     let waist_half = clear_taper(info, (w + 80.0) / 4.0, chest_half - 10.0, y0 + waist_drop, y0);
     let hip_half = (h + 60.0) / 4.0;
@@ -588,10 +620,8 @@ pub fn dress(info: &Info) -> Draft {
         let sgn = if back { -1.0 } else { 1.0 };
         bodice(&Bod {
             side: side(sgn),
-            ad_sp,
-            ad_np,
-            xsp: if back { sb } else { sf },
-            xnp: if back { nb } else { nf },
+            np: yoke.neck(back),
+            sp: yoke.shoulder(back),
             drop: if back { 40.0 } else { info.neck_r * 1.9 },
             arm_in: 16.0,
             arm_lo: 0.16,
@@ -605,15 +635,15 @@ pub fn dress(info: &Info) -> Draft {
     let mut front = finish_panel("Dress Front", Kind::Bodice, false, (fp, fr), y0, table.clone());
     let mut back = finish_panel("Dress Back", Kind::Bodice, true, (bp, br), y0, table);
     for p in [&mut front, &mut back] {
-        p.ad = ad_sp;
+        p.ad = yoke.shoulder(p.back)[1];
         p.d_top = d_top;
         p.hip_clamp = Some(info.y_hip);
     }
     let seams = vec![
         seam("side +x", vec![span(0, "side_r")], vec![span(1, "side_l")], true),
         seam("side -x", vec![span(0, "side_l")], vec![span(1, "side_r")], true),
-        seam("shoulder +x", vec![span(0, "shoulder_r")], vec![span(1, "shoulder_l")], true),
-        seam("shoulder -x", vec![span(0, "shoulder_l")], vec![span(1, "shoulder_r")], true),
+        shoulder_seam("shoulder +x", span(0, "shoulder_r"), span(1, "shoulder_l"), 1.0, &yoke),
+        shoulder_seam("shoulder -x", span(0, "shoulder_l"), span(1, "shoulder_r"), -1.0, &yoke),
     ];
     let report = json!({"bust": b, "waist": w, "hip": h, "hem_y": hem_y, "chest_line_y": y0, "waist_finished": 4.0 * waist_half});
     Draft { title: "Sleeveless Dress".into(), panels: vec![front, back], seams, report, circles: false }
