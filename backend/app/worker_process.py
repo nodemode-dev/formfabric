@@ -26,6 +26,7 @@ APP_FILES = ("window-link.json", "preferences.json", "Garments")
 IDLE = 900
 GRACE = 5
 LOOK = 0.5
+ABOVE = os.getppid()
 
 
 class CannotStart(RuntimeError):
@@ -280,7 +281,7 @@ def _serve(sock: socket.socket, data: Path, theirs: Path, folders: list[str], pa
 
 
 def _leave() -> None:
-    if _one_file():
+    if _one_file() and os.getppid() != ABOVE:
         shutil.rmtree(_one_file(), ignore_errors=True)
     logging.shutdown()
     os._exit(0)

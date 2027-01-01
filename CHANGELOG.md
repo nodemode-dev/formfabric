@@ -16,7 +16,7 @@ Another app on your computer can use FormFabric for a job you start there, witho
 
 ### Known
 
-- Checked on Linux, from source. Not run on Windows or macOS, nor from an installed app.
+- Checked on Linux, from source and with the engine as it is packed for the app. Not run on Windows or macOS, nor from an installed app.
 
 ## v0.69.1 · 2026-12-31
 
