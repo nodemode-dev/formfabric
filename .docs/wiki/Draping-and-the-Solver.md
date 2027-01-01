@@ -32,17 +32,19 @@ The drape runs the cloth simulation on the placed panels around the body. The Ru
 
 | Preset | Block descent (substeps by iterations) | Implicit |
 | --- | --- | --- |
-| fast | 3 x 6 | 2 substeps |
-| light | the same as normal | 3 substeps, tolerance 3e-3 |
-| normal | 3 x 8, self contact on | 4 substeps, tolerance 1e-3, self contact on |
-| quality | 8 x 15, self contact on | 5 substeps, self contact on |
-| final | 12 x 25, self contact on | 6 substeps, 3 Newton iterations, self contact on |
+| fast | 3 x 6 | 2 substeps, 2 Newton iterations |
+| light | the same as normal | 3 substeps, up to 4 Newton iterations, tolerance 3e-3 |
+| normal | 3 x 8, self contact on | 4 substeps, up to 6 Newton iterations, tolerance 1e-3, self contact on |
+| quality | 8 x 15, self contact on | 5 substeps, up to 7 Newton iterations, self contact on |
+| final | 12 x 25, self contact on | 6 substeps, up to 8 Newton iterations, self contact on |
+
+Before v0.71.0 the implicit method stopped after 2 Newton iterations (3 with `final`), with the folds not solved yet, and the rest of the error kept the cloth trembling for as long as it ran. A substep now goes on until no point moves by more than 0.005 mm, or until the number in the table.
 
 `light` is what a session ran before v0.68.0 while its state said `normal`. On the sample garments `normal` takes 2.3 to 3.5 times as long. Choose it where cloth lies on cloth: a knife pleated skirt ended 112 mm above where it was placed with `light` and 35 mm with `normal`. `sim_state` says so itself: `pleats` is true when a crease is closed (fold angle within 20 degrees of 0 or 360), and with a preset that lets cloth pass through itself `pleats_loose` is true and `note` names what to change.
 
 Values given on top of a preset (`substeps`, `collision_thickness` and the others) make `preset` read `custom`; `base_preset` keeps the name it started from, and `preset_params` of `sim_settings` the values that preset has by itself. The window sends its preset and the person's own numbers in one call, so a change of preset does not drop them.
 
-Other fields: `time_step` (1/240 to 1/15 s), `gravity`, `friction`, `collision_thickness`, `skin_offset`, `air_damping`, `self_collision`, and the closing phase (`close_frames`, `close_gap`, `seam_boost`) that starts a drape with stiffened seams, reduced gravity and strong damping so seams shut before the cloth falls. Once a seam has closed (within `close_gap`, or 5 mm) it stays closed: after every substep and frame its sides are brought back together and the joined point is kept outside the body, so seams do not pull open when the figure moves.
+Other fields: `time_step` (1/240 to 1/15 s), `gravity`, `friction`, `collision_thickness`, `skin_offset`, `air_damping`, `self_collision`, and the closing phase (`close_frames`, `close_gap`, `seam_boost`) that starts a drape with stiffened seams, reduced gravity and strong damping so seams shut before the cloth falls. A garment whose seams have met takes its full weight from the fifth part of that phase on, so one that is put on closed is not held up for 50 frames. Once a seam has closed (within `close_gap`, or 5 mm) it stays closed: after every substep and frame its sides are brought back together and the joined point is kept outside the body, so seams do not pull open when the figure moves.
 
 ## Neural method
 
