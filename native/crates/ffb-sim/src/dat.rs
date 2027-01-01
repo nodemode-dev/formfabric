@@ -199,6 +199,10 @@ impl Dat {
         self.gamma * self.query * 0.5
     }
 
+    pub fn look(&mut self, query: f64) {
+        self.query = query;
+    }
+
     pub fn detect(&mut self, x: &[DVec3], tris: &[[u32; 3]], neighbors: &[Vec<u32>], skip: &[bool]) {
         self.reference = x.to_vec();
         self.vt.clear();
@@ -223,17 +227,32 @@ impl Dat {
                 }
             }
         }
+        let edge_at = |p: u32, q: u32| self.edge_of.get(&(p.min(q), p.max(q))).copied().unwrap_or(u32::MAX);
+        let sides: Vec<[u32; 3]> = tris.iter().map(|t| [edge_at(t[0], t[1]), edge_at(t[1], t[2]), edge_at(t[2], t[0])]).collect();
+        let balls: Vec<(DVec3, f64)> = self
+            .edges
+            .iter()
+            .map(|e| {
+                let (p, q) = (x[e[0] as usize], x[e[1] as usize]);
+                ((p + q) * 0.5, (p - q).length() * 0.5)
+            })
+            .collect();
+        let mut seen = vec![u32::MAX; self.edges.len()];
         for (ai, e) in self.edges.iter().enumerate() {
             if skip[e[0] as usize] || skip[e[1] as usize] {
                 continue;
             }
-            hash.query((x[e[0] as usize] + x[e[1] as usize]) * 0.5, &mut cand);
+            let (middle, half) = balls[ai];
+            hash.query(middle, &mut cand);
             for &ti in &cand {
-                let t = tris[ti as usize];
-                for k in 0..3 {
-                    let key = (t[k].min(t[(k + 1) % 3]), t[k].max(t[(k + 1) % 3]));
-                    let Some(&bi) = self.edge_of.get(&key) else { continue };
-                    if bi as usize <= ai {
+                for &bi in &sides[ti as usize] {
+                    if bi == u32::MAX || bi as usize <= ai || seen[bi as usize] == ai as u32 {
+                        continue;
+                    }
+                    seen[bi as usize] = ai as u32;
+                    let (other, its_half) = balls[bi as usize];
+                    let reach = self.query + half + its_half;
+                    if (middle - other).length_squared() > reach * reach {
                         continue;
                     }
                     let f = self.edges[bi as usize];
