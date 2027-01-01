@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.69.1 · 2026-12-31
+
+A fix release: a moving body pushes the cloth the whole way through a frame.
+
+### Fixed
+
+- Recording motion: arms and legs move through each frame in small steps, so a fast one pushes the cloth along instead of jumping through it. This was meant to be there since 0.47.0, but the floor switched it off on the processor, for every method. Where limbs move fast a recording takes longer than before; where the body stands still nothing changes.
+- Neural method: when a frame of a recording pulls the cloth apart, FormFabric takes that frame back and solves it again in finer steps.
+
+### Changed
+
+- Neural method: a recording of a dancing figure needs about a third less time per frame, and the cloth of a walk jumps less. In both, the cloth stretched as much as before and nothing went into the body in either version. Measured on two processor cores.
+
 ## v0.69.0 · 2026-12-30
 
 Change the pattern with the garment on: it stays on the body and takes on the new shape. And German is German all the way through.

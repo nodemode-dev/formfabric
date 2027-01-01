@@ -17,6 +17,9 @@ const CONTACT_GAIN: f64 = 50.0;
 const UNITS_PER_METRE: f32 = 1000.0;
 const DAT_GAMMA: f32 = 0.85;
 const QUERY_RADIUS_MM: f32 = 20.0;
+const MOVING_QUERY_RADIUS_MM: f32 = 9.0;
+const BLOWN: f32 = 1.8;
+const MOST_FINER: u32 = 4;
 
 type Cached = Option<(PathBuf, Option<SystemTime>, Arc<Network>)>;
 
@@ -91,7 +94,28 @@ impl Solver {
         self.neu_error.as_deref()
     }
 
-    pub(crate) fn step_neural(&mut self) -> StepStats {
+    pub(crate) fn step_held(&mut self) -> StepStats {
+        if self.collider_path.is_none() {
+            return self.step_neural(1);
+        }
+        let held = self.clone();
+        let before = self.max_stretch();
+        let mut finer = 1;
+        loop {
+            let stats = self.step_neural(finer);
+            let now = self.max_stretch();
+            if finer >= MOST_FINER || (now.is_finite() && now < BLOWN.max(before * 1.25)) {
+                return stats;
+            }
+            finer *= 2;
+            self.clone_from(&held);
+            if finer > 2 {
+                self.damp_velocities(0.5);
+            }
+        }
+    }
+
+    fn step_neural(&mut self, finer: u32) -> StepStats {
         #[cfg(not(target_arch = "wasm32"))]
         let t0 = std::time::Instant::now();
         let net = match load_model() {
@@ -109,12 +133,15 @@ impl Solver {
         };
         let path = self.collider_path.take();
         let split = path.as_ref().map_or(1, |from| crate::moving::split(from, &self.collider_raw));
-        let substeps = self.params.substeps.max(1) * split;
+        let base = self.params.substeps.max(1);
+        let substeps = if path.is_some() { base.max(split * 2) * finer } else { base };
         let iters = self.params.iterations.max(1);
-        let h = self.substep_time() / f64::from(split);
+        let h = self.substep_time() * f64::from(base) / f64::from(substeps);
         let nl = self.nl();
         let offset = self.params.skin_offset.max(0.0) as f64;
-        let cap = Some((0.5 * DAT_GAMMA * QUERY_RADIUS_MM).ln());
+        let query = if path.is_some() { MOVING_QUERY_RADIUS_MM } else { QUERY_RADIUS_MM };
+        st.dat.look(f64::from(query));
+        let cap = Some((0.5 * DAT_GAMMA * query).ln());
         let ih2 = 1.0 / (h * h);
         let n = self.x.len();
         let mut vmax = 0.0;

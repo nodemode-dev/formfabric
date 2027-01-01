@@ -217,7 +217,7 @@ impl Solver {
         let same = self.collider_raw.len() == colliders.len()
             && self.collider_raw.iter().zip(&colliders).all(|(a, b)| match (a, b) {
                 (Collider::Mesh { positions: p, triangles: t }, Collider::Mesh { positions: q, triangles: u }) => p.len() == q.len() && t.len() == u.len(),
-                _ => false,
+                (a, b) => std::mem::discriminant(a) == std::mem::discriminant(b),
             });
         if !same {
             self.set_colliders(colliders);
@@ -547,7 +547,7 @@ impl Solver {
             return self.step_implicit();
         }
         if self.params.method == crate::Method::Neural {
-            return self.step_neural();
+            return self.step_held();
         }
         #[cfg(not(target_arch = "wasm32"))]
         let t0 = std::time::Instant::now();
