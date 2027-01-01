@@ -338,17 +338,23 @@ impl Yoke {
     }
 }
 
-fn yoke(info: &Info, y0: f64, strap: Option<f64>, cut: &Cut, d_top: f64) -> Yoke {
-    let x_np = info.neck_r + NECK_ROOM + cut.neck();
+const TAPES: [f64; 5] = [-8.0, -4.0, 0.0, 4.0, 8.0];
+
+fn yoke(info: &Info, y0: f64, strap: Option<f64>, d_top: f64) -> Yoke {
+    let x_np = info.neck_r + NECK_ROOM;
     let wide = info.measure("shoulder_width") * 0.5 + SHOULDER_ROOM;
     let plain = (wide - x_np).max(40.0);
-    let tape = |x: f64, back: bool| 0.5 * (info.over(x, y0, back, d_top) + info.over(-x, y0, back, d_top));
+    let tape = |x: f64, back: bool| {
+        let mut all: Vec<f64> = TAPES.iter().flat_map(|t| [info.over(x + t, y0, back, d_top), info.over(-x - t, y0, back, d_top)]).collect();
+        all.sort_by(f64::total_cmp);
+        0.5 * (all[TAPES.len() - 1] + all[TAPES.len()])
+    };
     let height = [tape(x_np, false), tape(x_np, true)];
-    let Some(r) = info.ridge(1.0, x_np, strap.unwrap_or(plain * 1.3) + cut.shoulder().max(0.0) + 20.0) else {
+    let Some(r) = info.ridge(1.0, x_np, strap.unwrap_or(plain * 1.3) + 20.0) else {
         let line = strap.unwrap_or(plain);
         return Yoke { y0, x_np, line, height, drop: [0.35 * line; 2] };
     };
-    let line = (strap.unwrap_or_else(|| r.out_to(wide)) + cut.shoulder()).clamp(20.0, r.total());
+    let line = strap.unwrap_or_else(|| r.out_to(wide)).clamp(20.0, r.total());
     let end = r.at(line);
     let x = (SIDE_SHARE * info.half_width(y0)).clamp(x_np + 10.0, end[0].abs().max(x_np + 10.0));
     let below = r.at(r.out_to(x))[1] - end[1];
@@ -362,17 +368,25 @@ fn armhole_target(info: &Info) -> f64 {
     std::f64::consts::PI * info.arms[0].root_radius() * 1.02
 }
 
-fn fit_armhole(info: &Info, cw: f64, strap: Option<f64>, cut: &Cut, d_top: f64) -> Yoke {
-    let target = armhole_target(info) + 2.0 * cut.depth();
-    let mut delta = (12.0 + cut.depth()).max(4.0);
+/// The yoke of the body's own size let out to another size. The body is measured once, so every measurement grows
+/// from size to size by the same amount.
+fn graded(info: &Info, y: Yoke, cut: &Cut) -> Yoke {
+    let deeper = cut.depth().max(y.y0 + 4.0 - info.y_armpit);
+    let line = (y.line + cut.shoulder()).max(30.0);
+    Yoke { y0: y.y0 - deeper, x_np: y.x_np + cut.neck(), line, height: y.height.map(|h| h + deeper), drop: y.drop.map(|d| d * line / y.line) }
+}
+
+fn fit_armhole(info: &Info, cw: f64, strap: Option<f64>, d_top: f64) -> Yoke {
+    let target = armhole_target(info);
+    let mut delta = 12.0;
     loop {
-        let y = yoke(info, info.y_armpit - delta, strap, cut, d_top);
+        let y = yoke(info, info.y_armpit - delta, strap, d_top);
         let hole = |back: bool| -> f64 {
             let (np, sp) = (y.neck(back), y.shoulder(back));
             let probe = Bod { side: vec![[cw, 0.0], [cw, -100.0]], np, sp, drop: 60.0, arm_in: if strap.is_some() { 16.0 } else { 4.0 }, arm_lo: if strap.is_some() { 0.16 } else { 0.10 }, neck_steps: 4 };
             poly_len(&armhole_curve(&probe, [cw, 0.0], sp))
         };
-        if 0.5 * (hole(false) + hole(true)) >= target || delta > 90.0 + cut.depth().max(0.0) {
+        if 0.5 * (hole(false) + hole(true)) >= target || delta > 90.0 {
             return y;
         }
         delta += 3.0;
@@ -450,7 +464,8 @@ pub fn tshirt(info: &Info, cut: &Cut) -> Draft {
     let chest = b + ease;
     let hem = chest.max(h + 50.0);
     let d_top = 10.0;
-    let yoke = fit_armhole(info, chest / 4.0 + 5.0, None, cut, d_top);
+    let own = Cut::body(info);
+    let yoke = graded(info, fit_armhole(info, (own.bust + ease) / 4.0 + 5.0, None, d_top), cut);
     let y0 = yoke.y0;
     let lh = y0 - hem_y;
     let mk = |back: bool| -> (Vec<DPt>, Vec<(String, usize, usize)>, Vec<P2>) {
@@ -608,7 +623,7 @@ pub fn dress(info: &Info) -> Draft {
     let hem_y = info.y_knee + 45.0;
     let d_top = 10.0;
     let chest_half = (b + 60.0) / 4.0;
-    let yoke = fit_armhole(info, chest_half - 5.0, Some(48.0), &Cut::body(info), d_top);
+    let yoke = fit_armhole(info, chest_half - 5.0, Some(48.0), d_top);
     let y0 = yoke.y0;
     let waist_drop = (info.y_waist - y0).min(-120.0);
     let waist_half = clear_taper(info, (w + 80.0) / 4.0, chest_half - 10.0, y0 + waist_drop, y0);

@@ -12,28 +12,40 @@ const ROUND_SHARE: f64 = 0.65;
 
 type Flat = [f64; 2];
 
-/// `base` let out by `d` all round, counted in its girth: a share of it evenly, the rest to the sides.
-pub fn loose(base: &[Flat], c: Flat, d: f64) -> Vec<Flat> {
-    let even = d.min(NEAR.max(ROUND_SHARE * d));
-    let mut pts = outset(base, c, even);
-    if d - even < 0.5 {
-        return pts;
-    }
-    let target = arc_total(base) + TAU * d;
-    let (mut lo, mut hi) = (0.0, 3.0);
-    let girth = |w: f64| (0..pts.len()).map(|i| { let (a, b) = (pts[i], pts[(i + 1) % pts.len()]); ((a[0] - b[0]) * (1.0 + w)).hypot(a[1] - b[1]) }).sum::<f64>();
+fn stretched(pts: &[Flat], c: Flat, k: Flat) -> Vec<Flat> {
+    pts.iter().map(|p| [c[0] + (p[0] - c[0]) * k[0], c[1] + (p[1] - c[1]) * k[1]]).collect()
+}
+
+/// How far an outline has to be stretched along one axis, `most` at the most, to be `target` round.
+fn reach(pts: &[Flat], c: Flat, axis: usize, target: f64, most: f64) -> f64 {
+    let (mut lo, mut hi) = (1.0, most.max(1.0));
     for _ in 0..12 {
         let mid = 0.5 * (lo + hi);
-        if girth(mid) < target {
+        let k = if axis == 0 { [mid, 1.0] } else { [1.0, mid] };
+        if arc_total(&stretched(pts, c, k)) < target {
             lo = mid;
         } else {
             hi = mid;
         }
     }
-    for p in pts.iter_mut() {
-        p[0] = c[0] + (p[0] - c[0]) * (1.0 + lo);
+    lo
+}
+
+/// `base` let out by `d` all round, counted in its girth: a share of it evenly, the rest to the sides as far as
+/// `room` from the body's middle, where an arm hangs, and what is left then to the front and the back.
+pub fn loose(base: &[Flat], c: Flat, d: f64, room: f64) -> Vec<Flat> {
+    let half = |p: &[Flat]| p.iter().map(|q| (q[0] - c[0]).abs()).fold(1.0, f64::max);
+    let even = d.min(NEAR.max(ROUND_SHARE * d)).min((room - half(base)).max(NEAR));
+    let pts = outset(base, c, even);
+    if d - even < 0.5 {
+        return pts;
     }
-    pts
+    let target = arc_total(base) + TAU * d;
+    let wide = stretched(&pts, c, [reach(&pts, c, 0, target, (room / half(&pts)).min(4.0)), 1.0]);
+    if arc_total(&wide) > target - 2.0 {
+        return wide;
+    }
+    stretched(&wide, c, [1.0, reach(&wide, c, 1, target, 4.0)])
 }
 
 /// What a garment hangs from at each height under its top: the outline of everything above, looked down on.
@@ -76,7 +88,7 @@ impl Hang {
         let full = shape(1.0);
         let spare = (girth - arc_total(&full)) / TAU;
         if spare >= NEAR {
-            return loose(&full, ring.c, spare);
+            return loose(&full, ring.c, spare, info.room(y));
         }
         let (mut lo, mut hi) = (0.0, 1.0);
         for _ in 0..10 {

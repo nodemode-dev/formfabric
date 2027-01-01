@@ -98,11 +98,12 @@ impl Info {
         let s = if back { -1.0 } else { 1.0 };
         let Some(top) = self.cut(x, true).into_iter().max_by(|a, b| a[0].total_cmp(&b[0])) else { return self.y_neck - y0 };
         let mut side: Vec<[f64; 2]> = self.cut(x, false).into_iter().filter(|q| q[0] > y0 - BAND && q[0] < top[0]).map(|q| [q[0].max(y0), s * q[1]]).collect();
+        let middle = s * self.ring(y0).c[1];
+        let first = side.iter().filter(|q| q[1] > middle).min_by(|a, b| a[0].total_cmp(&b[0])).map_or(s * top[1], |q| q[1]);
         side.push([top[0], s * top[1]]);
         side.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
-        let first = side.iter().filter(|q| q[0] <= y0 + BAND).map(|q| q[1]).fold(f64::MIN, f64::max);
         side.retain(|q| q[0] > y0);
-        side.insert(0, [y0, first.max(s * top[1])]);
+        side.insert(0, [y0, first]);
         let line: Vec<[f64; 2]> = taut(&side).into_iter().map(|i| side[i]).collect();
         let run = |a: [f64; 2], b: [f64; 2]| ((b[0] - a[0]).powi(2) + (b[1] - a[1]).powi(2)).sqrt();
         let length: f64 = line.windows(2).map(|w| run(w[0], w[1])).sum();

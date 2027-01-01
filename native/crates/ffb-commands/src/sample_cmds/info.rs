@@ -44,6 +44,9 @@ fn v64(a: V3) -> V {
 
 pub const RING_N: usize = 256;
 const RING_STEP: f64 = 4.0;
+const ARM_BAND: f64 = 12.0;
+const ARM_GAP: f64 = 10.0;
+const NECK_OVER_SHOULDER: f64 = 25.0;
 
 #[derive(Clone)]
 pub struct Ring {
@@ -117,6 +120,7 @@ pub struct Info {
     ring_y0: f64,
     legs: [Vec<Ring>; 2],
     leg_y0: f64,
+    rooms: Vec<f64>,
     pub(super) points: Vec<V>,
     pub(super) triangles: Vec<[u32; 3]>,
     pub(super) arm_points: Vec<bool>,
@@ -251,6 +255,7 @@ impl Info {
                 y_sp = yy;
             }
         }
+        let y_neck = y_neck.max(y_sp + NECK_OVER_SHOULDER);
         let neck_girth = full.girth((y_neck + 25.0) as f32).map(f64::from).unwrap_or(330.0);
         let neck_r = neck_girth / std::f64::consts::TAU;
         let on_arm = arm_joints(body, &chains);
@@ -415,6 +420,13 @@ impl Info {
             }
             out
         });
+        let rooms: Vec<f64> = (0..rings.len())
+            .map(|k| {
+                let y = y_lo + k as f64 * RING_STEP;
+                let near = pos.iter().zip(&mask).filter(|(p, arm)| **arm && (f64::from(p[1]) - y).abs() < ARM_BAND).map(|(p, _)| f64::from(p[0]).abs()).fold(f64::MAX, f64::min);
+                if near < f64::MAX { near - ARM_GAP } else { near }
+            })
+            .collect();
         let skin_offset = if body.skin_offset > 0.0 { body.skin_offset } else { 3.0 };
         Some(Info {
             name: body.name.clone(),
@@ -436,6 +448,7 @@ impl Info {
             ring_y0: y_lo,
             legs,
             leg_y0,
+            rooms,
             points: pos.iter().map(|p| v64(*p)).collect(),
             triangles: body.triangles.clone(),
             arm_points: mask,
@@ -489,7 +502,7 @@ impl Info {
     }
 
     fn column_point(&self, y: f64, d: f64, arc: f64, back: bool) -> V {
-        let pts = loose(&self.ring_pts(y, 0.0), self.ring(y).c, d);
+        let pts = loose(&self.ring_pts(y, 0.0), self.ring(y).c, d, self.room(y));
         let a = at_arc(&pts, if back { RING_N / 2 } else { 0 }, arc);
         [a[0], y, a[1]]
     }
@@ -511,6 +524,12 @@ impl Info {
             v += step;
         }
         yw
+    }
+
+    /// How far from the body's middle a garment can stand out at a height before it meets a hanging arm or hand.
+    pub fn room(&self, y: f64) -> f64 {
+        let k = (((y.min(self.y_armpit - ARM_BAND) - self.ring_y0) / RING_STEP).round().max(0.0) as usize).min(self.rooms.len() - 1);
+        self.rooms[k]
     }
 
     pub fn half_width(&self, y: f64) -> f64 {

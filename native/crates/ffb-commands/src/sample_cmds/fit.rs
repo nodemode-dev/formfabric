@@ -120,7 +120,7 @@ impl<'a> Fitter<'a> {
         };
         let pts = match &self.hangs[pi] {
             Some(h) if q[1] <= 0.0 => h.at(self.info, y_w, ring_y, self.girth(p, q[1])),
-            _ => loose(&self.info.ring_pts(ring_y, 0.0), self.info.ring(ring_y).c, self.d_at(p, q[1])),
+            _ => loose(&self.info.ring_pts(ring_y, 0.0), self.info.ring(ring_y).c, self.d_at(p, q[1]), self.info.room(y_w)),
         };
         let start = if p.back { RING_N / 2 } else { 0 };
         let a = at_arc(&pts, start, q[0]);
