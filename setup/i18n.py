@@ -25,7 +25,7 @@ CATALOGUE = ROOT / "python" / "formfabric" / "catalogue.json"
 WITH_ENGINE_WORDS = {"de"}
 SAME_EVERYWHERE = frozenset("""
     x y z -x -y -z m cm mm ft f32 base64 json svg png gif pdf webm mp4 obj glb gltf fbx usd abc aama mdd pc2 uv
-    cpu gpu vbd mpfb2 basemeshes mhr-lod0 mhr-lod1
+    cpu gpu vbd mpfb2 basemeshes mhr-lod0 mhr-lod1 XXS XS S M L XL XXL 3XL 4XL 5XL
 """.split())
 REGIONAL = {"es-MX", "fr-CA"}
 NOT_TABLES = {"langs"}

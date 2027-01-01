@@ -2247,6 +2247,8 @@ export const de: Record<string, string> = {
   "motion#choice": "Bewegung",
   "place#choice": "Platzierung",
   "sleeveless#choice": "Ärmelloses Kleid",
+  "women#choice": "Damen",
+  "men#choice": "Herren",
   "front#point": "Vorn",
   "back#point": "Hinten",
   "left#point": "Links",

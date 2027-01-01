@@ -32,6 +32,7 @@ export interface WindowCtx {
 
 export const SAMPLES: ReadonlyArray<readonly [string, string]> = [['tshirt', 'T-shirt'], ['skirt', 'A-line skirt'], ['dress', 'Sleeveless dress']];
 export const SAMPLE_BODIES: ReadonlyArray<readonly [string, string, string | null]> = [['current', 'Current body', null], ['female', 'MPFB2 Female', 'MPFB2 Female'], ['male', 'MPFB2 Male', 'MPFB2 Male']];
+export const SAMPLE_SIZES: readonly string[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 
 const REPO = 'https://github.com/nodemode-dev/formfabric';
 const inTauri = (): boolean => '__TAURI_INTERNALS__' in window;
@@ -97,9 +98,9 @@ export function registerWindowCommands(ctx: WindowCtx): void {
     { id: 'app.ws_retopo', label: 'Retopo', run: () => ctx.openOutput('retopo') },
   );
   for (let i = 0; i < 10; i++) list.push({ id: `app.recent.${i}`, label: () => session.recent()[i]?.split(/[\\/]/).pop() ?? '', enabled: () => !!session.recent()[i], run: () => { const p = session.recent()[i]; if (p) ctx.openPath(p); } });
-  const openSample = async (name: string, body: string | null): Promise<void> => {
+  const openSample = async (name: string, body: string | null, size?: string): Promise<void> => {
     if (session.dirty && !(await confirmAction('Replace the open project?', 'The open project has unsaved changes. Opening a sample replaces the garment and clears the undo history.', 'Replace', true))) return;
-    const loaded = await commands.call('sample.load', body ? { name, body, force: true } : { name, force: true });
+    const loaded = await commands.call('sample.load', { name, force: true, ...(body ? { body } : {}), ...(size ? { size } : {}) });
     if (!loaded.ran) return;
     session.set(null, false);
     await commands.call('sim.reset', {});
@@ -115,5 +116,6 @@ export function registerWindowCommands(ctx: WindowCtx): void {
       list.push({ id: `app.sample.${name}.${slot}`, label: () => `${t(sample)}: ${t(text)}`, enabled: () => !!commands.get('sample.load'), run: () => openSample(name, body) });
     }
   }
+  for (const size of SAMPLE_SIZES) list.push({ id: `app.sample.tshirt.size.${size}`, label: () => `${t('T-shirt')}: ${size}`, enabled: () => !!commands.get('sample.load'), run: () => openSample('tshirt', null, size) });
   commands.add(...list);
 }
