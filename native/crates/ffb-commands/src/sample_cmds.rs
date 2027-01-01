@@ -1,5 +1,6 @@
 mod draft;
 mod fit;
+mod hang;
 mod info;
 mod legs;
 mod shoulder;
@@ -16,7 +17,7 @@ pub(crate) use info::Info;
 const NAMES: [(&str, &str, &str); 5] = [
     ("trousers", "Straight Trousers", "A front and a back per leg to the ankle, drafted from the body waist, hip and leg girths."),
     ("shorts", "Shorts", "A front and a back per leg to mid thigh, drafted from the body waist, hip and thigh."),
-    ("tshirt", "Basic T-Shirt", "Front, back and two set-in sleeves drafted from the body bust, hip, shoulder width, arm length and neck."),
+    ("tshirt", "Basic T-Shirt", "Front, back and two set-in sleeves in cotton jersey, drafted from the body bust, hip, shoulder line, arm length and neck, or cut to a letter size."),
     ("skirt", "A-Line Skirt", "Front and back panels with a waistband, drafted from the body waist and hip."),
     ("dress", "Sleeveless Dress", "Front and back dress panels with scooped armholes and neckline, fitted at the bust and flaring from the hip."),
 ];
@@ -190,6 +191,12 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
             .collect();
         counts.push(json!({"id": id, "name": panel.name, "vertices": pose.len()}));
         s.garment.panels[index].place3d = Some(Place3D { origin: [0.0; 3], rotation: [0.0, 0.0, 0.0, 1.0], bend: 0.0, pose: Some(pose) });
+    }
+    for (id, flat) in crate::sim_cmds::ease(s).unwrap_or_default() {
+        let Some(index) = s.garment.index_of(id) else { continue };
+        if let Some(pose) = s.garment.panels[index].place3d.as_mut().and_then(|p| p.pose.as_mut()).filter(|p| p.len() * 3 == flat.len()) {
+            pose.copy_from_slice(flat.as_chunks::<3>().0);
+        }
     }
     let after = s.garment.clone();
     s.record(Edit::Garment { label: "Place Sample".into(), before: Box::new(before), after: Box::new(after) });

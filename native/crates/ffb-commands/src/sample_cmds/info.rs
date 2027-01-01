@@ -5,6 +5,8 @@ use ffb_body::measure::{self, Side, Slicer};
 use ffb_body::{skin, Body};
 use ffb_sim::collide::Prepared;
 
+use super::hang::loose;
+
 pub type V = [f64; 3];
 
 pub fn add(a: V, b: V) -> V {
@@ -57,9 +59,23 @@ pub struct Arm {
     pub profile: Vec<f64>,
     pub down: V,
     pub front: V,
+    pub fore: V,
 }
 
 impl Arm {
+    /// The middle of the arm at a length from the shoulder, round the elbow and along the forearm, with the
+    /// directions down and to the front across it there.
+    pub fn along(&self, t: f64) -> (V, V, V) {
+        let past = (t - self.length).max(0.0);
+        let c = add(add(self.shoulder, mul(self.axis, t - past)), mul(self.fore, past));
+        if past <= 0.0 {
+            return (c, self.down, self.front);
+        }
+        let across = |v: V, n: V| sub(v, mul(n, dot(v, n)));
+        let down = unit(across(self.down, self.fore));
+        (c, down, unit(across(across(self.front, self.fore), down)))
+    }
+
     pub fn root_radius(&self) -> f64 {
         self.radius(6.0) + 14.0
     }
@@ -107,7 +123,7 @@ pub struct Info {
     pub(super) y_cut: f64,
 }
 
-fn hull(points: &mut Vec<[f64; 2]>) -> Vec<[f64; 2]> {
+pub fn hull(points: &mut Vec<[f64; 2]>) -> Vec<[f64; 2]> {
     points.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
     points.dedup();
     if points.len() < 3 {
@@ -143,6 +159,12 @@ fn polar(poly: &[[f64; 2]]) -> Ring {
         cz += (p[1] + q[1]) * w;
     }
     let c = if a.abs() > 1e-6 { [cx / (3.0 * a), cz / (3.0 * a)] } else { poly[0] };
+    Ring { c, r: radii_about(poly, c) }
+}
+
+/// How far an outline lies from `c` in each of the ring's directions, the first one to the front.
+pub fn radii_about(poly: &[[f64; 2]], c: [f64; 2]) -> Vec<f64> {
+    let n = poly.len();
     let mut r = Vec::with_capacity(RING_N);
     for k in 0..RING_N {
         let th = std::f64::consts::TAU * k as f64 / RING_N as f64;
@@ -164,7 +186,7 @@ fn polar(poly: &[[f64; 2]]) -> Ring {
         }
         r.push(best);
     }
-    Ring { c, r }
+    r
 }
 
 fn is_arm(name: &str) -> bool {
@@ -300,7 +322,7 @@ impl Info {
                 .collect();
             let fz = unit(sub([0.0, 0.0, 1.0], mul(axis, axis[2])));
             let fz = unit(sub(fz, mul(down, dot(fz, down))));
-            arms.push(Arm { sign, shoulder, axis, length, profile: smooth, down, front: fz });
+            arms.push(Arm { sign, shoulder, axis, length, profile: smooth, down, front: fz, fore: unit(sub(v64(frames.pos[c.wrist]), elbow)) });
         }
         let y_cut = y_neck + 20.0;
         let y_lo = f64::from(lm.crotch) - 40.0;
@@ -467,7 +489,7 @@ impl Info {
     }
 
     fn column_point(&self, y: f64, d: f64, arc: f64, back: bool) -> V {
-        let pts = self.ring_pts(y, d);
+        let pts = loose(&self.ring_pts(y, 0.0), self.ring(y).c, d);
         let a = at_arc(&pts, if back { RING_N / 2 } else { 0 }, arc);
         [a[0], y, a[1]]
     }
@@ -509,24 +531,30 @@ impl Info {
                 [ring.c[0] + ring.r[k] * th.sin(), ring.c[1] + ring.r[k] * th.cos()]
             })
             .collect();
-        if d.abs() < 1e-9 {
-            return base;
-        }
-        (0..n)
-            .map(|k| {
-                let a = base[(k + n - 2) % n];
-                let b = base[(k + 2) % n];
-                let t = [b[0] - a[0], b[1] - a[1]];
-                let l = (t[0] * t[0] + t[1] * t[1]).sqrt().max(1e-9);
-                let mut nrm = [t[1] / l, -t[0] / l];
-                let out = [base[k][0] - ring.c[0], base[k][1] - ring.c[1]];
-                if nrm[0] * out[0] + nrm[1] * out[1] < 0.0 {
-                    nrm = [-nrm[0], -nrm[1]];
-                }
-                [base[k][0] + nrm[0] * d, base[k][1] + nrm[1] * d]
-            })
-            .collect()
+        outset(&base, ring.c, d)
     }
+}
+
+/// An outline moved `d` outwards, away from `c`.
+pub fn outset(base: &[[f64; 2]], c: [f64; 2], d: f64) -> Vec<[f64; 2]> {
+    if d.abs() < 1e-9 {
+        return base.to_vec();
+    }
+    let n = base.len();
+    (0..n)
+        .map(|k| {
+            let a = base[(k + n - 2) % n];
+            let b = base[(k + 2) % n];
+            let t = [b[0] - a[0], b[1] - a[1]];
+            let l = (t[0] * t[0] + t[1] * t[1]).sqrt().max(1e-9);
+            let mut nrm = [t[1] / l, -t[0] / l];
+            let out = [base[k][0] - c[0], base[k][1] - c[1]];
+            if nrm[0] * out[0] + nrm[1] * out[1] < 0.0 {
+                nrm = [-nrm[0], -nrm[1]];
+            }
+            [base[k][0] + nrm[0] * d, base[k][1] + nrm[1] * d]
+        })
+        .collect()
 }
 
 pub fn arc_total(pts: &[[f64; 2]]) -> f64 {
