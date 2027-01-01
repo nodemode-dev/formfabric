@@ -97,6 +97,10 @@ def main() -> int:
         from app import mcp_stdio
 
         return mcp_stdio.main()
+    if sys.argv[1:2] == ["worker"]:
+        from app import worker_process
+
+        return worker_process.main(sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] == "agents":
         import runpy
 

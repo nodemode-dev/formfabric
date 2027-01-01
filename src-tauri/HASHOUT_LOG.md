@@ -1,5 +1,7 @@
 # src-tauri hashout log
 
+- Worker hand-over (0.70.0): `packaged::command_line` passes `worker` to the engine as it does `mcp`, before any window or the single-instance check, so a program can start one from the installed app while the app is open. On Windows the app stays as the engine's parent and ends with it, so the caller names itself with `--parent`.
+
 - No browser menu (0.67.1): `window_state.rs` :: `CRASH_PAGE` is a page of its own, outside the window's script, so it carries the one-line `contextmenu` listener itself (see `ui/browser-menu.ts` in `frontend/HASHOUT_LOG.md`).
 
 - Window storage (0.67.0): `window_store.rs` is FormPath's file with FormFabric's name. The engine listens on a new port at every start and a web view keeps localStorage per origin, port included, so the theme, the panel sizes and the dock tour's flag were lost at each start. The first initialization script puts the kept entries back before any page script runs, then saves every change to `window-store.json` in the app's config folder through `window_store_set` (in `build.rs`, the handler list and the capability; a missing one fails silently). It answers the engine's own origin only.

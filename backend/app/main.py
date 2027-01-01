@@ -7,11 +7,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.core import agent_key, config, quiet_log, window_guard
+from app.core import agent_key, config, quiet_log, window_guard, worker
 from app.core.isolation import CrossOriginIsolation
 from app.core.local_guard import LocalGuard
 from app.core.window_guard import WindowKeyGuard
-from app.routers import assist, commands, engine, events, library, mcp, models as models_router, packs as packs_router, plugins, providers, recovery as recovery_router, system, terminal_socket
+from app.routers import assist, commands, engine, events, library, mcp, models as models_router, packs as packs_router, plugins, providers, recovery as recovery_router, system, terminal_socket, worker as worker_router
 from app.services import autosave, claude_code, cmd_chat, cmd_terminal, models, packs, recovery, terminal, window_link
 from app.services import providers as provider_keys
 from app.services import events as bus
@@ -27,6 +27,11 @@ WINDOW_COMMANDS = (cmd_terminal, claude_code, cmd_chat)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     quiet_log.install()
+    if worker.on():
+        agent_key.issue(config.data_dir())
+        yield
+        agent_key.withdraw()
+        return
     if not config.is_android():
         provider_keys.start_keys()
     models.ensure_env()
@@ -62,6 +67,8 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title=config.APP_NAME, version=config.VERSION, lifespan=lifespan)
+if worker.on():
+    app.add_middleware(worker.CountUse)
 app.add_middleware(WindowKeyGuard)
 app.add_middleware(CORSMiddleware, allow_origins=config.cors_origins(), allow_methods=["*"], allow_headers=["*"])
 app.add_middleware(CrossOriginIsolation)
@@ -79,7 +86,9 @@ app.include_router(models_router.router, prefix="/api")
 app.include_router(packs_router.router, prefix="/api")
 app.include_router(providers.router, prefix="/api")
 app.include_router(terminal_socket.router)
+if worker.on():
+    app.include_router(worker_router.router, prefix="/api")
 
-dist = config.dist_dir()
+dist = None if worker.on() else config.dist_dir()
 if dist is not None:
     app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")

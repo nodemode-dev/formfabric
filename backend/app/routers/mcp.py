@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from app import __version__
-from app.core import window_guard
-from app.services import agents, engine, events, mcp_tools, window_link
+from app.core import window_guard, worker
+from app.services import agent_paths, agents,engine, events, mcp_tools, window_link
 
 router = APIRouter()
 VERSIONS = ["2026-07-28", "2025-11-25"]
@@ -63,14 +63,14 @@ async def mcp(request: Request) -> Response:
     elif version not in VERSIONS and method != "initialize":
         out = _err(req_id, -32602, f"Unsupported protocol version {version}; supported: {', '.join(VERSIONS)}")
     elif method == "server/discover":
-        out = _ok(req_id, {"supportedVersions": VERSIONS, "capabilities": {"tools": {}}, "_meta": {"io.modelcontextprotocol/serverInfo": server}, "instructions": mcp_tools.INSTRUCTIONS}, True, cacheable=True)
+        out = _ok(req_id, {"supportedVersions": VERSIONS, "capabilities": {"tools": {}}, "_meta": {"io.modelcontextprotocol/serverInfo": server}, "instructions": mcp_tools.instructions()}, True, cacheable=True)
     elif method == "initialize":
         asked = params.get("protocolVersion")
-        out = _ok(req_id, {"protocolVersion": asked if asked in VERSIONS else "2025-11-25", "capabilities": {"tools": {}}, "serverInfo": server, "instructions": mcp_tools.INSTRUCTIONS}, False)
+        out = _ok(req_id, {"protocolVersion": asked if asked in VERSIONS else "2025-11-25", "capabilities": {"tools": {}}, "serverInfo": server, "instructions": mcp_tools.instructions()}, False)
     elif method == "ping":
         out = _ok(req_id, {}, modern)
     elif method == "tools/list":
-        out = _ok(req_id, {"tools": mcp_tools.tools()}, modern, cacheable=True)
+        out = _ok(req_id, {"tools": mcp_tools.offered()}, modern, cacheable=True)
     elif method == "tools/call":
         name, args = params.get("name"), params.get("arguments") or {}
         names = {t["name"] for t in mcp_tools.tools()}
@@ -95,10 +95,12 @@ class Consent(BaseModel):
 
 @router.get("/mcp/status")
 def status(request: Request) -> dict:
-    body = {"endpoint": "/api/mcp", "engine": engine.available(), "tools": len(mcp_tools.tools()), **agents.status()}
+    body = {"endpoint": "/api/mcp", "engine": engine.available(), "tools": len(mcp_tools.offered()), **agents.status()}
     if request.scope.get(window_guard.CALLER) == "window":
         return body
     out = {k: body[k] for k in ("endpoint", "engine", "tools", "window", "enabled", "asking", "waiting", "declined", "always")}
+    if worker.on():
+        out.update(worker=True, folders=agent_paths.granted())
     waiting = agents.pending()
     out["pending"] = {k: waiting[k] for k in ("tool", "who", "always", "asked")} if waiting else None
     return out

@@ -9,7 +9,7 @@ import tempfile
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from app.core import config, prefs
+from app.core import config, prefs, worker
 
 AGENT_FOLDER = "Agent"
 STAGE_FOLDER = ".agent-io"
@@ -83,6 +83,8 @@ def valid_folders(value) -> list[str]:
 
 
 def granted() -> list[str]:
+    if worker.on():
+        return [os.path.realpath(agent_dir()), *worker.folders()]
     extra = prefs.load().get(SETTING)
     named = [x for x in extra if isinstance(x, str) and os.path.isabs(x)] if isinstance(extra, list) else []
     return [os.path.realpath(agent_dir()), *[os.path.realpath(p) for p in named]]
@@ -194,6 +196,12 @@ def _named(value, key: str, kind: str) -> bool:
     raise Refused(f"{key} must be a plain name (no /, \\, :, ~ or ..) or a plain absolute path.")
 
 
+def _of_the_person(real: str) -> bool:
+    """A worker keeps out of the open app's data folder as any agent does, whatever folders it was started with."""
+    theirs = worker.theirs()
+    return theirs is not None and inside(real, [str(theirs)]) and not inside(real, [str(theirs / AGENT_FOLDER)])
+
+
 def plan(command: str, args: dict, keys_of: dict[tuple[str, ...], str]) -> Plan:
     refused = window_only(command, args)
     if refused:
@@ -217,7 +225,7 @@ def plan(command: str, args: dict, keys_of: dict[tuple[str, ...], str]) -> Plan:
             entry = _check_write(given)
             out.writes.append(entry)
             where = os.path.dirname(entry[1])
-        if inside(entry[1], [data]) and not inside(entry[1], folders[:1]):
+        if (inside(entry[1], [data]) and not inside(entry[1], folders[:1])) or _of_the_person(entry[1]):
             raise Refused(f"{given} is in formfabric's own data folder, which agents may not read or write; use its Agent folder.")
         if not inside(where, folders):
             out.outside.append(entry[1])

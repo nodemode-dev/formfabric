@@ -3,6 +3,7 @@ setlocal
 cd /d "%~dp0"
 set "CMD=%~1"
 if "%CMD%"=="" set "CMD=boot"
+if /i "%CMD%"=="worker" goto :worker
 shift
 if /i "%CMD%"=="mcp" goto :mcp
 if /i "%CMD%"=="--mcp" goto :mcp
@@ -55,6 +56,11 @@ cd backend
 venv\Scripts\python.exe formfabric_engine.py run mcp %1 %2 %3
 goto :done
 
+:worker
+if not exist backend\venv\Scripts\python.exe ( echo [formfabric] backend venv missing, run formfabric.bat install 1>&2 & set "RC=1" & goto :done )
+backend\venv\Scripts\python.exe backend\formfabric_engine.py %*
+goto :done
+
 :assist
 set "PYTHONPATH=%~dp0python;%PYTHONPATH%"
 where py >nul 2>nul && ( py -3 -m formfabric assist %1 %2 %3 %4 %5 %6 %7 %8 %9 & goto :done )
@@ -78,6 +84,7 @@ echo   boot ^| install ^| install-desktop ^| backend ^| frontend ^| build ^| fre
 echo   engine build ^| desktop dev ^| desktop build [--config FILE] ^| app ^| help
 echo   assist [size^|chart^|fabric^|pattern^|yardage^|list]  the formfabric assistant; no command opens a menu
 echo   run mcp [--check]  the MCP server on standard input and output; --check prints its name, version and tool count
+echo   worker --data FOLDER [--allow FOLDER] [--parent PID] [--idle SECONDS] [--port N] [--packs FOLDER]  the engine with no window
 echo   serve, agents, i18n, doctor, clean and engine check^|wasm run from Git Bash: ./formfabric
 exit /b 0
 

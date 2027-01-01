@@ -15,7 +15,7 @@ from urllib.parse import parse_qsl, urlencode
 
 from fastapi import HTTPException, Request, WebSocket, WebSocketDisconnect
 
-from app.core import config
+from app.core import config, worker
 
 _ORIGIN = re.compile(r"^([a-z][a-z0-9+.\-]*)://(\[[0-9a-f:]+\]|[a-z0-9._\-]+)(?::([0-9]{1,5}))?$")
 _DEFAULT_PORT = {"http": 80, "https": 443}
@@ -129,7 +129,7 @@ def announce_claim(base: str) -> bool:
 
 
 def claim_open() -> bool:
-    return not config.key_stdout() and (CLAIM["claimed"] or claim_printable() or bool(_CLAIM_GIVEN))
+    return not worker.on() and not config.key_stdout() and (CLAIM["claimed"] or claim_printable() or bool(_CLAIM_GIVEN))
 
 
 def _seal(key: bytes) -> str:
@@ -244,10 +244,14 @@ def bearer(headers) -> str | None:
     return value.strip() if scheme.lower() == "bearer" and value.strip() else None
 
 
+def for_agents(path: str, method: str) -> bool:
+    return path in AGENT_PATHS or (path in AGENT_READS and method in READS) or (worker.on() and path == worker.STOP_PATH)
+
+
 def caller(scope, headers: dict[str, str]) -> str | None:
     path = str(scope.get("path", ""))
     method = str(scope.get("method", ""))
-    if path in AGENT_PATHS or (path in AGENT_READS and method in READS):
+    if for_agents(path, method):
         from app.core import agent_key
         from app.services import agents
 
@@ -299,7 +303,7 @@ class WindowKeyGuard:
         headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
         who = caller(scope, headers)
         if who is None:
-            if path in AGENT_PATHS or (path in AGENT_READS and method in READS):
+            if for_agents(path, method):
                 await _refuse(send, agent_refusal(), 401, [(b"www-authenticate", b'Bearer realm="formfabric"')])
             else:
                 await _refuse(send, REFUSAL)

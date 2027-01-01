@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.70.0 · 2027-01-01
+
+Another app on your computer can use FormFabric for a job you start there, without opening its window or touching the garment you have open.
+
+### New
+
+- A worker: `formfabric worker --data FOLDER` runs the engine with no window for the program that starts it. FormCharacter can drape a garment, move it to another body, record motion and export it while you stay in FormCharacter.
+- A worker has its own garment, data folder, port and key, and reads and writes only its own Agent folder and the folders it was given. It never replaces a file, and it never opens your FormFabric's data folder beyond its Agent folder.
+- It stops when it is told to, when the program that started it is gone, or after 15 minutes without a call.
+
+### Changed
+
+- Nothing for the open window: a change another program asks of it still needs your yes. If you have switched off *Allow outside agents*, no worker runs either.
+
+### Known
+
+- Checked on Linux, from source and with the engine as it is packed for the app. Not run on Windows or macOS, nor from an installed app.
+
 ## v0.69.1 · 2026-12-31
 
 A fix release: a moving body pushes the cloth the whole way through a frame.
