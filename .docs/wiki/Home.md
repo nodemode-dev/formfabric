@@ -36,7 +36,7 @@ formfabric is the form family's garment app: draft sewing patterns in 2D, sew th
 - Simulating: [[Draping-and-the-Solver]], [[Models]], [[3D-Editing]], [[Animation]]
 - Output: [[Export-and-UV]], [[Visualization-and-Capture]], [[Rendering-in-FormShot]]
 - Workspace: [[Library-Snapshots-and-Components]], [[Recovery]]
-- Automation: [[Agents-and-MCP]], [[Python-API-and-Plugins]]
+- Automation: [[Agents-and-MCP]], [[Worker]], [[Python-API-and-Plugins]]
 - Platforms: [[Building-Desktop-Apps]], [[Android]]
 - Operations: [[Development-Workflow]], [[Releasing]]
 - Problems: [[Troubleshooting]]

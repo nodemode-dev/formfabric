@@ -88,11 +88,14 @@
 ./formfabric py my_script.py             # run a script against the engine
 ./formfabric run mcp                     # MCP server on stdio for Claude Code, Codex, OpenCode, Cursor, Antigravity and Grok Build
 ./formfabric run mcp --check             # print the server's name, version and tool count, then stop
+./formfabric worker --data FOLDER        # the engine w/ no window, for another program to start, use & stop
 ./formfabric assist                      # the assistant: size, chart, fabric, pattern, yardage, list (python3 only)
 python manual-cmd/main.py                # the same assistant w/ no install at all
 ```
 
 `.mcp.json`, `.codex/config.toml` and `.cursor/mcp.json` are already wired in this repo. See [`AGENTS.md`](AGENTS.md).
+
+**Worker.** Another app on your computer, such as FormCharacter, can start its own private FormFabric w/ no window for a job you began there: drape, refit, record motion, export. It has its own garment, data folder & key, uses only the folders it was given, never replaces a file & stops when that app is done. The garment open in your window is out of its reach, & a change asked of the window still needs your yes. See [the wiki](.docs/wiki/Worker.md).
 
 The agent dock (Ctrl+J, Cmd+J on a Mac) holds a shell, Chat & tabs that run the real Claude Code, Codex, OpenCode, Grok Build, Cursor & Antigravity w/ formfabric's MCP server already connected, each tab w/ its own key that ends when the tab closes, plus Ollama w/ the model you chose. A program that is not installed shows its install line & an Install button that runs the maker's installer in a new tab, then opens the program.
 

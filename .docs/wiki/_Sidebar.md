@@ -39,6 +39,7 @@
 
 **Automation**
 - [[Agents-and-MCP]]
+- [[Worker]]
 - [[Python-API-and-Plugins]]
 
 **Platforms**
