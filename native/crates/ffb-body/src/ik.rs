@@ -202,6 +202,12 @@ fn set_world_rot(body: &Body, pose: &mut BTreeMap<String, Q>, f: &skin::Frames, 
     }
 }
 
+/// Turns joint `i` of a pose by `turn`, a rotation in world axes, with everything it carries.
+pub fn turn_world(body: &Body, pose: &mut BTreeMap<String, Q>, i: usize, turn: Q) {
+    let f = frames(body, pose);
+    set_world_rot(body, pose, &f, i, qmul(turn, qnorm(f.rot[i])));
+}
+
 fn frames(body: &Body, pose: &BTreeMap<String, Q>) -> skin::Frames {
     skin::frames(&body.joints, Some(pose))
 }

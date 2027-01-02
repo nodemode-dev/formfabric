@@ -75,6 +75,13 @@ pub fn qaxis(axis: V3, angle: f32) -> Q {
     [a[0] * s, a[1] * s, a[2] * s, h.cos()]
 }
 
+/// How far a rotation turns about an axis, in radians from minus to plus pi, whatever else it does.
+pub fn qtwist(q: Q, axis: V3) -> f32 {
+    let half = dot([q[0], q[1], q[2]], axis).atan2(q[3]);
+    let turn = 2.0 * half;
+    turn - (turn / std::f32::consts::TAU).round() * std::f32::consts::TAU
+}
+
 pub fn qarc(from: V3, to: V3) -> Q {
     let a = normalize(from);
     let b = normalize(to);

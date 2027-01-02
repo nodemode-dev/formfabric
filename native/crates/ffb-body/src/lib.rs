@@ -2,8 +2,10 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+mod apart;
 mod collide;
 pub mod contact;
+pub mod flesh;
 pub mod ik;
 pub mod import;
 pub mod math;
@@ -12,6 +14,9 @@ pub mod place;
 pub mod place_defaults;
 pub mod pose;
 pub mod resize;
+mod roll;
+pub mod room;
+pub mod route;
 pub mod section_place;
 pub mod skin;
 mod snapshot;

@@ -6,6 +6,12 @@ use crate::{skin, Body, Joint};
 
 const CELL: f32 = 45.0;
 const NEAR: f32 = 45.0;
+/// Triangles this close to equally near share the nearest point, on an edge or a corner: the one that faces the
+/// point most says which side it is on.
+const SAME: f32 = 0.01;
+/// How squarely a point has to lie behind a triangle to be inside: next to an open border it may lie behind the
+/// border's plane and be outside.
+const UNDER: f32 = 0.4;
 pub const TOLERANCE: f32 = 0.5;
 
 pub struct Parts {
@@ -20,7 +26,7 @@ pub struct Push {
     pub count: usize,
 }
 
-fn under(joints: &[Joint], mut j: usize, root: usize) -> bool {
+pub(crate) fn under(joints: &[Joint], mut j: usize, root: usize) -> bool {
     for _ in 0..=joints.len() {
         if j == root {
             return true;
@@ -145,7 +151,7 @@ pub struct Scene<'a> {
 
 impl<'a> Scene<'a> {
     pub fn new(body: &'a Body, pose: &BTreeMap<String, Q>, parts: &'a Parts) -> Scene<'a> {
-        let pos = skin::posed_with(body, pose);
+        let pos = skin::posed_loose(body, pose);
         let mut grid: HashMap<(i32, i32, i32), Vec<u32>> = HashMap::new();
         for &ti in &parts.triangles {
             let t = body.triangles[ti as usize];
@@ -165,15 +171,74 @@ impl<'a> Scene<'a> {
     }
 
     pub fn depth(&self, pose: &BTreeMap<String, Q>) -> Push {
-        let moving = skin::posed_subset(self.body, pose, Some(&self.parts.moving));
-        let mut stamp = self.stamp.borrow_mut();
-        stamp.fill(u32::MAX);
         let mut out = Push { depth: 0.0, normal: [0.0; 3], count: 0 };
         let mut sum = [0.0f32; 3];
+        self.near(pose, |_, _, signed, n| {
+            if signed < 0.0 {
+                out.count += 1;
+                sum = add(sum, scale(n, -signed));
+                out.depth = out.depth.max(-signed);
+            }
+        });
+        if out.count > 0 && length(sum) > 1e-9 {
+            out.normal = normalize(sum);
+        }
+        out
+    }
+
+    /// The moving points with less than `room` millimetres to the obstacle: where each is, the way out and how
+    /// far it has to go.
+    pub fn wants(&self, pose: &BTreeMap<String, Q>, room: f32) -> Vec<(V3, V3, f32)> {
+        let mut out = Vec::new();
+        self.near(pose, |p, q, signed, n| {
+            if signed < room {
+                let way = if signed > 1.0 { normalize(sub(p, q)) } else { n };
+                out.push((p, way, room - signed));
+            }
+        });
+        out
+    }
+
+    /// Whether a point is inside the obstacle, by how often the line down from it leaves it. Down, because a body is
+    /// closed there while it is open where the moving part was.
+    pub fn holds(&self, p: V3) -> bool {
+        let way = normalize([0.013, -1.0, 0.021]);
+        let through = self.parts.triangles.iter().filter(|ti| {
+            let [a, b, c] = self.body.triangles[**ti as usize].map(|v| self.pos[v as usize]);
+            let (e, f) = (sub(b, a), sub(c, a));
+            let h = cross(way, f);
+            let det = dot(e, h);
+            if det.abs() < 1e-9 {
+                return false;
+            }
+            let s = sub(p, a);
+            let u = dot(s, h) / det;
+            let q = cross(s, e);
+            let v = dot(way, q) / det;
+            u >= 0.0 && v >= 0.0 && u + v <= 1.0 && dot(f, q) / det > 0.0
+        });
+        through.count() % 2 == 1
+    }
+
+    /// How far the nearest of the points `of` is from the obstacle, in millimetres, no further than it is looked for.
+    pub fn gap(&self, pose: &BTreeMap<String, Q>, of: &[u32]) -> f32 {
+        let mut gap = NEAR;
+        self.each_near(pose, of, |_, _, signed, _| gap = gap.min(signed));
+        gap
+    }
+
+    fn near(&self, pose: &BTreeMap<String, Q>, each: impl FnMut(V3, V3, f32, V3)) {
+        self.each_near(pose, &self.parts.moving, each);
+    }
+
+    fn each_near(&self, pose: &BTreeMap<String, Q>, of: &[u32], mut each: impl FnMut(V3, V3, f32, V3)) {
+        let moving = skin::posed_subset(self.body, pose, of);
+        let mut stamp = self.stamp.borrow_mut();
+        stamp.fill(u32::MAX);
         for (round, p) in moving.iter().enumerate() {
             let round = round as u32;
             let (cx, cy, cz) = key(*p);
-            let mut best: Option<(f32, f32, V3)> = None;
+            let mut best: Option<(f32, V3, V3)> = None;
             for dx in -1..=1 {
                 for dy in -1..=1 {
                     for dz in -1..=1 {
@@ -187,24 +252,20 @@ impl<'a> Scene<'a> {
                             let (a, b, c) = (self.pos[t[0] as usize], self.pos[t[1] as usize], self.pos[t[2] as usize]);
                             let q = closest_on_triangle(*p, a, b, c);
                             let d = length(sub(*p, q));
-                            if d < NEAR && best.is_none_or(|(bd, _, _)| d < bd) {
+                            if d < NEAR && best.is_none_or(|(bd, _, _)| d < bd + SAME) {
                                 let n = normalize(cross(sub(b, a), sub(c, a)));
-                                best = Some((d, dot(sub(*p, q), n), n));
+                                let faces = |n: V3| dot(sub(*p, q), n).abs();
+                                if best.is_none_or(|(bd, _, was)| d < bd - SAME || faces(n) > faces(was)) {
+                                    best = Some((d, q, n));
+                                }
                             }
                         }
                     }
                 }
             }
-            let Some((_, signed, n)) = best else { continue };
-            if signed < 0.0 {
-                out.count += 1;
-                sum = add(sum, scale(n, -signed));
-                out.depth = out.depth.max(-signed);
-            }
+            let Some((d, q, n)) = best else { continue };
+            let side = if dot(sub(*p, q), n) < -UNDER * d { -1.0 } else { 1.0 };
+            each(*p, q, d * side, n);
         }
-        if out.count > 0 && length(sum) > 1e-9 {
-            out.normal = normalize(sum);
-        }
-        out
     }
 }
