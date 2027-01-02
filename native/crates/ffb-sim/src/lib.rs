@@ -4,6 +4,7 @@ pub mod bvh;
 pub mod collide;
 pub mod contact;
 mod correct;
+pub mod cover;
 pub mod dat;
 pub mod energy;
 pub mod external;

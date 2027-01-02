@@ -268,6 +268,77 @@ pub(crate) fn part(s: &mut Session, whole: &Panel, pieces: [(&mut Panel, V2); 2]
     }
 }
 
+/// How far off the cloth the two halves of a binding start, so that neither starts in it.
+const WRAP_MM: f64 = 2.0;
+
+/// Hangs a strip that was just sewn to `line`, an edge of worn panels, on that edge as it is seen now. Each part of the
+/// line is a panel and its points on paper, and `seam` is the height on the strip that is sewn to it. What lies past
+/// the seam goes on outward from the edge, or lies back on both sides of the cloth when the strip wraps it.
+pub(crate) fn hang(s: &mut Session, strip: &mut Panel, line: &[(Panel, Vec<V2>)], seam: f64, wraps: bool) -> bool {
+    let ensured = s.mesh.ensure(strip, false);
+    let Ok(built) = ensured.built else { return false };
+    let length = |l: &[V2]| l.windows(2).map(|w| dot(sub(w[1], w[0]), sub(w[1], w[0])).sqrt()).sum::<f64>();
+    let whole: f64 = line.iter().map(|l| length(&l.1)).sum();
+    let across = built.mesh.positions.iter().map(|p| p[0]).fold(0.0, f64::max).max(1e-6);
+    let mut pose = vec![None; built.mesh.positions.len()];
+    let mut start = 0.0;
+    for (k, (panel, points)) in line.iter().enumerate() {
+        let host = s.mesh.ensure(panel, false);
+        let Ok(mesh) = host.built else { return false };
+        let worn = match seen(&s.sim, panel, host.key, mesh.mesh.positions.len()) {
+            Some(x) => x,
+            None if panel.place3d.is_some() => ffb_mesh::layout::positions_3d(&mesh.mesh, panel),
+            None => return false,
+        };
+        let own = length(points);
+        let outline = ffb_pattern::path::flatten(&panel.outline, true, 0.1);
+        let front = if ffb_mesh::layout::mirrored_flat(panel) { -1.0 } else { 1.0 };
+        let (mut who, mut at) = (Vec::new(), Vec::new());
+        for (i, p) in built.mesh.positions.iter().enumerate() {
+            let arc = (1.0 - p[0] / across) * whole - start;
+            if pose[i].is_some() || (arc > own + 1e-6 && k + 1 < line.len()) {
+                continue;
+            }
+            let mut rest = arc.clamp(0.0, own);
+            let mut foot = (points[0], [1.0, 0.0]);
+            for w in points.windows(2) {
+                let d = sub(w[1], w[0]);
+                let l = dot(d, d).sqrt();
+                if l > 1e-9 {
+                    let t = (rest / l).min(1.0);
+                    foot = ([w[0][0] + d[0] * t, w[0][1] + d[1] * t], [d[0] / l, d[1] / l]);
+                    if rest <= l {
+                        break;
+                    }
+                    rest -= l;
+                }
+            }
+            let (q, d) = foot;
+            let mut inward = [-d[1], d[0]];
+            if !ffb_pattern::polygon::contains(&outline, [q[0] + inward[0], q[1] + inward[1]]) {
+                inward = [d[1], -d[0]];
+            }
+            let past = p[1] - seam;
+            let go = if wraps { past.abs() } else { -past.abs() };
+            let to = [q[0] + inward[0] * go, q[1] + inward[1] * go];
+            who.push((i, if wraps && past.abs() > 1e-6 { past.signum() * WRAP_MM } else { 0.0 }));
+            at.extend([to, [q[0] + inward[0], q[1] + inward[1]], [q[0] + inward[0] + inward[1], q[1] + inward[1] - inward[0]], [q[0] + inward[0] * 3.0, q[1] + inward[1] * 3.0]]);
+        }
+        let Some(found) = resample(&mesh.mesh.positions, &mesh.mesh.triangles, worn.as_chunks::<3>().0, &at) else { return false };
+        for ((i, lift), q) in who.iter().zip(found.as_chunks::<4>().0) {
+            let v = |k: usize| glam::DVec3::from(q[k].map(f64::from));
+            let inward = v(3) - v(1);
+            let n = (v(2) - v(1)).cross(inward).normalize_or_zero() * front;
+            pose[*i] = Some((v(0) + n * *lift).as_vec3().to_array());
+        }
+        start += own;
+    }
+    let Some(pose) = pose.into_iter().collect::<Option<Vec<V3>>>() else { return false };
+    strip.place3d.get_or_insert(Place3D { origin: [0.0; 3], rotation: [0.0, 0.0, 0.0, 1.0], bend: 0.0, pose: None });
+    dress(strip, pose, &built);
+    true
+}
+
 fn shape_now(c: &Core, panel: u32) -> Option<Sheets> {
     match c.worn.get(&panel) {
         Some(w) => Some((w.built.mesh.positions.clone(), w.built.mesh.triangles.clone(), w.points.clone())),

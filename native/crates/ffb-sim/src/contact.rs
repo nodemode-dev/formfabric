@@ -6,6 +6,8 @@ use crate::solver::Solver;
 
 const MAX_PUSH: f64 = 3.0;
 const SPEED_CAP: f64 = 1200.0;
+/// How much of its distance a piece on top of another keeps next to its stitches, which pull the two together.
+const BESIDE: f64 = 0.2;
 
 thread_local! {
     static PUSH: std::cell::RefCell<Vec<DVec3>> = const { std::cell::RefCell::new(Vec::new()) };
@@ -21,7 +23,10 @@ pub struct Contact<'a> {
     pub base: f64,
     pub reach: f64,
     pub margin: f64,
+    /// Points of a seam and the two rows beside it, and the points of the seam alone. Cloth on one layer is left to the
+    /// seam in the whole strip; a piece sewn on top of another lies on it up to its stitches.
     pub seam: &'a [bool],
+    pub stitched: &'a [bool],
 }
 
 impl Contact<'_> {
@@ -40,8 +45,18 @@ impl Contact<'_> {
         nb.iter().any(|&w| self.neighbors[w as usize].iter().any(|&u| self.neighbors[u as usize].binary_search(&a).is_ok()))
     }
 
+    /// Whether two points are too close along the cloth to push apart: three steps, or one between layers, which meet
+    /// at their stitches.
+    fn joined(&self, v: u32, a: u32) -> bool {
+        if self.layer[v as usize] == self.layer[a as usize] {
+            self.linked(v, a)
+        } else {
+            self.neighbors[v as usize].binary_search(&a).is_ok()
+        }
+    }
+
     fn near(&self, v: u32, t: &[u32; 3]) -> bool {
-        t.iter().any(|&i| self.linked(v, i))
+        t.iter().any(|&i| self.joined(v, i))
     }
 
     fn tri_normal(&self, x: &[DVec3], t: &[u32; 3]) -> DVec3 {
@@ -120,12 +135,16 @@ pub fn vertex_triangle_pass(x: &mut [DVec3], hash: &SpatialHash, c: &Contact) ->
                     1.0
                 }
             };
-            let sep = c.sep(&[v as u32, t[0], t[1], t[2]], dl);
+            let beside = dl != 0 && (c.seam[v] || t.iter().any(|&i| c.seam[i as usize]));
+            let sep = c.sep(&[v as u32, t[0], t[1], t[2]], dl) * if beside { BESIDE } else { 1.0 };
             if dist > sep + c.margin {
                 continue;
             }
             let bary = barycentric(cp, a, b, cc);
             let interior = bary.iter().all(|w| *w > 1.0e-6);
+            if beside && !interior {
+                continue;
+            }
             let plane = dvec.dot(tn) * s_req;
             let sd = if interior {
                 plane
@@ -143,7 +162,7 @@ pub fn vertex_triangle_pass(x: &mut [DVec3], hash: &SpatialHash, c: &Contact) ->
             if wsum < 1.0e-18 {
                 continue;
             }
-            if c.seam[v] || t.iter().any(|&i| c.seam[i as usize]) {
+            if if dl == 0 { c.seam[v] || t.iter().any(|&i| c.seam[i as usize]) } else { c.stitched[v] } {
                 continue;
             }
             let lambda = (sep - sd).min(MAX_PUSH * sep) / wsum;
@@ -259,13 +278,18 @@ impl Solver {
         SpatialHash::build(&self.x, &self.model.triangles, cell, margin)
     }
 
-    pub(crate) fn seam_flags(&self) -> Vec<bool> {
-        let mut seam = vec![false; self.x.len()];
+    fn stitched_flags(&self) -> Vec<bool> {
+        let mut on = vec![false; self.x.len()];
         for l in &self.model.links {
             for &v in &l.v[..l.n] {
-                seam[v as usize] = true;
+                on[v as usize] = true;
             }
         }
+        on
+    }
+
+    pub(crate) fn seam_flags(&self) -> Vec<bool> {
+        let mut seam = self.stitched_flags();
         for _ in 0..2 {
             let s0 = seam.clone();
             for (i, nb) in self.model.neighbors.iter().enumerate() {
@@ -278,7 +302,7 @@ impl Solver {
     }
 
     pub(crate) fn resolve_self_contact(&mut self) {
-        let seam = self.seam_flags();
+        let (seam, stitched) = (self.seam_flags(), self.stitched_flags());
         let cap = SPEED_CAP * self.substep_time();
         for ((x, xn), pinned) in self.x.iter_mut().zip(&self.xn).zip(&self.pinned) {
             let d = *x - *xn;
@@ -308,6 +332,7 @@ impl Solver {
             reach,
             margin,
             seam: &seam,
+            stitched: &stitched,
         };
         let before = self.x.clone();
         vertex_triangle_pass(&mut self.x, &hash, &c);

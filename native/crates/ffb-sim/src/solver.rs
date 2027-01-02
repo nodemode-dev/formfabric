@@ -12,6 +12,9 @@ pub const AIR_RATE: f64 = 10.0;
 pub const DIVE_MM: f64 = 10.0;
 pub const APPROACH_ZONE: f64 = 8.0;
 pub const DEEP_PUSH_RANGE: f64 = 400.0;
+const SEWN_GAP_MM: f64 = 1.0;
+const SEWN_STEP_MM: f64 = 4.0;
+const SEWN_PASSES: usize = 3;
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct PinState {
     pub vertex: u32,
@@ -54,6 +57,7 @@ pub struct Solver {
     pre_buf: Vec<DVec3>,
     far_buf: Vec<bool>,
     pub(crate) tangle: crate::untangle::State,
+    covers: Vec<crate::cover::Cover>,
 }
 
 pub(crate) fn v3(p: [f32; 3]) -> DVec3 {
@@ -198,7 +202,9 @@ impl Solver {
             pre_buf: Vec::new(),
             far_buf: Vec::new(),
             tangle: Default::default(),
+            covers: Vec::new(),
         };
+        s.covers = crate::cover::covers(&cloth, &s.model.links);
         s.link_base = s.model.links.iter().map(|l| l.k).collect();
         s.set_pins(cloth.pins);
         s.sync_out();
@@ -458,6 +464,21 @@ impl Solver {
         }
     }
 
+    /// Holds a pocket or another piece sewn flat on top of a panel outside that panel, with or without self collision.
+    fn keep_sewn_on_top(&mut self) {
+        if self.covers.is_empty() {
+            return;
+        }
+        let thick = &self.model.thickness;
+        let before = self.x.clone();
+        for _ in 0..SEWN_PASSES {
+            crate::cover::lift(&mut self.x, &self.covers, &self.inv_mass, |c| SEWN_GAP_MM.max((thick[c.v as usize] + thick[c.on[0] as usize]) / 2.0), SEWN_STEP_MM);
+        }
+        for ((xn, x), old) in self.xn.iter_mut().zip(&self.x).zip(&before) {
+            *xn += *x - *old;
+        }
+    }
+
     pub(crate) fn end_substep(&mut self, h: f64) -> f64 {
         let n = self.x.len();
         let offset = self.params.skin_offset.max(0.0) as f64;
@@ -465,6 +486,7 @@ impl Solver {
         if own_contact && n > 0 {
             self.resolve_self_contact();
         }
+        self.keep_sewn_on_top();
         let mut pre = std::mem::take(&mut self.pre_buf);
         pre.clear();
         pre.resize(if self.colliders.is_empty() { 0 } else { n }, DVec3::ZERO);

@@ -1,5 +1,5 @@
 use ffb_pattern::sew::next_seam_id;
-use ffb_pattern::{Seam, SeamEnd};
+use ffb_pattern::{Garment, InnerRole, Seam, SeamEnd};
 use serde_json::{json, Value};
 
 use super::common::*;
@@ -38,9 +38,21 @@ fn make(s: &mut Session, label: &str, ends_a: Vec<SeamEnd>, ends_b: Vec<SeamEnd>
     apply_fields(&mut seam, a)?;
     let before = s.garment.clone();
     let out = describe(&s.garment, &seam);
+    mesh_lines(&mut s.garment, &seam);
     s.garment.seams.push(seam);
     record(s, label, before);
     Ok(out)
+}
+
+/// Gives the cloth points along every inner line a seam is sewn to. An ordinary line is only drawn; a fold line that
+/// has no strength lies as flat and is part of the mesh.
+fn mesh_lines(garment: &mut Garment, seam: &Seam) {
+    for end in seam.a.iter().chain(&seam.b) {
+        let line = garment.panels.iter_mut().find(|p| p.id == end.panel).and_then(|p| p.inner.iter_mut().find(|i| Some(i.id) == end.inner));
+        if let Some(line) = line.filter(|i| i.role == InnerRole::Shape) {
+            line.role = InnerRole::Fold;
+        }
+    }
 }
 
 fn pair_props() -> Value {

@@ -10,6 +10,8 @@ const REACH: f64 = 30.0;
 const STEP_CAP: f64 = 8.0;
 const PASSES: usize = 6;
 const CLEAR_MM: f64 = 1.0;
+/// A triangle drawn out further than this lies in too many cells to look up, and is left to the solver to pull in.
+const TORN_MM: f64 = 400.0;
 
 fn cell(p: DVec3) -> (i32, i32, i32) {
     ((p.x / CELL).floor() as i32, (p.y / CELL).floor() as i32, (p.z / CELL).floor() as i32)
@@ -64,6 +66,9 @@ impl Solver {
             let mut grid: HashMap<(i32, i32, i32), Vec<u32>> = HashMap::new();
             for (k, t) in tris.iter().enumerate() {
                 let (a, b, c) = (self.x[t[0] as usize], self.x[t[1] as usize], self.x[t[2] as usize]);
+                if !(a.is_finite() && b.is_finite() && c.is_finite()) || (a.max(b).max(c) - a.min(b).min(c)).max_element() > TORN_MM {
+                    continue;
+                }
                 let (l, h) = (cell(a.min(b).min(c) - DVec3::splat(REACH)), cell(a.max(b).max(c) + DVec3::splat(REACH)));
                 for i in l.0..=h.0 {
                     for j in l.1..=h.1 {

@@ -11,9 +11,13 @@ pub struct MeshCollider {
     face_normal: Vec<DVec3>,
     vertex_normal: Vec<DVec3>,
     edge_normal: HashMap<(u32, u32), DVec3>,
-    /// The corners of the surface and the middle of every edge, and which way the surface faces at each.
+    /// The corners of the surface and points along every edge, and which way the surface faces at each.
     spots: (Vec<DVec3>, Vec<DVec3>),
 }
+
+/// How far apart the points along an edge lie at most, in mm, and the most parts an edge is cut into.
+const SPOT_MM: f64 = 5.0;
+const SPOTS: usize = 6;
 
 #[derive(Debug, Clone)]
 pub enum Prepared {
@@ -69,8 +73,12 @@ impl MeshCollider {
         let mut edges: Vec<(u32, u32)> = edge_normal.keys().copied().collect();
         edges.sort_unstable();
         let mut spots = (pos.clone(), vertex_normal.clone());
-        spots.0.extend(edges.iter().map(|(a, b)| (pos[*a as usize] + pos[*b as usize]) * 0.5));
-        spots.1.extend(edges.iter().map(|e| edge_normal[e]));
+        for e in &edges {
+            let (a, b) = (pos[e.0 as usize], pos[e.1 as usize]);
+            let parts = ((a.distance(b) / SPOT_MM).ceil() as usize).clamp(2, SPOTS);
+            spots.0.extend((1..parts).map(|k| a.lerp(b, k as f64 / parts as f64)));
+            spots.1.extend((1..parts).map(|_| edge_normal[e]));
+        }
         MeshCollider { bvh: TriBvh::build(pos, tris), face_normal, vertex_normal, edge_normal, spots }
     }
 
