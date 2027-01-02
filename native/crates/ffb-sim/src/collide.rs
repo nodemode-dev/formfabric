@@ -11,6 +11,8 @@ pub struct MeshCollider {
     face_normal: Vec<DVec3>,
     vertex_normal: Vec<DVec3>,
     edge_normal: HashMap<(u32, u32), DVec3>,
+    /// The corners of the surface and the middle of every edge, and which way the surface faces at each.
+    spots: (Vec<DVec3>, Vec<DVec3>),
 }
 
 #[derive(Debug, Clone)]
@@ -64,7 +66,12 @@ impl MeshCollider {
         for n in edge_normal.values_mut() {
             *n = n.normalize_or_zero();
         }
-        MeshCollider { bvh: TriBvh::build(pos, tris), face_normal, vertex_normal, edge_normal }
+        let mut edges: Vec<(u32, u32)> = edge_normal.keys().copied().collect();
+        edges.sort_unstable();
+        let mut spots = (pos.clone(), vertex_normal.clone());
+        spots.0.extend(edges.iter().map(|(a, b)| (pos[*a as usize] + pos[*b as usize]) * 0.5));
+        spots.1.extend(edges.iter().map(|e| edge_normal[e]));
+        MeshCollider { bvh: TriBvh::build(pos, tris), face_normal, vertex_normal, edge_normal, spots }
     }
 
     fn pseudo_normal(&self, tri: u32, feature: Feature) -> DVec3 {
@@ -103,7 +110,7 @@ impl Prepared {
 
     pub fn surface_points(&self) -> Option<(&[DVec3], &[DVec3])> {
         match self {
-            Prepared::Mesh(m) => Some((&m.bvh.positions, &m.vertex_normal)),
+            Prepared::Mesh(m) => Some((&m.spots.0, &m.spots.1)),
             _ => None,
         }
     }
