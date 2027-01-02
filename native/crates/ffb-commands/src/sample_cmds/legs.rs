@@ -177,5 +177,5 @@ pub fn draft(info: &Info, long: bool) -> Draft {
         pair("centre back", "rise", 2, 3),
     ];
     let report = json!({"waist": w, "hip": h, "thigh": thigh, "leg_girth": 2.0 * hip + forks, "hem": hem, "hem_y": hem_y, "crotch_y": crotch, "waist_y": y0});
-    Draft { title: if long { "Straight Trousers".into() } else { "Shorts".into() }, panels, seams, report, circles: false }
+    Draft { title: if long { "Straight Trousers".into() } else { "Shorts".into() }, panels, seams, report, circles: false, extra: Default::default() }
 }
