@@ -39,7 +39,7 @@ fn hands(side: &str) -> Hands {
 /// The state the recorded poses give, from the state before them.
 pub fn state(skel: &Skeleton, limits: &Limits, layers: &LibraryPoses) -> Result<PoseState, String> {
     let lib = held()?;
-    let stances = crate::posing::library();
+    let stances = crate::posing::library_for(skel);
     let mut state = match &layers.before {
         Some(v) => serde_json::from_value(v.clone()).map_err(|e| format!("the stance before the pose does not read: {e}"))?,
         None => PoseState::default(),

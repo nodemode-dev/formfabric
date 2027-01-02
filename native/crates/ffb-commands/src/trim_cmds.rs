@@ -1,3 +1,4 @@
+mod accessory;
 mod common;
 mod debug;
 mod finish;
@@ -26,6 +27,7 @@ pub(crate) fn follow(session: &mut Session, ops: &[ffb_pattern::sew::Op]) {
 
 pub(crate) fn commands() -> Vec<Command> {
     let mut all = style::commands();
+    all.extend(accessory::commands());
     all.extend(hardware::commands());
     all.extend(zipper::commands());
     all.extend(stitch::commands());

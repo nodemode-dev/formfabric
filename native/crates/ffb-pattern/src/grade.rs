@@ -72,11 +72,16 @@ pub struct Grade {
     pub auto: bool,
     pub body: Option<u32>,
     pub rules: Vec<GradeRule>,
+    /// The letter size the garment is cut to, and the chart it is read from.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub size: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chart: Option<String>,
 }
 
 impl Grade {
     pub fn is_empty(&self) -> bool {
-        !self.auto && self.body.is_none() && self.rules.is_empty()
+        !self.auto && self.body.is_none() && self.rules.is_empty() && self.size.is_none()
     }
 
     pub fn next_id(&self) -> u32 {

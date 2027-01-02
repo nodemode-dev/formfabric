@@ -1,7 +1,6 @@
 //! Soft tissue on bodies made from the pack, through form3d's frg-tissue: two layers of prism tetrahedra under
-//! the skin of each region, carried by the posed body and moved by gravity. One way: the tissue follows the pose
-//! and gravity, and garments collide against its surface; nothing a garment does pushes back on it, because
-//! `SoftTissue::step` takes no external load.
+//! the skin of each region, carried by the posed body, moved by gravity and pressed by what the body wears: the
+//! caller works out the garment's force on the skin and passes it in (`SoftTissue::step_loaded`).
 
 use std::collections::{BTreeMap, HashMap};
 use std::hash::{Hash, Hasher};
@@ -11,6 +10,9 @@ use frg_body::Pose;
 use frg_tissue::{region, SoftTissue, TissueSpec};
 
 pub use frg_tissue::REGIONS;
+
+/// Forces on points of the body's skin, in newtons.
+pub type Push = [(u32, [f64; 3])];
 
 /// The tissue's own step, seconds.
 pub const STEP: f64 = 1.0 / 60.0;
@@ -72,7 +74,7 @@ impl Live {
         let bind = metres(&body.positions);
         live.reset(&bind);
         for _ in 0..ZERO_STEPS {
-            live.step(&bind, STEP);
+            live.step(&bind, STEP, &[]);
         }
         live.zero = live.raw(&bind).into_iter().collect();
         Ok(live)
@@ -89,11 +91,11 @@ impl Live {
         }
     }
 
-    /// One step of every region against the posed body (metres); the largest skin offset from where the body
-    /// carries it, per region, in millimetres.
-    pub fn step(&mut self, posed: &[[f32; 3]], dt: f64) -> Vec<(String, f32)> {
+    /// One step of every region against the posed body (metres) under `push`; the largest skin offset from where the
+    /// body carries it, per region, in millimetres.
+    pub fn step(&mut self, posed: &[[f32; 3]], dt: f64, push: &Push) -> Vec<(String, f32)> {
         let g = self.gravity_vector();
-        self.parts.iter_mut().map(|p| (p.name.clone(), (p.tissue.step(posed, dt, g).largest_offset_m * 1000.0) as f32)).collect()
+        self.parts.iter_mut().map(|p| (p.name.clone(), (p.tissue.step_loaded(posed, dt, g, push).largest_offset_m * 1000.0) as f32)).collect()
     }
 
     /// Skin offsets from the posed surface (metres in, millimetres out); where regions overlap, their mean.
@@ -125,21 +127,21 @@ impl Live {
         (vertices, offsets)
     }
 
-    /// Puts the tissue on the posed surface (millimetres) and lets it settle for `seconds` under gravity.
-    pub fn settle(&mut self, posed_mm: &[[f32; 3]], seconds: f64) -> Result {
+    /// Puts the tissue on the posed surface (millimetres) and lets it settle for `seconds` under gravity and `push`.
+    pub fn settle(&mut self, posed_mm: &[[f32; 3]], seconds: f64, push: &Push) -> Result {
         let posed = metres(posed_mm);
         self.reset(&posed);
         let steps = ((seconds / STEP).round() as usize).max(1);
         let mut largest = Vec::new();
         for _ in 0..steps {
-            largest = self.step(&posed, STEP);
+            largest = self.step(&posed, STEP, push);
         }
         let (vertices, offsets) = self.offsets(posed_mm);
         Result { vertices, offsets, largest, steps }
     }
 
-    /// One step against the posed surface (millimetres), carrying on from where the tissue is.
-    pub fn follow(&mut self, posed_mm: &[[f32; 3]], dt: f64) -> Vec<(String, f32)> {
-        self.step(&metres(posed_mm), dt)
+    /// One step against the posed surface (millimetres) under `push`, carrying on from where the tissue is.
+    pub fn follow(&mut self, posed_mm: &[[f32; 3]], dt: f64, push: &Push) -> Vec<(String, f32)> {
+        self.step(&metres(posed_mm), dt, push)
     }
 }

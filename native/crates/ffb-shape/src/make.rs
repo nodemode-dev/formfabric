@@ -278,11 +278,7 @@ pub fn rebuild(body: &Body, shape: &BodyShape) -> Result<Body, String> {
     next.pose_offset = body.pose_offset;
     if shape.stance.is_some() {
         let st = crate::posing::solve(shape, crate::posing::state_of(shape)?)?;
-        next.pose = st.pose;
-        next.pose_offset = st.offset;
-        if st.lowest {
-            crate::posing::ground(&mut next);
-        }
+        crate::posing::apply(&mut next, &st);
     }
     next.skin_offset = body.skin_offset;
     next.tissue = body.tissue.clone();

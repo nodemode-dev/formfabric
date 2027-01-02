@@ -24,6 +24,10 @@ pub enum Kind {
     Band,
     Skirt,
     Leg,
+    /// A tube sewn to the end of the sleeve at this place in the list.
+    Cuff(usize),
+    /// A piece that lies on the panel at this place in the list, drawn where it lies.
+    Patch(usize),
 }
 
 #[derive(Clone)]
@@ -54,6 +58,12 @@ pub struct PanelDraft {
     pub pd: f64,
     pub notches: Vec<(String, f64)>,
     pub march: bool,
+    /// How much lower the middle of a band lies than its two ends, as a collar's front does than its back.
+    pub tip: f64,
+    /// The length of a band that goes once round the body, from the front back to the front.
+    pub round: Option<f64>,
+    /// Which of the draft's own fabrics it is cut from.
+    pub cloth: usize,
 }
 
 #[derive(Clone)]
@@ -73,12 +83,44 @@ pub struct SeamDraft {
     pub ridge: Option<(f64, f64, f64)>,
 }
 
+/// A cloth a draft brings with it: a preset, its name here and its colour.
+pub struct Cloth {
+    pub preset: &'static str,
+    pub name: &'static str,
+    pub color: [f32; 4],
+    /// How many layers it is worn in: a knitted band is folded double, which is what makes a collar stand.
+    pub plies: f64,
+}
+
+/// A piece sewn flat onto another panel along a line drawn on that panel: `runs` of the piece, in the order the line
+/// goes.
+pub struct Patch {
+    pub piece: usize,
+    pub on: usize,
+    pub line: Vec<P2>,
+    pub runs: Vec<&'static str>,
+}
+
+/// What a garment has besides panels and seams.
+#[derive(Default)]
+pub struct Extra {
+    pub cloths: Vec<Cloth>,
+    /// The two sides of a zip from the hem up, and how much of it is closed.
+    pub zip: Option<(Vec<SpanRef>, Vec<SpanRef>, f64)>,
+    pub patches: Vec<Patch>,
+    /// Topstitched lines, and how far inside the edge each runs.
+    pub stitches: Vec<(Vec<SpanRef>, f64)>,
+    /// Where each panel lies on the pattern table, its lower left corner.
+    pub table: Vec<P2>,
+}
+
 pub struct Draft {
     pub title: String,
     pub panels: Vec<PanelDraft>,
     pub seams: Vec<SeamDraft>,
     pub report: Value,
     pub circles: bool,
+    pub extra: Extra,
 }
 
 pub(super) fn span(panel: usize, run: &str) -> SpanRef {
@@ -89,7 +131,7 @@ pub(super) fn seam(name: &str, a: Vec<SpanRef>, b: Vec<SpanRef>, fix: bool) -> S
     SeamDraft { name: name.to_string(), a, b, fix, ridge: None }
 }
 
-fn shoulder_seam(name: &str, a: SpanRef, b: SpanRef, sign: f64, y: &Yoke) -> SeamDraft {
+pub(super) fn shoulder_seam(name: &str, a: SpanRef, b: SpanRef, sign: f64, y: &Yoke) -> SeamDraft {
     SeamDraft { name: name.to_string(), a: vec![a], b: vec![b], fix: true, ridge: Some((sign, y.x_np, y.line)) }
 }
 
@@ -231,14 +273,14 @@ impl PanelDraft {
     }
 }
 
-struct Bod {
-    side: Vec<P2>,
-    np: P2,
-    sp: P2,
-    drop: f64,
-    arm_in: f64,
-    arm_lo: f64,
-    neck_steps: usize,
+pub(super) struct Bod {
+    pub side: Vec<P2>,
+    pub np: P2,
+    pub sp: P2,
+    pub drop: f64,
+    pub arm_in: f64,
+    pub arm_lo: f64,
+    pub neck_steps: usize,
 }
 
 fn armhole_curve(b: &Bod, ua: P2, sp: P2) -> Vec<P2> {
@@ -250,7 +292,7 @@ fn armhole_curve(b: &Bod, ua: P2, sp: P2) -> Vec<P2> {
 }
 
 #[allow(clippy::type_complexity)]
-fn bodice(b: &Bod) -> (Vec<DPt>, Vec<(String, usize, usize)>, Vec<P2>) {
+pub(super) fn bodice(b: &Bod) -> (Vec<DPt>, Vec<(String, usize, usize)>, Vec<P2>) {
     let last = *b.side.last().unwrap_or(&[200.0, -300.0]);
     let ua = b.side[0];
     let (sp, np) = (b.sp, b.np);
@@ -285,7 +327,7 @@ fn bodice(b: &Bod) -> (Vec<DPt>, Vec<(String, usize, usize)>, Vec<P2>) {
     (pts, runs, ah)
 }
 
-fn side_sum(front: &[P2], back: &[P2]) -> Vec<(f64, f64)> {
+pub(super) fn side_sum(front: &[P2], back: &[P2]) -> Vec<(f64, f64)> {
     let mut out: Vec<(f64, f64)> = Vec::new();
     for p in front.iter().rev() {
         let xb = interp(back, p[1]);
@@ -310,7 +352,7 @@ fn interp(poly: &[P2], y: f64) -> f64 {
 }
 
 const NECK_ROOM: f64 = 28.0;
-const NECK_DEPTH: f64 = 1.2;
+pub(super) const NECK_DEPTH: f64 = 1.2;
 const SHOULDER_ROOM: f64 = 8.0;
 const SIDE_SHARE: f64 = 0.8;
 const FRONT_MORE: f64 = 40.0;
@@ -319,20 +361,20 @@ const FRONT_MORE: f64 = 40.0;
 /// between them is as long as the body's own shoulder line on both, and each point is as high over the chest
 /// line as a tape over that side of the body says.
 #[derive(Clone, Copy)]
-struct Yoke {
-    y0: f64,
-    x_np: f64,
-    line: f64,
+pub(super) struct Yoke {
+    pub y0: f64,
+    pub x_np: f64,
+    pub line: f64,
     height: [f64; 2],
     drop: [f64; 2],
 }
 
 impl Yoke {
-    fn neck(&self, back: bool) -> P2 {
+    pub fn neck(&self, back: bool) -> P2 {
         [self.x_np, self.height[usize::from(back)]]
     }
 
-    fn shoulder(&self, back: bool) -> P2 {
+    pub fn shoulder(&self, back: bool) -> P2 {
         let k = usize::from(back);
         [self.x_np + (self.line * self.line - self.drop[k] * self.drop[k]).sqrt(), self.height[k] - self.drop[k]]
     }
@@ -370,13 +412,13 @@ fn armhole_target(info: &Info) -> f64 {
 
 /// The yoke of the body's own size let out to another size. The body is measured once, so every measurement grows
 /// from size to size by the same amount.
-fn graded(info: &Info, y: Yoke, cut: &Cut) -> Yoke {
+pub(super) fn graded(info: &Info, y: Yoke, cut: &Cut) -> Yoke {
     let deeper = cut.depth().max(y.y0 + 4.0 - info.y_armpit);
     let line = (y.line + cut.shoulder()).max(30.0);
     Yoke { y0: y.y0 - deeper, x_np: y.x_np + cut.neck(), line, height: y.height.map(|h| h + deeper), drop: y.drop.map(|d| d * line / y.line) }
 }
 
-fn fit_armhole(info: &Info, cw: f64, strap: Option<f64>, d_top: f64) -> Yoke {
+pub(super) fn fit_armhole(info: &Info, cw: f64, strap: Option<f64>, d_top: f64) -> Yoke {
     let target = armhole_target(info);
     let mut delta = 12.0;
     loop {
@@ -394,16 +436,36 @@ fn fit_armhole(info: &Info, cw: f64, strap: Option<f64>, d_top: f64) -> Yoke {
 }
 
 pub(super) fn finish_panel(name: &str, kind: Kind, back: bool, built: (Vec<DPt>, Vec<(String, usize, usize)>), y0: f64, side_sum: Vec<(f64, f64)>) -> PanelDraft {
-    PanelDraft { name: name.to_string(), kind, back, pts: built.0, runs: built.1, y0, side_sum, hip_clamp: None, ad: 200.0, d_top: 10.0, sleeve: None, leg: None, pd: 22.0, notches: Vec::new(), march: kind == Kind::Bodice }
+    PanelDraft { name: name.to_string(), kind, back, pts: built.0, runs: built.1, y0, side_sum, hip_clamp: None, ad: 200.0, d_top: 10.0, sleeve: None, leg: None, pd: 22.0, notches: Vec::new(), march: kind == Kind::Bodice, tip: 0.0, round: None, cloth: 0 }
 }
 
-fn sleeve_panel(info: &Info, arm_index: usize, ah_f: f64, ah_b: f64, cut: &Cut, name: &str) -> (PanelDraft, f64) {
+/// What a sleeve is cut with: to the wrist or to the upper arm, and the room round the cuff and the upper arm over
+/// the arm's own radius.
+#[derive(Clone, Copy)]
+pub(super) struct SleeveCut {
+    pub long: bool,
+    pub cuff: f64,
+    pub upper: f64,
+    /// How much of the length a cuff takes over.
+    pub less: f64,
+}
+
+const SHORT_SLEEVE: SleeveCut = SleeveCut { long: false, cuff: 15.0, upper: 14.0, less: 0.0 };
+/// The share of the arm's length from the armpit to the wrist.
+const TO_WRIST: f64 = 0.8;
+/// How thick a wrist is next to the upper arm.
+const WRIST_SHARE: f64 = 0.62;
+
+pub(super) fn sleeve_panel(info: &Info, arm_index: usize, ah_f: f64, ah_b: f64, cut: &Cut, name: &str, with: SleeveCut) -> (PanelDraft, f64) {
     let arm = &info.arms[arm_index];
-    let ls = ((info.measure("arm_length") * 0.32).clamp(100.0, 260.0) + cut.sleeve()).max(80.0);
+    let own = info.measure("arm_length");
+    let plain = if with.long { (own * TO_WRIST).max(300.0) } else { (own * 0.32).clamp(100.0, 260.0) };
+    let ls = (plain + cut.sleeve() - with.less).max(80.0);
     let a_c0 = ls * 0.9 + 30.0;
     let tau = std::f64::consts::TAU;
-    let hw = (tau * (arm.radius(a_c0) + 15.0) + 0.8 * cut.upper_arm()).max(tau * (arm.radius(a_c0) + 3.0));
-    let bw = (tau * (arm.radius(60.0) + 14.0) + cut.upper_arm()).max(tau * (arm.radius(60.0) + 3.0)).min(0.80 * (ah_f + ah_b)).max(hw * 1.05);
+    let under = if with.long { WRIST_SHARE * arm.radius(60.0) } else { arm.radius(a_c0) };
+    let hw = (tau * (under + with.cuff) + 0.8 * cut.upper_arm()).max(tau * (under + 3.0));
+    let bw = (tau * (arm.radius(60.0) + with.upper) + cut.upper_arm()).max(tau * (arm.radius(60.0) + 3.0)).min(0.80 * (ah_f + ah_b)).max(hw * 1.05);
     let half = |h: f64, ch: f64| -> Vec<P2> { bez_poly([[0.0, 0.0], [0.30 * h, 0.10 * ch], [0.55 * h, 0.98 * ch], [h, ch]], 24) };
     let solve = |lo: f64, hi: f64, short: &dyn Fn(f64) -> bool| -> f64 {
         let (mut lo, mut hi) = (lo, hi);
@@ -451,7 +513,7 @@ pub fn mirrored_sleeve(mut p: PanelDraft, name: &str) -> PanelDraft {
     p
 }
 
-fn lens(pts: &[DPt], runs: &[(String, usize, usize)], name: &str) -> f64 {
+pub(super) fn lens(pts: &[DPt], runs: &[(String, usize, usize)], name: &str) -> f64 {
     let Some(r) = runs.iter().find(|r| r.0 == name) else { return 0.0 };
     (r.1..r.1 + r.2).map(|i| poly_len(&bez_poly(seg_bez(pts, i), 16))).sum()
 }
@@ -496,7 +558,7 @@ pub fn tshirt(info: &Info, cut: &Cut) -> Draft {
     back.d_top = d_top;
     let ah_f = poly_len(&fah);
     let ah_b = poly_len(&bah);
-    let (sleeve_l, ch) = sleeve_panel(info, 0, ah_f, ah_b, cut, "T-Shirt Sleeve L");
+    let (sleeve_l, ch) = sleeve_panel(info, 0, ah_f, ah_b, cut, "T-Shirt Sleeve L", SHORT_SLEEVE);
     let (sleeve_length, sleeve_width) = sleeve_l.sleeve.as_ref().map_or((0.0, 0.0), |s| (s.ls + ch, s.bw));
     let cap_len = lens(&sleeve_l.pts, &sleeve_l.runs, "cap_f") + lens(&sleeve_l.pts, &sleeve_l.runs, "cap_b");
     let sleeve_r = mirrored_sleeve(sleeve_l.clone(), "T-Shirt Sleeve R");
@@ -525,7 +587,7 @@ pub fn tshirt(info: &Info, cut: &Cut) -> Draft {
         "size": cut.size, "size_chart": cut.chart, "neck_width": 2.0 * yoke.x_np, "shoulder_seam": yoke.line,
         "finished": {"chest": chest, "hem": hem, "length": yoke.neck(true)[1] + lh, "shoulder_width": 2.0 * yoke.shoulder(true)[0], "sleeve": sleeve_length, "upper_arm": sleeve_width}
     });
-    Draft { title: "Basic T-Shirt".into(), panels, seams, report, circles: false }
+    Draft { title: "Basic T-Shirt".into(), panels, seams, report, circles: false, extra: Extra::default() }
 }
 
 fn skirt_outline(side: &[P2]) -> (Vec<DPt>, Vec<(String, usize, usize)>) {
@@ -593,7 +655,7 @@ pub fn skirt(info: &Info) -> Draft {
         p.d_top = MIN_D_TOP;
     }
     let report = json!({"waist": w, "hip": h, "waistband_length": wl, "hem_y": hem_y, "waist_y": info.y_waist, "hip_y": info.y_hip, "length_waist_to_hem": info.y_waist - hem_y});
-    Draft { title: "A-Line Skirt".into(), panels, seams, report, circles: false }
+    Draft { title: "A-Line Skirt".into(), panels, seams, report, circles: false, extra: Extra::default() }
 }
 
 const MIN_D_TOP: f64 = 8.0;
@@ -664,5 +726,5 @@ pub fn dress(info: &Info) -> Draft {
         shoulder_seam("shoulder -x", span(0, "shoulder_l"), span(1, "shoulder_r"), -1.0, &yoke),
     ];
     let report = json!({"bust": b, "waist": w, "hip": h, "hem_y": hem_y, "chest_line_y": y0, "waist_finished": 4.0 * waist_half});
-    Draft { title: "Sleeveless Dress".into(), panels: vec![front, back], seams, report, circles: false }
+    Draft { title: "Sleeveless Dress".into(), panels: vec![front, back], seams, report, circles: false, extra: Extra::default() }
 }

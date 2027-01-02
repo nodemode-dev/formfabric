@@ -42,6 +42,7 @@ The Pattern workspace is where panels are drawn and shaped in 2D, in millimetres
 | Match Length | make a run of segments as long as others |
 | Dart | cut a dart into the outline |
 | Slash and Spread | cut a panel along a line and turn one side |
+| Make Another Size, Make a Size Run, Size Chart | the garment in another letter size or to a person's girths, or several sizes at once as project files ([[Pattern-Drafting]]) |
 | Mirror Edit, Instances, Unlink | linked mirror copies and repeated copies that follow the original; make one independent again |
 | Panel state | freeze, disable, stiffen or hold panels in the simulation |
 | Add style line, Edit style line, Remove style line | lines drawn on a panel that show in 3D |

@@ -65,9 +65,9 @@ pub fn trim_bindings(garment: &Garment, meshes: &BTreeMap<u32, TrimMesh>) -> Tri
             out.hardware.push(binding);
         }
     }
-    for b in out.hardware.iter().filter(|b| b.kind == StyleKind::Button) {
+    for b in out.hardware.iter().filter(|b| b.kind != StyleKind::Buttonhole) {
         let Some(hole_id) = garment.hardware.iter().find(|h| h.id == b.hardware).and_then(|h| h.fastened_to) else { continue };
-        let Some(hole) = out.hardware.iter().find(|x| x.hardware == hole_id && x.kind == StyleKind::Buttonhole) else { continue };
+        let Some(hole) = out.hardware.iter().find(|x| x.hardware == hole_id && (x.kind == StyleKind::Buttonhole || x.hardware > b.hardware)) else { continue };
         let stiffness = garment.styles.iter().find(|s| s.id == b.style).map_or(1.0, |s| param(s, "stiffness", 1.0));
         out.fastenings.push(Fastening { button: b.hardware, buttonhole: hole.hardware, a: b.at, b: hole.at, rest_length: 0.0, stiffness });
     }

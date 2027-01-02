@@ -1,17 +1,19 @@
 import './trims.css';
 import type { ShellDeps } from '../../shell/deps';
-import { el, q, setClass, setHidden, setText } from '../../ui/dom';
+import { el, q, setClass, setHidden, setText, setValue } from '../../ui/dom';
 import { onLanguage, t } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
 import { toast } from '../../ui/toast';
 import type { DocStore } from '../doc';
 import { emptyLabel } from '../offline';
 import { canPickImage, pickImage } from '../fabric/files';
+import { fromHex, toHex } from '../fabric/types';
 import { nativeDialogs, pickPath } from '../../shell/file-dialog';
 import { decimals, fromUnit, toUnit, type Selection } from '../state';
 import { itemLabel, removeTrim } from './actions';
 import './icons';
 import { KIND_ICON } from './icons';
+import { AccessoryMaker } from './maker';
 import { trimState } from './state';
 import {
   FINISH_KINDS, STYLE_KINDS, findPrint, str, flag, styleOf, trimDoc,
@@ -27,7 +29,7 @@ const OPEN_KEY = 'formfabric.trims.open';
 interface Def {
   key: string;
   label: string;
-  type: 'num' | 'sel' | 'bool';
+  type: 'num' | 'sel' | 'bool' | 'color';
   mm?: boolean;
   unit?: string;
   step?: number;
@@ -53,6 +55,10 @@ const DEFS: Record<StyleKind, Def[]> = {
   ],
   zipper: [
     { key: 'preset', label: 'Preset', type: 'sel', options: ['nylon', 'metal', 'plastic', 'invisible'], def: 'nylon' },
+    { key: 'pull', label: 'Pull', type: 'sel', options: ['tab', 'ring', 'bar', 'drop', 'cord', 'none'], def: 'tab' },
+    { key: 'finish', label: 'Finish', type: 'sel', options: ['brass', 'antique brass', 'gold', 'silver', 'nickel', 'gunmetal', 'copper', 'black metal', 'plastic'], def: 'brass' },
+    { key: 'color', label: 'Teeth color', type: 'color', def: '#d6a852' },
+    { key: 'tape_color', label: 'Tape color', type: 'color', def: '#261a12' },
     { key: 'width', label: 'Width', type: 'num', mm: true, step: 0.5, def: 10 },
     COMMON,
   ],
@@ -84,6 +90,7 @@ const FINISH_NAMES: Record<string, string> = {
 const SIDES: Array<[string, string]> = [['auto', 'Auto'], ['front', 'Front'], ['back', 'Back']];
 
 const SECTIONS: Array<[string, string, string]> = [
+  ['maker', 'Accessories', 'tButton'],
   ['styles', 'Styles', 'trims'],
   ['tools', 'Tool options', 'tTrimSelect'],
   ['items', 'Items', 'layers'],
@@ -119,6 +126,7 @@ export class TrimsPanel {
   private readonly frayBtn;
   private readonly importBtn;
   private readonly objText;
+  private readonly maker: AccessoryMaker;
   private objPath = '';
   private seamId = 0;
   private fray = 3;
@@ -149,6 +157,8 @@ export class TrimsPanel {
     }, true);
 
     const part = (k: string): HTMLElement => q(this.drawer, `[data-k="${k}"].ff-tr-body`);
+    this.maker = new AccessoryMaker(doc);
+    part('maker').appendChild(this.maker.root);
     const styles = part('styles');
     const bar = el('<div class="ff-tr-bar"></div>');
     this.newKind = selRow('Kind', STYLE_KINDS.map((k): [string, string] => [k, KIND_NAMES[k]]), true, (v) => { this.creating = v as StyleKind; });
@@ -256,6 +266,19 @@ export class TrimsPanel {
       const r = toggleRow(def.label, (on) => send(on));
       return { def, row: r, set: (s) => { r.disable(false); r.set(flag(s.params, def.key, def.def as boolean)); } };
     }
+    if (def.type === 'color') {
+      const node = el('<label class="cv-field ff-tr-row ff-tr-wide"><span class="ff-tr-label"></span><input class="cv-input cv-color" type="color"></label>');
+      label(q(node, 'span'), def.label);
+      const input = q<HTMLInputElement>(node, 'input');
+      input.addEventListener('change', () => send(fromHex(input.value, 1).slice(0, 3)));
+      return {
+        def, row: { el: node, show: (on) => setHidden(node, !on) },
+        set: (s) => {
+          const c = s.params[def.key];
+          setValue(input, Array.isArray(c) && c.length === 3 ? toHex([Number(c[0]), Number(c[1]), Number(c[2]), 1]) : String(def.def));
+        },
+      };
+    }
     if (def.type === 'sel') {
       const r = selRow(def.label, (def.options ?? []).map((o): [string, string] => [o, o.charAt(0).toUpperCase() + o.slice(1)]), true, (v) => send(v));
       return { def, row: r, set: (s) => { r.disable(false); r.set(str(s.params, def.key, def.def as string)); } };
@@ -343,6 +366,8 @@ export class TrimsPanel {
     this.selStyle = id;
     const s = id === null ? undefined : styleOf(trimDoc(this.doc.garment), id);
     if (s) trimState.setStyle(s.kind === 'puckering' ? 'topstitch' : s.kind, s.id);
+    if (s && Array.isArray(s.params.parts)) trimState.setPlacing(s.id);
+    this.maker.edit(s ?? null);
     this.render();
   }
 
@@ -395,6 +420,7 @@ export class TrimsPanel {
       this.render();
     }
     setHidden(this.drawer, !on);
+    this.maker.setOpen(on);
   }
 
   render(): void {

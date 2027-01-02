@@ -1,5 +1,5 @@
 use ffb_pattern::sew::{self, next_seam_id};
-use ffb_pattern::trim::{self, build_strip, crease_points, next_finish_id, StripKind};
+use ffb_pattern::trim::{self, build_strip, crease_points, next_finish_id, span_path, Strip, StripKind};
 use ffb_pattern::{EdgeFinish, EdgeKind, Garment, Inner, InnerRole, Point, Seam, SeamEnd, SeamFold};
 use serde_json::{json, Value};
 
@@ -90,6 +90,19 @@ fn crease(s: &mut Session, a: &Value, ends: &[SeamEnd]) -> Result<Value, Command
     Ok(json!({"kind": "crease", "panel": panel, "inner": id, "fold_angle": angle, "fold_strength": strength}))
 }
 
+/// Puts a new strip on the edge it is sewn to, where the garment is worn. Without this it would start where the panel
+/// lies flat, a metre from its edge on a garment that is on a body, and its seam would pull the garment off.
+fn hang(s: &mut Session, kind: StripKind, strip: &mut Strip, ends: &[SeamEnd], width: f64) {
+    let mut line = Vec::new();
+    for part in ends.chunk_by(|a, b| a.panel == b.panel) {
+        let Some(panel) = s.garment.panels.iter().find(|p| p.id == part[0].panel).filter(|p| p.place3d.is_some()).cloned() else { return };
+        let Some(points) = span_path(&s.garment, part) else { return };
+        line.push((panel, points));
+    }
+    let wraps = kind == StripKind::Binding;
+    crate::sim_cmds::carry::hang(s, &mut strip.panel, &line, if wraps { width } else { 0.0 }, wraps);
+}
+
 fn add(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let name = text(a, "kind").unwrap_or("");
     let ends = parse_spans(&s.garment, a, "spans")?;
@@ -128,7 +141,8 @@ fn add(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let before = s.garment.clone();
     let mut finish = EdgeFinish { id, kind: edge_kind(name), spans: ends.clone(), width, ratio: if strip_kind(name) == Some(StripKind::Elastic) { ratio } else { 1.0 }, strength: strength.unwrap_or(0.0), fabric, generated: Vec::new(), layers };
     if let Some(kind) = strip_kind(name) {
-        let strip = build_strip(&s.garment, kind, id, &ends, width, ratio, fabric).map_err(geometry)?;
+        let mut strip = build_strip(&s.garment, kind, id, &ends, width, ratio, fabric).map_err(geometry)?;
+        hang(s, kind, &mut strip, &ends, width);
         let tension = if kind == StripKind::Elastic { strength.unwrap_or(1.0) } else { 1.0 };
         let seam = Seam { id: next_seam_id(&s.garment), a: strip.edge, b: ends, reversed: true, fold: SeamFold::Turned, tension, ..Seam::default() };
         finish.generated.push(strip.panel.id);
@@ -218,7 +232,10 @@ fn set(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         sew::prune(&mut s.garment);
         let made = build_strip(&s.garment, kind, old.id, &old.spans, width, ratio, fabric).map_err(geometry);
         let made = match made {
-            Ok(m) => m,
+            Ok(mut m) => {
+                hang(s, kind, &mut m, &old.spans, width);
+                m
+            }
             Err(e) => {
                 s.garment = before;
                 return Err(e);

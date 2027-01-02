@@ -129,7 +129,7 @@
     "openWorldHint": false,
     "readOnlyHint": true
    },
-   "description": "List the sample garments: a basic T-shirt, an A-line skirt with waistband and a sleeveless dress. Each is drafted from the body measurements.",
+   "description": "List the sample garments: a basic T-shirt, a zip jacket, straight trousers, shorts, an A-line skirt with waistband and a sleeveless dress. Each is drafted from the body measurements.",
    "group": "file",
    "id": "sample.list",
    "inputSchema": {
@@ -171,6 +171,7 @@
       "description": "Sample garment, as listed by sample.list.",
       "enum": [
        "tshirt",
+       "jacket",
        "skirt",
        "dress",
        "trousers",
@@ -185,7 +186,7 @@
       "type": "number"
      },
      "size": {
-      "description": "Letter size to cut the T-shirt to, worn by the body as it is: a size larger than the body hangs loose, a smaller one is tight. Leave out to cut it to the body's own measurements. T-shirt only.",
+      "description": "Letter size to cut the T-shirt or the jacket to, worn by the body as it is: a size larger than the body hangs loose, a smaller one is tight. Leave out to cut it to the body's own measurements. T-shirt and jacket only.",
       "enum": [
        "XXS",
        "XS",
@@ -3915,6 +3916,206 @@
    "keys": [],
    "label": "Grade Automatically",
    "name": "grade_auto"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Makes the open garment in another size, whoever drafted it: give a letter size or a person's girths. Where each piece sits on the body says how it is graded: body pieces at the neck, shoulder, side and length, sleeves and legs round and along, and collars, cuffs, bands and zips follow the seams they are sewn to, so seams keep matching. Pockets keep their size, and pockets, buttons and prints keep their place on the piece. The body stays as it is. Drape again afterwards. One undo step.",
+   "group": "pattern",
+   "id": "garment.size",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body the garment is on. Defaults to the grading body, else the first visible one.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "from": {
+      "description": "The size the garment is now. Defaults to the size it was made in, else the body it is on is taken as its size.",
+      "enum": [
+       "XXS",
+       "XS",
+       "S",
+       "M",
+       "L",
+       "XL",
+       "XXL",
+       "3XL",
+       "4XL",
+       "5XL"
+      ],
+      "type": "string"
+     },
+     "length": {
+      "default": true,
+      "description": "Grade the lengths too. Off changes only the girths and the widths.",
+      "type": "boolean"
+     },
+     "measures": {
+      "additionalProperties": false,
+      "description": "Made to measure: the girths of the person in mm, in place of size or on top of it. A girth left out changes as much as the bust does.",
+      "properties": {
+       "bust": {
+        "type": "number",
+        "unit": "mm"
+       },
+       "hip": {
+        "type": "number",
+        "unit": "mm"
+       },
+       "waist": {
+        "type": "number",
+        "unit": "mm"
+       }
+      },
+      "type": "object"
+     },
+     "size": {
+      "description": "The size to make.",
+      "enum": [
+       "XXS",
+       "XS",
+       "S",
+       "M",
+       "L",
+       "XL",
+       "XXL",
+       "3XL",
+       "4XL",
+       "5XL"
+      ],
+      "type": "string"
+     },
+     "size_chart": {
+      "description": "Which chart the letters are read from. Defaults to the garment's own chart, else men for a body with Male in its name, else women.",
+      "enum": [
+       "women",
+       "men"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Make Another Size",
+   "name": "garment_size"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Makes the open garment in several sizes and writes one project file for each, draped if asked. Files that are there already are never replaced, and the open garment stays as it is.",
+   "group": "pattern",
+   "id": "garment.size_run",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "description": "Body the garment is on. Defaults to the grading body, else the first visible one.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "drape_frames": {
+      "default": 0,
+      "description": "Drape each size for this many frames before it is saved, so it opens draped. 60 settles most garments and takes about a minute a size.",
+      "maximum": 240,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "from": {
+      "description": "The size the garment is now. Defaults to the size it was made in, else the body it is on is taken as its size.",
+      "enum": [
+       "XXS",
+       "XS",
+       "S",
+       "M",
+       "L",
+       "XL",
+       "XXL",
+       "3XL",
+       "4XL",
+       "5XL"
+      ],
+      "type": "string"
+     },
+     "length": {
+      "default": true,
+      "description": "Grade the lengths too. Off changes only the girths and the widths.",
+      "type": "boolean"
+     },
+     "path": {
+      "description": "Absolute path of a .ffbrc project file to name the run after. Each size is written beside it with its letter added: jacket.ffbrc becomes jacket S.ffbrc, jacket M.ffbrc and so on. Nothing that is there already is replaced.",
+      "type": "string",
+      "x-ffb-path": "file"
+     },
+     "size_chart": {
+      "description": "Which chart the letters are read from. Defaults to the garment's own chart, else men for a body with Male in its name, else women.",
+      "enum": [
+       "women",
+       "men"
+      ],
+      "type": "string"
+     },
+     "sizes": {
+      "description": "The sizes to make.",
+      "items": {
+       "enum": [
+        "XXS",
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL",
+        "3XL",
+        "4XL",
+        "5XL"
+       ],
+       "type": "string"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [
+     "sizes",
+     "path"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Make a Size Run",
+   "name": "garment_size_run"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The letter sizes with their bust and hip girths for women and men, and the size the open garment is made in, if it is known.",
+   "group": "pattern",
+   "id": "garment.sizes",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Size Chart",
+   "name": "garment_sizes"
   },
   {
    "annotations": {
@@ -9392,7 +9593,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Give a body made from the pack soft tissue under the skin, through form3d's frg-tissue: two layers of tetrahedra in any of nine regions (breasts, glutes, belly, thighs, upper arms) whose depth fades to the region's border, carried by the posed body and settled under gravity in the body's pose. The settled skin replaces the body's surface for display, for the collider garments simulate against, for skin anchors and for measurements; the sag the tissue takes at the rest pose counts as zero. It settles again after every pose or shape change, in that change's undo step. One way: the tissue follows pose and gravity and garments collide against it, but a tight garment does not press it in, because frg-tissue takes no outside load yet. enabled false removes it. One undo step.",
+   "description": "Give a body made from the pack soft tissue under the skin, through form3d's frg-tissue: two layers of tetrahedra in any of nine regions (breasts, glutes, belly, thighs, upper arms) whose depth fades to the region's border, carried by the posed body and settled under gravity in the body's pose. The settled skin replaces the body's surface for display, for the collider garments simulate against, for skin anchors and for measurements; the sag the tissue takes at the rest pose counts as zero. It settles again after every pose or shape change, in that change's undo step. Both ways: garments collide against the tissue, and a tight one that is already draped presses it in by the pressure the pressure map shows; call it again after draping to let it. enabled false removes it. One undo step.",
    "group": "body",
    "id": "tissue.set",
    "inputSchema": {
@@ -9489,7 +9690,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
    },
-   "description": "Run a body's soft tissue in time: starting settled in the current pose, the body moves to a stance over blend frames (or stays), the tissue follows it with its own inertia and gravity, and the garment simulates against the moving tissue surface frame by frame. The body ends in the stance with the tissue as the last frame left it. One way: the garment collides with the tissue but does not push it. The stance and the tissue are one undo step; the cloth result is the simulation's, as after sim.step.",
+   "description": "Run a body's soft tissue in time: starting settled in the current pose, the body moves to a stance over blend frames (or stays), the tissue follows it with its own inertia and gravity, and the garment simulates against the moving tissue surface frame by frame. The body ends in the stance with the tissue as the last frame left it. Both ways: the garment collides with the tissue and its pressure presses the tissue in. The stance and the tissue are one undo step; the cloth result is the simulation's, as after sim.step.",
    "group": "body",
    "id": "tissue.simulate",
    "inputSchema": {
@@ -11719,7 +11920,7 @@
       "type": "string"
      },
      "params": {
-      "description": "Style parameters merged over the defaults of the kind. Known keys are range checked: button width 0.5 to 100 mm, thickness 0.1 to 50 mm, weight 0 to 500 g; buttonhole length 1 to 100 mm, z_offset -5 to 5 mm; zipper width 1 to 100 mm; topstitch count 1 to 5, spi 1 to 40, thickness 0.05 to 5 mm, offset -50 to 50 mm, stiffen 1 to 5; puckering density 0 to 100 percent, width 0 to 50 mm; stiffness 0 to 20 on any kind. Unknown keys are kept as given.",
+      "description": "Style parameters merged over the defaults of the kind. Known keys are range checked: button width 0.5 to 100 mm, thickness 0.1 to 50 mm, weight 0 to 500 g; buttonhole length 1 to 100 mm, z_offset -5 to 5 mm; zipper width 1 to 100 mm, preset metal, plastic, nylon or invisible, pull tab, ring, bar, drop, cord or none, or pull_parts of its own (see accessory.kinds), finish, color and tape_color; topstitch count 1 to 5, spi 1 to 40, thickness 0.05 to 5 mm, offset -50 to 50 mm, stiffen 1 to 5; puckering density 0 to 100 percent, width 0 to 50 mm; stiffness 0 to 20 on any kind. Unknown keys are kept as given.",
       "type": "object"
      }
     },
@@ -11750,7 +11951,7 @@
       "type": "string"
      },
      "params": {
-      "description": "Keys to set; null removes a key. Known keys are range checked: button width 0.5 to 100 mm, thickness 0.1 to 50 mm, weight 0 to 500 g; buttonhole length 1 to 100 mm, z_offset -5 to 5 mm; zipper width 1 to 100 mm; topstitch count 1 to 5, spi 1 to 40, thickness 0.05 to 5 mm, offset -50 to 50 mm, stiffen 1 to 5; puckering density 0 to 100 percent, width 0 to 50 mm; stiffness 0 to 20 on any kind. Unknown keys are kept as given.",
+      "description": "Keys to set; null removes a key. Known keys are range checked: button width 0.5 to 100 mm, thickness 0.1 to 50 mm, weight 0 to 500 g; buttonhole length 1 to 100 mm, z_offset -5 to 5 mm; zipper width 1 to 100 mm, preset metal, plastic, nylon or invisible, pull tab, ring, bar, drop, cord or none, or pull_parts of its own (see accessory.kinds), finish, color and tape_color; topstitch count 1 to 5, spi 1 to 40, thickness 0.05 to 5 mm, offset -50 to 50 mm, stiffen 1 to 5; puckering density 0 to 100 percent, width 0 to 50 mm; stiffness 0 to 20 on any kind. Unknown keys are kept as given.",
       "type": "object"
      },
      "style": {
@@ -11830,6 +12031,856 @@
    "keys": [],
    "label": "List Styles",
    "name": "style_list"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "Lists the ready-made buttons, snaps, studs, rings, buckles, hooks, clasps, cord parts and ornaments with their usual size, their finish and what each fastens to, the finishes, and the teeth and pulls of a zip. With kind it also gives the parts that one is built from, to change into a custom accessory.",
+   "group": "sew",
+   "id": "accessory.kinds",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "kind": {
+      "description": "Give this one kind together with the parts it is built from.",
+      "enum": [
+       "button_4_hole",
+       "button_2_hole",
+       "button_shank",
+       "button_jeans",
+       "button_pearl",
+       "button_leather",
+       "toggle",
+       "cord_loop",
+       "snap_cap",
+       "snap_stud",
+       "rivet",
+       "stud_pyramid",
+       "stud_dome",
+       "stud_spike",
+       "crystal",
+       "eyelet",
+       "o_ring",
+       "d_ring",
+       "square_ring",
+       "strap_slider",
+       "belt_buckle",
+       "clip_socket",
+       "clip_plug",
+       "hook",
+       "eye",
+       "hook_plate",
+       "hook_bar",
+       "snap_hook",
+       "magnet_clasp",
+       "frog_knot",
+       "frog_loop",
+       "cord_lock",
+       "cord_end",
+       "badge",
+       "star",
+       "heart"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "List Accessories",
+   "name": "accessory_kinds"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Makes an accessory as a style of the garment: a ready-made kind in the size, finish and colour asked for, or a custom one built from parts. It is a real solid in the 3D View and in exports, and its size and weight go into the simulation. Place it with accessory.add, keep it for other garments with library.save.",
+   "group": "sew",
+   "id": "accessory.create",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "color": {
+      "description": "Colour as [red, green, blue], each 0 to 1, in place of the finish's own.",
+      "items": {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+     },
+     "finish": {
+      "description": "What it is made of. Every part that names no finish of its own takes it; it sets the colour, the shine and the weight.",
+      "enum": [
+       "brass",
+       "antique brass",
+       "gold",
+       "silver",
+       "nickel",
+       "gunmetal",
+       "copper",
+       "black metal",
+       "plastic",
+       "resin",
+       "pearl",
+       "horn",
+       "wood",
+       "leather",
+       "rubber",
+       "cord"
+      ],
+      "type": "string"
+     },
+     "kind": {
+      "description": "A ready-made accessory. With parts it only names what the custom one is close to.",
+      "enum": [
+       "button_4_hole",
+       "button_2_hole",
+       "button_shank",
+       "button_jeans",
+       "button_pearl",
+       "button_leather",
+       "toggle",
+       "cord_loop",
+       "snap_cap",
+       "snap_stud",
+       "rivet",
+       "stud_pyramid",
+       "stud_dome",
+       "stud_spike",
+       "crystal",
+       "eyelet",
+       "o_ring",
+       "d_ring",
+       "square_ring",
+       "strap_slider",
+       "belt_buckle",
+       "clip_socket",
+       "clip_plug",
+       "hook",
+       "eye",
+       "hook_plate",
+       "hook_bar",
+       "snap_hook",
+       "magnet_clasp",
+       "frog_knot",
+       "frog_loop",
+       "cord_lock",
+       "cord_end",
+       "badge",
+       "star",
+       "heart"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "description": "Name of the accessory.",
+      "type": "string"
+     },
+     "parts": {
+      "description": "The shapes a custom accessory is built from, in mm, with x and y along the cloth and z out of it (the cloth is z 0). Each is {shape, at: [x, y, z], turn: [x, y, z] in degrees, finish, color} and: disc {radius, depth, dish, holes, hole_radius, spread}; ball {radius, squash}; lathe {profile: [[radius, height], ...] from the foot outward and up, sides, flat}; plate {outline: [[x, y], ...], depth, soft, holes: [[x, y, radius] or [[x, y], ...], ...]}; cuboid {size: [width, height, depth], round, soft, holes}; ring {radius, wire, high}; loop {size: [width, height], round, wire, high}; wire {path: [[x, y, z], ...], wire, high, closed, smooth}. accessory.kinds with a kind gives the parts of a ready-made one to start from.",
+      "items": {
+       "type": "object"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "type": "array"
+     },
+     "width": {
+      "description": "Size in mm: how wide the accessory is.",
+      "maximum": 300.0,
+      "minimum": 1.0,
+      "type": "number",
+      "unit": "mm"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "New Accessory",
+   "name": "accessory_create"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Changes the parts, size, finish, colour or name of an accessory. Every place it is used follows.",
+   "group": "sew",
+   "id": "accessory.edit",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "color": {
+      "description": "Colour as [red, green, blue], each 0 to 1, in place of the finish's own.",
+      "items": {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+     },
+     "finish": {
+      "description": "What it is made of. Every part that names no finish of its own takes it; it sets the colour, the shine and the weight.",
+      "enum": [
+       "brass",
+       "antique brass",
+       "gold",
+       "silver",
+       "nickel",
+       "gunmetal",
+       "copper",
+       "black metal",
+       "plastic",
+       "resin",
+       "pearl",
+       "horn",
+       "wood",
+       "leather",
+       "rubber",
+       "cord"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "description": "New name.",
+      "type": "string"
+     },
+     "parts": {
+      "description": "The shapes a custom accessory is built from, in mm, with x and y along the cloth and z out of it (the cloth is z 0). Each is {shape, at: [x, y, z], turn: [x, y, z] in degrees, finish, color} and: disc {radius, depth, dish, holes, hole_radius, spread}; ball {radius, squash}; lathe {profile: [[radius, height], ...] from the foot outward and up, sides, flat}; plate {outline: [[x, y], ...], depth, soft, holes: [[x, y, radius] or [[x, y], ...], ...]}; cuboid {size: [width, height, depth], round, soft, holes}; ring {radius, wire, high}; loop {size: [width, height], round, wire, high}; wire {path: [[x, y, z], ...], wire, high, closed, smooth}. accessory.kinds with a kind gives the parts of a ready-made one to start from.",
+      "items": {
+       "type": "object"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "type": "array"
+     },
+     "style": {
+      "description": "Style id of the accessory.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "width": {
+      "description": "Size in mm: how wide the accessory is.",
+      "maximum": 300.0,
+      "minimum": 1.0,
+      "type": "number",
+      "unit": "mm"
+     }
+    },
+    "required": [
+     "style"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Edit Accessory",
+   "name": "accessory_edit"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Puts an accessory on a panel: one that exists, or a new one made from kind or parts in the same step. It is a rigid piece held at that point of the cloth.",
+   "group": "sew",
+   "id": "accessory.add",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "color": {
+      "description": "Colour as [red, green, blue], each 0 to 1, in place of the finish's own.",
+      "items": {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+     },
+     "finish": {
+      "description": "What it is made of. Every part that names no finish of its own takes it; it sets the colour, the shine and the weight.",
+      "enum": [
+       "brass",
+       "antique brass",
+       "gold",
+       "silver",
+       "nickel",
+       "gunmetal",
+       "copper",
+       "black metal",
+       "plastic",
+       "resin",
+       "pearl",
+       "horn",
+       "wood",
+       "leather",
+       "rubber",
+       "cord"
+      ],
+      "type": "string"
+     },
+     "kind": {
+      "description": "A ready-made accessory, when style is not given.",
+      "enum": [
+       "button_4_hole",
+       "button_2_hole",
+       "button_shank",
+       "button_jeans",
+       "button_pearl",
+       "button_leather",
+       "toggle",
+       "cord_loop",
+       "snap_cap",
+       "snap_stud",
+       "rivet",
+       "stud_pyramid",
+       "stud_dome",
+       "stud_spike",
+       "crystal",
+       "eyelet",
+       "o_ring",
+       "d_ring",
+       "square_ring",
+       "strap_slider",
+       "belt_buckle",
+       "clip_socket",
+       "clip_plug",
+       "hook",
+       "eye",
+       "hook_plate",
+       "hook_bar",
+       "snap_hook",
+       "magnet_clasp",
+       "frog_knot",
+       "frog_loop",
+       "cord_lock",
+       "cord_end",
+       "badge",
+       "star",
+       "heart"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "description": "Name of a new accessory.",
+      "type": "string"
+     },
+     "panel": {
+      "description": "Panel it is attached to.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "parts": {
+      "description": "The shapes a custom accessory is built from, in mm, with x and y along the cloth and z out of it (the cloth is z 0). Each is {shape, at: [x, y, z], turn: [x, y, z] in degrees, finish, color} and: disc {radius, depth, dish, holes, hole_radius, spread}; ball {radius, squash}; lathe {profile: [[radius, height], ...] from the foot outward and up, sides, flat}; plate {outline: [[x, y], ...], depth, soft, holes: [[x, y, radius] or [[x, y], ...], ...]}; cuboid {size: [width, height, depth], round, soft, holes}; ring {radius, wire, high}; loop {size: [width, height], round, wire, high}; wire {path: [[x, y, z], ...], wire, high, closed, smooth}. accessory.kinds with a kind gives the parts of a ready-made one to start from.",
+      "items": {
+       "type": "object"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "type": "array"
+     },
+     "point": {
+      "description": "Where on the panel; it must lie inside the outline.",
+      "items": {
+       "maximum": 100000.0,
+       "minimum": -100000.0,
+       "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array",
+      "unit": "mm"
+     },
+     "rotation": {
+      "description": "Turn about the surface normal.",
+      "maximum": 360.0,
+      "minimum": -360.0,
+      "type": "number",
+      "unit": "deg"
+     },
+     "space": {
+      "default": "world",
+      "description": "world: coordinates on the pattern plane. local: coordinates inside the panel before its position, rotation and mirror apply.",
+      "enum": [
+       "world",
+       "local"
+      ],
+      "type": "string"
+     },
+     "style": {
+      "description": "Style id of an accessory that exists. Leave it out to make one from kind or parts.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "width": {
+      "description": "Size in mm: how wide the accessory is.",
+      "maximum": 300.0,
+      "minimum": 1.0,
+      "type": "number",
+      "unit": "mm"
+     }
+    },
+    "required": [
+     "panel",
+     "point"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Add Accessory",
+   "name": "accessory_add"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Puts a row of accessories in even steps along a line on a panel, such as shirt buttons, and with partner the matching buttonholes or other halves on another panel, fastened in pairs. One undo step.",
+   "group": "sew",
+   "id": "accessory.row",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "color": {
+      "description": "Colour as [red, green, blue], each 0 to 1, in place of the finish's own.",
+      "items": {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+     },
+     "count": {
+      "description": "How many.",
+      "maximum": 200.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "fasten": {
+      "default": true,
+      "description": "Fasten every pair.",
+      "type": "boolean"
+     },
+     "finish": {
+      "description": "What it is made of. Every part that names no finish of its own takes it; it sets the colour, the shine and the weight.",
+      "enum": [
+       "brass",
+       "antique brass",
+       "gold",
+       "silver",
+       "nickel",
+       "gunmetal",
+       "copper",
+       "black metal",
+       "plastic",
+       "resin",
+       "pearl",
+       "horn",
+       "wood",
+       "leather",
+       "rubber",
+       "cord"
+      ],
+      "type": "string"
+     },
+     "from": {
+      "description": "Where the first one goes.",
+      "items": {
+       "maximum": 100000.0,
+       "minimum": -100000.0,
+       "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array",
+      "unit": "mm"
+     },
+     "kind": {
+      "description": "A ready-made accessory, when style is not given.",
+      "enum": [
+       "button_4_hole",
+       "button_2_hole",
+       "button_shank",
+       "button_jeans",
+       "button_pearl",
+       "button_leather",
+       "toggle",
+       "cord_loop",
+       "snap_cap",
+       "snap_stud",
+       "rivet",
+       "stud_pyramid",
+       "stud_dome",
+       "stud_spike",
+       "crystal",
+       "eyelet",
+       "o_ring",
+       "d_ring",
+       "square_ring",
+       "strap_slider",
+       "belt_buckle",
+       "clip_socket",
+       "clip_plug",
+       "hook",
+       "eye",
+       "hook_plate",
+       "hook_bar",
+       "snap_hook",
+       "magnet_clasp",
+       "frog_knot",
+       "frog_loop",
+       "cord_lock",
+       "cord_end",
+       "badge",
+       "star",
+       "heart"
+      ],
+      "type": "string"
+     },
+     "name": {
+      "description": "Name of a new accessory.",
+      "type": "string"
+     },
+     "panel": {
+      "description": "Panel it is attached to.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "partner": {
+      "additionalProperties": false,
+      "description": "The other half of each pair, such as buttonholes or stud halves: {kind or style, panel, from, to, rotation}. kind buttonhole makes buttonholes as long as the buttons need. Each half fastens to the one it meets unless fasten is false.",
+      "properties": {
+       "from": {
+        "description": "Where the first partner goes.",
+        "items": {
+         "maximum": 100000.0,
+         "minimum": -100000.0,
+         "type": "number"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array",
+        "unit": "mm"
+       },
+       "kind": {
+        "description": "buttonhole, or an accessory kind.",
+        "type": "string"
+       },
+       "panel": {
+        "description": "Panel of the partners.",
+        "maximum": 4294967295.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       "rotation": {
+        "description": "Turn of the partners.",
+        "maximum": 360.0,
+        "minimum": -360.0,
+        "type": "number",
+        "unit": "deg"
+       },
+       "style": {
+        "description": "Style id of the partner; a buttonhole, button or trim style.",
+        "maximum": 4294967295.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       "to": {
+        "description": "Where the last partner goes.",
+        "items": {
+         "maximum": 100000.0,
+         "minimum": -100000.0,
+         "type": "number"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array",
+        "unit": "mm"
+       }
+      },
+      "required": [
+       "panel",
+       "from",
+       "to"
+      ],
+      "type": "object"
+     },
+     "parts": {
+      "description": "The shapes a custom accessory is built from, in mm, with x and y along the cloth and z out of it (the cloth is z 0). Each is {shape, at: [x, y, z], turn: [x, y, z] in degrees, finish, color} and: disc {radius, depth, dish, holes, hole_radius, spread}; ball {radius, squash}; lathe {profile: [[radius, height], ...] from the foot outward and up, sides, flat}; plate {outline: [[x, y], ...], depth, soft, holes: [[x, y, radius] or [[x, y], ...], ...]}; cuboid {size: [width, height, depth], round, soft, holes}; ring {radius, wire, high}; loop {size: [width, height], round, wire, high}; wire {path: [[x, y, z], ...], wire, high, closed, smooth}. accessory.kinds with a kind gives the parts of a ready-made one to start from.",
+      "items": {
+       "type": "object"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "type": "array"
+     },
+     "rotation": {
+      "description": "Turn about the surface normal.",
+      "maximum": 360.0,
+      "minimum": -360.0,
+      "type": "number",
+      "unit": "deg"
+     },
+     "space": {
+      "default": "world",
+      "description": "world: coordinates on the pattern plane. local: coordinates inside the panel before its position, rotation and mirror apply.",
+      "enum": [
+       "world",
+       "local"
+      ],
+      "type": "string"
+     },
+     "style": {
+      "description": "Style id of an accessory that exists. Leave it out to make one from kind or parts.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "to": {
+      "description": "Where the last one goes.",
+      "items": {
+       "maximum": 100000.0,
+       "minimum": -100000.0,
+       "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array",
+      "unit": "mm"
+     },
+     "width": {
+      "description": "Size in mm: how wide the accessory is.",
+      "maximum": 300.0,
+      "minimum": 1.0,
+      "type": "number",
+      "unit": "mm"
+     }
+    },
+    "required": [
+     "panel",
+     "from",
+     "to",
+     "count"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Add Row of Accessories",
+   "name": "accessory_row"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Fastens two pieces of hardware to each other, such as snap halves, a hook and its eye, or a buckle: the simulation then holds the two points together. unfasten opens the pair.",
+   "group": "sew",
+   "id": "accessory.fasten",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "a": {
+      "description": "Hardware id of one half: a button, a snap half, a hook, a buckle half, a ring.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "b": {
+      "description": "Hardware id of the other half. Leave out with unfasten.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "unfasten": {
+      "default": false,
+      "description": "Open the pair instead.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "a"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Fasten Accessories",
+   "name": "accessory_fasten"
+  },
+  {
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "description": "The solid of a button, trim or zipper style, or of a kind or parts before they are added, as flat lists of positions, normals and triangles in mm, with the colour and finish of each part.",
+   "group": "sew",
+   "id": "accessory.mesh",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "color": {
+      "description": "Colour as [red, green, blue], each 0 to 1, in place of the finish's own.",
+      "items": {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+     },
+     "finish": {
+      "description": "What it is made of. Every part that names no finish of its own takes it; it sets the colour, the shine and the weight.",
+      "enum": [
+       "brass",
+       "antique brass",
+       "gold",
+       "silver",
+       "nickel",
+       "gunmetal",
+       "copper",
+       "black metal",
+       "plastic",
+       "resin",
+       "pearl",
+       "horn",
+       "wood",
+       "leather",
+       "rubber",
+       "cord"
+      ],
+      "type": "string"
+     },
+     "kind": {
+      "description": "A ready-made accessory to look at.",
+      "enum": [
+       "button_4_hole",
+       "button_2_hole",
+       "button_shank",
+       "button_jeans",
+       "button_pearl",
+       "button_leather",
+       "toggle",
+       "cord_loop",
+       "snap_cap",
+       "snap_stud",
+       "rivet",
+       "stud_pyramid",
+       "stud_dome",
+       "stud_spike",
+       "crystal",
+       "eyelet",
+       "o_ring",
+       "d_ring",
+       "square_ring",
+       "strap_slider",
+       "belt_buckle",
+       "clip_socket",
+       "clip_plug",
+       "hook",
+       "eye",
+       "hook_plate",
+       "hook_bar",
+       "snap_hook",
+       "magnet_clasp",
+       "frog_knot",
+       "frog_loop",
+       "cord_lock",
+       "cord_end",
+       "badge",
+       "star",
+       "heart"
+      ],
+      "type": "string"
+     },
+     "parts": {
+      "description": "The shapes a custom accessory is built from, in mm, with x and y along the cloth and z out of it (the cloth is z 0). Each is {shape, at: [x, y, z], turn: [x, y, z] in degrees, finish, color} and: disc {radius, depth, dish, holes, hole_radius, spread}; ball {radius, squash}; lathe {profile: [[radius, height], ...] from the foot outward and up, sides, flat}; plate {outline: [[x, y], ...], depth, soft, holes: [[x, y, radius] or [[x, y], ...], ...]}; cuboid {size: [width, height, depth], round, soft, holes}; ring {radius, wire, high}; loop {size: [width, height], round, wire, high}; wire {path: [[x, y, z], ...], wire, high, closed, smooth}. accessory.kinds with a kind gives the parts of a ready-made one to start from.",
+      "items": {
+       "type": "object"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "type": "array"
+     },
+     "style": {
+      "description": "Style id of a button, a trim or a zipper style. Leave it out to look at a kind or parts that are not in the garment.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     },
+     "width": {
+      "description": "Size in mm: how wide the accessory is.",
+      "maximum": 300.0,
+      "minimum": 1.0,
+      "type": "number",
+      "unit": "mm"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Accessory Mesh",
+   "name": "accessory_mesh"
+  },
+  {
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "description": "Removes an accessory and every place it is used.",
+   "group": "sew",
+   "id": "accessory.delete",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "style": {
+      "description": "Style id of the accessory.",
+      "maximum": 4294967295.0,
+      "minimum": 1.0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "style"
+    ],
+    "type": "object"
+   },
+   "keys": [],
+   "label": "Delete Accessory",
+   "name": "accessory_delete"
   },
   {
    "annotations": {
@@ -14208,6 +15259,11 @@
        "abc"
       ],
       "type": "string"
+     },
+     "hardware": {
+      "default": true,
+      "description": "Write zips, buttons and other accessories as solid objects with their own materials, one object a piece, after the panels. They follow an animation.",
+      "type": "boolean"
      },
      "materials": {
       "default": true,
@@ -16965,5 +18021,5 @@
   }
  ],
  "engine": "formfabric",
- "version": "0.71.0"
+ "version": "0.72.0"
 }

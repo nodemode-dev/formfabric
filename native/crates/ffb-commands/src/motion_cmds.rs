@@ -95,6 +95,7 @@ fn check(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let (mut worst, mut worst_t, mut deep_frames) = (0.0f32, 0.0f32, 0u32);
     let mut slip_worst = [0.0f32; 3];
     let mut last = start.clone();
+    let (mut push, mut stood) = (Vec::new(), Vec::new());
     for k in 0..total {
         let t = start_s + (k as f64 - f64::from(lead_frames)).max(0.0) as f32 * dt as f32;
         let (pose, offset) = ffb_shape::motion::pose_at(&skel, &r.clip, t.min(r.clip.duration()), in_place);
@@ -102,7 +103,10 @@ fn check(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         let here = blend(&start, &pose, offset, u);
         let mut moved = skin::posed_bare(&here);
         if let Some((live, _)) = tissue.as_mut() {
-            live.follow(&moved, dt);
+            if k % crate::tissue_cmds::PRESS_EVERY == 0 {
+                push = crate::viz_cmds::push(s, if stood.is_empty() { &moved } else { &stood }, &triangles);
+            }
+            live.follow(&moved, dt, &push);
             let (v, o) = live.offsets(&moved);
             for (v, d) in v.iter().zip(&o) {
                 if let Some(p) = moved.get_mut(*v as usize) {
@@ -130,6 +134,7 @@ fn check(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
             series.push(json!({"frame": k, "time_s": t, "playing": k >= lead_frames, "penetration_mm": round(depth), "slip_p95_mm": now.map(|m| round(m[1]))}));
         }
         last = here;
+        stood = moved;
     }
     let before = light_copy(&s.bodies[i]);
     {

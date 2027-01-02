@@ -509,7 +509,7 @@ export class View3D {
     } catch {
       this.post = null;
     }
-    this.extras = new Extras(gl);
+    this.extras = new Extras(gl, () => this.redraw());
     this.stageGL = new StageGL(gl);
     this.stageGL.look = this.look;
     this.stageGL.onLoaded = () => { this.viz?.hdriStatus(this.stageGL?.hdriState ?? 'none'); this.redraw(); };

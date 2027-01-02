@@ -1,6 +1,7 @@
 mod bake;
 mod export;
 mod game;
+mod hardware;
 mod link_scene;
 mod scene;
 mod uv_cmds;

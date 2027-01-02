@@ -2,11 +2,22 @@ use glam::DVec3;
 
 use super::draft::{d2, Draft, Kind, PanelDraft, P2};
 use super::hang::{loose, Hang};
-use super::info::{add, at_arc, len, lerp, mul, sub, Info, V, RING_N};
+use super::info::{add, arc_total, at_arc, len, lerp, mul, sub, Info, MARCH, RING_N, V};
 
 const SUPPORT: f64 = 90.0;
 const MIN_D: f64 = 7.0;
 const ROOT_AXIAL: f64 = 6.0;
+/// How far down a sleeve that passes the elbow lies round the arm itself, bend and all, as a share of its length.
+const ON_ARM: f64 = 0.35;
+/// How far to either side of the elbow its bend is shared out, in millimetres.
+const ELBOW: f64 = 60.0;
+/// How far apart round the body the heights of a panel are worked out, in millimetres.
+const COLUMN: f64 = 10.0;
+/// The end of a band that goes once round: one step further is its start again.
+const ALMOST: f64 = 0.999;
+/// How far off the panel under it a patch is laid, in millimetres, and the step its slope is read from.
+const LAID: f64 = 3.0;
+const SLOPE: f64 = 4.0;
 
 struct Loft {
     sign: f64,
@@ -28,6 +39,7 @@ pub struct Fitter<'a> {
     info: &'a Info,
     draft: &'a Draft,
     hangs: Vec<Option<Hang>>,
+    climbs: Vec<Option<Climb>>,
     corr: Vec<Vec<(P2, V)>>,
     lofts: Vec<Option<Loft>>,
 }
@@ -59,6 +71,34 @@ fn interp_table(xs: &[f64], ys: &[f64], x: f64) -> f64 {
     ys[ys.len() - 1]
 }
 
+/// How high a panel reaches above the chest line, by how far it goes round the body and up it.
+struct Climb {
+    from: f64,
+    rows: Vec<Vec<f64>>,
+}
+
+impl Climb {
+    fn at(&self, q: P2) -> f64 {
+        let mix = |list: &dyn Fn(usize) -> f64, last: usize, f: f64| {
+            let f = f.clamp(0.0, last as f64);
+            let i = (f.floor() as usize).min(last.saturating_sub(1));
+            let w = f - i as f64;
+            list(i) * (1.0 - w) + list((i + 1).min(last)) * w
+        };
+        let up = |k: usize| mix(&|i| self.rows[k][i], self.rows[k].len() - 1, q[1] / MARCH);
+        mix(&up, self.rows.len() - 1, (q[0] - self.from) / COLUMN)
+    }
+}
+
+/// The middle of an arm with its elbow rounded off, as a sleeve goes round it: on a sharp bend the rings of cloth on
+/// the inside would lie through each other.
+fn eased(arm: &super::info::Arm, t: f64) -> (V, V, V) {
+    let near = [-1.0, -0.5, 0.0, 0.5, 1.0].map(|k| arm.along(t + k * ELBOW));
+    let mean = |pick: fn(&(V, V, V)) -> V| mul(near.iter().fold([0.0; 3], |s, a| add(s, pick(a))), 1.0 / near.len() as f64);
+    let unit = |v: V| mul(v, 1.0 / len(v).max(1e-9));
+    (mean(|a| a.0), unit(mean(|a| a.1)), unit(mean(|a| a.2)))
+}
+
 impl<'a> Fitter<'a> {
     pub fn new(info: &'a Info, draft: &'a Draft) -> Fitter<'a> {
         let n = draft.panels.len();
@@ -70,7 +110,8 @@ impl<'a> Fitter<'a> {
                 (!p.side_sum.is_empty() && matches!(p.kind, Kind::Bodice | Kind::Skirt)).then(|| Hang::new(info, p.y0, p.y0 + bottom))
             })
             .collect();
-        let mut f = Fitter { info, draft, hangs, corr: vec![Vec::new(); n], lofts: (0..n).map(|_| None).collect() };
+        let mut f = Fitter { info, draft, hangs, climbs: Vec::new(), corr: vec![Vec::new(); n], lofts: (0..n).map(|_| None).collect() };
+        f.climbs = draft.panels.iter().map(|p| p.march.then(|| f.climb(p))).collect();
         f.build_corrections();
         for i in 0..n {
             if draft.panels[i].kind == Kind::Sleeve {
@@ -78,6 +119,15 @@ impl<'a> Fitter<'a> {
             }
         }
         f
+    }
+
+    fn climb(&self, p: &PanelDraft) -> Climb {
+        let xs = p.pts.iter().map(|q| q.p[0]);
+        let (from, to) = xs.fold((f64::MAX, f64::MIN), |(a, b), x| (a.min(x), b.max(x)));
+        let top = p.pts.iter().map(|q| q.p[1]).fold(0.0, f64::max) + MARCH;
+        let columns = ((to - from) / COLUMN).ceil().max(1.0) as usize;
+        let rows = (0..=columns).map(|k| self.info.march(p.y0, top, from + k as f64 * COLUMN, p.back, &|v| self.d_at(p, v))).collect();
+        Climb { from, rows }
     }
 
     pub fn cuff_axial(&self, pi: usize) -> Option<f64> {
@@ -113,7 +163,10 @@ impl<'a> Fitter<'a> {
 
     fn base(&self, pi: usize, q: P2) -> V {
         let p = &self.draft.panels[pi];
-        let y_w = if q[1] > 0.0 && p.march { self.info.march_up(p.y0, q[1], q[0], p.back, &|v| self.d_at(p, v)) } else { p.y0 + q[1] };
+        let y_w = match &self.climbs[pi] {
+            Some(c) if q[1] > 0.0 => c.at(q),
+            _ => p.y0 + q[1],
+        };
         let ring_y = match p.hip_clamp {
             Some(c) if y_w < c => c,
             _ => y_w,
@@ -123,8 +176,12 @@ impl<'a> Fitter<'a> {
             _ => loose(&self.info.ring_pts(ring_y, 0.0), self.info.ring(ring_y).c, self.d_at(p, q[1]), self.info.room(y_w)),
         };
         let start = if p.back { RING_N / 2 } else { 0 };
-        let a = at_arc(&pts, start, q[0]);
-        [a[0], y_w, a[1]]
+        let a = at_arc(&pts, start, p.round.map_or(q[0], |whole| (q[0] / whole).clamp(0.0, ALMOST) * arc_total(&pts)));
+        if p.tip == 0.0 {
+            return [a[0], y_w, a[1]];
+        }
+        let half = p.side_sum.first().map_or(1.0, |s| s.1);
+        [a[0], y_w - p.tip * (0.5 + 0.5 * (std::f64::consts::PI * q[0] / half).cos()), a[1]]
     }
 
     #[allow(clippy::type_complexity)]
@@ -298,7 +355,7 @@ impl<'a> Fitter<'a> {
         let radius = sl.hw / std::f64::consts::TAU;
         let mut best = (f64::MAX, 100.0);
         let mut t = 60.0;
-        while t < arm.length + 120.0 {
+        while t < (arm.length + 120.0).max(sl.ls + SUPPORT) {
             let (c, down, front_dir) = arm.along(t);
             let mut err = 0.0;
             for (k, l) in table.iter().enumerate().step_by(4) {
@@ -341,11 +398,40 @@ impl<'a> Fitter<'a> {
         let top = lerp(l.table[i], l.table[i + 1], w);
         let th = std::f64::consts::TAU * f;
         let ring = add(l.centre, add(mul(l.a, l.radius * th.cos()), mul(l.b, l.radius * th.sin())));
-        self.push_out(lerp(top, ring, t), 1.5)
+        let straight = lerp(top, ring, t);
+        let Some(arm) = self.info.arms.iter().find(|a| a.sign == l.sign && l.cuff > a.length) else { return self.push_out(straight, 1.5) };
+        let (c, down, front) = eased(arm, l.cuff * t);
+        let radius = l.radius + (l.bw / std::f64::consts::TAU - l.radius) * (1.0 - t);
+        let round = add(c, add(mul(down, radius * th.cos()), mul(front, radius * th.sin())));
+        let on = (t / ON_ARM).min(1.0);
+        self.push_out(lerp(straight, round, on * on * (3.0 - 2.0 * on)), 1.5)
+    }
+
+    /// A cuff goes on round the arm where its sleeve ends, each point below the one of the sleeve it is sewn to.
+    fn cuff(&self, pi: usize, on: usize, q: P2) -> V {
+        let Some(l) = self.lofts[on].as_ref() else { return [0.0; 3] };
+        let Some(arm) = self.info.arms.iter().find(|a| a.sign == l.sign) else { return [0.0; 3] };
+        let wide = self.draft.panels[pi].round.unwrap_or(l.hw);
+        let share = if l.sign < 0.0 { 1.0 - q[0] / wide } else { q[0] / wide };
+        let th = std::f64::consts::TAU * interp_table(&l.cap_x, &l.cap_f, share.clamp(0.0, 1.0) * l.bw);
+        let (c, down, front) = eased(arm, l.cuff - q[1]);
+        let radius = wide / std::f64::consts::TAU;
+        self.push_out(add(c, add(mul(down, radius * th.cos()), mul(front, radius * th.sin()))), 1.5)
+    }
+
+    fn patch(&self, on: usize, q: P2) -> V {
+        let at = self.torso(on, q);
+        let (x, y) = (sub(self.torso(on, [q[0] + SLOPE, q[1]]), at), sub(self.torso(on, [q[0], q[1] + SLOPE]), at));
+        let n = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+        let c = self.info.ring(at[1]).c;
+        let out = if n[0] * (at[0] - c[0]) + n[2] * (at[2] - c[1]) < 0.0 { -LAID } else { LAID };
+        add(at, mul(n, out / len(n).max(1e-9)))
     }
 
     pub fn point(&self, pi: usize, q: P2) -> V {
         match self.draft.panels[pi].kind {
+            Kind::Cuff(on) => self.cuff(pi, on, q),
+            Kind::Patch(on) => self.patch(on, q),
             Kind::Sleeve => self.sleeve(pi, q),
             Kind::Leg => match &self.draft.panels[pi].leg {
                 Some(leg) => self.push_out(super::legs::place(self.info, &self.draft.panels[pi], leg, q), 1.5),

@@ -31,7 +31,7 @@ The window opens on Home while no garment is open: recent garments with previews
 
 ## First drape in the window
 
-1. File, Open Sample, then T-shirt, Skirt or Dress, then a body: Current body, MPFB2 Female or MPFB2 Male. T-shirt also lists sizes from XS to 3XL for the current body. The sample is drafted from the body's measurements, sewn and placed. If the open project has unsaved edits the window asks first (the command `sample_load` refuses without `force`).
+1. File, Open Sample, then T-shirt, Zip jacket, Skirt or Dress, then a body: Current body, MPFB2 Female or MPFB2 Male. T-shirt and Zip jacket also list sizes from XS to 3XL for the current body. The sample is drafted from the body's measurements, sewn and placed. If the open project has unsaved edits the window asks first (the command `sample_load` refuses without `force`).
 2. Press Space (the Drape button) to start the simulation. Press it again to stop. A sample settles in roughly 60 to 120 frames.
 3. Window, Layouts, Drape for a layout made for this work, or View for the 2D, split and 3D layouts.
 4. File, Save writes a `.ffbrc` project. File, Export writes OBJ, glTF, GLB, FBX, USD, MDD or PC2 (see [[Export-and-UV]]).

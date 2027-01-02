@@ -1,0 +1,37 @@
+[
+ {"name": "hands_on_hips", "label": "Hands on hips", "values": {"both": {"arm": {"abduct": 45, "flex": -22, "bend": 100, "plane": 62}, "hand": {"flex": -35, "twist": -38, "curl": 12}, "leg": {"abduct": 6}}}},
+ {"name": "arms_crossed", "label": "Arms crossed", "values": {
+   "both": {"clavicle": [0, 8], "arm": {"abduct": 16, "flex": 38, "bend": 100, "plane": 80}, "hand": {"curl": 20}, "leg": {"abduct": 4}},
+   "left": {"arm": {"flex": 14, "bend": -4}}}},
+ {"name": "hands_clasped_front", "label": "Hands clasped in front", "values": {
+   "both": {"arm": {"abduct": 10, "flex": 18, "bend": 42, "plane": 62}, "hand": {"curl": 5}, "leg": {"abduct": 3}},
+   "left": {"arm": {"flex": 7}}}},
+ {"name": "hands_behind_back", "label": "Hands behind the back", "values": {
+   "posture": {"spine": [-3, 0, 0]},
+   "both": {"clavicle": [0, -8], "arm": {"abduct": 6, "flex": -36, "bend": 54, "plane": 60, "twist": -18}, "hand": {"flex": -6, "curl": 7}, "leg": {"abduct": 4}},
+   "left": {"arm": {"flex": -4}}}},
+ {"name": "seated_cross_legged", "label": "Seated cross-legged", "ground": {"kind": "lowest"}, "values": {
+   "posture": {"pelvis": [-14, 0, 0], "spine": [18, 0, 0], "head": [-4, 0, 0]},
+   "both": {"arm": {"abduct": 26, "flex": 44, "bend": 34, "plane": 30}, "hand": {"curl": 26}, "leg": {"abduct": 34, "flex": 97, "bend": 112, "twist": -72}, "foot": {"flex": 38}},
+   "left": {"leg": {"bend": -30}}}},
+ {"name": "seated_floor", "label": "Seated on the floor", "ground": {"kind": "lowest"}, "values": {
+   "posture": {"pelvis": [-12, 0, 0], "spine": [8, 0, 0], "head": [-6, 0, 0]},
+   "both": {"arm": {"abduct": 22, "flex": -32, "bend": 6, "twist": -20}, "hand": {"curl": 4}, "leg": {"abduct": 7, "flex": 92, "bend": 8, "twist": -8}, "foot": {"flex": 18}}}},
+ {"name": "kneeling", "label": "Kneeling", "ground": {"kind": "lowest"}, "values": {
+   "both": {"arm": {"abduct": 8, "flex": 4, "bend": 16}, "hand": {"curl": 22}, "leg": {"abduct": 8, "bend": 90}, "foot": {"flex": 48}}}},
+ {"name": "squat", "label": "Squat", "values": {
+   "posture": {"spine": [28, 0, 0], "head": [-15, 0, 0]},
+   "both": {"arm": {"abduct": 14, "flex": 42, "bend": 46}, "hand": {"curl": 18}, "leg": {"abduct": 20, "flex": 82, "bend": 112}}}},
+ {"name": "reach_up", "label": "Reaching up", "widen": false, "values": {
+   "posture": {"spine": [0, 7, 0], "head": [-10, 0, 0]},
+   "left": {"arm": {"abduct": 16, "flex": 2, "bend": 14}, "hand": {"curl": 22}, "leg": {"abduct": 4}},
+   "right": {"arm": {"abduct": 165, "flex": 10, "bend": 8}, "hand": {"curl": 10}, "leg": {"abduct": 3}}}},
+ {"name": "wave", "label": "Waving", "values": {
+   "posture": {"head": [0, -3, 0]},
+   "left": {"arm": {"abduct": 8, "flex": 3, "bend": 14}, "hand": {"curl": 22}, "leg": {"abduct": 3}},
+   "right": {"arm": {"abduct": 87, "flex": -10, "bend": 93, "plane": -80, "twist": 3}, "hand": {"curl": 2}, "leg": {"abduct": 3}}}},
+ {"name": "thinking", "label": "Thinking", "values": {
+   "posture": {"head": [6, 0, 0], "spine": [3, 0, 0]},
+   "left": {"arm": {"abduct": 12, "flex": 22, "bend": 88, "plane": 80}, "hand": {"curl": 24}, "leg": {"abduct": 3}},
+   "right": {"arm": {"abduct": 12, "flex": 46, "bend": 122, "plane": 28}, "hand": {"curl": 52}, "leg": {"abduct": 3}}}}
+]

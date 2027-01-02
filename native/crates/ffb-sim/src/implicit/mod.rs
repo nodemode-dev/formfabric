@@ -22,6 +22,8 @@ const COARSE_LEVELS: usize = 2;
 const COARSE_MAX_CONSTRAINED: usize = 12;
 const REMEET_MM: f64 = 1.0e-6;
 const CONVERGED_MM: f64 = 5.0e-3;
+const MIXED_TOLERANCE: f64 = 1.0e-3;
+const LIGHT_POINT: f64 = 0.15;
 
 #[derive(Debug, Clone)]
 pub struct State {
@@ -38,6 +40,8 @@ pub struct State {
     pub(crate) cons: Vec<u32>,
     pub(crate) tri_buf: Vec<crate::energy::TriAsm>,
     pub(crate) hev_buf: Vec<crate::energy::HingeEval>,
+    /// The loosest tolerance this cloth is solved with, whatever the preset asks for.
+    most_loose: f64,
     mass_norm: f64,
     work: Work,
     coarse: Option<coarse::Coarse>,
@@ -71,6 +75,39 @@ impl Clock {
     }
 }
 
+/// Whether a seam runs along the middle of a strip that wraps an edge on its own layer, as a binding does.
+fn wraps(model: &Model) -> bool {
+    let mut sides: std::collections::HashMap<(u32, u32), u32> = std::collections::HashMap::new();
+    for t in &model.triangles {
+        for k in 0..3 {
+            let (a, b) = (t[k], t[(k + 1) % 3]);
+            *sides.entry((a.min(b), a.max(b))).or_default() += 1;
+        }
+    }
+    let mut rim = vec![false; model.n];
+    for ((a, b), _) in sides.iter().filter(|(_, count)| **count == 1) {
+        rim[*a as usize] = true;
+        rim[*b as usize] = true;
+    }
+    let layer = |v: u32| model.layer.get(v as usize).copied().unwrap_or(0);
+    model.links.iter().any(|l| l.rest <= 0.0 && l.v[..l.n].iter().all(|v| layer(*v) == layer(l.v[0])) && l.v[..l.n].iter().any(|v| !rim[*v as usize]))
+}
+
+/// Whether fine cloth is sewn to coarse, as a binding is to a hem. The error a solve may leave is measured over the
+/// whole garment, so the light points of a fine strip can carry nearly all of it, and it lifts what they are sewn to.
+fn mixed(model: &Model) -> bool {
+    if wraps(model) {
+        return true;
+    }
+    let mut mass = model.mass.clone();
+    if mass.is_empty() {
+        return false;
+    }
+    mass.sort_unstable_by(f64::total_cmp);
+    let heavy = mass[mass.len() * 9 / 10];
+    mass.partition_point(|m| *m < LIGHT_POINT * heavy) * 50 > mass.len()
+}
+
 impl State {
     pub fn new(model: &Model) -> State {
         let n = model.n;
@@ -91,6 +128,7 @@ impl State {
             cons: Vec::with_capacity(n),
             tri_buf: vec![crate::energy::TriAsm { grad: [DVec3::ZERO; 3], blk: [[0.0; 9]; 6] }; model.tris.len()],
             hev_buf: vec![crate::energy::HingeEval::default(); model.hinges.len()],
+            most_loose: if mixed(model) { MIXED_TOLERANCE } else { f64::MAX },
             mass_norm: model.mass.iter().map(|m| m * m).sum::<f64>().sqrt(),
             work: Work::new(n),
             coarse,
@@ -181,7 +219,7 @@ impl Solver {
         let ih2 = 1.0 / (h * h);
         let offset = self.params.skin_offset.max(0.0) as f64;
         let nl = self.nl();
-        let tol = self.params.cg_tolerance.max(1.0e-9) as f64;
+        let tol = (self.params.cg_tolerance.max(1.0e-9) as f64).min(st.most_loose);
         let max_it = self.params.cg_iterations.max(1) as usize;
         let glen = DVec3::new(self.params.gravity[0] as f64, self.params.gravity[1] as f64, self.params.gravity[2] as f64).length();
         let abs = ABS_FORCE * glen * st.mass_norm;

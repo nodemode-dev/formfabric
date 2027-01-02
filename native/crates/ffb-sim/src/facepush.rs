@@ -8,8 +8,10 @@ use crate::solver::Solver;
 const CELL: f64 = 25.0;
 const REACH: f64 = 30.0;
 const STEP_CAP: f64 = 8.0;
-const PASSES: usize = 2;
+const PASSES: usize = 6;
 const CLEAR_MM: f64 = 1.0;
+/// A triangle drawn out further than this lies in too many cells to look up, and is left to the solver to pull in.
+const TORN_MM: f64 = 400.0;
 
 fn cell(p: DVec3) -> (i32, i32, i32) {
     ((p.x / CELL).floor() as i32, (p.y / CELL).floor() as i32, (p.z / CELL).floor() as i32)
@@ -38,6 +40,9 @@ fn hit(o: DVec3, d: DVec3, a: DVec3, b: DVec3, c: DVec3) -> Option<(f64, [f64; 3
 }
 
 impl Solver {
+    /// Takes cloth off the skin where a corner of the body, or the middle of one of its edges, came through a face.
+    /// Cloth held between two parts of the body, an arm on the chest, is left to the solver: pushed from both sides
+    /// it would be torn.
     pub(crate) fn push_faces(&mut self, pre: &[DVec3]) {
         let offset = self.params.skin_offset.max(0.0) as f64;
         let lift = offset.min(CLEAR_MM);
@@ -49,6 +54,7 @@ impl Solver {
         let mut sum = vec![DVec3::ZERO; n];
         let mut count = vec![0u32; n];
         let mut normal = vec![DVec3::ZERO; n];
+        let mut held = vec![false; n];
         for _ in 0..PASSES {
             let (mut lo, mut hi) = (DVec3::splat(f64::MAX), DVec3::splat(f64::MIN));
             for p in &self.x {
@@ -60,6 +66,9 @@ impl Solver {
             let mut grid: HashMap<(i32, i32, i32), Vec<u32>> = HashMap::new();
             for (k, t) in tris.iter().enumerate() {
                 let (a, b, c) = (self.x[t[0] as usize], self.x[t[1] as usize], self.x[t[2] as usize]);
+                if !(a.is_finite() && b.is_finite() && c.is_finite()) || (a.max(b).max(c) - a.min(b).min(c)).max_element() > TORN_MM {
+                    continue;
+                }
                 let (l, h) = (cell(a.min(b).min(c) - DVec3::splat(REACH)), cell(a.max(b).max(c) + DVec3::splat(REACH)));
                 for i in l.0..=h.0 {
                     for j in l.1..=h.1 {
@@ -108,6 +117,7 @@ impl Solver {
                         if self.pinned[v] {
                             continue;
                         }
+                        held[v] |= normal[v].dot(*nb) < 0.0;
                         sum[v] += *nb * (depth * w[i] / free);
                         count[v] += 1;
                         normal[v] += *nb;
@@ -120,7 +130,7 @@ impl Solver {
             }
             for v in 0..n {
                 if count[v] > 0 {
-                    sum[v] /= count[v] as f64;
+                    sum[v] = if held[v] { DVec3::ZERO } else { sum[v] / count[v] as f64 };
                 }
             }
             for l in &self.model.links {

@@ -13,12 +13,13 @@ export interface PanelLook {
 }
 
 /** Surface detail drawn in the viewport by fabric construction; 0 is none. */
-export type Weave = 0 | 1 | 2 | 3 | 4 | 5;
+export type Weave = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export function weaveOf(name: string | undefined, kind: string | undefined): Weave {
   const n = `${name ?? ''} ${kind ?? ''}`.toLowerCase();
   if (/leather|suede|vinyl|pleather/.test(n)) return 5;
-  if (/jersey|knit|rib|fleece|interlock|spandex|lycra|stretch|sweat/.test(n)) return 3;
+  if (/\bribb?(ed|ing)?\b/.test(n)) return 6;
+  if (/jersey|knit|fleece|interlock|spandex|lycra|stretch|sweat/.test(n)) return 3;
   if (/twill|denim|gabardine|chino|drill/.test(n)) return 2;
   if (/satin|silk|chiffon|taffeta|charmeuse|organza|crepe|georgette|nylon/.test(n)) return 4;
   return 1;

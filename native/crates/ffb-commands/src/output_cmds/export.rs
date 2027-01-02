@@ -3,6 +3,7 @@ use ffb_io::export::uv::{self, Island};
 use ffb_io::export::{self, Animation, Format, Options, SrcObject, Thickness};
 use serde_json::{json, Value};
 
+use super::hardware::Hardware;
 use super::scene::{bad, collect, effective_islands, flag, grain_angle, materials, number, source_objects, PanelGeo};
 use super::weld;
 use crate::{args, no_args, Command, CommandError, Group, QuadPanel, Session, FILE_OUT, READ};
@@ -34,6 +35,7 @@ fn run_schema() -> Value {
     props.insert("path".into(), json!({"type": "string", "x-ffb-path": "file", "description": "Absolute path of the file to write; the extension must match the format (.usda or .usd for usd). Companion files (mtl, bin, OBJ sequence frames) are written beside it."}));
     props.insert("panels".into(), json!({"type": "array", "items": {"type": "integer"}, "description": "Panel ids to export. Omit for every panel. With weld weld_selected this list names the panels to weld together (at least two) and every panel is exported."}));
     props.insert("quads".into(), json!({"type": "boolean", "description": "Write the quad mesh made by quad.remesh (OBJ, FBX and USD keep quads; glTF is triangulated by the format). Defaults to true when the project mesh kind is quad and there is no animation. Works with thickness (quad faces are extruded, side walls are quads). Cannot be combined with animation."}));
+    props.insert("hardware".into(), json!({"type": "boolean", "default": true, "description": "Write zips, buttons and other accessories as solid objects with their own materials, one object a piece, after the panels. They follow an animation."}));
     props.insert("binary".into(), json!({"type": "boolean", "default": false, "description": "FBX only: binary FBX 7.4 instead of ASCII."}));
     json!({"type": "object", "properties": Value::Object(props), "required": ["format", "path"], "additionalProperties": false})
 }
@@ -87,7 +89,7 @@ struct Frames {
     first: u32,
 }
 
-fn cache_frames(s: &Session, a: &Value, geos: &[PanelGeo], built: &export::Built) -> Result<Frames, CommandError> {
+fn cache_frames(s: &Session, a: &Value, geos: &[PanelGeo], built: &export::Built, hardware: Option<&Hardware>) -> Result<Frames, CommandError> {
     let anim = &s.garment.anim;
     let explicit = a.get("cache").and_then(Value::as_u64).map(|x| x as u32);
     let mut chosen: Vec<&ffb_pattern::anim::CacheLayer> = Vec::new();
@@ -133,9 +135,10 @@ fn cache_frames(s: &Session, a: &Value, geos: &[PanelGeo], built: &export::Built
     if count > export::MAX_FRAMES {
         return Err(bad(format!("{count} frames is over the limit of {}; raise step", export::MAX_FRAMES)));
     }
-    let held = count.saturating_mul(built.point_count()).saturating_mul(12);
+    let points = built.point_count() + hardware.map_or(0, Hardware::points);
+    let held = count.saturating_mul(points).saturating_mul(12);
     if held > export::MAX_BYTES / 2 {
-        return Err(bad(format!("{count} frames of {} vertices need about {} MiB in memory, over the {} MiB limit; raise step or narrow start and end", built.point_count(), held >> 20, export::MAX_BYTES >> 21)));
+        return Err(bad(format!("{count} frames of {} vertices need about {} MiB in memory, over the {} MiB limit; raise step, narrow start and end, or pass hardware false", points, held >> 20, export::MAX_BYTES >> 21)));
     }
     let mut list = Vec::with_capacity(count);
     let mut frame = start;
@@ -147,7 +150,11 @@ fn cache_frames(s: &Session, a: &Value, geos: &[PanelGeo], built: &export::Built
             let f = cache.panel_frame(at - layer_start, *slot).ok_or_else(|| CommandError::new("invalid_cache", "a cache frame is missing"))?;
             raw.extend(f.as_chunks::<3>().0.iter().copied());
         }
-        list.push(built.frame(&raw).map_err(|e| CommandError::new("invalid_cache", e))?);
+        let mut points = built.frame(&raw).map_err(|e| CommandError::new("invalid_cache", e))?;
+        if let Some(h) = hardware {
+            points.extend(h.corners(&raw));
+        }
+        list.push(points);
         frame += step;
     }
     let base_fps = if stack[0].1.header.fps > 0.0 { stack[0].1.header.fps } else { anim.fps };
@@ -258,8 +265,12 @@ fn run(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         None
     };
     let built = export::build_welded(&objects, mats.materials.clone(), thickness.as_ref(), grouping.as_ref().map(|g| g.groups.as_slice())).map_err(|e| CommandError::new("invalid_geometry", e))?;
-    let (scene, report) = built.welded().map_err(|e| CommandError::new("invalid_geometry", e))?;
-    let mut frames = if want_animation { Some(cache_frames(s, a, &geos, &built)?) } else { None };
+    let (mut scene, report) = built.welded().map_err(|e| CommandError::new("invalid_geometry", e))?;
+    let hardware = flag(a, "hardware").unwrap_or(true).then(|| Hardware::of(s, &geos));
+    let mut frames = if want_animation { Some(cache_frames(s, a, &geos, &built, hardware.as_ref())?) } else { None };
+    if let Some(h) = &hardware {
+        h.add(&mut scene, &geos.iter().flat_map(|g| g.pos3.iter().copied()).collect::<Vec<_>>());
+    }
     let animation = frames.as_mut().map(|f| Animation { frames: std::mem::take(&mut f.list) });
     let options = Options {
         stem,
@@ -284,6 +295,7 @@ fn run(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         "triangles": scene.triangle_count(),
         "quads": scene.quad_count(),
         "materials": scene.materials.len(),
+        "hardware": hardware.as_ref().map_or(0, Hardware::count),
         "frames": animation.as_ref().map_or(0, |a| a.frames.len()),
         "thickness": thickness.is_some(),
         "uv": uv_mode

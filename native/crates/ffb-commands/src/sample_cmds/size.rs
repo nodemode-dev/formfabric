@@ -19,6 +19,13 @@ const LENGTH: f64 = 14.0;
 const SLEEVE: f64 = 6.0;
 const UPPER_ARM: f64 = 18.0;
 
+/// Chest and hip girth in mm that a letter size stands for, the middle of its band in the chart.
+pub fn girths(size: &str, men: bool) -> Option<[f64; 2]> {
+    let i = LETTERS.iter().position(|l| *l == size)?;
+    let (upper, lower) = if men { (MEN_CHEST, MEN_HIP) } else { (WOMEN_BUST, WOMEN_HIP) };
+    Some([upper, lower].map(|band| (band[i] + band[i + 1]) * 5.0))
+}
+
 #[derive(Clone)]
 pub struct Cut {
     pub size: Option<&'static str>,
@@ -35,10 +42,8 @@ impl Cut {
 
     pub fn letter(info: &Info, size: &str, men: bool) -> Option<Cut> {
         let i = LETTERS.iter().position(|l| *l == size)?;
-        let (upper, lower) = if men { (MEN_CHEST, MEN_HIP) } else { (WOMEN_BUST, WOMEN_HIP) };
-        let middle = |band: [f64; 11]| (band[i] + band[i + 1]) * 5.0;
-        let bust = middle(upper);
-        Some(Cut { size: Some(LETTERS[i]), chart: Some(if men { "men" } else { "women" }), bust, hip: middle(lower), steps: (bust - info.measure("bust").max(600.0)) / STEP_MM })
+        let [bust, hip] = girths(size, men)?;
+        Some(Cut { size: Some(LETTERS[i]), chart: Some(if men { "men" } else { "women" }), bust, hip, steps: (bust - info.measure("bust").max(600.0)) / STEP_MM })
     }
 
     pub fn neck(&self) -> f64 {

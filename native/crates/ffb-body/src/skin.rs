@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use crate::math::*;
+use crate::roll::Rolls;
 use crate::{Body, Joint};
 
 #[derive(Debug, Clone, Default)]
@@ -156,26 +157,31 @@ fn pose_hash(body: &Body) -> std::collections::hash_map::DefaultHasher {
     h
 }
 
+/// The whole skin in a pose, as `flesh` leaves it: in its own form and with no part inside another.
 pub fn posed_with(body: &Body, pose: &BTreeMap<String, Q>) -> Vec<V3> {
-    posed_subset(body, pose, None)
+    fleshed(body, pose, true)
 }
 
-pub fn posed_subset(body: &Body, pose: &BTreeMap<String, Q>, only: Option<&[u32]>) -> Vec<V3> {
+/// The same without the last step, for finding a pose: parts may still lie inside each other.
+pub fn posed_loose(body: &Body, pose: &BTreeMap<String, Q>) -> Vec<V3> {
+    fleshed(body, pose, false)
+}
+
+fn fleshed(body: &Body, pose: &BTreeMap<String, Q>, part: bool) -> Vec<V3> {
     if body.joints.is_empty() || body.weights.len() != body.positions.len() {
-        return match only {
-            Some(list) => list.iter().map(|i| body.positions[*i as usize]).collect(),
-            None => body.positions.clone(),
-        };
+        return body.positions.clone();
     }
-    let all: Vec<u32>;
-    let indices: &[u32] = match only {
-        Some(list) => list,
-        None => {
-            all = (0..body.positions.len() as u32).collect();
-            &all
-        }
-    };
-    carried(&body.joints, pose, body.pose_offset, &body.positions, &body.weights, indices)
+    let all: Vec<u32> = (0..body.positions.len() as u32).collect();
+    let skin = crate::flesh::posed(body, pose, part, || carried(&body.joints, pose, [0.0; 3], &body.positions, &body.weights, &all));
+    skin.iter().map(|p| add(*p, body.pose_offset)).collect()
+}
+
+/// Some points of the skin where the joints alone carry them: quick, for trying poses out.
+pub fn posed_subset(body: &Body, pose: &BTreeMap<String, Q>, only: &[u32]) -> Vec<V3> {
+    if body.joints.is_empty() || body.weights.len() != body.positions.len() {
+        return only.iter().map(|i| body.positions[*i as usize]).collect();
+    }
+    carried(&body.joints, pose, body.pose_offset, &body.positions, &body.weights, only)
 }
 
 /// Points skinned to a body's joints (`weights` one row per point), at `indices`, where the pose carries them.
@@ -193,6 +199,7 @@ pub fn carried(joints: &[Joint], pose: &BTreeMap<String, Q>, offset: V3, positio
             (r, [d[0] * 0.5, d[1] * 0.5, d[2] * 0.5, d[3] * 0.5])
         })
         .collect();
+    let rolls = Rolls::new(joints, &bind, &dual.iter().map(|d| d.0).collect::<Vec<Q>>());
     let mut out = Vec::with_capacity(indices.len());
     for &i in indices {
         let (p, w) = (&positions[i as usize], &weights[i as usize]);
@@ -204,7 +211,14 @@ pub fn carried(joints: &[Joint], pose: &BTreeMap<String, Q>, offset: V3, positio
             if *weight <= 0.0 || j >= dual.len() {
                 continue;
             }
-            let (r, d) = dual[j];
+            let (r, d) = match rolls.of(j, *p) {
+                Some((bone, q, e)) => {
+                    let (r, d) = dual[bone];
+                    let (x, y) = (qmul(r, e), qmul(d, q));
+                    (qmul(r, q), std::array::from_fn(|c| x[c] + y[c]))
+                }
+                None => dual[j],
+            };
             let first = *pivot.get_or_insert(r);
             let k = if r[0] * first[0] + r[1] * first[1] + r[2] * first[2] + r[3] * first[3] < 0.0 { -weight } else { *weight };
             for c in 0..4 {

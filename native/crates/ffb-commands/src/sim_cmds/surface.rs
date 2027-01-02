@@ -44,7 +44,7 @@ pub(crate) fn frame(s: &Session, body: &Body, surface: &[[f32; 3]]) -> f32 {
         let mut c = lock(&s.sim.core);
         c.sink = s.sink.clone();
         if let Some(st) = c.stepper.as_mut() {
-            st.set_colliders(colliders.clone());
+            st.move_colliders(colliders.clone());
         }
         c.colliders = colliders;
         c.step_frames(1);

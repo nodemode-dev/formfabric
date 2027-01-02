@@ -78,7 +78,14 @@ uniform float uKind;
 uniform float uWeave;
 out vec4 outColor;
 const float PI = 3.14159265;
+const float RIB = 5.0;
+float ribShade(float x) {
+  float wide = max(fwidth(x) / RIB, 1e-4);
+  float groove = 1.0 - smoothstep(0.0, 0.28 + wide, abs(fract(x / RIB + 0.5) - 0.5));
+  return 1.0 - 0.5 * groove * (1.0 - smoothstep(0.5, 1.2, wide));
+}
 float weaveH(vec2 p, float w) {
+  if (w > 5.5) return 0.9 * sqrt(abs(sin(3.1415927 * p.x)));
   if (w < 1.5) return sin(6.2831853 * p.x) * sin(6.2831853 * p.y);
   if (w < 2.5) return sin(6.2831853 * (p.x + p.y * 0.5));
   if (w < 3.5) return abs(sin(3.1415927 * p.x)) * cos(6.2831853 * p.y / 1.4 + abs(fract(p.x) - 0.5) * 3.0);
@@ -94,7 +101,7 @@ float weaveH(vec2 p, float w) {
 }
 vec3 weaveNormal(vec3 n, float w) {
   if (w < 0.5) return n;
-  float pitch = w < 1.5 ? 0.9 : w < 2.5 ? 1.2 : w < 3.5 ? 1.6 : w < 4.5 ? 0.5 : 2.5;
+  float pitch = w < 1.5 ? 0.9 : w < 2.5 ? 1.2 : w < 3.5 ? 1.6 : w < 4.5 ? 0.5 : w < 5.5 ? 2.5 : RIB;
   vec2 duvx = dFdx(vUv);
   vec2 duvy = dFdy(vUv);
   float px = max(length(duvx), length(duvy)) / pitch;
@@ -114,7 +121,7 @@ vec3 weaveNormal(vec3 n, float w) {
   float h0 = weaveH(p, w);
   float hu = (weaveH(p + vec2(e, 0.0), w) - h0) / e;
   float hv = (weaveH(p + vec2(0.0, e), w) - h0) / e;
-  float k = (w > 4.5 ? 0.06 : w > 3.5 ? 0.04 : 0.11) * fade;
+  float k = (w > 5.5 ? 0.22 : w > 4.5 ? 0.06 : w > 3.5 ? 0.04 : 0.11) * fade;
   return normalize(n - k * (hu * T + hv * B));
 }
 vec3 pbrNeutral(vec3 c) {
@@ -140,6 +147,7 @@ void main() {
   vec3 v = uOrtho > 0.5 ? -uFwd : normalize(uEye - vW);
   vec3 base = front ? uFront : uBack;
   if (vC.a > 0.5) base = vC.rgb;
+  if (uWeave > 5.5) base *= ribShade(vUv.x);
   if (uUseMap > 0.5) {
     vec2 p = vUv - uMapOff;
     vec2 uv = vec2(uMapXf.x * p.x + uMapXf.y * p.y, -uMapXf.y * p.x + uMapXf.x * p.y);

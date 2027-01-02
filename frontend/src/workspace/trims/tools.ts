@@ -65,6 +65,10 @@ export class HardwareTool extends BaseTool {
     this.icon = kind === 'button' ? 'tButton' : 'tButtonhole';
   }
 
+  private placed(): TStyle | undefined {
+    return this.kind === 'button' && trimState.placing !== null ? trimDoc(this.ctx.doc.garment).styles.find((s) => s.id === trimState.placing) : undefined;
+  }
+
   private spot(p: Ptr): { at: Vec; panel: number } | null {
     const at = this.ctx.snap(p.w).pt;
     const panel = panelAt(this.ctx.doc.geos(), at);
@@ -83,6 +87,13 @@ export class HardwareTool extends BaseTool {
     const s = this.spot(p);
     if (!s) return;
     void (async () => {
+      const own = this.placed();
+      if (own) {
+        const r = await this.ctx.doc.run<{ hardware?: number }>('accessory.add', { style: own.id, panel: s.panel, point: s.at, rotation: trimState.opt.rotation });
+        if (typeof r?.hardware === 'number') trimState.select({ kind: 'hardware', id: r.hardware });
+        this.ctx.redraw();
+        return;
+      }
       const style = await styleFor(this.ctx, this.kind);
       if (style === null) return;
       await submit(this.ctx, `${this.kind}.add`, { style, panel: s.panel, point: s.at, rotation: trimState.opt.rotation }, 'hardware');
@@ -104,7 +115,7 @@ export class HardwareTool extends BaseTool {
     const panel = this.ctx.doc.panel(gh.panel);
     if (!panel) return;
     const doc = trimDoc(this.ctx.doc.garment);
-    const style = doc.styles.find((s) => s.id === trimState.style[this.kind] && s.kind === this.kind) ?? doc.styles.find((s) => s.kind === this.kind);
+    const style = this.placed() ?? doc.styles.find((s) => s.id === trimState.style[this.kind] && s.kind === this.kind) ?? doc.styles.find((s) => s.kind === this.kind);
     const r = (trimState.opt.rotation * Math.PI) / 180;
     const w = style ? Number(style.params.width ?? 12) : 12;
     const len = style ? Number(style.params.length ?? 14) : 14;

@@ -1,4 +1,5 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
+use std::sync::{Arc, Mutex};
 
 use ffb_body::math::V3;
 use ffb_body::measure::{self, Side, Slicer};
@@ -43,6 +44,8 @@ fn v64(a: V3) -> V {
 }
 
 pub const RING_N: usize = 256;
+/// The length of cloth in one step up the body, in millimetres.
+pub const MARCH: f64 = 6.0;
 const RING_STEP: f64 = 4.0;
 const ARM_BAND: f64 = 12.0;
 const ARM_GAP: f64 = 10.0;
@@ -125,7 +128,11 @@ pub struct Info {
     pub(super) triangles: Vec<[u32; 3]>,
     pub(super) arm_points: Vec<bool>,
     pub(super) y_cut: f64,
+    pub(super) cuts: Mutex<Cuts>,
 }
+
+/// Slices of the skin that were asked for, by where they are and whether the arms are in them.
+pub(super) type Cuts = HashMap<(u64, bool), Arc<Vec<[f64; 2]>>>;
 
 pub fn hull(points: &mut Vec<[f64; 2]>) -> Vec<[f64; 2]> {
     points.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
@@ -453,6 +460,7 @@ impl Info {
             triangles: body.triangles.clone(),
             arm_points: mask,
             y_cut,
+            cuts: Mutex::default(),
         })
     }
 
@@ -508,11 +516,18 @@ impl Info {
     }
 
     pub fn march_up(&self, y0: f64, v_target: f64, arc: f64, back: bool, d_at: &dyn Fn(f64) -> f64) -> f64 {
+        self.march(y0, v_target, arc, back, d_at).last().copied().unwrap_or(y0)
+    }
+
+    /// How high cloth reaches that goes up the body from `y0`: the height after every `MARCH` of its length, and at
+    /// its end.
+    pub fn march(&self, y0: f64, v_target: f64, arc: f64, back: bool, d_at: &dyn Fn(f64) -> f64) -> Vec<f64> {
+        let mut out = vec![y0];
         let mut yw = y0;
         let mut v = 0.0;
         let mut prev = self.column_point(yw, d_at(0.0), arc, back);
         while v < v_target - 1e-9 {
-            let step = (v_target - v).min(6.0);
+            let step = (v_target - v).min(MARCH);
             let mut dy = step;
             for _ in 0..4 {
                 let p = self.column_point(yw + dy, d_at(v + step), arc, back);
@@ -522,8 +537,9 @@ impl Info {
             prev = self.column_point(yw + dy, d_at(v + step), arc, back);
             yw += dy;
             v += step;
+            out.push(yw);
         }
-        yw
+        out
     }
 
     /// How far from the body's middle a garment can stand out at a height before it meets a hanging arm or hand.

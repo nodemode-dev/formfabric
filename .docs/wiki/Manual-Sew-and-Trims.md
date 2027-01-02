@@ -38,6 +38,10 @@ Sewing joins panel edges so the simulation pulls them together; trims are what i
 | Fasten Button | Shift+F | fasten a button to a buttonhole; they hold together in the simulation |
 | Move Hardware | Shift+A | move a button, buttonhole or trim |
 | Delete Hardware | | remove them |
+| New Accessory, Edit Accessory, Delete Accessory | | a button, snap, buckle, clasp, ring or ornament as a real solid, ready-made or your own |
+| Add Accessory | | put one on a panel |
+| Add Row of Accessories | | a row in even steps, such as shirt buttons, with the matching buttonholes |
+| Fasten Accessories | | hold two halves together, such as a snap or a hook and its eye |
 | Add Zipper | Shift+Z | a zipper between two sides |
 | Set Zipper | | how far it is closed, or its style |
 | Delete Zipper | | remove it |
@@ -50,6 +54,15 @@ Sewing joins panel edges so the simulation pulls them together; trims are what i
 | Trim Debug | | what the simulation reads from the trims (read only) |
 
 Styles for buttons, buttonholes, zippers, topstitch and puckering are made in the Pattern menu (Create Style, Update Style) and shared through the library. Sew, Trims Panel opens the panel that lists the trims.
+
+## Steps: a button or clasp of your own
+
+1. Sew, Trims Panel, Accessories. Choose the ready-made one that is closest.
+2. Drag the preview to turn it. Set the width, the finish and the color.
+3. Under Parts, open a part to change its sizes, or pick a shape and press the plus to add one.
+4. Place on a panel, then click the panel in the pattern. Save to library keeps it for other garments.
+
+Zips are changed in the same panel: pick the zipper under Styles, then its teeth, pull, finish, teeth color and tape color.
 
 ## Related
 

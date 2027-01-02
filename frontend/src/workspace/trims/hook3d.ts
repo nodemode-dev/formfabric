@@ -6,26 +6,16 @@ import { num } from './types';
 export interface PanelSurface { local: Float32Array; idx: Uint32Array; pos: Float32Array }
 export type SurfaceOf = (panel: number) => PanelSurface | null;
 
-export type TrimLineLayer = 'topstitch' | 'puckering' | 'fray' | 'zipper' | 'zipperOpen' | 'finish' | 'buttonhole';
-export type TrimPointLayer = 'button' | 'trim';
+export type TrimLineLayer = 'topstitch' | 'puckering' | 'fray' | 'finish' | 'buttonhole';
 
 export interface TrimLines { layer: TrimLineLayer; rgb: [number, number, number]; positions: Float32Array }
-export interface TrimPoints { layer: TrimPointLayer; rgb: [number, number, number]; positions: Float32Array; diameters: Float32Array }
-export interface TrimBuffers { lines: TrimLines[]; points: TrimPoints[] }
 
 const LINE_RGB: Record<TrimLineLayer, [number, number, number]> = {
   topstitch: [0.93, 0.93, 0.9],
   puckering: [0.72, 0.72, 0.72],
   fray: [0.95, 0.78, 0.25],
-  zipper: [0.35, 0.82, 0.92],
-  zipperOpen: [0.35, 0.82, 0.92],
   finish: [0.96, 0.66, 0.26],
   buttonhole: [0.12, 0.12, 0.16],
-};
-
-const POINT_RGB: Record<TrimPointLayer, [number, number, number]> = {
-  button: [0.95, 0.95, 0.92],
-  trim: [0.8, 0.8, 0.85],
 };
 
 interface Grid { cell: number; x0: number; y0: number; nx: number; ny: number; cells: Map<number, number[]>; tris: number }
@@ -84,7 +74,10 @@ function gridOf(s: PanelSurface): Grid {
   return grid;
 }
 
-export function lift(s: PanelSurface, p: Vec): [number, number, number] | null {
+/** A triangle of a panel and how much of each of its corners makes up a point on it. */
+export interface Spot { t: number; w: [number, number, number] }
+
+export function spotAt(s: PanelSurface, p: Vec): Spot | null {
   const g = gridOf(s);
   const cx = Math.min(g.nx - 1, Math.max(0, Math.floor((p[0] - g.x0) / g.cell)));
   const cy = Math.min(g.ny - 1, Math.max(0, Math.floor((p[1] - g.y0) / g.cell)));
@@ -124,13 +117,18 @@ export function lift(s: PanelSurface, p: Vec): [number, number, number] | null {
   const w1 = Math.max(0, bw[1]);
   const w2 = Math.max(0, bw[2]);
   const sum = w0 + w1 + w2 || 1;
+  return { t: best, w: [w0 / sum, w1 / sum, w2 / sum] };
+}
+
+export function lift(s: PanelSurface, p: Vec): [number, number, number] | null {
+  const at = spotAt(s, p);
+  if (!at) return null;
   const out: [number, number, number] = [0, 0, 0];
-  const ws = [w0 / sum, w1 / sum, w2 / sum];
   for (let k = 0; k < 3; k++) {
-    const o = s.idx[best * 3 + k] * 3;
-    out[0] += s.pos[o] * ws[k];
-    out[1] += s.pos[o + 1] * ws[k];
-    out[2] += s.pos[o + 2] * ws[k];
+    const o = s.idx[at.t * 3 + k] * 3;
+    out[0] += s.pos[o] * at.w[k];
+    out[1] += s.pos[o + 1] * at.w[k];
+    out[2] += s.pos[o + 2] * at.w[k];
   }
   return out;
 }
@@ -167,7 +165,7 @@ function runs(out: Lines, layer: TrimLineLayer, surface: SurfaceOf, list: LocalR
   }
 }
 
-export function trimBuffers(garment: Garment, surface: SurfaceOf): TrimBuffers {
+export function trimLines(garment: Garment, surface: SurfaceOf): TrimLines[] {
   const scene = sceneOf(garment.panels.map(geoOf), garment);
   const lines = new Lines();
   for (const st of scene.stitches) {
@@ -179,43 +177,13 @@ export function trimBuffers(garment: Garment, surface: SurfaceOf): TrimBuffers {
     else runs(lines, 'fray', surface, st.local, 1.2, 2.4);
   }
   for (const f of scene.finishes) runs(lines, 'finish', surface, f.local, 6, 0.01);
-  for (const z of scene.zippers) {
-    const closed = Math.min(1, Math.max(0, z.zipper.closed));
-    for (const side of [z.localA, z.localB]) {
-      const total = side.reduce((sum, r) => sum + walkOf(r.pts).total, 0);
-      let used = 0;
-      for (const r of side) {
-        const s = surface(r.panel.id);
-        const len = walkOf(r.pts).total;
-        if (s) {
-          const cut = Math.max(0, Math.min(len, total * closed - used));
-          dashed(lines, 'zipper', s, r.pts, 3, 0.01, 0, cut);
-          if (cut < len) dashed(lines, 'zipperOpen', s, r.pts, 3, 3, cut, len);
-        }
-        used += len;
-      }
-    }
-  }
-  const pointData = new Map<TrimPointLayer, { pos: number[]; dia: number[] }>();
   for (const h of scene.hardware) {
-    const s = surface(h.panel.id);
+    const s = h.style?.kind === 'buttonhole' ? surface(h.panel.id) : null;
     if (!s) continue;
     const at = h.hw.anchor.point;
-    const kind = h.style?.kind;
-    if (kind === 'buttonhole') {
-      const r = (h.hw.rotation * Math.PI) / 180;
-      const d: Vec = [Math.cos(r) * h.length * 0.5, Math.sin(r) * h.length * 0.5];
-      lines.segment('buttonhole', lift(s, [at[0] - d[0], at[1] - d[1]]), lift(s, [at[0] + d[0], at[1] + d[1]]));
-      continue;
-    }
-    const p = lift(s, at);
-    if (!p) continue;
-    const layer: TrimPointLayer = kind === 'trim' ? 'trim' : 'button';
-    let entry = pointData.get(layer);
-    if (!entry) { entry = { pos: [], dia: [] }; pointData.set(layer, entry); }
-    entry.pos.push(p[0], p[1], p[2]);
-    entry.dia.push(h.width);
+    const r = (h.hw.rotation * Math.PI) / 180;
+    const d: Vec = [Math.cos(r) * h.length * 0.5, Math.sin(r) * h.length * 0.5];
+    lines.segment('buttonhole', lift(s, [at[0] - d[0], at[1] - d[1]]), lift(s, [at[0] + d[0], at[1] + d[1]]));
   }
-  const points = [...pointData].map(([layer, e]): TrimPoints => ({ layer, rgb: POINT_RGB[layer], positions: Float32Array.from(e.pos), diameters: Float32Array.from(e.dia) }));
-  return { lines: lines.done(), points };
+  return lines.done();
 }

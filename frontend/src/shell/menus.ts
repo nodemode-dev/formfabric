@@ -2,7 +2,7 @@ import type { Commands } from '../ui/commands';
 import type { MenuDef, MenuItem } from '../ui/menu';
 import { DEMOS } from '../ui/demos';
 import { PREF_SECTIONS } from '../ui/settings';
-import { SAMPLES, SAMPLE_BODIES, SAMPLE_SIZES } from './window-commands';
+import { SAMPLES, SAMPLE_BODIES, SAMPLE_SIZES, SIZED_SAMPLES } from './window-commands';
 
 const NONE: MenuItem[] = ['app.none'];
 const EDIT_PATTERN: MenuItem[] = ['pattern.duplicate', 'pattern.delete', 'pattern.rename'];
@@ -40,7 +40,7 @@ export function buildMenus(commands: Commands, recent: () => string[], layoutSlo
       fixed(['export.formats', 'export.run']);
       const others = group('Export');
       const sub: MenuItem[] = [...exports, ...(exports.length && others.length ? ['-' as const] : []), ...others];
-      const samples: MenuItem[] = SAMPLES.map(([n, label]) => ({ label, items: fixed([...SAMPLE_BODIES.map(([slot]) => `app.sample.${n}.${slot}`), ...(n === 'tshirt' ? ['-', ...SAMPLE_SIZES.map((size) => `app.sample.tshirt.size.${size}`)] : [])]) }));
+      const samples: MenuItem[] = SAMPLES.map(([n, label]) => ({ label, items: fixed([...SAMPLE_BODIES.map(([slot]) => `app.sample.${n}.${slot}`), ...(SIZED_SAMPLES.includes(n) ? ['-', ...SAMPLE_SIZES.map((size) => `app.sample.${n}.size.${size}`)] : [])]) }));
       return tidy([...fixed(['app.home', '-', 'file.new', 'file.open']), { label: 'Open Recent', items: files.length ? [...files, '-', 'app.clear_recent'] : NONE }, { label: 'Open Sample', items: samples }, '-', ...fixed(['file.save', 'app.save_as', 'app.save_copy']), ...(sub.length ? ['-' as const, { label: 'Export', items: sub }] : []), '-', ...fixed(['app.close', '-', 'app.exit'])]);
     } },
     { label: 'Edit', items: () => {

@@ -61,3 +61,18 @@
 .ff-tr-unit { color: var(--text-muted); font-size: var(--fs-11); white-space: nowrap; }
 .ff-tr-out { display: block; min-width: 0; height: 22px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ff-tr-row.is-off { opacity: 0.7; }
+
+.ff-tr-maker .ff-tr-actions .ff-btn { flex: 1 1 100%; }
+.ff-tr-maker { display: flex; flex-direction: column; gap: var(--space-2); }
+.ff-tr-preview { display: block; width: 100%; height: 180px; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-primary); cursor: grab; touch-action: none; outline: none; }
+.ff-tr-preview:active { cursor: grabbing; }
+.ff-tr-preview:focus-visible { border-color: var(--accent-color); }
+.ff-tr-note { margin: 0; min-height: 30px; line-height: 15px; color: var(--text-muted); font-size: var(--fs-11); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ff-tr-note.is-bad { color: var(--text-primary); }
+.ff-tr-parts { display: flex; flex-direction: column; min-height: 30px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-primary); }
+.ff-tr-part + .ff-tr-part { border-top: 1px solid var(--border-color); }
+.ff-tr-part > summary { display: flex; align-items: center; gap: var(--space-2); height: 28px; padding: 0 var(--space-1) 0 var(--space-2); list-style: none; cursor: pointer; }
+.ff-tr-part > summary::-webkit-details-marker { display: none; }
+.ff-tr-part > summary:hover { background: var(--bg-hover); }
+.ff-tr-part:not([open]) .ff-tr-chev .icon { transform: rotate(-90deg); }
+.ff-tr-part > .ff-tr-group { padding: var(--space-1) var(--space-2) var(--space-2); }

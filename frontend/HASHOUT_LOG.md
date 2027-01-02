@@ -2,6 +2,17 @@
 
 Living context for the window. What would be comments in `frontend/` lives here, newest first. Read before editing.
 
+## v0.72.0 · 2027-01-02 · zips, buttons and clasps drawn as solids, and a maker for your own
+
+- `workspace/trims/solids.ts` · the shape of every piece comes from the engine (`accessory.mesh`) and is kept by what it depends on, so a move of the cloth fetches nothing. The window makes no shapes of its own.
+- `workspace/view3d/solidgl.ts` · one draw call for each shape with its places as instances, because a zip has some hundred teeth. The tape takes its color from the uniform `uTape` and not from a constant set with `vertexAttrib`: such a constant belongs to the whole context and not to the vertex array, so the next draw took its color from it and body and cloth turned red.
+- `workspace/trims/hook3d.ts` :: `spotAt`, `trimLines` · gives each piece its place and turn on the cloth of this frame. Buttons as points and the zip as a dashed line are gone.
+- `workspace/trims/scene.ts`, `draw.ts` · in the pattern a zip is drawn on each panel it runs on. It used to run straight from one panel to the next across the paper.
+- `workspace/trims/maker.ts`, `preview.ts` · the maker edits the same `parts` an agent sends. Rows are changed by key and the preview canvas stays, so nothing jumps while a value is typed.
+- `view3d/look.ts` :: weave 6 · rib knit for cuffs, collar and hem band.
+- `shell/window-commands.ts` :: `SIZED_SAMPLES` · samples that come in sizes: T-shirt and Zip jacket.
+- `ui/words.ts` · a choice is looked up by its word alone, whatever field it belongs to. Two engine choices with one word and two meanings cannot both be translated: name the newer one differently in the engine.
+
 ## v0.71.0 · 2027-01-01 · T-shirt sizes in the sample menu
 
 - `shell/window-commands.ts` :: `SAMPLE_SIZES`, `shell/menus.ts` · the sizes are for the current body, one entry each, so a size never loads another body. The labels are the word T-shirt and the letters, which no language translates; `setup/i18n.py` lists the letters under `SAME_EVERYWHERE` for the same reason.

@@ -2,6 +2,48 @@
 
 Living context for the Rust engine. What would be comments in the crates lives here, newest first. Read before editing anything under `native/`.
 
+## v0.72.0 · 2027-01-02 · poses a person can take, real hardware, any garment in another size
+
+Bodies for tuning and checking are MPFB2 Female and MPFB2 Male. Never the stylized Blender bodies: their proportions led to wrong limits once in this round and that work was taken out again.
+
+Body and poses
+
+- `ffb-body/src/roll.rs` :: `Rolls` · one joint for a whole bone gives all of a limb's turn to the cap of the shoulder, which swells like a pad. Each point now takes its own share from where it lies along the bone. Twist joints a rig has are read as the bone they lie on.
+- `flesh.rs`, `apart.rs` · blended joints swell the chest and crease the shoulder, and nothing in them knows that two parts cannot be in one place. The posed skin gets back the detail it has at rest, then skin that truly passes through other skin is set back until the two touch. A crossing counts only when an edge passes through a face; the places where the mesh crosses itself at rest are left out. In a squat this moves skin by up to 39 mm where thigh and calf meet.
+- `ffb-shape/src/posing.rs` :: `girdle`, `stances.json` · the shoulder girdle takes part in every raise of the arm. Eleven stances are our own in place of form3d's: on our bodies its hands on hips met behind the back and its crossed arms lay in the chest.
+- `hands.rs`, `ffb-body/src/room.rs` · a stance of fixed angles puts a hand beside what it should touch on one build and inside it on the next. The surface is measured and the hand laid against it with 9 mm for the cloth; the wrist stays within 70 degrees toward the palm, 60 toward the back, 20 and 30 to the sides. An arm that a person moved by hand is left alone.
+- `route.rs` :: `Route` · blending two poses joint by joint carries a hand through the hip it is going to rest on. The arm swings out on the way, as little as it takes.
+- Counted with an edge through face check on all 24 stances and both bodies: no crossing beyond those of the mesh at rest. Cross-legged hips read 59 degrees past form3d's own range, by its way of counting.
+
+Cloth
+
+- `ffb-sim/src/implicit/mod.rs` :: `mixed`, `wraps`, `MIXED_TOLERANCE` · Light ends the linear solve at 3e-3 of the start. That is too loose where a strip is sewn along its middle, or where very light points are sewn to heavy ones: the seam carries the garment's weight through points of a few milligrams, the error is always downward, and the dress crept off the body. Only such garments are solved to 1e-3. All of them at 1e-3 would cost 20 to 50 percent more time (dress 20.6 and 31.2 s, T-shirt 24.2 and 28.4 s for 60 frames).
+- `trim_cmds/finish.rs` :: `hang`, `sim_cmds/carry.rs` :: `hang` · a new strip used to start in its flat place at the floor, 1,032 mm from the hem. Closing that seam pulled the dress down. It starts on its edge as worn.
+- `facepush.rs` :: `TORN_MM` · the grid of the face push is as large as the largest triangle. One strip round a whole hem, started flat, made triangles over a metre long, and the list of cells took all the memory. A triangle longer than 400 mm, or not finite, is left out.
+- `collide.rs` :: `SPOT_MM` · the body pushes cloth with points every 5 mm along its edges, not only at corners and middles: a wrist or a rib could pass between them.
+- `cover.rs` · a pocket lies 1 mm in front of the piece it is sewn to, far inside what self contact can tell apart, and sank behind the front on a broad chest. A rigid fit in the flat pattern gives each of its points its place on the front, and it is kept outside there in every substep. Pieces that are gathered on have no such place (`FLAT`) and are left to contact.
+- `contact.rs` :: `stitched`, `BESIDE` · pieces on different layers now meet up to their stitches; the two rows beside a seam used to be left out for both.
+- Cloth while a body moves into a stance, T-shirt, 50 frames, first measurement in this work and last: arms crossed on the woman 510 and 115 edge cuts, longest edge 9.26 and 1.17 times its length; hands behind the back on the man 122 and 49, 6.91 and 1.25. Hands on hips on the woman went from 9 to 69 cuts, all under the fingers, at most 3.3 mm deep and 1.8 mm after 30 more frames; on the man 4, none deep. Still open.
+
+Hardware
+
+- `ffb-pattern/src/trim/solid.rs`, `accessory.rs`, `zipparts.rs` · buttons used to be round points and a zip a dashed line. A solid is built in the engine from parts, so the 3D View, the exports and an agent cannot differ. The shapes are `lathe` and `cuboid` and not turned and box, because those two words are pleats and edges in the language tables, which know a choice by its word alone.
+- `solid.rs` :: `fill` · the bridge from a hole to the outline must not pass another hole: plates with two holes lost faces.
+- `trim/bindings.rs` · any two fastened pieces hold together, not only a button and its buttonhole.
+- `output_cmds/hardware.rs` · a piece stands on three cloth points, so it follows a recorded animation. Each tooth is one solid shared by reference.
+
+Sizes
+
+- `size_cmds/regrade.rs` · a garment that somebody drafted has no grade rules, so each piece is told by where it lies on the body. The amounts are those of the samples. A sleeve cap is solved to the length of its new armhole, and bands are stretched in parts by the seams on them, so zips and neck points stay where they belong. Length below the armhole is 7 mm a step and 14 in all; with 14 there, garments came out 11 to 17 mm too long.
+- Against samples drafted afresh in L on both bodies: body pieces within 5 mm in width and 2 mm in length, sleeves within 12, cuffs and bands within 16. Largest seam drift over six samples 2.7 mm up to XL and 5.9 mm at 5XL.
+- `size_cmds.rs` :: `run` · works on a copy in its own session. `path` names a file and not a folder, because the agent gate checks files: a folder would have stayed shut to agents. It replaces nothing.
+
+Soft tissue and samples
+
+- `tissue_cmds.rs` :: `pressed`, `viz_cmds/press.rs` · the force a draped garment puts on the skin goes into form3d's `step_loaded`. It is read every few frames, so tissue and cloth answer each other with a short delay.
+- `sample_cmds/jacket.rs` · formfabric's own draft: two fronts, back, sleeves, ribbed standing collar, hem band and cuffs, two patch pockets, a front zip. 60 frames at Light in its own size and XS to XXL on both bodies: skin at most 1.3 mm through (women's XXL) and 0.4 mm elsewhere, the hem moved by -36 to 25 mm, no belly and no ballooning. Pockets up to 1.9 mm behind the front at a few points of their edge.
+- `sample_cmds/fit.rs` · opening a sample takes 2.3 to 3.3 s on two slow cores, 6 to 7 before.
+
 ## v0.71.0 · 2027-01-01 · samples cut and worn to the body's own shape
 
 Issue 73: the sample T-shirt made the figure look massive, rode up and never came to rest. None of it was one fault.

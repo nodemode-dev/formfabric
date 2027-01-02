@@ -24,6 +24,7 @@ Writing the draped garment to files other tools read: 3D formats with UVs and ma
 | `uv` | `packed` (the island layout, UDIM tiles along U), `tiled` (grain-aligned millimetres over the fabric map scale) or `none` |
 | `materials` | base colour, roughness, metalness, opacity, texture paths |
 | `weld` | `unweld` (default, every panel keeps its own vertices), `weld` (vertices of sewn seam edges become shared points in one object) or `weld_selected` (only seams whose two panels are both in `panels`, at least two panels). UVs stay per corner, so UV seams are kept; cache formats use one index map for all frames |
+| `hardware` | on by default: zips, buttons and other accessories as solid objects after the panels, one object a piece, with a material for each finish; they follow an animation |
 | `thickness` | extrude back face and border strips using `thickness_set`; quad meshes extrude as quads with quad side walls, and with `weld` the walls follow the welded boundary |
 | `units`, `scale`, `axis` | `mm`, `cm`, `m`, `in`; `y_up` or `z_up` (Blender, 3ds Max); glTF is always metres and Y up |
 | `animation`, `cache`, `start`, `end`, `step` | write a recorded cache as animation; without `cache` every visible pattern layer is used, resolved top down per frame from the layer start (trim layers are skipped, a frame no layer covers is an error), with `cache` only that layer |
