@@ -1,11 +1,14 @@
+pub mod accessory;
 mod bands;
 mod bindings;
 mod finish;
 mod ids;
 mod locate;
 mod remap;
+pub mod solid;
 mod style;
-mod zipper;
+pub mod zipper;
+pub mod zipparts;
 
 pub use bands::{hem_bands, stiffen_bands};
 pub use bindings::{trim_bindings, Fastening, HardwareBinding, TrimBindings};

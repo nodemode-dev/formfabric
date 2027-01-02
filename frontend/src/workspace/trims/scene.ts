@@ -110,7 +110,7 @@ export function sliceWalk(w: Walk, from: number, to: number): Vec[] {
 }
 
 export interface StitchGeo { stitch: TStitch; style: TStyle | undefined; mode: 'topstitch' | 'puckering' | 'fray'; lines: Vec[][]; local: LocalRun[] }
-export interface ZipGeo { zipper: TZipper; style: TStyle | undefined; a: Vec[]; b: Vec[]; width: number; localA: LocalRun[]; localB: LocalRun[] }
+export interface ZipGeo { zipper: TZipper; style: TStyle | undefined; a: Vec[][]; b: Vec[][]; width: number; localA: LocalRun[]; localB: LocalRun[] }
 export interface FinishGeo { finish: TFinish; lines: Vec[][]; local: LocalRun[] }
 export interface HwGeo { hw: THardware; style: TStyle | undefined; at: Vec; angle: number; width: number; length: number; panel: Panel }
 export interface PrintGeo { geo: PanelGeo; print: TPrint }
@@ -129,12 +129,6 @@ export const EMPTY_SCENE: TrimScene = { doc: { styles: [], hardware: [], zippers
 
 function toWorld(runs: LocalRun[]): Vec[][] {
   return runs.map((r) => r.pts.map((p) => place(r.panel, p)));
-}
-
-function flat(runs: LocalRun[]): Vec[] {
-  const out: Vec[] = [];
-  for (const r of runs) for (const p of r.pts) out.push(place(r.panel, p));
-  return out;
 }
 
 function pucker(pts: Vec[], amp: number): Vec[] {
@@ -174,7 +168,7 @@ export function buildTrimScene(geos: PanelGeo[], doc: TrimDoc): TrimScene {
     const style = styleOf(doc, zipper.style);
     const localA = localRuns(panels, zipper.a);
     const localB = localRuns(panels, zipper.b);
-    return { zipper, style, a: flat(localA), b: flat(localB), width: num(style?.params, 'width', 10), localA, localB };
+    return { zipper, style, a: toWorld(localA), b: toWorld(localB), width: num(style?.params, 'width', 10), localA, localB };
   });
   const finishes: FinishGeo[] = doc.finishes.map((finish) => {
     const local = localRuns(panels, finish.spans);
@@ -246,7 +240,7 @@ export function pickTrim(scene: TrimScene, w: Vec, tol: number, only?: Array<Tri
   };
   if (want('hardware')) for (const h of scene.hardware) offer({ kind: 'hardware', id: h.hw.id }, dist(h.at, w), Math.max(tol, h.length / 2));
   if (want('stitch')) for (const s of scene.stitches) for (const l of s.lines) offer({ kind: 'stitch', id: s.stitch.id }, nearPoly(l, w), tol);
-  if (want('zipper')) for (const z of scene.zippers) offer({ kind: 'zipper', id: z.zipper.id }, Math.min(nearPoly(z.a, w), nearPoly(z.b, w)), tol);
+  if (want('zipper')) for (const z of scene.zippers) offer({ kind: 'zipper', id: z.zipper.id }, Math.min(...[...z.a, ...z.b].map((run) => nearPoly(run, w))), tol);
   if (want('finish')) for (const f of scene.finishes) for (const l of f.lines) offer({ kind: 'finish', id: f.finish.id }, nearPoly(l, w), tol);
   if (best) return (best as { item: TrimItem }).item;
   if (want('print')) {

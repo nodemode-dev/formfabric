@@ -49,6 +49,15 @@ class TrimState {
   setStyle(kind: StyleKind, id: number | null): void {
     if (id === null) delete this.style[kind];
     else this.style[kind] = id;
+    if (kind === 'button') this.placing = null;
+    this.emit();
+  }
+
+  /** The accessory the button tool puts down, in place of a button style. */
+  placing: number | null = null;
+
+  setPlacing(id: number | null): void {
+    this.placing = id;
     this.emit();
   }
 

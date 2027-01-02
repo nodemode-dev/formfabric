@@ -36,6 +36,12 @@ fn check_params(kind: StyleKind, params: &Value) -> Result<(), CommandError> {
     if serde_json::to_string(params).map_or(true, |t| t.len() > MAX_PARAMS) {
         return Err(bad("params are larger than 64 KiB"));
     }
+    if kind == StyleKind::Zipper {
+        ffb_pattern::trim::zipparts::check(params).map_err(bad)?;
+    }
+    if let Some(parts) = map.get("parts").filter(|_| matches!(kind, StyleKind::Button | StyleKind::Trim)) {
+        ffb_pattern::trim::accessory::build(parts, "nickel", None).map_err(bad)?;
+    }
     for (key, value) in map {
         if range(kind, key).is_some() && !value.is_number() {
             return Err(bad(format!("params.{key} must be a number")));
@@ -76,7 +82,7 @@ fn kind_prop() -> Value {
 }
 
 fn params_prop(what: &str) -> Value {
-    json!({"type": "object", "description": format!("{what} Known keys are range checked: button width 0.5 to 100 mm, thickness 0.1 to 50 mm, weight 0 to 500 g; buttonhole length 1 to 100 mm, z_offset -5 to 5 mm; zipper width 1 to 100 mm; topstitch count 1 to 5, spi 1 to 40, thickness 0.05 to 5 mm, offset -50 to 50 mm, stiffen 1 to 5; puckering density 0 to 100 percent, width 0 to 50 mm; stiffness 0 to 20 on any kind. Unknown keys are kept as given.")})
+    json!({"type": "object", "description": format!("{what} Known keys are range checked: button width 0.5 to 100 mm, thickness 0.1 to 50 mm, weight 0 to 500 g; buttonhole length 1 to 100 mm, z_offset -5 to 5 mm; zipper width 1 to 100 mm, preset metal, plastic, nylon or invisible, pull tab, ring, bar, drop, cord or none, or pull_parts of its own (see accessory.kinds), finish, color and tape_color; topstitch count 1 to 5, spi 1 to 40, thickness 0.05 to 5 mm, offset -50 to 50 mm, stiffen 1 to 5; puckering density 0 to 100 percent, width 0 to 50 mm; stiffness 0 to 20 on any kind. Unknown keys are kept as given.")})
 }
 
 fn create_schema() -> Value {

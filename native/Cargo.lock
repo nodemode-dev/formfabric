@@ -435,6 +435,7 @@ version = "0.71.0"
 dependencies = [
  "ffb-core",
  "ffb-fabric",
+ "glam",
  "serde",
  "serde_json",
 ]

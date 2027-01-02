@@ -181,19 +181,26 @@ function teeth(g: CanvasRenderingContext2D, pts: Vec[], to: number, tooth: numbe
   }
 }
 
+/** One side of a zip, a run a panel, each with the length from its own start to where the slider stands. */
+function zipRuns(runs: Vec[][], side: number, closed: number): [number, Vec[], number, ReturnType<typeof walkOf>][] {
+  const walks = runs.map(walkOf);
+  let rest = walks.reduce((sum, w) => sum + w.total, 0) * Math.min(1, Math.max(0, closed));
+  return walks.map((w, k) => {
+    const at = rest;
+    rest -= w.total;
+    return [side, runs[k], at, w];
+  });
+}
+
 function drawZipper(g: CanvasRenderingContext2D, z: ZipGeo, map: Map2, zoom: number, c: Colors, picked: TrimItem | null): void {
-  const sides = [screenPts(z.a, map), screenPts(z.b, map)];
+  const sides = [z.a, z.b].map((runs) => runs.map((run) => screenPts(run, map)));
   const selected = on(picked, 'zipper', z.zipper.id);
   const tooth = Math.min(6, Math.max(2.2, z.width * zoom * 0.28));
   const step = Math.max(3, tooth * 0.9);
   g.save();
   g.lineCap = 'round';
   g.lineJoin = 'round';
-  for (let i = 0; i < 2; i++) {
-    const pts = sides[i];
-    if (pts.length < 2) continue;
-    const w = walkOf(pts);
-    const closedAt = w.total * Math.min(1, Math.max(0, z.zipper.closed));
+  for (const [i, pts, closedAt, w] of sides.flatMap((runs, side) => zipRuns(runs, side, z.zipper.closed))) {
     if (selected) {
       g.globalAlpha = 0.3;
       g.strokeStyle = c.accent;
@@ -222,7 +229,7 @@ function drawZipper(g: CanvasRenderingContext2D, z: ZipGeo, map: Map2, zoom: num
     g.beginPath();
     teeth(g, pts, closedAt, tooth, step, i * 0.5);
     g.stroke();
-    if (i === 0 && w.total > 0) {
+    if (i === 0 && w.total > 0 && closedAt >= 0 && closedAt <= w.total) {
       const { p, d } = atLength(w, closedAt);
       g.fillStyle = c.bg;
       g.strokeStyle = selected ? c.accent : c.text;
@@ -237,13 +244,14 @@ function drawZipper(g: CanvasRenderingContext2D, z: ZipGeo, map: Map2, zoom: num
       g.stroke();
     }
   }
-  if (sides[0].length > 1 && sides[1].length > 1) {
+  if (sides[0].length > 0 && sides[1].length > 0) {
+    const ends = sides.map((runs) => [runs[0][0], runs[runs.length - 1].slice(-1)[0]]);
     g.globalAlpha = 0.55;
     g.strokeStyle = zipperHue();
     g.lineWidth = 1;
     g.setLineDash([3, 4]);
     g.beginPath();
-    for (const [a, b] of [[sides[0][0], sides[1][0]], [sides[0][sides[0].length - 1], sides[1][sides[1].length - 1]]]) {
+    for (const [a, b] of [[ends[0][0], ends[1][0]], [ends[0][1], ends[1][1]]]) {
       g.moveTo(a[0], a[1]);
       g.lineTo(b[0], b[1]);
     }
