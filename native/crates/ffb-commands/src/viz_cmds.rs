@@ -2,6 +2,7 @@ mod capture;
 mod draw;
 mod maps;
 mod measure;
+mod press;
 mod run;
 mod scene;
 mod schematic;
@@ -10,6 +11,7 @@ mod store;
 
 use crate::{Command, Session};
 
+pub(crate) use press::push;
 pub use run::VizState;
 
 pub(crate) fn after_change(session: &mut Session, command: &str) {

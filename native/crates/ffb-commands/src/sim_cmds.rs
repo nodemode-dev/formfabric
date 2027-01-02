@@ -29,11 +29,11 @@ use std::sync::{Arc, Mutex};
 
 use crate::{Command, Session};
 
-pub(crate) use adapter::self_hits;
+pub(crate) use adapter::{mesh_collider, self_hits};
 pub(crate) use build::keyed_rebuilder;
 pub(crate) use build::ensure as ensure_built;
 pub(crate) use anchors::follow as follow_skin;
-pub(crate) use conform::{conform_to, reconstruct, write_poses};
+pub(crate) use conform::{bake_points, conform_to, reconstruct, write_poses};
 pub(crate) use pinch::current_positions;
 pub(crate) use drape::rigid_fit;
 pub(crate) use easing::ease;

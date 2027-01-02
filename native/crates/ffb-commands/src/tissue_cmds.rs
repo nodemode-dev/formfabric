@@ -1,6 +1,6 @@
-//! Soft tissue under tight garments, on bodies made from the pack, through form3d's frg-tissue. One way: the
-//! tissue follows the body's pose and gravity and the cloth collides against its surface, but nothing the
-//! garment does pushes the tissue (frg-tissue's step takes no external load).
+//! Soft tissue under tight garments, on bodies made from the pack, through form3d's frg-tissue. Both ways: the
+//! tissue follows the body's pose and gravity, the cloth collides against its surface, and the cloth's pressure
+//! (`viz_cmds::push`) presses the tissue in.
 
 use std::collections::BTreeMap;
 
@@ -13,6 +13,8 @@ use crate::sim_cmds::surface;
 use crate::{Command, CommandError, Edit, Group, Session, READ, SET, WRITE};
 
 const MAX_FRAMES: u64 = 600;
+/// Frames between two readings of how hard the garment presses.
+pub(crate) const PRESS_EVERY: u32 = 2;
 
 fn bad(message: impl Into<String>) -> CommandError {
     CommandError::new("bad_args", message)
@@ -73,13 +75,23 @@ fn report(b: &Body, sag: &[(String, f32)], steps: usize) -> Value {
         "id": b.id, "enabled": true, "regions": t.regions, "gravity": t.gravity, "settle_s": t.settle,
         "vertices": t.vertices.len(), "largest_offset_mm": (largest(t) * 100.0).round() / 100.0,
         "sag_mm": sag, "steps": steps, "current": t.key == skin::tissue_key(b),
-        "coupling": "one way: the tissue follows pose and gravity and garments collide against it; garment pressure does not push it",
+        "coupling": "both ways: the tissue follows pose and gravity, garments collide against it, and their pressure presses it in",
     })
 }
 
-/// Settles the body's tissue in its current pose and stores the offsets, keyed to that pose and shape.
-pub(crate) fn refresh(s: &mut Session, i: usize) -> Result<Value, CommandError> {
+/// What the garment presses on the body's skin with, as both stand now. Nothing without a simulated garment.
+fn pressed(s: &mut Session, body: &Body, surface: &[[f32; 3]]) -> Vec<(u32, [f64; 3])> {
+    if surface::cloth(s).is_none() {
+        return Vec::new();
+    }
+    crate::viz_cmds::push(s, surface, &body.triangles)
+}
+
+/// Settles the body's tissue in its current pose and stores the offsets, keyed to that pose and shape. `worn` lets
+/// the garment press on it, which only holds while the garment rests on the body as it stands.
+pub(crate) fn refresh(s: &mut Session, i: usize, worn: bool) -> Result<Value, CommandError> {
     let body = s.bodies[i].clone();
+    let push = if worn { pressed(s, &body, &skin::posed_positions(&body)) } else { Vec::new() };
     let Some(t) = body.tissue.clone() else { return Ok(report(&body, &[], 0)) };
     let shape = shape_of(&body)?;
     let sig = ffb_shape::tissue::signature(shape, &t.regions, t.gravity);
@@ -87,7 +99,7 @@ pub(crate) fn refresh(s: &mut Session, i: usize) -> Result<Value, CommandError> 
         Some(l) if l.sig == sig => l,
         _ => Live::build(&body, &t.regions, t.gravity).map_err(engine)?,
     };
-    let r = live.settle(&skin::posed_bare(&body), t.settle);
+    let r = live.settle(&skin::posed_bare(&body), t.settle, &push);
     s.sim.tissue.insert(body.id, live);
     let b = &mut s.bodies[i];
     b.tissue = Some(Tissue { vertices: r.vertices, offsets: r.offsets, ..t });
@@ -107,7 +119,7 @@ pub(crate) fn take_live(s: &mut Session, body: &Body, start: &Body) -> Option<(L
         Some(l) if l.sig == sig => l,
         _ => Live::build(body, &t.regions, t.gravity).ok()?,
     };
-    live.settle(&skin::posed_bare(start), t.settle);
+    live.settle(&skin::posed_bare(start), t.settle, &[]);
     Some((live, t))
 }
 
@@ -136,7 +148,7 @@ pub(crate) fn after_change(s: &mut Session, command: &str) {
             continue;
         }
         let before = light_copy(&s.bodies[i]);
-        if refresh(s, i).is_ok() {
+        if refresh(s, i, false).is_ok() {
             record(s, i, "Soft Tissue", before, true);
         }
     }
@@ -157,7 +169,7 @@ fn set(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let gravity = num(a, "gravity", old.as_ref().map_or(1.0, |t| t.gravity), 0.0, 2.0)?;
     let settle = num(a, "settle", old.as_ref().map_or(0.5, |t| t.settle), 0.1, 3.0)?;
     s.bodies[i].tissue = Some(Tissue { regions, gravity, settle, ..Tissue::default() });
-    match refresh(s, i) {
+    match refresh(s, i, true) {
         Ok(out) => {
             record(s, i, "Soft Tissue", before, false);
             Ok(out)
@@ -178,20 +190,10 @@ fn get(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     Ok(out)
 }
 
-fn nlerp(a: [f32; 4], b: [f32; 4], u: f32) -> [f32; 4] {
-    let dot: f32 = a.iter().zip(&b).map(|(x, y)| x * y).sum();
-    let k = if dot < 0.0 { -1.0 } else { 1.0 };
-    let q: Vec<f32> = (0..4).map(|c| a[c] * (1.0 - u) + b[c] * k * u).collect();
-    let len = q.iter().map(|x| x * x).sum::<f32>().sqrt().max(1e-9);
-    [q[0] / len, q[1] / len, q[2] / len, q[3] / len]
-}
-
-/// The body between two poses: joint rotations by normalised blend, the whole-body offset linearly.
-fn between(from: &Body, to: &Body, u: f32) -> Body {
-    const ID: [f32; 4] = [0.0, 0.0, 0.0, 1.0];
+/// The body on its way between two poses: the joints along the route, the whole-body offset linearly.
+fn between(from: &Body, to: &Body, route: &ffb_body::route::Route, u: f32) -> Body {
     let mut b = Body { tissue: None, ..to.clone() };
-    let names: std::collections::BTreeSet<&String> = from.pose.keys().chain(to.pose.keys()).collect();
-    b.pose = names.into_iter().map(|n| (n.clone(), nlerp(from.pose.get(n).copied().unwrap_or(ID), to.pose.get(n).copied().unwrap_or(ID), u))).collect();
+    b.pose = route.at(to, u);
     for k in 0..3 {
         b.pose_offset[k] = from.pose_offset[k] * (1.0 - u) + to.pose_offset[k] * u;
     }
@@ -206,6 +208,7 @@ fn simulate(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let with_cloth = a.get("cloth").and_then(Value::as_bool).unwrap_or(true) && !s.garment.panels.is_empty();
     let start = s.bodies[i].clone();
     let id = start.id;
+    let cloth = with_cloth && surface::begin(s).is_ok();
     if let Some(name) = a.get("stance").and_then(Value::as_str) {
         let mut args = json!({"id": id, "name": name});
         for key in ["amount", "mirrored"] {
@@ -222,17 +225,21 @@ fn simulate(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         Some(l) if l.sig == sig => l,
         _ => Live::build(&target, &t.regions, t.gravity).map_err(engine)?,
     };
-    live.settle(&skin::posed_bare(&start), t.settle);
-    let cloth = with_cloth && surface::begin(s).is_ok();
+    live.settle(&skin::posed_bare(&start), t.settle, &[]);
     let dt = if cloth { f64::from(surface::time_step(s)) } else { ffb_shape::tissue::STEP };
     let mut peak: BTreeMap<String, f32> = BTreeMap::new();
     let mut depth = 0.0f32;
     let mut last = (Vec::new(), Vec::new());
+    let (mut push, mut stood) = (Vec::new(), Vec::new());
+    let route = ffb_body::route::Route::plan(&target, &start.pose, &target.pose);
     for k in 0..frames {
-        let u = ((k + 1) as f32 / blend as f32).min(1.0);
-        let here = between(&start, &target, u);
+        let u = ffb_body::math::smoothstep((k + 1) as f32 / blend as f32);
+        let here = between(&start, &target, &route, u);
         let bare = skin::posed_bare(&here);
-        for (name, x) in live.follow(&bare, dt) {
+        if cloth && k % PRESS_EVERY == 0 {
+            push = pressed(s, &here, if stood.is_empty() { &bare } else { &stood });
+        }
+        for (name, x) in live.follow(&bare, dt, &push) {
             let e = peak.entry(name).or_insert(0.0);
             *e = e.max(x);
         }
@@ -248,6 +255,7 @@ fn simulate(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         } else {
             surface::surface_only(s, &here, &moved);
         }
+        stood = moved;
     }
     s.sim.tissue.insert(id, live);
     let before = light_copy(&s.bodies[i]);
@@ -310,7 +318,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "tissue_set",
             group: Group::Body,
             label: "Soft Tissue",
-            description: "Give a body made from the pack soft tissue under the skin, through form3d's frg-tissue: two layers of tetrahedra in any of nine regions (breasts, glutes, belly, thighs, upper arms) whose depth fades to the region's border, carried by the posed body and settled under gravity in the body's pose. The settled skin replaces the body's surface for display, for the collider garments simulate against, for skin anchors and for measurements; the sag the tissue takes at the rest pose counts as zero. It settles again after every pose or shape change, in that change's undo step. One way: the tissue follows pose and gravity and garments collide against it, but a tight garment does not press it in, because frg-tissue takes no outside load yet. enabled false removes it. One undo step.",
+            description: "Give a body made from the pack soft tissue under the skin, through form3d's frg-tissue: two layers of tetrahedra in any of nine regions (breasts, glutes, belly, thighs, upper arms) whose depth fades to the region's border, carried by the posed body and settled under gravity in the body's pose. The settled skin replaces the body's surface for display, for the collider garments simulate against, for skin anchors and for measurements; the sag the tissue takes at the rest pose counts as zero. It settles again after every pose or shape change, in that change's undo step. Both ways: garments collide against the tissue, and a tight one that is already draped presses it in by the pressure the pressure map shows; call it again after draping to let it. enabled false removes it. One undo step.",
             keys: &[],
             hints: SET,
             schema: set_schema,
@@ -332,7 +340,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "tissue_simulate",
             group: Group::Body,
             label: "Simulate Soft Tissue",
-            description: "Run a body's soft tissue in time: starting settled in the current pose, the body moves to a stance over blend frames (or stays), the tissue follows it with its own inertia and gravity, and the garment simulates against the moving tissue surface frame by frame. The body ends in the stance with the tissue as the last frame left it. One way: the garment collides with the tissue but does not push it. The stance and the tissue are one undo step; the cloth result is the simulation's, as after sim.step.",
+            description: "Run a body's soft tissue in time: starting settled in the current pose, the body moves to a stance over blend frames (or stays), the tissue follows it with its own inertia and gravity, and the garment simulates against the moving tissue surface frame by frame. The body ends in the stance with the tissue as the last frame left it. Both ways: the garment collides with the tissue and its pressure presses the tissue in. The stance and the tissue are one undo step; the cloth result is the simulation's, as after sim.step.",
             keys: &[],
             hints: WRITE,
             schema: simulate_schema,

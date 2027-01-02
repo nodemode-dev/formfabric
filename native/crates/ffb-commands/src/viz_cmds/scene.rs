@@ -35,6 +35,13 @@ impl Scene {
     pub fn has_bodies(&self) -> bool {
         !self.bodies.is_empty()
     }
+
+    /// The same garment against one surface in place of the bodies.
+    pub fn against(mut self, surface: Collider) -> Scene {
+        self.bodies = vec![surface];
+        self.prepared = OnceLock::new();
+        self
+    }
 }
 
 fn physical_for(garment: &Garment, fabric: Option<u32>) -> Physical {
