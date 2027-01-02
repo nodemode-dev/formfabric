@@ -23,7 +23,7 @@ Cloth
 - `collide.rs` :: `SPOT_MM` · the body pushes cloth with points every 5 mm along its edges, not only at corners and middles: a wrist or a rib could pass between them.
 - `cover.rs` · a pocket lies 1 mm in front of the piece it is sewn to, far inside what self contact can tell apart, and sank behind the front on a broad chest. A rigid fit in the flat pattern gives each of its points its place on the front, and it is kept outside there in every substep. Pieces that are gathered on have no such place (`FLAT`) and are left to contact.
 - `contact.rs` :: `stitched`, `BESIDE` · pieces on different layers now meet up to their stitches; the two rows beside a seam used to be left out for both.
-- Cloth while a body moves into a stance, T-shirt, 50 frames, before and after: arms crossed on the woman 510 and 115 edge cuts, longest edge 9.26 and 1.17 times its length; hands behind the back on the man 122 and 49, 6.91 and 1.25. Hands on hips on the woman went from 9 to 69 cuts, all under the fingers, at most 3.3 mm deep and 1.8 mm after 30 more frames; on the man 4, none deep. Still open.
+- Cloth while a body moves into a stance, T-shirt, 50 frames, first measurement in this work and last: arms crossed on the woman 510 and 115 edge cuts, longest edge 9.26 and 1.17 times its length; hands behind the back on the man 122 and 49, 6.91 and 1.25. Hands on hips on the woman went from 9 to 69 cuts, all under the fingers, at most 3.3 mm deep and 1.8 mm after 30 more frames; on the man 4, none deep. Still open.
 
 Hardware
 

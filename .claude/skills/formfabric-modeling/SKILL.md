@@ -61,16 +61,16 @@ The tool reference below is generated from the engine's command registry by `./f
 ## Tool reference
 
 [ffb-tools:begin]
-Generated from the engine's command registry (formfabric 0.71.0) by `./formfabric agents sync`; do not edit between the markers by hand.
+Generated from the engine's command registry (formfabric 0.72.0) by `./formfabric agents sync`; do not edit between the markers by hand.
 
 - Engine: `system_info`, `system_capabilities`
 - Files: `file_new`, `file_save`, `file_open`, `sample_list`, `sample_load`, `exchange_import_dxf`, `exchange_export_dxf`, `snapshot_save`, `snapshot_list`, `snapshot_restore`, `snapshot_remove`, `library_list`, `library_add`, `library_insert`, `library_remove`, `library_roots`, `library_set_roots`, `component_save`
 - History: `history_undo`, `history_redo`, `history_list`
 - Viewing: `view_units`, `mesh_get`, `mesh_stats`, `map_show`, `map_stats`, `compare_snapshot`, `compare_set`, `compare_clear`, `compare_get`, `measure3d_add`, `measure3d_remove`, `measure3d_list`, `viz_get`, `stage_set`, `light_add`, `light_set`, `light_remove`, `view_save`, `view_remove`, `fur_add`, `fur_set`, `fur_remove`, `scene_tree`
-- Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `generate_skirt`, `generate_list`, `generate_update`, `generate_detach`, `grade_rule_add`, `grade_rule_remove`, `grade_apply`, `grade_fit`, `grade_report`, `grade_auto`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `tight_cut`, `tight_set`, `tight_list`, `tight_clear`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
+- Pattern: `pattern_get`, `pattern_select`, `pattern_measure`, `pattern_snap`, `pattern_draw_panel`, `pattern_rectangle`, `pattern_ellipse`, `pattern_inner_shape`, `pattern_inner_line`, `pattern_move_point`, `pattern_set_handle`, `pattern_add_point`, `pattern_split_line`, `pattern_delete_point`, `pattern_set_point_kind`, `pattern_curvature`, `pattern_smooth`, `pattern_transform`, `pattern_duplicate`, `pattern_delete`, `pattern_rename`, `pattern_set_props`, `pattern_begin_drag`, `pattern_end_drag`, `pattern_seam_allowance`, `pattern_offset_outline`, `pattern_notch_add`, `pattern_notch_set`, `pattern_notch_delete`, `pattern_grain_line`, `pattern_set_inner`, `pattern_segment_lengths`, `pattern_match_length`, `pattern_validate`, `pattern_cut`, `pattern_dart`, `pattern_slash_spread`, `pattern_unfold`, `pattern_spiral`, `pattern_trace`, `pattern_mirror_link`, `pattern_instance`, `pattern_unlink`, `generate_skirt`, `generate_list`, `generate_update`, `generate_detach`, `grade_rule_add`, `grade_rule_remove`, `grade_apply`, `grade_fit`, `grade_report`, `grade_auto`, `garment_size`, `garment_size_run`, `garment_sizes`, `panel_state`, `styleline_add`, `styleline_set`, `styleline_remove`, `styleline_list`, `styleline_list3d`, `tight_cut`, `tight_set`, `tight_list`, `tight_clear`, `style_copy`, `style_merge`, `style_create`, `style_update`, `style_delete`, `style_list`, `print_add`, `print_set`, `print_delete`, `component_create`, `component_list`, `component_insert`, `component_swap`, `component_join`, `component_check`, `component_remove`, `component_sample`
 - Simulation: `mesh_build`, `arrange_place`, `arrange_reset`, `sim_start`, `sim_stop`, `sim_toggle`, `sim_step`, `sim_reset`, `sim_settings`, `sim_state`, `sim_positions`, `sim_compare`, `pin_add`, `pin_remove`, `pin_clear`, `sim_grab`, `sim_apply`, `sim_pinch`, `refit`, `sim_settle`, `pin_anchor`, `drape_bake`, `drape_bake_clear`, `drape_conform`, `fold_as_drawn`, `motion_check`, `hair_check`, `hair_clear`, `place_panel`, `place_reset`, `wind_set`, `pin_box`, `pin_lasso`, `fold_place`, `body_tape`, `fitshell_set`, `fitshell_get`
 - Fabrics: `fabric_presets`, `fabric_list`, `fabric_create`, `fabric_update`, `fabric_duplicate`, `fabric_delete`, `fabric_assign`, `fabric_set_default`, `fabric_lab`, `fabric_export`, `fabric_import`, `colorway_create`, `colorway_update`, `colorway_delete`, `colorway_activate`, `fabric_copy`, `fabric_merge`, `fabric_order`, `fabric_drape_test`
-- Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
+- Sewing: `sew_segment`, `sew_free`, `sew_multi`, `sew_edit`, `sew_flip`, `sew_delete`, `sew_list`, `sew_check`, `sew_bindings`, `tack_add`, `tack_delete`, `sew_pleat`, `sew_gather`, `sew_weld`, `sew_stitch_rule`, `pleat_stitch_add`, `pleat_stitch_delete`, `sew_edge_attach_add`, `sew_edge_attach_remove`, `sew_auto`, `accessory_kinds`, `accessory_create`, `accessory_edit`, `accessory_add`, `accessory_row`, `accessory_fasten`, `accessory_mesh`, `accessory_delete`, `button_add`, `buttonhole_add`, `button_fasten`, `hardware_move`, `hardware_delete`, `zipper_add`, `zipper_set`, `zipper_delete`, `stitch_add`, `stitch_set`, `stitch_delete`, `fray_add`, `finish_add`, `finish_set`, `finish_delete`, `sew_rip`, `sew_mend`, `quilt_make`, `trim_import`, `trim_debug`
 - Export: `sim_export_packet`, `sim_import_packet`, `shape_export_csv`, `export_wearable`, `export_formats`, `export_run`, `uv_get`, `uv_layout`, `uv_island_set`, `thickness_set`, `bake_run`, `gameready_run`, `quad_remesh`, `quad_clear`, `retopo_get`, `retopo_set`, `topology_add_point`, `topology_close`, `topology_finish`, `topology_delete_last`, `topology_cancel`, `topology_merge`, `topology_merge_all`, `topology_divide`, `topology_delete`, `topology_clear`, `topology_remesh`, `topology_list`, `schematic_export`, `capture_write`, `link_start`, `link_stop`, `link_state`, `formshot_send`, `formshot_stop`, `formshot_status`
 - Bodies: `body_load_default`, `body_import`, `body_remove`, `body_show`, `body_set`, `body_resize`, `body_pose`, `body_colors`, `body_list`, `body_pack`, `body_measure`, `body_joints`, `shape_get`, `shape_set`, `shape_reset`, `shape_base`, `shape_tapes`, `shape_pin`, `shape_unpin`, `body_stance`, `body_hip_drag`, `body_plant`, `tissue_set`, `tissue_get`, `tissue_simulate`, `attach_add`, `attach_list`, `attach_set`, `attach_remove`, `body_looks`, `body_look`, `body_library_poses`, `body_library_pose`, `motion_pack`, `motion_list`, `place_volume_set`, `place_point_set`, `place_points`, `place_defaults`, `place_sections`, `place_section_preview`
 - Animation: `anim_get`, `anim_set`, `motion_import`, `anim_preview`, `motion_takes`, `motion_set`, `motion_remove`, `key_set`, `key_remove`, `cache_set`, `cache_remove`, `morph_set`, `anim_record`, `anim_stop`, `job_state`, `job_harvest`, `cache_frame`, `anim_play`, `anim_pause`, `cache_cut`, `cache_merge`, `cache_move`, `cache_lock`, `anim_auto_key`
@@ -117,7 +117,7 @@ Note: removes or replaces (undoable); in the window: Mod+O.
 
 ### sample_list
 
-List the sample garments: a basic T-shirt, an A-line skirt with waistband and a sleeveless dress. Each is drafted from the body measurements.
+List the sample garments: a basic T-shirt, a zip jacket, straight trousers, shorts, an A-line skirt with waistband and a sleeveless dress. Each is drafted from the body measurements.
 
 - no parameters
 
@@ -129,9 +129,9 @@ Replace the garment with a sample drafted on the given or current body: the patt
 
 - `body`: ['integer', 'string']; Body id in the project, or the name of a library body to load (body.list shows them). Defaults to the first body, or when the project has none to the first library body: Blender Female with the base mesh pack installed, else MPFB2 Female.
 - `force`: boolean; default false; Replace a project that has unsaved edits. Without it the call fails with the code unsaved_changes so the caller can ask the user to confirm.
-- `name`: string (tshirt | skirt | dress | trousers | shorts); required; Sample garment, as listed by sample.list.
+- `name`: string (tshirt | jacket | skirt | dress | trousers | shorts); required; Sample garment, as listed by sample.list.
 - `particle_distance`: number; range 4 to 40; Simulation particle spacing of every panel in millimetres; default 22. Smaller gives finer folds and costs time (about four times the points at half the spacing).
-- `size`: string (XXS | XS | S | M | L | XL | XXL | 3XL | 4XL | 5XL); Letter size to cut the T-shirt to, worn by the body as it is: a size larger than the body hangs loose, a smaller one is tight. Leave out to cut it to the body's own measurements. T-shirt only.
+- `size`: string (XXS | XS | S | M | L | XL | XXL | 3XL | 4XL | 5XL); Letter size to cut the T-shirt or the jacket to, worn by the body as it is: a size larger than the body hangs loose, a smaller one is tight. Leave out to cut it to the body's own measurements. T-shirt and jacket only.
 - `size_chart`: string (women | men); Which size chart the letter is read from. Defaults to men for a body with Male in its name, else women.
 
 Note: removes or replaces (undoable).
@@ -765,6 +765,39 @@ Regrade automatically after every change to the grading body (a slider, a pinned
 - `on`: boolean; required
 
 Note: safe to repeat.
+
+### garment_size
+
+Makes the open garment in another size, whoever drafted it: give a letter size or a person's girths. Where each piece sits on the body says how it is graded: body pieces at the neck, shoulder, side and length, sleeves and legs round and along, and collars, cuffs, bands and zips follow the seams they are sewn to, so seams keep matching. Pockets keep their size, and pockets, buttons and prints keep their place on the piece. The body stays as it is. Drape again afterwards. One undo step.
+
+- `body`: integer; range 1 to inf; Body the garment is on. Defaults to the grading body, else the first visible one.
+- `from`: string (XXS | XS | S | M | L | XL | XXL | 3XL | 4XL | 5XL); The size the garment is now. Defaults to the size it was made in, else the body it is on is taken as its size.
+- `length`: boolean; default true; Grade the lengths too. Off changes only the girths and the widths.
+- `measures`: object; Made to measure: the girths of the person in mm, in place of size or on top of it. A girth left out changes as much as the bust does.; fields bust, hip, waist
+- `size`: string (XXS | XS | S | M | L | XL | XXL | 3XL | 4XL | 5XL); The size to make.
+- `size_chart`: string (women | men); Which chart the letters are read from. Defaults to the garment's own chart, else men for a body with Male in its name, else women.
+
+### garment_size_run
+
+Makes the open garment in several sizes and writes one project file for each, draped if asked. Files that are there already are never replaced, and the open garment stays as it is.
+
+- `body`: integer; range 1 to inf; Body the garment is on. Defaults to the grading body, else the first visible one.
+- `drape_frames`: integer; default 0; range 0 to 240; Drape each size for this many frames before it is saved, so it opens draped. 60 settles most garments and takes about a minute a size.
+- `from`: string (XXS | XS | S | M | L | XL | XXL | 3XL | 4XL | 5XL); The size the garment is now. Defaults to the size it was made in, else the body it is on is taken as its size.
+- `length`: boolean; default true; Grade the lengths too. Off changes only the girths and the widths.
+- `path`: string; required; Absolute path of a .ffbrc project file to name the run after. Each size is written beside it with its letter added: jacket.ffbrc becomes jacket S.ffbrc, jacket M.ffbrc and so on. Nothing that is there already is replaced.
+- `size_chart`: string (women | men); Which chart the letters are read from. Defaults to the garment's own chart, else men for a body with Male in its name, else women.
+- `sizes`: array of string; required; The sizes to make.
+
+Note: removes or replaces (undoable).
+
+### garment_sizes
+
+The letter sizes with their bust and hip girths for women and men, and the size the open garment is made in, if it is known.
+
+- no parameters
+
+Note: read-only.
 
 ### exchange_import_dxf
 
@@ -1670,7 +1703,7 @@ Note: safe to repeat.
 
 ### tissue_set
 
-Give a body made from the pack soft tissue under the skin, through form3d's frg-tissue: two layers of tetrahedra in any of nine regions (breasts, glutes, belly, thighs, upper arms) whose depth fades to the region's border, carried by the posed body and settled under gravity in the body's pose. The settled skin replaces the body's surface for display, for the collider garments simulate against, for skin anchors and for measurements; the sag the tissue takes at the rest pose counts as zero. It settles again after every pose or shape change, in that change's undo step. One way: the tissue follows pose and gravity and garments collide against it, but a tight garment does not press it in, because frg-tissue takes no outside load yet. enabled false removes it. One undo step.
+Give a body made from the pack soft tissue under the skin, through form3d's frg-tissue: two layers of tetrahedra in any of nine regions (breasts, glutes, belly, thighs, upper arms) whose depth fades to the region's border, carried by the posed body and settled under gravity in the body's pose. The settled skin replaces the body's surface for display, for the collider garments simulate against, for skin anchors and for measurements; the sag the tissue takes at the rest pose counts as zero. It settles again after every pose or shape change, in that change's undo step. Both ways: garments collide against the tissue, and a tight one that is already draped presses it in by the pressure the pressure map shows; call it again after draping to let it. enabled false removes it. One undo step.
 
 - `enabled`: boolean; default true; false removes the tissue.
 - `gravity`: number; default 1; range 0 to 2; Gravity on the tissue as a share of the Earth's.
@@ -1690,7 +1723,7 @@ Note: read-only.
 
 ### tissue_simulate
 
-Run a body's soft tissue in time: starting settled in the current pose, the body moves to a stance over blend frames (or stays), the tissue follows it with its own inertia and gravity, and the garment simulates against the moving tissue surface frame by frame. The body ends in the stance with the tissue as the last frame left it. One way: the garment collides with the tissue but does not push it. The stance and the tissue are one undo step; the cloth result is the simulation's, as after sim.step.
+Run a body's soft tissue in time: starting settled in the current pose, the body moves to a stance over blend frames (or stays), the tissue follows it with its own inertia and gravity, and the garment simulates against the moving tissue surface frame by frame. The body ends in the stance with the tissue as the last frame left it. Both ways: the garment collides with the tissue and its pressure presses the tissue in. The stance and the tissue are one undo step; the cloth result is the simulation's, as after sim.step.
 
 - `amount`: number; default 1; range 0 to 1.5
 - `blend`: integer; default 30; range 1 to 600; Frames over which the body moves from its pose to the stance.
@@ -2160,14 +2193,14 @@ Create a named style for buttons, buttonholes, zippers, topstitch, puckering or 
 
 - `kind`: string (button | buttonhole | zipper | topstitch | puckering | trim); required; button, buttonhole, zipper, topstitch, puckering or trim.
 - `name`: string; Style name. Defaults to the kind and the new id.
-- `params`: object; Style parameters merged over the defaults of the kind. Known keys are range checked: button width 0.5 to 100 mm, thickness 0.1 to 50 mm, weight 0 to 500 g; buttonhole length 1 to 100 mm, z_offset -5 to 5 mm; zipper width 1 to 100 mm; topstitch count 1 to 5, spi 1 to 40, thickness 0.05 to 5 mm, offset -50 to 50 mm, stiffen 1 to 5; puckering density 0 to 100 percent, width 0 to 50 mm; stiffness 0 to 20 on any kind. Unknown keys are kept as given.
+- `params`: object; Style parameters merged over the defaults of the kind. Known keys are range checked: button width 0.5 to 100 mm, thickness 0.1 to 50 mm, weight 0 to 500 g; buttonhole length 1 to 100 mm, z_offset -5 to 5 mm; zipper width 1 to 100 mm, preset metal, plastic, nylon or invisible, pull tab, ring, bar, drop, cord or none, or pull_parts of its own (see accessory.kinds), finish, color and tape_color; topstitch count 1 to 5, spi 1 to 40, thickness 0.05 to 5 mm, offset -50 to 50 mm, stiffen 1 to 5; puckering density 0 to 100 percent, width 0 to 50 mm; stiffness 0 to 20 on any kind. Unknown keys are kept as given.
 
 ### style_update
 
 Rename a style or change parameters (merged; null removes a key). Everything that uses the style follows. The kind and an imported trim mesh cannot change.
 
 - `name`: string; New name.
-- `params`: object; Keys to set; null removes a key. Known keys are range checked: button width 0.5 to 100 mm, thickness 0.1 to 50 mm, weight 0 to 500 g; buttonhole length 1 to 100 mm, z_offset -5 to 5 mm; zipper width 1 to 100 mm; topstitch count 1 to 5, spi 1 to 40, thickness 0.05 to 5 mm, offset -50 to 50 mm, stiffen 1 to 5; puckering density 0 to 100 percent, width 0 to 50 mm; stiffness 0 to 20 on any kind. Unknown keys are kept as given.
+- `params`: object; Keys to set; null removes a key. Known keys are range checked: button width 0.5 to 100 mm, thickness 0.1 to 50 mm, weight 0 to 500 g; buttonhole length 1 to 100 mm, z_offset -5 to 5 mm; zipper width 1 to 100 mm, preset metal, plastic, nylon or invisible, pull tab, ring, bar, drop, cord or none, or pull_parts of its own (see accessory.kinds), finish, color and tape_color; topstitch count 1 to 5, spi 1 to 40, thickness 0.05 to 5 mm, offset -50 to 50 mm, stiffen 1 to 5; puckering density 0 to 100 percent, width 0 to 50 mm; stiffness 0 to 20 on any kind. Unknown keys are kept as given.
 - `style`: integer; required; range 1.0 to 4294967295.0; Style id as listed by style.list.
 
 Note: safe to repeat.
@@ -2187,6 +2220,105 @@ List styles, optionally of one kind, with their parameters and how many hardware
 - `kind`: string (button | buttonhole | zipper | topstitch | puckering | trim); button, buttonhole, zipper, topstitch, puckering or trim.
 
 Note: read-only.
+
+### accessory_kinds
+
+Lists the ready-made buttons, snaps, studs, rings, buckles, hooks, clasps, cord parts and ornaments with their usual size, their finish and what each fastens to, the finishes, and the teeth and pulls of a zip. With kind it also gives the parts that one is built from, to change into a custom accessory.
+
+- `kind`: string (button_4_hole | button_2_hole | button_shank | button_jeans | button_pearl | button_leather | toggle | cord_loop | snap_cap | snap_stud | rivet | stud_pyramid | stud_dome | stud_spike | crystal | eyelet | o_ring | d_ring | square_ring | strap_slider | belt_buckle | clip_socket | clip_plug | hook | eye | hook_plate | hook_bar | snap_hook | magnet_clasp | frog_knot | frog_loop | cord_lock | cord_end | badge | star | heart); Give this one kind together with the parts it is built from.
+
+Note: read-only.
+
+### accessory_create
+
+Makes an accessory as a style of the garment: a ready-made kind in the size, finish and colour asked for, or a custom one built from parts. It is a real solid in the 3D View and in exports, and its size and weight go into the simulation. Place it with accessory.add, keep it for other garments with library.save.
+
+- `color`: array of number; Colour as [red, green, blue], each 0 to 1, in place of the finish's own.
+- `finish`: string (brass | antique brass | gold | silver | nickel | gunmetal | copper | black metal | plastic | resin | pearl | horn | wood | leather | rubber | cord); What it is made of. Every part that names no finish of its own takes it; it sets the colour, the shine and the weight.
+- `kind`: string (button_4_hole | button_2_hole | button_shank | button_jeans | button_pearl | button_leather | toggle | cord_loop | snap_cap | snap_stud | rivet | stud_pyramid | stud_dome | stud_spike | crystal | eyelet | o_ring | d_ring | square_ring | strap_slider | belt_buckle | clip_socket | clip_plug | hook | eye | hook_plate | hook_bar | snap_hook | magnet_clasp | frog_knot | frog_loop | cord_lock | cord_end | badge | star | heart); A ready-made accessory. With parts it only names what the custom one is close to.
+- `name`: string; Name of the accessory.
+- `parts`: array of object; The shapes a custom accessory is built from, in mm, with x and y along the cloth and z out of it (the cloth is z 0). Each is {shape, at: [x, y, z], turn: [x, y, z] in degrees, finish, color} and: disc {radius, depth, dish, holes, hole_radius, spread}; ball {radius, squash}; lathe {profile: [[radius, height], ...] from the foot outward and up, sides, flat}; plate {outline: [[x, y], ...], depth, soft, holes: [[x, y, radius] or [[x, y], ...], ...]}; cuboid {size: [width, height, depth], round, soft, holes}; ring {radius, wire, high}; loop {size: [width, height], round, wire, high}; wire {path: [[x, y, z], ...], wire, high, closed, smooth}. accessory.kinds with a kind gives the parts of a ready-made one to start from.
+- `width`: number; range 1.0 to 300.0; Size in mm: how wide the accessory is.
+
+### accessory_edit
+
+Changes the parts, size, finish, colour or name of an accessory. Every place it is used follows.
+
+- `color`: array of number; Colour as [red, green, blue], each 0 to 1, in place of the finish's own.
+- `finish`: string (brass | antique brass | gold | silver | nickel | gunmetal | copper | black metal | plastic | resin | pearl | horn | wood | leather | rubber | cord); What it is made of. Every part that names no finish of its own takes it; it sets the colour, the shine and the weight.
+- `name`: string; New name.
+- `parts`: array of object; The shapes a custom accessory is built from, in mm, with x and y along the cloth and z out of it (the cloth is z 0). Each is {shape, at: [x, y, z], turn: [x, y, z] in degrees, finish, color} and: disc {radius, depth, dish, holes, hole_radius, spread}; ball {radius, squash}; lathe {profile: [[radius, height], ...] from the foot outward and up, sides, flat}; plate {outline: [[x, y], ...], depth, soft, holes: [[x, y, radius] or [[x, y], ...], ...]}; cuboid {size: [width, height, depth], round, soft, holes}; ring {radius, wire, high}; loop {size: [width, height], round, wire, high}; wire {path: [[x, y, z], ...], wire, high, closed, smooth}. accessory.kinds with a kind gives the parts of a ready-made one to start from.
+- `style`: integer; required; range 1.0 to 4294967295.0; Style id of the accessory.
+- `width`: number; range 1.0 to 300.0; Size in mm: how wide the accessory is.
+
+Note: safe to repeat.
+
+### accessory_add
+
+Puts an accessory on a panel: one that exists, or a new one made from kind or parts in the same step. It is a rigid piece held at that point of the cloth.
+
+- `color`: array of number; Colour as [red, green, blue], each 0 to 1, in place of the finish's own.
+- `finish`: string (brass | antique brass | gold | silver | nickel | gunmetal | copper | black metal | plastic | resin | pearl | horn | wood | leather | rubber | cord); What it is made of. Every part that names no finish of its own takes it; it sets the colour, the shine and the weight.
+- `kind`: string (button_4_hole | button_2_hole | button_shank | button_jeans | button_pearl | button_leather | toggle | cord_loop | snap_cap | snap_stud | rivet | stud_pyramid | stud_dome | stud_spike | crystal | eyelet | o_ring | d_ring | square_ring | strap_slider | belt_buckle | clip_socket | clip_plug | hook | eye | hook_plate | hook_bar | snap_hook | magnet_clasp | frog_knot | frog_loop | cord_lock | cord_end | badge | star | heart); A ready-made accessory, when style is not given.
+- `name`: string; Name of a new accessory.
+- `panel`: integer; required; range 1.0 to 4294967295.0; Panel it is attached to.
+- `parts`: array of object; The shapes a custom accessory is built from, in mm, with x and y along the cloth and z out of it (the cloth is z 0). Each is {shape, at: [x, y, z], turn: [x, y, z] in degrees, finish, color} and: disc {radius, depth, dish, holes, hole_radius, spread}; ball {radius, squash}; lathe {profile: [[radius, height], ...] from the foot outward and up, sides, flat}; plate {outline: [[x, y], ...], depth, soft, holes: [[x, y, radius] or [[x, y], ...], ...]}; cuboid {size: [width, height, depth], round, soft, holes}; ring {radius, wire, high}; loop {size: [width, height], round, wire, high}; wire {path: [[x, y, z], ...], wire, high, closed, smooth}. accessory.kinds with a kind gives the parts of a ready-made one to start from.
+- `point`: array of number; required; Where on the panel; it must lie inside the outline.
+- `rotation`: number; range -360.0 to 360.0; Turn about the surface normal.
+- `space`: string (world | local); default "world"; world: coordinates on the pattern plane. local: coordinates inside the panel before its position, rotation and mirror apply.
+- `style`: integer; range 1.0 to 4294967295.0; Style id of an accessory that exists. Leave it out to make one from kind or parts.
+- `width`: number; range 1.0 to 300.0; Size in mm: how wide the accessory is.
+
+### accessory_row
+
+Puts a row of accessories in even steps along a line on a panel, such as shirt buttons, and with partner the matching buttonholes or other halves on another panel, fastened in pairs. One undo step.
+
+- `color`: array of number; Colour as [red, green, blue], each 0 to 1, in place of the finish's own.
+- `count`: integer; required; range 1.0 to 200.0; How many.
+- `fasten`: boolean; default true; Fasten every pair.
+- `finish`: string (brass | antique brass | gold | silver | nickel | gunmetal | copper | black metal | plastic | resin | pearl | horn | wood | leather | rubber | cord); What it is made of. Every part that names no finish of its own takes it; it sets the colour, the shine and the weight.
+- `from`: array of number; required; Where the first one goes.
+- `kind`: string (button_4_hole | button_2_hole | button_shank | button_jeans | button_pearl | button_leather | toggle | cord_loop | snap_cap | snap_stud | rivet | stud_pyramid | stud_dome | stud_spike | crystal | eyelet | o_ring | d_ring | square_ring | strap_slider | belt_buckle | clip_socket | clip_plug | hook | eye | hook_plate | hook_bar | snap_hook | magnet_clasp | frog_knot | frog_loop | cord_lock | cord_end | badge | star | heart); A ready-made accessory, when style is not given.
+- `name`: string; Name of a new accessory.
+- `panel`: integer; required; range 1.0 to 4294967295.0; Panel it is attached to.
+- `partner`: object; The other half of each pair, such as buttonholes or stud halves: {kind or style, panel, from, to, rotation}. kind buttonhole makes buttonholes as long as the buttons need. Each half fastens to the one it meets unless fasten is false.; fields from, kind, panel, rotation, style, to
+- `parts`: array of object; The shapes a custom accessory is built from, in mm, with x and y along the cloth and z out of it (the cloth is z 0). Each is {shape, at: [x, y, z], turn: [x, y, z] in degrees, finish, color} and: disc {radius, depth, dish, holes, hole_radius, spread}; ball {radius, squash}; lathe {profile: [[radius, height], ...] from the foot outward and up, sides, flat}; plate {outline: [[x, y], ...], depth, soft, holes: [[x, y, radius] or [[x, y], ...], ...]}; cuboid {size: [width, height, depth], round, soft, holes}; ring {radius, wire, high}; loop {size: [width, height], round, wire, high}; wire {path: [[x, y, z], ...], wire, high, closed, smooth}. accessory.kinds with a kind gives the parts of a ready-made one to start from.
+- `rotation`: number; range -360.0 to 360.0; Turn about the surface normal.
+- `space`: string (world | local); default "world"; world: coordinates on the pattern plane. local: coordinates inside the panel before its position, rotation and mirror apply.
+- `style`: integer; range 1.0 to 4294967295.0; Style id of an accessory that exists. Leave it out to make one from kind or parts.
+- `to`: array of number; required; Where the last one goes.
+- `width`: number; range 1.0 to 300.0; Size in mm: how wide the accessory is.
+
+### accessory_fasten
+
+Fastens two pieces of hardware to each other, such as snap halves, a hook and its eye, or a buckle: the simulation then holds the two points together. unfasten opens the pair.
+
+- `a`: integer; required; range 1.0 to 4294967295.0; Hardware id of one half: a button, a snap half, a hook, a buckle half, a ring.
+- `b`: integer; range 1.0 to 4294967295.0; Hardware id of the other half. Leave out with unfasten.
+- `unfasten`: boolean; default false; Open the pair instead.
+
+Note: safe to repeat.
+
+### accessory_mesh
+
+The solid of a button, trim or zipper style, or of a kind or parts before they are added, as flat lists of positions, normals and triangles in mm, with the colour and finish of each part.
+
+- `color`: array of number; Colour as [red, green, blue], each 0 to 1, in place of the finish's own.
+- `finish`: string (brass | antique brass | gold | silver | nickel | gunmetal | copper | black metal | plastic | resin | pearl | horn | wood | leather | rubber | cord); What it is made of. Every part that names no finish of its own takes it; it sets the colour, the shine and the weight.
+- `kind`: string (button_4_hole | button_2_hole | button_shank | button_jeans | button_pearl | button_leather | toggle | cord_loop | snap_cap | snap_stud | rivet | stud_pyramid | stud_dome | stud_spike | crystal | eyelet | o_ring | d_ring | square_ring | strap_slider | belt_buckle | clip_socket | clip_plug | hook | eye | hook_plate | hook_bar | snap_hook | magnet_clasp | frog_knot | frog_loop | cord_lock | cord_end | badge | star | heart); A ready-made accessory to look at.
+- `parts`: array of object; The shapes a custom accessory is built from, in mm, with x and y along the cloth and z out of it (the cloth is z 0). Each is {shape, at: [x, y, z], turn: [x, y, z] in degrees, finish, color} and: disc {radius, depth, dish, holes, hole_radius, spread}; ball {radius, squash}; lathe {profile: [[radius, height], ...] from the foot outward and up, sides, flat}; plate {outline: [[x, y], ...], depth, soft, holes: [[x, y, radius] or [[x, y], ...], ...]}; cuboid {size: [width, height, depth], round, soft, holes}; ring {radius, wire, high}; loop {size: [width, height], round, wire, high}; wire {path: [[x, y, z], ...], wire, high, closed, smooth}. accessory.kinds with a kind gives the parts of a ready-made one to start from.
+- `style`: integer; range 1.0 to 4294967295.0; Style id of a button, a trim or a zipper style. Leave it out to look at a kind or parts that are not in the garment.
+- `width`: number; range 1.0 to 300.0; Size in mm: how wide the accessory is.
+
+Note: read-only.
+
+### accessory_delete
+
+Removes an accessory and every place it is used.
+
+- `style`: integer; required; range 1.0 to 4294967295.0; Style id of the accessory.
+
+Note: removes or replaces (undoable).
 
 ### button_add
 
@@ -2680,6 +2812,7 @@ Write the draped garment to a 3D file. Per panel objects or one merged object, U
 - `cache`: integer; range 1 to inf; Cache layer id. Defaults to the active cache.
 - `end`: integer; range 0 to inf; Last cache frame (inclusive).
 - `format`: string (obj | gltf | glb | fbx | usd | mdd | pc2 | abc); required; Output format. abc writes an Alembic Ogawa archive (Xform plus PolyMesh per panel, Y up, metres by default; animation is uniform time sampling at the cache fps).
+- `hardware`: boolean; default true; Write zips, buttons and other accessories as solid objects with their own materials, one object a piece, after the panels. They follow an animation.
 - `materials`: boolean; default true; Write fabric materials: base colour, roughness, metalness, opacity and texture paths.
 - `panels`: array of integer; Panel ids to export. Omit for every panel. With weld weld_selected this list names the panels to weld together (at least two) and every panel is exported.
 - `path`: string; required; Absolute path of the file to write; the extension must match the format (.usda or .usd for usd). Companion files (mtl, bin, OBJ sequence frames) are written beside it.

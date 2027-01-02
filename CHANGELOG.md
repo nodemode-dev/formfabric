@@ -1,5 +1,41 @@
 # Changelog
 
+## v0.72.0 · 2027-01-02
+
+Real zips, buttons and clasps, any garment in another size, a zip jacket, and poses a person can take.
+
+### New
+
+- Accessories: 36 ready-made buttons, snaps, studs, rings, buckles, hooks, clasps, cord parts and ornaments as real solids in 16 finishes. Build your own from shapes in Sew, Trims Panel, Accessories, and save them to the library. Agents and Python make them with the `accessory_*` tools.
+- Zips have teeth, tape, stops and a slider with a pull. Choose metal, plastic, nylon or invisible teeth, one of six pulls or your own, and the colors.
+- Any garment in another size: Pattern, Make Another Size takes a letter size or a person's girths, whoever drafted the garment. Make a Size Run writes one project file for each size. Agents and Python: `garment_size`, `garment_size_run`, `garment_sizes`.
+- A sample Zip jacket: a front zip that opens, two pockets, ribbed cuffs, hem band and standing collar, in XS to 3XL.
+- Exports contain the zips, buttons and accessories as solid objects with their own materials. Switch `hardware` off to leave them out.
+
+### Improved
+
+- Stances: shoulders, chest, hips and limbs keep their form, joints stay within what people can do, and no part of the body lies inside another. Hands are laid on what they touch.
+- Soft tissue: a tight garment presses it in.
+- Samples open faster.
+
+### Fixed
+
+- With Light, binding on the sample dress hem made the garment drop off the body. It stays on.
+- Piping on the same hem ran out of memory and ended the engine. It no longer does.
+- New binding, piping and elastic start on the edge they are sewn to. They used to start at the floor.
+- Sizes far too small for the body, and bodies moving into a pose, show far less skin through the cloth.
+- Pockets and other pieces sewn on top of a panel stay on top of it.
+
+### Changed
+
+- Shoulders, folded limbs and hands look different in every stance. A garment draped in a stance with an earlier version needs draping again.
+
+### Known issues
+
+- After a move to crossed arms, hands on hips or hands behind the back, a fingertip or an arm can still cut into the cloth it presses on. With hands on hips it was 3 mm at the deepest point, and 2 mm once the cloth had settled.
+- Pockets keep their size when a garment is made in another size.
+- In the cross-legged seat the hips turn further out than the body library's own limit.
+
 ## v0.71.0 · 2027-01-01
 
 Sample garments fit the body they are put on, the T-shirt comes in sizes, and cloth comes to rest.
