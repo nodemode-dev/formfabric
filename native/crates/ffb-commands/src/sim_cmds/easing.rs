@@ -8,14 +8,14 @@ use super::assemble::assemble;
 use super::runtime::{Core, Snapshot};
 use crate::Session;
 
-const FRAMES: u32 = 12;
+const FRAMES: u32 = 4;
 const AIR: f32 = 6.0;
 const MOST_MM: f32 = 250.0;
 
 pub(crate) fn ease(s: &mut Session) -> Option<Snapshot> {
     let assembled = assemble(&s.garment, &mut s.mesh, &s.bodies).ok()?;
     let mut core = Core::default();
-    *core.shared.lock().ok()? = Params { gravity: [0.0; 3], air_damping: AIR, close_frames: FRAMES, self_collision: true, collision_thickness: 1.0, ..Params::preset("light", Method::Implicit)? };
+    *core.shared.lock().ok()? = Params { gravity: [0.0; 3], air_damping: AIR, close_frames: FRAMES, substeps: 2, newton: 3, self_collision: true, collision_thickness: 1.0, ..Params::preset("light", Method::Implicit)? };
     core.install(assembled);
     let before = core.placed_snapshot();
     core.step_frames(FRAMES);

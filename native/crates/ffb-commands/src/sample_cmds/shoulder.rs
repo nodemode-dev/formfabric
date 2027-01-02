@@ -1,6 +1,8 @@
 //! The shoulder line of a body, and how much cloth it takes to get there from the chest line: both read off the
 //! skin itself, so a front and a back are cut to their own length and their shoulder seams to one.
 
+use std::sync::Arc;
+
 use super::info::{len, lerp, sub, Info, V};
 
 const STEP: f64 = 4.0;
@@ -46,8 +48,21 @@ fn taut(points: &[[f64; 2]]) -> Vec<usize> {
 }
 
 impl Info {
-    /// Where the plane at a distance `x` from the middle meets the skin below the jaw, as height and depth.
+    /// Where the plane at a distance `x` from the middle meets the skin below the jaw, as height and depth. Kept: one
+    /// armhole is tried at many depths over the same slices.
     fn cut(&self, x: f64, arms: bool) -> Vec<[f64; 2]> {
+        let key = (x.to_bits(), arms);
+        if let Some(hit) = self.cuts.lock().ok().and_then(|c| c.get(&key).cloned()) {
+            return hit.to_vec();
+        }
+        let made = Arc::new(self.slice(x, arms));
+        if let Ok(mut c) = self.cuts.lock() {
+            c.insert(key, made.clone());
+        }
+        made.to_vec()
+    }
+
+    fn slice(&self, x: f64, arms: bool) -> Vec<[f64; 2]> {
         let mut out = Vec::new();
         for t in &self.triangles {
             let p = t.map(|i| self.points[i as usize]);

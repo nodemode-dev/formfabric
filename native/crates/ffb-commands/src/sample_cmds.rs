@@ -2,6 +2,7 @@ mod draft;
 mod fit;
 mod hang;
 mod info;
+mod jacket;
 mod legs;
 mod shoulder;
 mod size;
@@ -14,7 +15,11 @@ use crate::{dispatch, Command, CommandError, Edit, Group, Session, DESTROY, READ
 use draft::{Draft, SpanRef};
 pub(crate) use info::Info;
 
-const NAMES: [(&str, &str, &str); 5] = [
+/// The samples cut to a letter size, and the fabric each is cut from.
+const SIZED: [(&str, &str); 2] = [("tshirt", "cotton_jersey_knit"), ("jacket", "cotton_twill")];
+
+const NAMES: [(&str, &str, &str); 6] = [
+    ("jacket", "Zip Jacket", "Two fronts closed by a zip, a back, two sleeves to the wrist and a standing collar in cotton twill, drafted from the body bust, hip, shoulder line, arm length and neck, or cut to a letter size."),
     ("trousers", "Straight Trousers", "A front and a back per leg to the ankle, drafted from the body waist, hip and leg girths."),
     ("shorts", "Shorts", "A front and a back per leg to mid thigh, drafted from the body waist, hip and thigh."),
     ("tshirt", "Basic T-Shirt", "Front, back and two set-in sleeves in cotton jersey, drafted from the body bust, hip, shoulder line, arm length and neck, or cut to a letter size."),
@@ -35,9 +40,9 @@ fn load_schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "name": {"type": "string", "enum": ["tshirt", "skirt", "dress", "trousers", "shorts"], "description": "Sample garment, as listed by sample.list."},
+            "name": {"type": "string", "enum": ["tshirt", "jacket", "skirt", "dress", "trousers", "shorts"], "description": "Sample garment, as listed by sample.list."},
             "body": {"type": ["integer", "string"], "description": "Body id in the project, or the name of a library body to load (body.list shows them). Defaults to the first body, or when the project has none to the first library body: Blender Female with the base mesh pack installed, else MPFB2 Female."},
-            "size": {"type": "string", "enum": size::LETTERS, "description": "Letter size to cut the T-shirt to, worn by the body as it is: a size larger than the body hangs loose, a smaller one is tight. Leave out to cut it to the body's own measurements. T-shirt only."},
+            "size": {"type": "string", "enum": size::LETTERS, "description": "Letter size to cut the T-shirt or the jacket to, worn by the body as it is: a size larger than the body hangs loose, a smaller one is tight. Leave out to cut it to the body's own measurements. T-shirt and jacket only."},
             "size_chart": {"type": "string", "enum": ["women", "men"], "description": "Which size chart the letter is read from. Defaults to men for a body with Male in its name, else women."},
             "force": {"type": "boolean", "default": false, "description": "Replace a project that has unsaved edits. Without it the call fails with the code unsaved_changes so the caller can ask the user to confirm."},
             "particle_distance": {"type": "number", "minimum": 4, "maximum": 40, "description": "Simulation particle spacing of every panel in millimetres; default 22. Smaller gives finer folds and costs time (about four times the points at half the spacing)."}
@@ -123,8 +128,9 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         return Err(CommandError::new("unsaved_changes", "the open project has edits that a sample would replace together with its undo history; save it first, or call again with force true to replace it"));
     }
     let letter = a.get("size").filter(|v| !v.is_null()).map(|v| v.as_str().filter(|l| size::LETTERS.contains(l)).ok_or_else(|| bad(format!("size must be one of {}", size::LETTERS.join(", "))))).transpose()?;
-    if letter.is_some() && name != "tshirt" {
-        return Err(bad("size works on the tshirt sample; the others are cut to the body"));
+    let fabric = SIZED.iter().find(|s| s.0 == name).map(|s| s.1);
+    if letter.is_some() && fabric.is_none() {
+        return Err(bad("size works on the tshirt and jacket samples; the others are cut to the body"));
     }
     let bi = pick_body(s, a)?;
     let info = info::Info::new(&s.bodies[bi]).ok_or_else(|| CommandError::new("invalid_geometry", "this body has no skeleton with arms and a neck, so a sample cannot be drafted on it"))?;
@@ -135,6 +141,7 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
     let cut = letter.and_then(|l| size::Cut::letter(&info, l, men)).unwrap_or_else(|| size::Cut::body(&info));
     let draft = match name {
         "tshirt" => draft::tshirt(&info, &cut),
+        "jacket" => jacket::jacket(&info, &cut),
         "skirt" => draft::skirt(&info),
         "trousers" => legs::draft(&info, true),
         "shorts" => legs::draft(&info, false),
@@ -144,9 +151,9 @@ fn load(s: &mut Session, a: &Value) -> Result<Value, CommandError> {
         None | Some(Value::Null) => None,
         Some(v) => Some(v.as_f64().filter(|x| (4.0..=40.0).contains(x)).ok_or_else(|| bad("particle_distance must be a number from 4 to 40"))?),
     };
-    if let Some(jersey) = (name == "tshirt").then(|| ffb_fabric::presets::find("cotton_jersey_knit")).flatten() {
+    if let Some(cloth) = fabric.and_then(ffb_fabric::presets::find) {
         let id = s.garment.fabrics.first().map_or(1, |f| f.id);
-        s.garment.fabrics = vec![ffb_fabric::presets::instantiate(&jersey, id, None)];
+        s.garment.fabrics = vec![ffb_fabric::presets::instantiate(&cloth, id, None)];
         s.garment.default_fabric = Some(id);
     }
     let mut ids: Vec<u32> = Vec::new();
@@ -213,7 +220,7 @@ pub(crate) fn commands() -> Vec<Command> {
             mcp: "sample_list",
             group: Group::File,
             label: "Samples",
-            description: "List the sample garments: a basic T-shirt, an A-line skirt with waistband and a sleeveless dress. Each is drafted from the body measurements.",
+            description: "List the sample garments: a basic T-shirt, a zip jacket, straight trousers, shorts, an A-line skirt with waistband and a sleeveless dress. Each is drafted from the body measurements.",
             keys: &[],
             hints: READ,
             schema: list_schema,
