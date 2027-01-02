@@ -2,6 +2,10 @@
 
 Living context for the FastAPI engine service. What would be comments in `backend/` lives here, newest first. Read before editing.
 
+## v0.72.0 · 2027-01-02 · a size run through the file gate
+
+- `services/agent_paths.py` :: `WRITES` · `garment.size_run` writes one file for each size beside the one that was named. It runs in the private stage like every other export, the person is asked again with the full list of files, and a file that is there already stops it.
+
 ## v0.70.0 · 2027-01-01 · the worker
 
 - `worker_process.py`, `core/worker.py`, `routers/worker.py` · `formfabric-engine worker` is the engine with no window, for another program (FormCharacter first) to start, use and stop. The words, the ready line, the exit code and the ways to stop are FormSculpt's worker's, so FormCharacter needs one starter. It differs where FormFabric does: MCP is at `/api/mcp` (the ready line names it), a missing key answers 401 there as before, and the rules below on the person's data folder.

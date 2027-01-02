@@ -26,7 +26,7 @@ Garments are saved by default into the Garments folder of FormFabric's data fold
 | File, New Project | Ctrl+N | an empty garment in millimetres |
 | File, Open Project | Ctrl+O | a `.ffbrc` project |
 | File, Open Recent | | the last ten, and Clear Recent |
-| File, Open Sample | | T-shirt, A-line skirt or Sleeveless dress, drafted on Current body, MPFB2 Female or MPFB2 Male, sewn and placed |
+| File, Open Sample | | T-shirt, Zip jacket, A-line skirt or Sleeveless dress, drafted on Current body, MPFB2 Female or MPFB2 Male, sewn and placed |
 | File, Save Project | Ctrl+S | writes the `.ffbrc` project |
 | File, Save As... | Ctrl+Shift+S | to another file |
 | File, Save a Copy to the Device... | | Android only: a copy through the save sheet |

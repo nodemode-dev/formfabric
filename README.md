@@ -53,7 +53,8 @@
 - **Exact drafting.** Draw panels in millimetres with numeric input, seam allowance and DXF-AAMA exchange.
 - **Cloth simulation.** Fast, light, normal, quality and final presets, with pins, wind and body collision with skin offset. A third solver, Neural, runs NVIDIA & Dalian University of Technology's NeDO learned optimizer; its model is a one-click download, never bundled.
 - **Real bodies.** Drape on the rigged CC0 MPFB2 bodies or your own, pose them within human joint ranges, then refit and re-drape as the pattern changes.
-- **Finishing details.** Zippers, buttons, topstitch, piping, elastic, pleats and gather.
+- **Finishing details.** Real zips w/ teeth, tape & slider, 36 buttons, snaps, buckles, clasps & more as solids, & a maker for your own. Topstitch, piping, elastic, pleats & gather.
+- **Any size.** Any garment remade in another letter size or to a person's girths, or a whole size run in one go.
 - **Animation.** A timeline with motion import and retargeting, recorded caches in layers, and keys for wind, fabric values and pins.
 - **Export.** Weld or unweld, thick or thin, quad remesh with seam-matched borders, texture baking and game-ready output.
 - **Any 3D tool.** OBJ, FBX, glTF, USD and Alembic with UVs and caches, or the whole garment as a `.ffbrc` project.
