@@ -30,8 +30,9 @@ export interface WindowCtx {
   openPath: (path: string) => void;
 }
 
-export const SAMPLES: ReadonlyArray<readonly [string, string]> = [['tshirt', 'T-shirt'], ['skirt', 'A-line skirt'], ['dress', 'Sleeveless dress']];
+export const SAMPLES: ReadonlyArray<readonly [string, string]> = [['tshirt', 'T-shirt'], ['jacket', 'Zip jacket'], ['skirt', 'A-line skirt'], ['dress', 'Sleeveless dress']];
 export const SAMPLE_BODIES: ReadonlyArray<readonly [string, string, string | null]> = [['current', 'Current body', null], ['female', 'MPFB2 Female', 'MPFB2 Female'], ['male', 'MPFB2 Male', 'MPFB2 Male']];
+export const SIZED_SAMPLES: readonly string[] = ['tshirt', 'jacket'];
 export const SAMPLE_SIZES: readonly string[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 
 const REPO = 'https://github.com/nodemode-dev/formfabric';
@@ -116,6 +117,8 @@ export function registerWindowCommands(ctx: WindowCtx): void {
       list.push({ id: `app.sample.${name}.${slot}`, label: () => `${t(sample)}: ${t(text)}`, enabled: () => !!commands.get('sample.load'), run: () => openSample(name, body) });
     }
   }
-  for (const size of SAMPLE_SIZES) list.push({ id: `app.sample.tshirt.size.${size}`, label: () => `${t('T-shirt')}: ${size}`, enabled: () => !!commands.get('sample.load'), run: () => openSample('tshirt', null, size) });
+  for (const [name, sample] of SAMPLES.filter(([n]) => SIZED_SAMPLES.includes(n))) {
+    for (const size of SAMPLE_SIZES) list.push({ id: `app.sample.${name}.size.${size}`, label: () => `${t(sample)}: ${size}`, enabled: () => !!commands.get('sample.load'), run: () => openSample(name, null, size) });
+  }
   commands.add(...list);
 }
