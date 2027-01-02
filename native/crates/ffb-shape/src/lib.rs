@@ -3,6 +3,7 @@ pub mod blender;
 pub mod garment;
 pub mod glb;
 pub mod hair;
+pub mod hands;
 pub mod library;
 pub mod look;
 pub mod make;
